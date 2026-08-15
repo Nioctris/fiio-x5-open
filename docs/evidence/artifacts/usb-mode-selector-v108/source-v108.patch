@@ -1,0 +1,15 @@
+v108 exact functional delta from v107:
+
+firmware/target/mips/ingenic_jz47xx/debug-jz4760.c
+
+-    lcd_putsxyf(10, 164, "BIAS: %s",
++    lcd_putsxyf(10, 164, "BIAS %s",
+                 gpio_monitor_pull(port, &s, pin, true));
+-    lcd_putsxyf(200, 164, "LATCH %d  IRQ M/P %d/%d",
++    lcd_putsxyf(240, 164, "LATCH %d IRQ %d/%d",
+                 !!(s.data & bit), !!(s.mask & bit), !!(s.flag & bit));
+
+Purpose: reserve a 10-pixel gap after the longest 10x20 BIAS string and keep
+the compact LATCH/IRQ field inside the 400-pixel framebuffer. No GPIO decode,
+register access, navigation, USB, SD, audio, or recovery behavior changed.
+aaf5e942cf658dbfcb0dc3e8b85b244c5603a2a2d97bfd25c81c54ef4b6f6020  firmware/target/mips/ingenic_jz47xx/debug-jz4760.c

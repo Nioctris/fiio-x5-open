@@ -1,0 +1,134 @@
+OK  target advertises exactly 44.1/48/88.2/96 kHz PCM
+OK  target defaults to the selector Dev identity 0525:a4aa
+OK  hwstub recovery leaves a lock-independent debug screen on the LCD
+OK  target enables fixed read-only USB diagnostic requests
+OK  audio descriptor/allocation packet size 294 safely covers the target stereo format within the 512-byte FIFO
+OK  endpoint budget is EP0 plus two bidirectional endpoint numbers
+OK  X5 DAC allocates media HID on an independent interrupt-IN direction
+OK  JZ4760 releases an endpoint before invoking reentrant completion callbacks
+OK  PIO and DMA OUT completions use the reentrant-safe helper
+OK  audio data completion is matched by endpoint number and OUT direction
+OK  feedback completion is matched independently by IN direction
+OK  audio packets are not classified by a feedback-length heuristic
+OK  PCM1792A uses the device-tested stock X5 24-bit I2S mode
+OK  JZ4760 AIC accepts Rockbox's 16-bit source samples
+OK  PCM DMA reads stereo pairs and writes 16-bit FIFO samples
+OK  I2S clocking selects 64fs BCLK for base and double-rate families
+OK  44100 Hz clock resolves to 44097.222 Hz (-63.0 ppm)
+OK  88200 Hz clock resolves to 88194.444 Hz (-63.0 ppm)
+OK  48000 Hz clock resolves to 47991.071 Hz (-186.0 ppm)
+OK  96000 Hz clock resolves to 95982.143 Hz (-186.0 ppm)
+OK  AXP192 writes are confined to the bounded GPIO0-2 ADC transaction; GPIO3 range/control stay read-only
+OK  FiiO GPIO monitor reads every physical JZ4760B pin without register writes
+OK  GPIO monitor paginates the 10x20 UI and decodes ALT, IRQ, and fixed pull state
+OK  wheel input uses the measured PE17/PE15 quadrature decoder
+OK  system tick polling bounds wheel work without GPIO IRQ storms
+OK  wheel debounces detents and coalesces redraw work to one pending step
+OK  FiiO X5 wheel navigates lists and controls playback volume
+OK  X5 maps full MSC1/MSC0 pin groups and keeps first data validation on PIO
+OK  X5 enables the stock-observed PF7 SD supply before MSC initialization
+OK  SD init uses the controller-proven 24 MHz parent, guarded retries, and R2 FIFO framing
+OK  status bar reports TCU2 idle-time CPU and RAM utilization meters
+OK  Dev telemetry reads the AXP192 core rail and internal temperature
+OK  SLCD uses stock runtime LPCDR divider 0x0d
+OK  deselected-panel probe slows SLCD to the bounded maximum divider
+OK  base LCD control value starts with scan output disabled
+OK  PIO controller setup preserves the audited stock clock/register order
+OK  ENA-only diagnostic matches stock command timing without enabling DMA
+OK  panel initialization table is present
+OK  panel table is the active 84-write stock routine without window preamble
+OK  panel delay callbacks match the audited microsecond positions
+OK  Rockbox uses the stock logical 400x360 framebuffer geometry
+OK  partial updates map logical coordinates into rotated panel GRAM
+OK  pixel stream transposes 400x360 logical columns into 360-pixel panel rows
+OK  global LCD damage tracking snapshots exact pixels and coalesces dirty tiles
+OK  LCD instrumentation reports bounded, complete presentation rates
+OK  hybrid LCD keeps GPIO commands and uses SLCD without scan DMA
+OK  hardware PIO requires an explicit monitor command
+OK  framebuffer updates use frame-bounded PIO and restart on GPIO fallback
+OK  LCD diagnostic emits a bounded endian-independent 16x400 pattern
+OK  diagnostic writes pixels before enabling the backlight
+OK  SLCD transition probe runs only while the panel is deselected
+OK  SLCD probe is two-pattern, bounded, and restores the stock clock
+OK  LCD trace captures controller, bus, power, and backlight state
+OK  USB core type-checks and routes the device vendor request before standard requests
+OK  target exposes bounded diagnostics and deferred EP0 hwstub recovery
+OK  JZ4760 reset quietly discards stale endpoint work
+OK  bus reset leaves only EP0 and reset interrupts enabled
+OK  JZ4760 gives bus reset priority over sampled endpoint IRQ bits
+OK  EP0 waits for hardware to clear DATAEND before status completion
+OK  EP0 latches hardware status completion until the core is ready
+OK  SET_ADDRESS waits for the hardware EP0 status-completion IRQ
+OK  SETUP receive state is retired before a synchronous OUT re-arm
+OK  control-IN data preserves CSR0 and acknowledges SETUP before sending
+OK  pre-armed status-OUT cannot consume a control-IN data SETUP
+OK  SET_ADDRESS cancellation preserves its armed hardware status
+OK  all EP0 control paths explicitly restore endpoint zero selection
+OK  no-data SET_ADDRESS arms status before entering the shared core
+OK  each reset invalidates a SETUP buffered by an older bus generation
+OK  the first post-reset SETUP is buffered during class deconfiguration
+OK  buffered post-reset SETUP runs after the core returns to DEFAULT
+OK  PWM diagnostic uses the audited stock maximum-brightness half count
+OK  PWM start/stop uses direct writes to write-only TCU registers
+OK  backlight PWM explicitly clears inherited PE1 trigger state
+OK  backlight diagnostic pulses PE1 high for one bounded second and returns low
+OK  all hwstub payload loaders verify every byte before execution
+OK  X5 linker caps buflib below the parked recovery stub
+OK  parked recovery hwstub fits the 16 KiB reservation and has the audited hash
+OK  artifact exists: rockbox.elf
+OK  rockbox.elf has no undefined symbols
+OK  rockbox.elf exposes no NAND write/erase entry point
+OK  artifact exists: bootloader.elf
+OK  bootloader.elf has no undefined symbols
+OK  bootloader.elf exposes no NAND write/erase entry point
+OK  ELF map protects recovery while preserving codec/plugin addresses
+OK  no ELF load segment overlaps the protected recovery interval
+OK  application uses the Rockbox soft-float ABI
+OK  usb_audio.o is linked into the application build
+OK  X5 media-control/metadata HID class is linked
+OK  USB mode-selector artifact exists: rockbox.elf
+OK  USB mode-selector rockbox.elf has no undefined symbols
+OK  USB mode-selector keeps recovery and exposes no NAND write/erase entry point
+OK  USB mode-selector behavior is linked into the final ELF
+OK  selector ZIP embeds the current image (8f3d07e498b9e83c2f9d73d6201b67bf9b2ad7bb95a38f17e22e16b22dbad54c)
+OK  selector compiles DAC+HID, Files, Dev, and Charging-only drivers
+OK  selector activates one class and re-enumerates after a two-phase bounded detach
+OK  mode switching detaches hardware before retiring stale core state
+OK  core shutdown resets EP0 and discards pending control requests
+OK  EP0 rejects short/error OUT data but preserves IN response capacity
+OK  mode selection applies once and cannot be suppressed by stale USB state
+OK  selector uses distinct PIDs and defaults to Dev
+OK  five unclean SD-backed boots fall back to Dev and create .rockbox when needed
+OK  saved X5 USB mode is deferred and first setup remains in Dev
+OK  selector is available in the root menu and Files has a safe exit
+OK  selector links a live DAC dashboard and shows the current mode in root
+OK  DAC Link uses fresh PID 0525:a4b8 and interrupt HID
+OK  UAC2 target reserves the required adaptive packet and defines the wire constants
+OK  microframe target emits the required HS/FS 125-us/1-ms endpoint contracts
+OK  microframe target coalesces only valid eight-packet groups into the 1-ms ring timebase
+OK  microframe target exposes cumulative packet, group, ring, and underflow telemetry
+OK  JZ4760 programs speed-specific OUTMAXP and host diagnostics recognize current UAC2 PIDs
+OK  v123 prebuffers one or two complete JZ4760 mixer demands before restart
+OK  v124 exposes read-only live transport and AIC clock telemetry through a separate HID Feature report
+OK  v125 groups eight ordered HS completions without racy frame-number classification
+OK  v126 exposes a separate GET-only read-only AIC/DMA contract snapshot
+OK  v127 preserves packed S24 bits through a bounded direct 24-in-32 AIC/DMA path and restores 16-bit mode
+OK  UAC2 descriptors expose one adaptive stereo stream with a programmable internal clock source
+OK  UAC2 clock CUR/RANGE handling is entity-scoped, bounded, and changes rate only while streaming is inactive
+OK  X5 stays physically disconnected until the selected PID, class, and drivers are committed
+OK  UAC2 host helpers require the fresh PID, usbaudio2, HID, and composite parent
+OK  compiled UAC2 objects have the exact 118-byte Audio function and 152-byte HID composite topology
+OK  fixed-gain DAC omits the UAC Feature Unit and rejects stale entity controls
+OK  fixed UAC control request cannot mutate DAP gain or settings
+OK  DAC HID exposes source transport controls but no host volume usage
+OK  HID queues every media-key press/release pair atomically
+OK  USB recorder serializes rate changes and cancels stale starts
+OK  X5 Link uses bounded transactional 64-byte HID feature reports
+OK  DAC screen maps physical source controls and renders committed metadata
+OK  host X5 Link tool and unit suite validate bounded GSMTC packets
+OK  compiled PCM1792A object writes stock 0xd0 unmuted and 0xd1 muted
+OK  compiled PCM1792A object does not fall back to 16-bit 0xc0/0xc1
+OK  resource archive contains 212 entries
+OK  resource archive contains the expected codec set
+OK  embedded rockbox.x5 matches standalone image (8f3d07e498b9e83c2f9d73d6201b67bf9b2ad7bb95a38f17e22e16b22dbad54c)
+PORT VERIFICATION PASSED

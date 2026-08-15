@@ -1,0 +1,8 @@
+=== attach ROM bus <BUSID> ===
+usbipd: info: Using WSL distribution 'Ubuntu-24.04' to attach; the device will be available in all WSL 2 distributions.
+usbipd: info: Detected networking mode 'nat'.
+usbipd: info: Using IP address <IP> to reach the host.
+=== probe ROM (read-only) ===
+boot ROM: 601a:4760 cpu=b'JZ4760V1'
+=== validated DDR stage -> hwstub (RAM-only) ===
+loaded 16384-byte stage 1 at 0x80000000 and executed entry 0x800000a0 (RAM/cache only)

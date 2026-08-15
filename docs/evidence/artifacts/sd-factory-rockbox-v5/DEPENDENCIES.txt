@@ -1,0 +1,31 @@
+SD factory Rockbox v5 dependencies
+
+Accepted factory-loader baseline:
+- artifacts/sd-factory-rockbox-v3/
+- artifacts/sd-factory-rockbox-v4/ (0x8011c000 recovery-source precedent)
+
+Embedded Rockbox payload:
+- artifacts/usb-mode-selector-v142-files-ack/rockbox.x5
+- size 1,145,716 bytes
+- SHA-256 23c201c5cd89f5fa5586521e5f67b039f8e445f4b8cc3dcfba09a02ad2ea6bb1
+- live accepted scope: x5-research/v142-files-ack-live/
+
+Embedded recovery input:
+- utils/hwstub/stub/jz4760b/build/hwstub.bin
+- size 12,692 bytes
+- SHA-256 e302fe3e3a6313b4cb38f8344c12276804388eed8046956bc666a403840b09d5
+- destination 0x82000000
+
+Source:
+- x5-research/sd-factory-loader-v5/
+
+Final clean build:
+- build/sd-factory-rockbox-v5-final/
+
+Analysis/reviews:
+- x5-research/sd-factory-rockbox-v5-analysis/
+
+Toolchain:
+- /opt/rockbox-toolchain/bin/mipsel-elf-
+
+No NAND-installable image or permanent firmware updater is included.

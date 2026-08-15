@@ -1,0 +1,4 @@
+[1/3] Attaching the JZ4760 USB ROM
++ <USBIPD_PATH> attach --wsl --busid <BUSID>
+usbipd: error: Device is not shared; run 'usbipd bind --busid <BUSID>' as administrator first.
+error: Command '['<USBIPD_PATH>', 'attach', '--wsl', '--busid', '<BUSID>']' returned non-zero exit status 1.

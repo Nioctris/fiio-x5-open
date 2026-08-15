@@ -1,0 +1,7 @@
+magic=50313732 version=1 sequence=1
+state=8:REFUSED phase=12:TERMINAL token=<TOKEN> error=00000020
+before_thread=00000000 before_cp0_status=00000000 before_cpccr=00000000 before_cppcr1=00000000 before_i2scdr=00000000 before_i2scr=00000000 before_aic_fr=00000000 before_aic_cr=00000000 before_aic_i2sdiv=00000000 before_aic_sr=00000000 before_aic_i2ssr=00000000 before_dma_dccsr=00000000 before_dma_dsar=00000000 before_dma_dtar=00000000 before_dma_dtcr=00000000 before_dma_drsr=00000000 before_dma_dcmd=00000000 before_dma_dmacr=00000000 before_dma_ipr=00000000 before_dma_cke=00000000 before_dma_irq_mask=00000000 before_gpio_state=00000000
+target_cppcr1=00000000 target_polls=00000000 target_ticks=00000000 target_qualification=00000000
+rollback_cppcr1=00000000 rollback_polls=00000000 rollback_ticks=00000000 rollback_qualification=00000000
+after_usb_reset_generation=00000000 after_cpccr=00000000 after_cppcr1=00000000 after_i2scdr=00000000 after_i2scr=00000000 after_aic_fr=00000000 after_aic_cr=00000000 after_aic_i2sdiv=00000000 after_aic_sr=00000000 after_aic_i2ssr=00000000 after_dma_dccsr=00000000 after_dma_dsar=00000000 after_dma_dtar=00000000 after_dma_dtcr=00000000 after_dma_drsr=00000000 after_dma_dcmd=00000000 after_dma_dmacr=00000000 after_dma_ipr=00000000 after_dma_cke=00000000 after_dma_irq_mask=00000000 after_gpio_state=00000000
+phase_inverse=OK checksum=76d767a3 calculated=76d767a3 OK

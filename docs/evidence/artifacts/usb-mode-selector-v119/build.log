@@ -1,0 +1,107 @@
+make: Entering directory '<LOCAL_PATH>'
+CC apps/action.c
+CC apps/abrepeat.c
+CC apps/bookmark.c
+CC apps/debug_menu.c
+CC apps/filetypes.c
+CC apps/fileop.c
+CC apps/main.c
+CC apps/menu.c
+CC apps/menus/display_menu.c
+CC apps/menus/theme_menu.c
+CC apps/menus/plugin_menu.c
+CC apps/menus/eq_menu.c
+CC apps/voice_thread.c
+CC apps/menus/main_menu.c
+CC apps/menus/playback_menu.c
+CC apps/menus/playlist_menu.c
+CC apps/menus/settings_menu.c
+CC apps/menus/sound_menu.c
+CC apps/menus/time_menu.c
+CC apps/misc.c
+CC apps/open_plugin.c
+CC apps/onplay.c
+CC apps/playlist.c
+CC apps/playlist_catalog.c
+CC apps/playlist_viewer.c
+CC apps/plugin.c
+CC apps/root_menu.c
+CC apps/screens.c
+CC apps/fiiox5_usb_ui.c
+CC apps/settings.c
+CC apps/settings_list.c
+CC apps/shortcuts.c
+CC apps/cuesheet.c
+CC apps/talk.c
+CC apps/tree.c
+CC apps/tagtree.c
+CC apps/filetree.c
+CC apps/screen_access.c
+CC apps/gui/icon.c
+CC apps/gui/list.c
+CC apps/gui/line.c
+CC apps/gui/bitmap/list.c
+CC apps/gui/bitmap/list-skinned.c
+CC apps/gui/option_select.c
+CC apps/gui/pitchscreen.c
+CC apps/gui/quickscreen.c
+CC apps/gui/folder_select.c
+CC apps/gui/mask_select.c
+CC apps/gui/wps.c
+CC apps/gui/splash.c
+CC apps/gui/statusbar.c
+CC apps/gui/statusbar-skinned.c
+CC apps/gui/yesno.c
+CC apps/gui/viewport.c
+CC apps/gui/skin_engine/skin_backdrops.c
+CC apps/gui/skin_engine/skin_display.c
+CC apps/gui/skin_engine/skin_engine.c
+CC apps/gui/skin_engine/skin_parser.c
+CC apps/gui/skin_engine/skin_render.c
+CC apps/gui/skin_engine/skin_tokens.c
+CC apps/recorder/icons.c
+CC apps/recorder/keyboard.c
+CC apps/recorder/peakmeter.c
+CC apps/gui/color_picker.c
+CC apps/audio_thread.c
+CC apps/pcmbuf.c
+CC apps/codec_thread.c
+CC apps/playback.c
+CC apps/beep.c
+CC apps/gui/usb_screen.c
+CC apps/tagcache.c
+CC apps/keymaps/keymap-xduoox3.c
+CC firmware/backlight.c
+CC firmware/usb.c
+CC firmware/scroll_engine.c
+CC firmware/sound.c
+CC firmware/usbstack/usb_audio.c
+CC firmware/target/mips/ingenic_jz47xx/fiio_x5/debug-fiio_x5.c
+CC firmware/target/mips/ingenic_jz47xx/fiio_x5/lcd-fiio-x5.c
+CC lib/rbcodec/dsp/pbe.c
+CC lib/rbcodec/dsp/afr.c
+CC lib/rbcodec/dsp/surround.c
+<LOCAL_PATH>:672:13: warning: ‘panel_write_test_strip’ defined but not used [-Wunused-function]
+  672 | static bool panel_write_test_strip(void)
+      |             ^~~~~~~~~~~~~~~~~~~~~~
+<LOCAL_PATH>:614:13: warning: ‘slcd_data_byte’ defined but not used [-Wunused-function]
+  614 | static bool slcd_data_byte(unsigned int value)
+      |             ^~~~~~~~~~~~~~
+<LOCAL_PATH>:597:13: warning: ‘slcd_command_byte’ defined but not used [-Wunused-function]
+  597 | static bool slcd_command_byte(unsigned int value)
+      |             ^~~~~~~~~~~~~~~~~
+<LOCAL_PATH>:489:13: warning: ‘slcd_command_mode’ defined but not used [-Wunused-function]
+  489 | static void slcd_command_mode(void)
+      |             ^~~~~~~~~~~~~~~~~
+<LOCAL_PATH>:462:13: warning: ‘slcd_probe_bus’ defined but not used [-Wunused-function]
+  462 | static void slcd_probe_bus(void)
+      |             ^~~~~~~~~~~~~~
+CC lib/rbcodec/dsp/tdspeed.c
+CC lib/rbcodec/metadata/hes.c
+AR librbcodec.a
+AR libfirmware.a
+LD rockbox.elf
+OC rockbox.bin
+SCRAMBLE rockbox.x5
+Creating rockbox-info.txt
+make: Leaving directory '<LOCAL_PATH>'

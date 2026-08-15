@@ -1,0 +1,2778 @@
+
+build/usb-mode-selector-v130-package/firmware/target/mips/ingenic_jz47xx/usb-jz4760.o:     file format elf32-littlemips
+
+
+Disassembly of section .text.x5_diag_put_u32:
+
+00000000 <x5_diag_put_u32>:
+   0:	8c820000 	lw	v0,0(a0)
+   4:	24430001 	addiu	v1,v0,1
+   8:	ac830000 	sw	v1,0(a0)
+   c:	a0450000 	sb	a1,0(v0)
+  10:	8c820000 	lw	v0,0(a0)
+  14:	24430001 	addiu	v1,v0,1
+  18:	ac830000 	sw	v1,0(a0)
+  1c:	00051a02 	srl	v1,a1,0x8
+  20:	a0430000 	sb	v1,0(v0)
+  24:	8c820000 	lw	v0,0(a0)
+  28:	24430001 	addiu	v1,v0,1
+  2c:	ac830000 	sw	v1,0(a0)
+  30:	00051c02 	srl	v1,a1,0x10
+  34:	a0430000 	sb	v1,0(v0)
+  38:	8c820000 	lw	v0,0(a0)
+  3c:	00052e02 	srl	a1,a1,0x18
+  40:	24430001 	addiu	v1,v0,1
+  44:	ac830000 	sw	v1,0(a0)
+  48:	03e00008 	jr	ra
+  4c:	a0450000 	sb	a1,0(v0)
+
+Disassembly of section .text.ep0_csr_command:
+
+00000000 <ep0_csr_command>:
+   0:	3c03b344 	lui	v1,0xb344
+   4:	94620012 	lhu	v0,18(v1)
+   8:	3042ffff 	andi	v0,v0,0xffff
+   c:	00442025 	or	a0,v0,a0
+  10:	a4640012 	sh	a0,18(v1)
+  14:	03e00008 	jr	ra
+  18:	00000000 	nop
+
+Disassembly of section .text.readFIFO:
+
+00000000 <readFIFO>:
+   0:	8c83002c 	lw	v1,44(a0)
+   4:	10a0001e 	beqz	a1,80 <readFIFO+0x80>
+   8:	00000000 	nop
+   c:	8c820024 	lw	v0,36(a0)
+  10:	00431021 	addu	v0,v0,v1
+  14:	00051882 	srl	v1,a1,0x2
+  18:	00031880 	sll	v1,v1,0x2
+  1c:	30460003 	andi	a2,v0,0x3
+  20:	10c00011 	beqz	a2,68 <readFIFO+0x68>
+  24:	00431821 	addu	v1,v0,v1
+  28:	50430012 	beql	v0,v1,74 <readFIFO+0x74>
+  2c:	30a50003 	andi	a1,a1,0x3
+  30:	8c860004 	lw	a2,4(a0)
+  34:	24420004 	addiu	v0,v0,4
+  38:	8cc60000 	lw	a2,0(a2)
+  3c:	00063a02 	srl	a3,a2,0x8
+  40:	a046fffc 	sb	a2,-4(v0)
+  44:	a047fffd 	sb	a3,-3(v0)
+  48:	00063c02 	srl	a3,a2,0x10
+  4c:	00063602 	srl	a2,a2,0x18
+  50:	a047fffe 	sb	a3,-2(v0)
+  54:	1000fff4 	b	28 <readFIFO+0x28>
+  58:	a046ffff 	sb	a2,-1(v0)
+  5c:	24420004 	addiu	v0,v0,4
+  60:	8cc60000 	lw	a2,0(a2)
+  64:	ac46fffc 	sw	a2,-4(v0)
+  68:	5443fffc 	bnel	v0,v1,5c <readFIFO+0x5c>
+  6c:	8c860004 	lw	a2,4(a0)
+  70:	30a50003 	andi	a1,a1,0x3
+  74:	00452821 	addu	a1,v0,a1
+  78:	54450003 	bnel	v0,a1,88 <readFIFO+0x88>
+  7c:	8c830004 	lw	v1,4(a0)
+  80:	03e00008 	jr	ra
+  84:	00000000 	nop
+  88:	24420001 	addiu	v0,v0,1
+  8c:	90630000 	lbu	v1,0(v1)
+  90:	1000fff9 	b	78 <readFIFO+0x78>
+  94:	a043ffff 	sb	v1,-1(v0)
+
+Disassembly of section .text.writeFIFO:
+
+00000000 <writeFIFO>:
+   0:	8c83002c 	lw	v1,44(a0)
+   4:	10a00019 	beqz	a1,6c <writeFIFO+0x6c>
+   8:	00000000 	nop
+   c:	8c820024 	lw	v0,36(a0)
+  10:	00431821 	addu	v1,v0,v1
+  14:	30660003 	andi	a2,v1,0x3
+  18:	00051082 	srl	v0,a1,0x2
+  1c:	10c0000c 	beqz	a2,50 <writeFIFO+0x50>
+  20:	00021080 	sll	v0,v0,0x2
+  24:	00623021 	addu	a2,v1,v0
+  28:	00601025 	move	v0,v1
+  2c:	5046000c 	beql	v0,a2,60 <writeFIFO+0x60>
+  30:	30a50003 	andi	a1,a1,0x3
+  34:	88430003 	lwl	v1,3(v0)
+  38:	8c870004 	lw	a3,4(a0)
+  3c:	98430000 	lwr	v1,0(v0)
+  40:	24420004 	addiu	v0,v0,4
+  44:	ace30000 	sw	v1,0(a3)
+  48:	1000fff8 	b	2c <writeFIFO+0x2c>
+  4c:	00000000 	nop
+  50:	00621021 	addu	v0,v1,v0
+  54:	54430007 	bnel	v0,v1,74 <writeFIFO+0x74>
+  58:	8c670000 	lw	a3,0(v1)
+  5c:	30a50003 	andi	a1,a1,0x3
+  60:	00452821 	addu	a1,v0,a1
+  64:	54450008 	bnel	v0,a1,88 <writeFIFO+0x88>
+  68:	8c830004 	lw	v1,4(a0)
+  6c:	03e00008 	jr	ra
+  70:	00000000 	nop
+  74:	8c860004 	lw	a2,4(a0)
+  78:	24630004 	addiu	v1,v1,4
+  7c:	acc70000 	sw	a3,0(a2)
+  80:	1000fff4 	b	54 <writeFIFO+0x54>
+  84:	00000000 	nop
+  88:	90460000 	lbu	a2,0(v0)
+  8c:	24420001 	addiu	v0,v0,1
+  90:	a0660000 	sb	a2,0(v1)
+  94:	1000fff3 	b	64 <writeFIFO+0x64>
+  98:	00000000 	nop
+
+Disassembly of section .text.ep0_finish_status_out:
+
+00000000 <ep0_finish_status_out>:
+   0:	3c040000 	lui	a0,0x0
+			0: R_MIPS_HI16	.bss
+   4:	90820025 	lbu	v0,37(a0)
+			4: R_MIPS_LO16	.bss
+   8:	304200ff 	andi	v0,v0,0xff
+   c:	10400007 	beqz	v0,2c <ep0_finish_status_out+0x2c>
+  10:	3c030000 	lui	v1,0x0
+			10: R_MIPS_HI16	.bss
+  14:	8c660020 	lw	a2,32(v1)
+			14: R_MIPS_LO16	.bss
+  18:	24050004 	li	a1,4
+  1c:	54c50003 	bnel	a2,a1,2c <ep0_finish_status_out+0x2c>
+  20:	00001025 	move	v0,zero
+  24:	a0800025 	sb	zero,37(a0)
+			24: R_MIPS_LO16	.bss
+  28:	ac600020 	sw	zero,32(v1)
+			28: R_MIPS_LO16	.bss
+  2c:	03e00008 	jr	ra
+  30:	00000000 	nop
+  34:	03e00008 	jr	ra
+  38:	00000000 	nop
+
+Disassembly of section .text.EPIN_send:
+
+00000000 <EPIN_send>:
+   0:	308200ff 	andi	v0,a0,0xff
+   4:	3c03b344 	lui	v1,0xb344
+   8:	a062000e 	sb	v0,14(v1)
+   c:	00045040 	sll	t2,a0,0x1
+  10:	24020038 	li	v0,56
+  14:	71422802 	mul	a1,t2,v0
+  18:	3c0b0000 	lui	t3,0x0
+			18: R_MIPS_HI16	.data
+  1c:	256b0008 	addiu	t3,t3,8
+			1c: R_MIPS_LO16	.data
+  20:	94680012 	lhu	t0,18(v1)
+  24:	00ab1021 	addu	v0,a1,t3
+  28:	90450034 	lbu	a1,52(v0)
+  2c:	30a500ff 	andi	a1,a1,0xff
+  30:	10a00038 	beqz	a1,114 <EPIN_send+0x114>
+  34:	00000000 	nop
+  38:	3108ffff 	andi	t0,t0,0xffff
+  3c:	31050001 	andi	a1,t0,0x1
+  40:	14a00034 	bnez	a1,114 <EPIN_send+0x114>
+  44:	00000000 	nop
+  48:	31050020 	andi	a1,t0,0x20
+  4c:	50a00005 	beqzl	a1,64 <EPIN_send+0x64>
+  50:	31030002 	andi	v1,t0,0x2
+  54:	3108ffdf 	andi	t0,t0,0xffdf
+  58:	a4680012 	sh	t0,18(v1)
+  5c:	03e00008 	jr	ra
+  60:	00000000 	nop
+  64:	1460002b 	bnez	v1,114 <EPIN_send+0x114>
+  68:	00000000 	nop
+  6c:	8c43000c 	lw	v1,12(v0)
+  70:	04610028 	bgez	v1,114 <EPIN_send+0x114>
+  74:	00000000 	nop
+  78:	27bdffe8 	addiu	sp,sp,-24
+  7c:	2403ffff 	li	v1,-1
+  80:	afbf0014 	sw	ra,20(sp)
+  84:	ac43000c 	sw	v1,12(v0)
+  88:	8c43002c 	lw	v1,44(v0)
+  8c:	14600017 	bnez	v1,ec <EPIN_send+0xec>
+  90:	94490008 	lhu	t1,8(v0)
+  94:	8c430028 	lw	v1,40(v0)
+  98:	0069182b 	sltu	v1,v1,t1
+  9c:	54600001 	bnezl	v1,a4 <EPIN_send+0xa4>
+  a0:	8c490028 	lw	t1,40(v0)
+  a4:	24020070 	li	v0,112
+  a8:	70821802 	mul	v1,a0,v0
+  ac:	01202825 	move	a1,t1
+  b0:	0c000000 	jal	0 <EPIN_send>
+			b0: R_MIPS_26	.text.writeFIFO
+  b4:	006b2021 	addu	a0,v1,t3
+  b8:	24020038 	li	v0,56
+  bc:	71421802 	mul	v1,t2,v0
+  c0:	8fbf0014 	lw	ra,20(sp)
+  c4:	3108fffb 	andi	t0,t0,0xfffb
+  c8:	35080001 	ori	t0,t0,0x1
+  cc:	3c02b344 	lui	v0,0xb344
+  d0:	006b5021 	addu	t2,v1,t3
+  d4:	8d45002c 	lw	a1,44(t2)
+  d8:	00a92821 	addu	a1,a1,t1
+  dc:	ad45002c 	sw	a1,44(t2)
+  e0:	a4480012 	sh	t0,18(v0)
+  e4:	03e00008 	jr	ra
+  e8:	27bd0018 	addiu	sp,sp,24
+  ec:	8c430028 	lw	v1,40(v0)
+  f0:	8c45002c 	lw	a1,44(v0)
+  f4:	00651823 	subu	v1,v1,a1
+  f8:	0069182b 	sltu	v1,v1,t1
+  fc:	5060ffea 	beqzl	v1,a8 <EPIN_send+0xa8>
+ 100:	24020070 	li	v0,112
+ 104:	8c490028 	lw	t1,40(v0)
+ 108:	8c45002c 	lw	a1,44(v0)
+ 10c:	1000ffe5 	b	a4 <EPIN_send+0xa4>
+ 110:	01254823 	subu	t1,t1,a1
+ 114:	03e00008 	jr	ra
+ 118:	00000000 	nop
+
+Disassembly of section .text.udc_reset:
+
+00000000 <udc_reset>:
+   0:	3c030000 	lui	v1,0x0
+			0: R_MIPS_HI16	.bss
+   4:	8c62002c 	lw	v0,44(v1)
+			4: R_MIPS_LO16	.bss
+   8:	27bdffd0 	addiu	sp,sp,-48
+   c:	24420001 	addiu	v0,v0,1
+  10:	ac62002c 	sw	v0,44(v1)
+			10: R_MIPS_LO16	.bss
+  14:	afbf002c 	sw	ra,44(sp)
+  18:	afb00014 	sw	s0,20(sp)
+  1c:	afb50028 	sw	s5,40(sp)
+  20:	afb40024 	sw	s4,36(sp)
+  24:	afb30020 	sw	s3,32(sp)
+  28:	afb2001c 	sw	s2,28(sp)
+  2c:	0c000000 	jal	0 <udc_reset>
+			2c: R_MIPS_26	fiiox5_pll172_diag_usb_reset
+  30:	afb10018 	sw	s1,24(sp)
+  34:	0c000000 	jal	0 <udc_reset>
+			34: R_MIPS_26	usb_core_bus_reset
+  38:	00000000 	nop
+  3c:	3c02b344 	lui	v0,0xb344
+  40:	3c040000 	lui	a0,0x0
+			40: R_MIPS_HI16	.data
+  44:	2403ffff 	li	v1,-1
+  48:	a0400000 	sb	zero,0(v0)
+  4c:	ac830158 	sw	v1,344(a0)
+			4c: R_MIPS_LO16	.data
+  50:	3c040000 	lui	a0,0x0
+			50: R_MIPS_HI16	.bss
+  54:	a0800027 	sb	zero,39(a0)
+			54: R_MIPS_LO16	.bss
+  58:	3c040000 	lui	a0,0x0
+			58: R_MIPS_HI16	.bss
+  5c:	a0800026 	sb	zero,38(a0)
+			5c: R_MIPS_LO16	.bss
+  60:	3c040000 	lui	a0,0x0
+			60: R_MIPS_HI16	.bss
+  64:	a0800025 	sb	zero,37(a0)
+			64: R_MIPS_LO16	.bss
+  68:	3c040000 	lui	a0,0x0
+			68: R_MIPS_HI16	.bss
+  6c:	ac800020 	sw	zero,32(a0)
+			6c: R_MIPS_LO16	.bss
+  70:	3c040000 	lui	a0,0x0
+			70: R_MIPS_HI16	.bss
+  74:	a0800024 	sb	zero,36(a0)
+			74: R_MIPS_LO16	.bss
+  78:	240401c0 	li	a0,448
+  7c:	a040000e 	sb	zero,14(v0)
+  80:	a4400006 	sh	zero,6(v0)
+  84:	a4400008 	sh	zero,8(v0)
+  88:	a040000b 	sb	zero,11(v0)
+  8c:	a4400214 	sh	zero,532(v0)
+  90:	a4400224 	sh	zero,548(v0)
+  94:	a040000e 	sb	zero,14(v0)
+  98:	a4440012 	sh	a0,18(v0)
+  9c:	9044001f 	lbu	a0,31(v0)
+  a0:	3c100000 	lui	s0,0x0
+			a0: R_MIPS_HI16	.data
+  a4:	26100008 	addiu	s0,s0,8
+			a4: R_MIPS_LO16	.data
+  a8:	a2040020 	sb	a0,32(s0)
+  ac:	9042001f 	lbu	v0,31(v0)
+  b0:	a2020058 	sb	v0,88(s0)
+  b4:	92020034 	lbu	v0,52(s0)
+  b8:	304200ff 	andi	v0,v0,0xff
+  bc:	1040000b 	beqz	v0,ec <udc_reset+0xec>
+  c0:	24020001 	li	v0,1
+  c4:	92020035 	lbu	v0,53(s0)
+  c8:	304200ff 	andi	v0,v0,0xff
+  cc:	10400007 	beqz	v0,ec <udc_reset+0xec>
+  d0:	24020001 	li	v0,1
+  d4:	3c040000 	lui	a0,0x0
+			d4: R_MIPS_HI16	.data
+  d8:	24840018 	addiu	a0,a0,24
+			d8: R_MIPS_LO16	.data
+  dc:	ae030030 	sw	v1,48(s0)
+  e0:	0c000000 	jal	0 <udc_reset>
+			e0: R_MIPS_26	semaphore_release
+  e4:	00000000 	nop
+  e8:	24020001 	li	v0,1
+  ec:	a2000034 	sb	zero,52(s0)
+  f0:	a202000a 	sb	v0,10(s0)
+  f4:	a2000035 	sb	zero,53(s0)
+  f8:	a2020042 	sb	v0,66(s0)
+  fc:	ae00002c 	sw	zero,44(s0)
+ 100:	02009025 	move	s2,s0
+ 104:	ae000028 	sw	zero,40(s0)
+ 108:	24110002 	li	s1,2
+ 10c:	a200006c 	sb	zero,108(s0)
+ 110:	24130038 	li	s3,56
+ 114:	a200006d 	sb	zero,109(s0)
+ 118:	2415ffff 	li	s5,-1
+ 11c:	ae000064 	sw	zero,100(s0)
+ 120:	24140006 	li	s4,6
+ 124:	ae000060 	sw	zero,96(s0)
+ 128:	72331802 	mul	v1,s1,s3
+ 12c:	00701021 	addu	v0,v1,s0
+ 130:	90430034 	lbu	v1,52(v0)
+ 134:	306300ff 	andi	v1,v1,0xff
+ 138:	10600009 	beqz	v1,160 <udc_reset+0x160>
+ 13c:	72331802 	mul	v1,s1,s3
+ 140:	90430035 	lbu	v1,53(v0)
+ 144:	306300ff 	andi	v1,v1,0xff
+ 148:	10600005 	beqz	v1,160 <udc_reset+0x160>
+ 14c:	72331802 	mul	v1,s1,s3
+ 150:	ac550030 	sw	s5,48(v0)
+ 154:	0c000000 	jal	0 <udc_reset>
+			154: R_MIPS_26	semaphore_release
+ 158:	26440080 	addiu	a0,s2,128
+ 15c:	72331802 	mul	v1,s1,s3
+ 160:	26310001 	addiu	s1,s1,1
+ 164:	26520038 	addiu	s2,s2,56
+ 168:	00701021 	addu	v0,v1,s0
+ 16c:	a0400034 	sb	zero,52(v0)
+ 170:	a0400035 	sb	zero,53(v0)
+ 174:	ae40005c 	sw	zero,92(s2)
+ 178:	ac40002c 	sw	zero,44(v0)
+ 17c:	ac40002c 	sw	zero,44(v0)
+ 180:	ac400028 	sw	zero,40(v0)
+ 184:	1634ffe8 	bne	s1,s4,128 <udc_reset+0x128>
+ 188:	a2400042 	sb	zero,66(s2)
+ 18c:	3c020000 	lui	v0,0x0
+			18c: R_MIPS_HI16	.bss
+ 190:	a0400029 	sb	zero,41(v0)
+			190: R_MIPS_LO16	.bss
+ 194:	3c020000 	lui	v0,0x0
+			194: R_MIPS_HI16	.bss
+ 198:	a0400028 	sb	zero,40(v0)
+			198: R_MIPS_LO16	.bss
+ 19c:	24030001 	li	v1,1
+ 1a0:	3c02b344 	lui	v0,0xb344
+ 1a4:	a4430006 	sh	v1,6(v0)
+ 1a8:	24030004 	li	v1,4
+ 1ac:	a4400008 	sh	zero,8(v0)
+ 1b0:	a043000b 	sb	v1,11(v0)
+ 1b4:	8fbf002c 	lw	ra,44(sp)
+ 1b8:	8fb50028 	lw	s5,40(sp)
+ 1bc:	8fb40024 	lw	s4,36(sp)
+ 1c0:	8fb30020 	lw	s3,32(sp)
+ 1c4:	8fb2001c 	lw	s2,28(sp)
+ 1c8:	8fb10018 	lw	s1,24(sp)
+ 1cc:	8fb00014 	lw	s0,20(sp)
+ 1d0:	03e00008 	jr	ra
+ 1d4:	27bd0030 	addiu	sp,sp,48
+
+Disassembly of section .text.ep_transfer_completed:
+
+00000000 <ep_transfer_completed>:
+   0:	ac80002c 	sw	zero,44(a0)
+   4:	ac800028 	sw	zero,40(a0)
+   8:	a0800034 	sb	zero,52(a0)
+   c:	90820035 	lbu	v0,53(a0)
+  10:	304200ff 	andi	v0,v0,0xff
+  14:	10400003 	beqz	v0,24 <ep_transfer_completed+0x24>
+  18:	ac800024 	sw	zero,36(a0)
+  1c:	08000000 	j	0 <ep_transfer_completed>
+			1c: R_MIPS_26	semaphore_release
+  20:	24840010 	addiu	a0,a0,16
+  24:	03e00008 	jr	ra
+  28:	00000000 	nop
+
+Disassembly of section .text.EP0_send:
+
+00000000 <EP0_send>:
+   0:	27bdffe0 	addiu	sp,sp,-32
+   4:	3c02b344 	lui	v0,0xb344
+   8:	3c040000 	lui	a0,0x0
+			8: R_MIPS_HI16	.data
+   c:	24880008 	addiu	t0,a0,8
+			c: R_MIPS_LO16	.data
+  10:	afbf001c 	sw	ra,28(sp)
+  14:	afb00018 	sw	s0,24(sp)
+  18:	a040000e 	sb	zero,14(v0)
+  1c:	94420012 	lhu	v0,18(v0)
+  20:	8d02002c 	lw	v0,44(t0)
+  24:	95090008 	lhu	t1,8(t0)
+  28:	1440002e 	bnez	v0,e4 <EP0_send+0xe4>
+  2c:	00803025 	move	a2,a0
+  30:	8d020028 	lw	v0,40(t0)
+  34:	0049102b 	sltu	v0,v0,t1
+  38:	54400001 	bnezl	v0,40 <EP0_send+0x40>
+  3c:	8d090028 	lw	t1,40(t0)
+  40:	3c050000 	lui	a1,0x0
+			40: R_MIPS_HI16	.bss
+  44:	90a20027 	lbu	v0,39(a1)
+			44: R_MIPS_LO16	.bss
+  48:	304200ff 	andi	v0,v0,0xff
+  4c:	50400005 	beqzl	v0,64 <EP0_send+0x64>
+  50:	01202825 	move	a1,t1
+  54:	0c000000 	jal	0 <EP0_send>
+			54: R_MIPS_26	.text.ep0_csr_command
+  58:	24040040 	li	a0,64
+  5c:	a0a00027 	sb	zero,39(a1)
+			5c: R_MIPS_LO16	.bss
+  60:	01202825 	move	a1,t1
+  64:	0c000000 	jal	0 <EP0_send>
+			64: R_MIPS_26	.text.writeFIFO
+  68:	24c40008 	addiu	a0,a2,8
+			68: R_MIPS_LO16	.data
+  6c:	8d05002c 	lw	a1,44(t0)
+  70:	00a92821 	addu	a1,a1,t1
+  74:	ad05002c 	sw	a1,44(t0)
+  78:	8d02002c 	lw	v0,44(t0)
+  7c:	8d030028 	lw	v1,40(t0)
+  80:	0043102b 	sltu	v0,v0,v1
+  84:	14400021 	bnez	v0,10c <EP0_send+0x10c>
+  88:	8fbf001c 	lw	ra,28(sp)
+  8c:	91100035 	lbu	s0,53(t0)
+  90:	8d07002c 	lw	a3,44(t0)
+  94:	3c020000 	lui	v0,0x0
+			94: R_MIPS_HI16	.bss
+  98:	24030003 	li	v1,3
+  9c:	2404000a 	li	a0,10
+  a0:	afa70010 	sw	a3,16(sp)
+  a4:	ac430020 	sw	v1,32(v0)
+			a4: R_MIPS_LO16	.bss
+  a8:	0c000000 	jal	0 <EP0_send>
+			a8: R_MIPS_26	.text.ep0_csr_command
+  ac:	321000ff 	andi	s0,s0,0xff
+  b0:	01002025 	move	a0,t0
+  b4:	ad000030 	sw	zero,48(t0)
+  b8:	0c000000 	jal	0 <EP0_send>
+			b8: R_MIPS_26	.text.ep_transfer_completed
+  bc:	00000000 	nop
+  c0:	16000016 	bnez	s0,11c <EP0_send+0x11c>
+  c4:	8fa70010 	lw	a3,16(sp)
+  c8:	8fbf001c 	lw	ra,28(sp)
+  cc:	8fb00018 	lw	s0,24(sp)
+  d0:	00003025 	move	a2,zero
+  d4:	24050080 	li	a1,128
+  d8:	00002025 	move	a0,zero
+  dc:	08000000 	j	0 <EP0_send>
+			dc: R_MIPS_26	usb_core_transfer_complete
+  e0:	27bd0020 	addiu	sp,sp,32
+  e4:	8d020028 	lw	v0,40(t0)
+  e8:	8d03002c 	lw	v1,44(t0)
+  ec:	00431023 	subu	v0,v0,v1
+  f0:	0049102b 	sltu	v0,v0,t1
+  f4:	1040ffdb 	beqz	v0,64 <EP0_send+0x64>
+  f8:	01202825 	move	a1,t1
+  fc:	8d090028 	lw	t1,40(t0)
+ 100:	8d05002c 	lw	a1,44(t0)
+ 104:	1000ffd6 	b	60 <EP0_send+0x60>
+ 108:	01254823 	subu	t1,t1,a1
+ 10c:	8fb00018 	lw	s0,24(sp)
+ 110:	24040002 	li	a0,2
+ 114:	08000000 	j	0 <EP0_send>
+			114: R_MIPS_26	.text.ep0_csr_command
+ 118:	27bd0020 	addiu	sp,sp,32
+ 11c:	8fbf001c 	lw	ra,28(sp)
+ 120:	8fb00018 	lw	s0,24(sp)
+ 124:	03e00008 	jr	ra
+ 128:	27bd0020 	addiu	sp,sp,32
+
+Disassembly of section .text.x5_finish_recovery_request:
+
+00000000 <x5_finish_recovery_request>:
+   0:	3c030000 	lui	v1,0x0
+			0: R_MIPS_HI16	.bss
+   4:	9062001c 	lbu	v0,28(v1)
+			4: R_MIPS_LO16	.bss
+   8:	304200ff 	andi	v0,v0,0xff
+   c:	10400004 	beqz	v0,20 <x5_finish_recovery_request+0x20>
+  10:	00000000 	nop
+  14:	a060001c 	sb	zero,28(v1)
+			14: R_MIPS_LO16	.bss
+  18:	08000000 	j	0 <x5_finish_recovery_request>
+			18: R_MIPS_26	fiiox5_return_to_hwstub
+  1c:	00000000 	nop
+  20:	03e00008 	jr	ra
+  24:	00000000 	nop
+
+Disassembly of section .text.flushFIFO:
+
+00000000 <flushFIFO>:
+   0:	8c820000 	lw	v0,0(a0)
+   4:	2442ffff 	addiu	v0,v0,-1
+   8:	2c420003 	sltiu	v0,v0,3
+   c:	10400015 	beqz	v0,64 <flushFIFO+0x64>
+  10:	00000000 	nop
+  14:	3c020000 	lui	v0,0x0
+			14: R_MIPS_HI16	.data
+  18:	24420008 	addiu	v0,v0,8
+			18: R_MIPS_LO16	.data
+  1c:	00822023 	subu	a0,a0,v0
+  20:	24020038 	li	v0,56
+  24:	0082001b 	divu	zero,a0,v0
+  28:	004001f4 	teq	v0,zero,0x7
+  2c:	00002012 	mflo	a0
+  30:	30840001 	andi	a0,a0,0x1
+  34:	10800007 	beqz	a0,54 <flushFIFO+0x54>
+  38:	3c03b344 	lui	v1,0xb344
+  3c:	94620012 	lhu	v0,18(v1)
+  40:	3042ffff 	andi	v0,v0,0xffff
+  44:	34420048 	ori	v0,v0,0x48
+  48:	a4620012 	sh	v0,18(v1)
+  4c:	03e00008 	jr	ra
+  50:	00000000 	nop
+  54:	94620016 	lhu	v0,22(v1)
+  58:	3042ffff 	andi	v0,v0,0xffff
+  5c:	34420090 	ori	v0,v0,0x90
+  60:	a4620016 	sh	v0,22(v1)
+  64:	03e00008 	jr	ra
+  68:	00000000 	nop
+
+Disassembly of section .text.ep0_finish_status_in:
+
+00000000 <ep0_finish_status_in>:
+   0:	3c030000 	lui	v1,0x0
+			0: R_MIPS_HI16	.bss
+   4:	90620026 	lbu	v0,38(v1)
+			4: R_MIPS_LO16	.bss
+   8:	304200ff 	andi	v0,v0,0xff
+   c:	1040001a 	beqz	v0,78 <ep0_finish_status_in+0x78>
+  10:	00602025 	move	a0,v1
+  14:	3c030000 	lui	v1,0x0
+			14: R_MIPS_HI16	.bss
+  18:	8c660020 	lw	a2,32(v1)
+			18: R_MIPS_LO16	.bss
+  1c:	24050002 	li	a1,2
+  20:	54c50015 	bnel	a2,a1,78 <ep0_finish_status_in+0x78>
+  24:	00001025 	move	v0,zero
+  28:	3c050000 	lui	a1,0x0
+			28: R_MIPS_HI16	.bss
+  2c:	90a70024 	lbu	a3,36(a1)
+			2c: R_MIPS_LO16	.bss
+  30:	30e700ff 	andi	a3,a3,0xff
+  34:	10e00004 	beqz	a3,48 <ep0_finish_status_in+0x48>
+  38:	3c060000 	lui	a2,0x0
+			38: R_MIPS_HI16	.data
+  3c:	8cc70158 	lw	a3,344(a2)
+			3c: R_MIPS_LO16	.data
+  40:	04e2000d 	bltzl	a3,78 <ep0_finish_status_in+0x78>
+  44:	00001025 	move	v0,zero
+  48:	8cc70158 	lw	a3,344(a2)
+			48: R_MIPS_LO16	.data
+  4c:	04e00007 	bltz	a3,6c <ep0_finish_status_in+0x6c>
+  50:	00000000 	nop
+  54:	8cc70158 	lw	a3,344(a2)
+			54: R_MIPS_LO16	.data
+  58:	3c08b344 	lui	t0,0xb344
+  5c:	30e700ff 	andi	a3,a3,0xff
+  60:	a1070000 	sb	a3,0(t0)
+  64:	2407ffff 	li	a3,-1
+  68:	acc70158 	sw	a3,344(a2)
+			68: R_MIPS_LO16	.data
+  6c:	a0a00024 	sb	zero,36(a1)
+			6c: R_MIPS_LO16	.bss
+  70:	a0800026 	sb	zero,38(a0)
+			70: R_MIPS_LO16	.bss
+  74:	ac600020 	sw	zero,32(v1)
+			74: R_MIPS_LO16	.bss
+  78:	03e00008 	jr	ra
+  7c:	00000000 	nop
+  80:	03e00008 	jr	ra
+  84:	00000000 	nop
+
+Disassembly of section .text.EP0_handler:
+
+00000000 <EP0_handler>:
+   0:	27bdffd0 	addiu	sp,sp,-48
+   4:	3c02b344 	lui	v0,0xb344
+   8:	afb10020 	sw	s1,32(sp)
+   c:	afbf002c 	sw	ra,44(sp)
+  10:	afb30028 	sw	s3,40(sp)
+  14:	afb20024 	sw	s2,36(sp)
+  18:	afb0001c 	sw	s0,28(sp)
+  1c:	a040000e 	sb	zero,14(v0)
+  20:	94420012 	lhu	v0,18(v0)
+  24:	3051ffff 	andi	s1,v0,0xffff
+  28:	30420008 	andi	v0,v0,0x8
+  2c:	5440001a 	bnezl	v0,98 <EP0_handler+0x98>
+  30:	8fbf002c 	lw	ra,44(sp)
+  34:	3c120000 	lui	s2,0x0
+			34: R_MIPS_HI16	.bss
+  38:	8e430020 	lw	v1,32(s2)
+			38: R_MIPS_LO16	.bss
+  3c:	24020001 	li	v0,1
+  40:	1462001b 	bne	v1,v0,b0 <EP0_handler+0xb0>
+  44:	24020002 	li	v0,2
+  48:	ae420020 	sw	v0,32(s2)
+			48: R_MIPS_LO16	.bss
+  4c:	32220004 	andi	v0,s1,0x4
+  50:	1040001d 	beqz	v0,c8 <EP0_handler+0xc8>
+  54:	3c130000 	lui	s3,0x0
+			54: R_MIPS_HI16	.data
+  58:	3c02b344 	lui	v0,0xb344
+  5c:	3231fffb 	andi	s1,s1,0xfffb
+  60:	a4510012 	sh	s1,18(v0)
+  64:	3c020000 	lui	v0,0x0
+			64: R_MIPS_HI16	.bss
+  68:	a0400027 	sb	zero,39(v0)
+			68: R_MIPS_LO16	.bss
+  6c:	3c020000 	lui	v0,0x0
+			6c: R_MIPS_HI16	.bss
+  70:	a0400026 	sb	zero,38(v0)
+			70: R_MIPS_LO16	.bss
+  74:	3c020000 	lui	v0,0x0
+			74: R_MIPS_HI16	.bss
+  78:	a0400025 	sb	zero,37(v0)
+			78: R_MIPS_LO16	.bss
+  7c:	3c020000 	lui	v0,0x0
+			7c: R_MIPS_HI16	.bss
+  80:	ae400020 	sw	zero,32(s2)
+			80: R_MIPS_LO16	.bss
+  84:	2403ffff 	li	v1,-1
+  88:	a0400024 	sb	zero,36(v0)
+			88: R_MIPS_LO16	.bss
+  8c:	3c020000 	lui	v0,0x0
+			8c: R_MIPS_HI16	.data
+  90:	ac430158 	sw	v1,344(v0)
+			90: R_MIPS_LO16	.data
+  94:	8fbf002c 	lw	ra,44(sp)
+  98:	8fb30028 	lw	s3,40(sp)
+  9c:	8fb20024 	lw	s2,36(sp)
+  a0:	8fb10020 	lw	s1,32(sp)
+  a4:	8fb0001c 	lw	s0,28(sp)
+  a8:	03e00008 	jr	ra
+  ac:	27bd0030 	addiu	sp,sp,48
+  b0:	8e430020 	lw	v1,32(s2)
+			b0: R_MIPS_LO16	.bss
+  b4:	24020003 	li	v0,3
+  b8:	5462ffe5 	bnel	v1,v0,50 <EP0_handler+0x50>
+  bc:	32220004 	andi	v0,s1,0x4
+  c0:	1000ffe1 	b	48 <EP0_handler+0x48>
+  c4:	24020004 	li	v0,4
+  c8:	32220010 	andi	v0,s1,0x10
+  cc:	1040002e 	beqz	v0,188 <EP0_handler+0x188>
+  d0:	26700008 	addiu	s0,s3,8
+			d0: R_MIPS_LO16	.data
+  d4:	0c000000 	jal	0 <EP0_handler>
+			d4: R_MIPS_26	.text.ep0_csr_command
+  d8:	24040080 	li	a0,128
+  dc:	3c02b344 	lui	v0,0xb344
+  e0:	94510012 	lhu	s1,18(v0)
+  e4:	3c020000 	lui	v0,0x0
+			e4: R_MIPS_HI16	.bss
+  e8:	a0400029 	sb	zero,41(v0)
+			e8: R_MIPS_LO16	.bss
+  ec:	3c020000 	lui	v0,0x0
+			ec: R_MIPS_HI16	.bss
+  f0:	a0400028 	sb	zero,40(v0)
+			f0: R_MIPS_LO16	.bss
+  f4:	3c020000 	lui	v0,0x0
+			f4: R_MIPS_HI16	.bss
+  f8:	a0400027 	sb	zero,39(v0)
+			f8: R_MIPS_LO16	.bss
+  fc:	3c020000 	lui	v0,0x0
+			fc: R_MIPS_HI16	.bss
+ 100:	a0400026 	sb	zero,38(v0)
+			100: R_MIPS_LO16	.bss
+ 104:	3c020000 	lui	v0,0x0
+			104: R_MIPS_HI16	.bss
+ 108:	a0400025 	sb	zero,37(v0)
+			108: R_MIPS_LO16	.bss
+ 10c:	3c020000 	lui	v0,0x0
+			10c: R_MIPS_HI16	.bss
+ 110:	ae400020 	sw	zero,32(s2)
+			110: R_MIPS_LO16	.bss
+ 114:	2403ffff 	li	v1,-1
+ 118:	a0400024 	sb	zero,36(v0)
+			118: R_MIPS_LO16	.bss
+ 11c:	3c020000 	lui	v0,0x0
+			11c: R_MIPS_HI16	.data
+ 120:	ac430158 	sw	v1,344(v0)
+			120: R_MIPS_LO16	.data
+ 124:	92020034 	lbu	v0,52(s0)
+ 128:	304200ff 	andi	v0,v0,0xff
+ 12c:	1040000b 	beqz	v0,15c <EP0_handler+0x15c>
+ 130:	3231ffff 	andi	s1,s1,0xffff
+ 134:	92020035 	lbu	v0,53(s0)
+ 138:	304200ff 	andi	v0,v0,0xff
+ 13c:	14400005 	bnez	v0,154 <EP0_handler+0x154>
+ 140:	00003825 	move	a3,zero
+ 144:	2406ffff 	li	a2,-1
+ 148:	24050080 	li	a1,128
+ 14c:	0c000000 	jal	0 <EP0_handler>
+			14c: R_MIPS_26	usb_core_transfer_complete
+ 150:	00002025 	move	a0,zero
+ 154:	0c000000 	jal	0 <EP0_handler>
+			154: R_MIPS_26	.text.ep_transfer_completed
+ 158:	26640008 	addiu	a0,s3,8
+			158: R_MIPS_LO16	.data
+ 15c:	9202006c 	lbu	v0,108(s0)
+ 160:	304200ff 	andi	v0,v0,0xff
+ 164:	10400008 	beqz	v0,188 <EP0_handler+0x188>
+ 168:	00002025 	move	a0,zero
+ 16c:	00003825 	move	a3,zero
+ 170:	2406ffff 	li	a2,-1
+ 174:	0c000000 	jal	0 <EP0_handler>
+			174: R_MIPS_26	usb_core_transfer_complete
+ 178:	00002825 	move	a1,zero
+ 17c:	3c040000 	lui	a0,0x0
+			17c: R_MIPS_HI16	.data
+ 180:	0c000000 	jal	0 <EP0_handler>
+			180: R_MIPS_26	.text.ep_transfer_completed
+ 184:	24840040 	addiu	a0,a0,64
+			184: R_MIPS_LO16	.data
+ 188:	0c000000 	jal	0 <EP0_handler>
+			188: R_MIPS_26	.text.ep0_finish_status_in
+ 18c:	00000000 	nop
+ 190:	10400046 	beqz	v0,2ac <EP0_handler+0x2ac>
+ 194:	00003825 	move	a3,zero
+ 198:	00003025 	move	a2,zero
+ 19c:	24050080 	li	a1,128
+ 1a0:	0c000000 	jal	0 <EP0_handler>
+			1a0: R_MIPS_26	usb_core_transfer_complete
+ 1a4:	00002025 	move	a0,zero
+ 1a8:	0c000000 	jal	0 <EP0_handler>
+			1a8: R_MIPS_26	.text.x5_finish_recovery_request
+ 1ac:	00000000 	nop
+ 1b0:	92020034 	lbu	v0,52(s0)
+ 1b4:	32310001 	andi	s1,s1,0x1
+ 1b8:	12200081 	beqz	s1,3c0 <EP0_handler+0x3c0>
+ 1bc:	304200ff 	andi	v0,v0,0xff
+ 1c0:	1040000b 	beqz	v0,1f0 <EP0_handler+0x1f0>
+ 1c4:	00000000 	nop
+ 1c8:	92020035 	lbu	v0,53(s0)
+ 1cc:	304200ff 	andi	v0,v0,0xff
+ 1d0:	14400005 	bnez	v0,1e8 <EP0_handler+0x1e8>
+ 1d4:	00003825 	move	a3,zero
+ 1d8:	2406ffff 	li	a2,-1
+ 1dc:	24050080 	li	a1,128
+ 1e0:	0c000000 	jal	0 <EP0_handler>
+			1e0: R_MIPS_26	usb_core_transfer_complete
+ 1e4:	00002025 	move	a0,zero
+ 1e8:	0c000000 	jal	0 <EP0_handler>
+			1e8: R_MIPS_26	.text.ep_transfer_completed
+ 1ec:	26640008 	addiu	a0,s3,8
+			1ec: R_MIPS_LO16	.data
+ 1f0:	9202006c 	lbu	v0,108(s0)
+ 1f4:	304200ff 	andi	v0,v0,0xff
+ 1f8:	10400038 	beqz	v0,2dc <EP0_handler+0x2dc>
+ 1fc:	3c090000 	lui	t1,0x0
+			1fc: R_MIPS_HI16	.bss
+ 200:	8e02005c 	lw	v0,92(s0)
+ 204:	10400035 	beqz	v0,2dc <EP0_handler+0x2dc>
+ 208:	00000000 	nop
+ 20c:	8e020060 	lw	v0,96(s0)
+ 210:	10400032 	beqz	v0,2dc <EP0_handler+0x2dc>
+ 214:	3c0ab344 	lui	t2,0xb344
+ 218:	91480018 	lbu	t0,24(t2)
+ 21c:	3c090000 	lui	t1,0x0
+			21c: R_MIPS_HI16	.data
+ 220:	310800ff 	andi	t0,t0,0xff
+ 224:	01002825 	move	a1,t0
+ 228:	0c000000 	jal	0 <EP0_handler>
+			228: R_MIPS_26	.text.readFIFO
+ 22c:	25240040 	addiu	a0,t1,64
+			22c: R_MIPS_LO16	.data
+ 230:	8e020064 	lw	v0,100(s0)
+ 234:	96050040 	lhu	a1,64(s0)
+ 238:	00481021 	addu	v0,v0,t0
+ 23c:	0105282b 	sltu	a1,t0,a1
+ 240:	ae020064 	sw	v0,100(s0)
+ 244:	14a00006 	bnez	a1,260 <EP0_handler+0x260>
+ 248:	00000000 	nop
+ 24c:	8e020064 	lw	v0,100(s0)
+ 250:	8e030060 	lw	v1,96(s0)
+ 254:	0043102b 	sltu	v0,v0,v1
+ 258:	1440001d 	bnez	v0,2d0 <EP0_handler+0x2d0>
+ 25c:	24020040 	li	v0,64
+ 260:	8e070064 	lw	a3,100(s0)
+ 264:	3c020000 	lui	v0,0x0
+			264: R_MIPS_HI16	.bss
+ 268:	24030001 	li	v1,1
+ 26c:	25240040 	addiu	a0,t1,64
+			26c: R_MIPS_LO16	.data
+ 270:	afa70010 	sw	a3,16(sp)
+ 274:	a0430027 	sb	v1,39(v0)
+			274: R_MIPS_LO16	.bss
+ 278:	0c000000 	jal	0 <EP0_handler>
+			278: R_MIPS_26	.text.ep_transfer_completed
+ 27c:	00000000 	nop
+ 280:	8fa70010 	lw	a3,16(sp)
+ 284:	8fbf002c 	lw	ra,44(sp)
+ 288:	8fb30028 	lw	s3,40(sp)
+ 28c:	8fb20024 	lw	s2,36(sp)
+ 290:	8fb10020 	lw	s1,32(sp)
+ 294:	8fb0001c 	lw	s0,28(sp)
+ 298:	00003025 	move	a2,zero
+ 29c:	00002825 	move	a1,zero
+ 2a0:	00002025 	move	a0,zero
+ 2a4:	08000000 	j	0 <EP0_handler>
+			2a4: R_MIPS_26	usb_core_transfer_complete
+ 2a8:	27bd0030 	addiu	sp,sp,48
+ 2ac:	0c000000 	jal	0 <EP0_handler>
+			2ac: R_MIPS_26	.text.ep0_finish_status_out
+ 2b0:	00000000 	nop
+ 2b4:	1040ffbe 	beqz	v0,1b0 <EP0_handler+0x1b0>
+ 2b8:	00003025 	move	a2,zero
+ 2bc:	00002825 	move	a1,zero
+ 2c0:	0c000000 	jal	0 <EP0_handler>
+			2c0: R_MIPS_26	usb_core_transfer_complete
+ 2c4:	00002025 	move	a0,zero
+ 2c8:	1000ffb9 	b	1b0 <EP0_handler+0x1b0>
+ 2cc:	00000000 	nop
+ 2d0:	a5420012 	sh	v0,18(t2)
+ 2d4:	1000ff70 	b	98 <EP0_handler+0x98>
+ 2d8:	8fbf002c 	lw	ra,44(sp)
+ 2dc:	91220029 	lbu	v0,41(t1)
+			2dc: R_MIPS_LO16	.bss
+ 2e0:	304200ff 	andi	v0,v0,0xff
+ 2e4:	1440ff6c 	bnez	v0,98 <EP0_handler+0x98>
+ 2e8:	8fbf002c 	lw	ra,44(sp)
+ 2ec:	3c0a0000 	lui	t2,0x0
+			2ec: R_MIPS_HI16	.bss
+ 2f0:	254b0030 	addiu	t3,t2,48
+			2f0: R_MIPS_LO16	.bss
+ 2f4:	ae0b005c 	sw	t3,92(s0)
+ 2f8:	3c02b344 	lui	v0,0xb344
+ 2fc:	90450018 	lbu	a1,24(v0)
+ 300:	3c080000 	lui	t0,0x0
+			300: R_MIPS_HI16	.data
+ 304:	30a500ff 	andi	a1,a1,0xff
+ 308:	0c000000 	jal	0 <EP0_handler>
+			308: R_MIPS_26	.text.readFIFO
+ 30c:	25040040 	addiu	a0,t0,64
+			30c: R_MIPS_LO16	.data
+ 310:	95420030 	lhu	v0,48(t2)
+			310: R_MIPS_LO16	.bss
+ 314:	3c040000 	lui	a0,0x0
+			314: R_MIPS_HI16	.bss
+ 318:	38420500 	xori	v0,v0,0x500
+ 31c:	2c420001 	sltiu	v0,v0,1
+ 320:	95650006 	lhu	a1,6(t3)
+ 324:	a0820024 	sb	v0,36(a0)
+			324: R_MIPS_LO16	.bss
+ 328:	3c030000 	lui	v1,0x0
+			328: R_MIPS_HI16	.bss
+ 32c:	24020001 	li	v0,1
+ 330:	a0620027 	sb	v0,39(v1)
+			330: R_MIPS_LO16	.bss
+ 334:	01408025 	move	s0,t2
+ 338:	ae400020 	sw	zero,32(s2)
+			338: R_MIPS_LO16	.bss
+ 33c:	54a00017 	bnezl	a1,39c <EP0_handler+0x39c>
+ 340:	81430030 	lb	v1,48(t2)
+			340: R_MIPS_LO16	.bss
+ 344:	3c020000 	lui	v0,0x0
+			344: R_MIPS_HI16	.bss
+ 348:	a0400028 	sb	zero,40(v0)
+			348: R_MIPS_LO16	.bss
+ 34c:	a1200029 	sb	zero,41(t1)
+			34c: R_MIPS_LO16	.bss
+ 350:	90820024 	lbu	v0,36(a0)
+			350: R_MIPS_LO16	.bss
+ 354:	304200ff 	andi	v0,v0,0xff
+ 358:	10400006 	beqz	v0,374 <EP0_handler+0x374>
+ 35c:	24020001 	li	v0,1
+ 360:	24040048 	li	a0,72
+ 364:	a0600027 	sb	zero,39(v1)
+			364: R_MIPS_LO16	.bss
+ 368:	ae420020 	sw	v0,32(s2)
+			368: R_MIPS_LO16	.bss
+ 36c:	0c000000 	jal	0 <EP0_handler>
+			36c: R_MIPS_26	.text.ep0_csr_command
+ 370:	00000000 	nop
+ 374:	0c000000 	jal	0 <EP0_handler>
+			374: R_MIPS_26	.text.ep_transfer_completed
+ 378:	25040040 	addiu	a0,t0,64
+			378: R_MIPS_LO16	.data
+ 37c:	8fbf002c 	lw	ra,44(sp)
+ 380:	8fb30028 	lw	s3,40(sp)
+ 384:	8fb20024 	lw	s2,36(sp)
+ 388:	8fb10020 	lw	s1,32(sp)
+ 38c:	26040030 	addiu	a0,s0,48
+			38c: R_MIPS_LO16	.bss
+ 390:	8fb0001c 	lw	s0,28(sp)
+ 394:	08000000 	j	0 <EP0_handler>
+			394: R_MIPS_26	usb_core_setup_received
+ 398:	27bd0030 	addiu	sp,sp,48
+ 39c:	04610005 	bgez	v1,3b4 <EP0_handler+0x3b4>
+ 3a0:	00000000 	nop
+ 3a4:	3c030000 	lui	v1,0x0
+			3a4: R_MIPS_HI16	.bss
+ 3a8:	a0620028 	sb	v0,40(v1)
+			3a8: R_MIPS_LO16	.bss
+ 3ac:	1000fff1 	b	374 <EP0_handler+0x374>
+ 3b0:	00000000 	nop
+ 3b4:	a1220029 	sb	v0,41(t1)
+			3b4: R_MIPS_LO16	.bss
+ 3b8:	1000ffee 	b	374 <EP0_handler+0x374>
+ 3bc:	00000000 	nop
+ 3c0:	1040ff35 	beqz	v0,98 <EP0_handler+0x98>
+ 3c4:	8fbf002c 	lw	ra,44(sp)
+ 3c8:	8fb30028 	lw	s3,40(sp)
+ 3cc:	8fb20024 	lw	s2,36(sp)
+ 3d0:	8fb10020 	lw	s1,32(sp)
+ 3d4:	8fb0001c 	lw	s0,28(sp)
+ 3d8:	08000000 	j	0 <EP0_handler>
+			3d8: R_MIPS_26	.text.EP0_send
+ 3dc:	27bd0030 	addiu	sp,sp,48
+
+Disassembly of section .text.EPOUT_handler:
+
+00000000 <EPOUT_handler>:
+   0:	27bdffd0 	addiu	sp,sp,-48
+   4:	24020001 	li	v0,1
+   8:	afb1001c 	sw	s1,28(sp)
+   c:	00048840 	sll	s1,a0,0x1
+  10:	afb20020 	sw	s2,32(sp)
+  14:	afbf002c 	sw	ra,44(sp)
+  18:	afb40028 	sw	s4,40(sp)
+  1c:	afb30024 	sw	s3,36(sp)
+  20:	afb00018 	sw	s0,24(sp)
+  24:	00809025 	move	s2,a0
+  28:	14820005 	bne	a0,v0,40 <EPOUT_handler+0x40>
+  2c:	26310001 	addiu	s1,s1,1
+  30:	3c030000 	lui	v1,0x0
+			30: R_MIPS_HI16	.bss
+  34:	8c620014 	lw	v0,20(v1)
+			34: R_MIPS_LO16	.bss
+  38:	24420001 	addiu	v0,v0,1
+  3c:	ac620014 	sw	v0,20(v1)
+			3c: R_MIPS_LO16	.bss
+  40:	24030038 	li	v1,56
+  44:	72232002 	mul	a0,s1,v1
+  48:	3c020000 	lui	v0,0x0
+			48: R_MIPS_HI16	.data
+  4c:	24420008 	addiu	v0,v0,8
+			4c: R_MIPS_LO16	.data
+  50:	00828821 	addu	s1,a0,v0
+  54:	92220034 	lbu	v0,52(s1)
+  58:	304200ff 	andi	v0,v0,0xff
+  5c:	10400013 	beqz	v0,ac <EPOUT_handler+0xac>
+  60:	324300ff 	andi	v1,s2,0xff
+  64:	3c02b344 	lui	v0,0xb344
+  68:	a043000e 	sb	v1,14(v0)
+  6c:	02208025 	move	s0,s1
+  70:	3c130000 	lui	s3,0x0
+			70: R_MIPS_HI16	.bss
+  74:	3c03b344 	lui	v1,0xb344
+  78:	2404ffff 	li	a0,-1
+  7c:	94620016 	lhu	v0,22(v1)
+  80:	3048ffff 	andi	t0,v0,0xffff
+  84:	30420041 	andi	v0,v0,0x41
+  88:	10400008 	beqz	v0,ac <EPOUT_handler+0xac>
+  8c:	24650016 	addiu	a1,v1,22
+  90:	31020040 	andi	v0,t0,0x40
+  94:	5040000d 	beqzl	v0,cc <EPOUT_handler+0xcc>
+  98:	8e02000c 	lw	v0,12(s0)
+  9c:	0c000000 	jal	0 <EPOUT_handler>
+			9c: R_MIPS_26	.text.flushFIFO
+  a0:	02202025 	move	a0,s1
+  a4:	3108ffbf 	andi	t0,t0,0xffbf
+  a8:	a4a80000 	sh	t0,0(a1)
+  ac:	8fbf002c 	lw	ra,44(sp)
+  b0:	8fb40028 	lw	s4,40(sp)
+  b4:	8fb30024 	lw	s3,36(sp)
+  b8:	8fb20020 	lw	s2,32(sp)
+  bc:	8fb1001c 	lw	s1,28(sp)
+  c0:	8fb00018 	lw	s0,24(sp)
+  c4:	03e00008 	jr	ra
+  c8:	27bd0030 	addiu	sp,sp,48
+  cc:	0441fff7 	bgez	v0,ac <EPOUT_handler+0xac>
+  d0:	31020001 	andi	v0,t0,0x1
+  d4:	1040ffe9 	beqz	v0,7c <EPOUT_handler+0x7c>
+  d8:	ae04000c 	sw	a0,12(s0)
+  dc:	94a90002 	lhu	t1,2(a1)
+  e0:	24020001 	li	v0,1
+  e4:	16420002 	bne	s2,v0,f0 <EPOUT_handler+0xf0>
+  e8:	3129ffff 	andi	t1,t1,0xffff
+  ec:	ae690008 	sw	t1,8(s3)
+			ec: R_MIPS_LO16	.bss
+  f0:	01202825 	move	a1,t1
+  f4:	0c000000 	jal	0 <EPOUT_handler>
+			f4: R_MIPS_26	.text.readFIFO
+  f8:	02202025 	move	a0,s1
+  fc:	8e02002c 	lw	v0,44(s0)
+ 100:	3108fffe 	andi	t0,t0,0xfffe
+ 104:	00491021 	addu	v0,v0,t1
+ 108:	ae02002c 	sw	v0,44(s0)
+ 10c:	3c02b344 	lui	v0,0xb344
+ 110:	a4480016 	sh	t0,22(v0)
+ 114:	8e030000 	lw	v1,0(s0)
+ 118:	24020003 	li	v0,3
+ 11c:	1062000b 	beq	v1,v0,14c <EPOUT_handler+0x14c>
+ 120:	24020001 	li	v0,1
+ 124:	96050008 	lhu	a1,8(s0)
+ 128:	0125282b 	sltu	a1,t1,a1
+ 12c:	14a00007 	bnez	a1,14c <EPOUT_handler+0x14c>
+ 130:	00000000 	nop
+ 134:	8e02002c 	lw	v0,44(s0)
+ 138:	8e030028 	lw	v1,40(s0)
+ 13c:	0043102b 	sltu	v0,v0,v1
+ 140:	1440ffcd 	bnez	v0,78 <EPOUT_handler+0x78>
+ 144:	3c03b344 	lui	v1,0xb344
+ 148:	24020001 	li	v0,1
+ 14c:	8e07002c 	lw	a3,44(s0)
+ 150:	16420004 	bne	s2,v0,164 <EPOUT_handler+0x164>
+ 154:	3c030000 	lui	v1,0x0
+			154: R_MIPS_HI16	.bss
+ 158:	8c62000c 	lw	v0,12(v1)
+			158: R_MIPS_LO16	.bss
+ 15c:	24420001 	addiu	v0,v0,1
+ 160:	ac62000c 	sw	v0,12(v1)
+			160: R_MIPS_LO16	.bss
+ 164:	92140035 	lbu	s4,53(s0)
+ 168:	02202025 	move	a0,s1
+ 16c:	ae000030 	sw	zero,48(s0)
+ 170:	329400ff 	andi	s4,s4,0xff
+ 174:	0c000000 	jal	0 <EPOUT_handler>
+			174: R_MIPS_26	.text.ep_transfer_completed
+ 178:	afa70010 	sw	a3,16(sp)
+ 17c:	1680ffbd 	bnez	s4,74 <EPOUT_handler+0x74>
+ 180:	8fa70010 	lw	a3,16(sp)
+ 184:	00003025 	move	a2,zero
+ 188:	00002825 	move	a1,zero
+ 18c:	0c000000 	jal	0 <EPOUT_handler>
+			18c: R_MIPS_26	usb_core_transfer_complete
+ 190:	02402025 	move	a0,s2
+ 194:	1000ffb8 	b	78 <EPOUT_handler+0x78>
+ 198:	3c03b344 	lui	v1,0xb344
+
+Disassembly of section .text.disable_interrupt_save.constprop.0:
+
+00000000 <disable_interrupt_save.constprop.0>:
+   0:	40026000 	mfc0	v0,c0_status
+   4:	2403fffe 	li	v1,-2
+   8:	00431824 	and	v1,v0,v1
+   c:	03e00008 	jr	ra
+  10:	40836000 	mtc0	v1,c0_status
+
+Disassembly of section .text.usb_drv_send_internal:
+
+00000000 <usb_drv_send_internal>:
+   0:	27bdffe0 	addiu	sp,sp,-32
+   4:	afb20018 	sw	s2,24(sp)
+   8:	afb10014 	sw	s1,20(sp)
+   c:	afb00010 	sw	s0,16(sp)
+  10:	afbf001c 	sw	ra,28(sp)
+  14:	00808025 	move	s0,a0
+  18:	0c000000 	jal	0 <usb_drv_send_internal>
+			18: R_MIPS_26	.text.disable_interrupt_save.constprop.0
+  1c:	00e09025 	move	s2,a3
+  20:	00408825 	move	s1,v0
+  24:	8c820000 	lw	v0,0(a0)
+  28:	14400031 	bnez	v0,f0 <usb_drv_send_internal+0xf0>
+  2c:	24020001 	li	v0,1
+  30:	3c02b344 	lui	v0,0xb344
+  34:	a040000e 	sb	zero,14(v0)
+  38:	14a00020 	bnez	a1,bc <usb_drv_send_internal+0xbc>
+  3c:	3c030000 	lui	v1,0x0
+			3c: R_MIPS_HI16	.bss
+  40:	14c0001e 	bnez	a2,bc <usb_drv_send_internal+0xbc>
+  44:	3c020000 	lui	v0,0x0
+			44: R_MIPS_HI16	.bss
+  48:	24030001 	li	v1,1
+  4c:	a0430026 	sb	v1,38(v0)
+			4c: R_MIPS_LO16	.bss
+  50:	3c030000 	lui	v1,0x0
+			50: R_MIPS_HI16	.bss
+  54:	90620027 	lbu	v0,39(v1)
+			54: R_MIPS_LO16	.bss
+  58:	304200ff 	andi	v0,v0,0xff
+  5c:	10400007 	beqz	v0,7c <usb_drv_send_internal+0x7c>
+  60:	00000000 	nop
+  64:	a0600027 	sb	zero,39(v1)
+			64: R_MIPS_LO16	.bss
+  68:	3c020000 	lui	v0,0x0
+			68: R_MIPS_HI16	.bss
+  6c:	24030001 	li	v1,1
+  70:	24040048 	li	a0,72
+  74:	0c000000 	jal	0 <usb_drv_send_internal>
+			74: R_MIPS_26	.text.ep0_csr_command
+  78:	ac430020 	sw	v1,32(v0)
+			78: R_MIPS_LO16	.bss
+  7c:	0c000000 	jal	0 <usb_drv_send_internal>
+			7c: R_MIPS_26	.text.ep0_finish_status_in
+  80:	00000000 	nop
+  84:	40916000 	mtc0	s1,c0_status
+  88:	10400012 	beqz	v0,d4 <usb_drv_send_internal+0xd4>
+  8c:	8fbf001c 	lw	ra,28(sp)
+  90:	00003825 	move	a3,zero
+  94:	00003025 	move	a2,zero
+  98:	24050080 	li	a1,128
+  9c:	0c000000 	jal	0 <usb_drv_send_internal>
+			9c: R_MIPS_26	usb_core_transfer_complete
+  a0:	00002025 	move	a0,zero
+  a4:	8fbf001c 	lw	ra,28(sp)
+  a8:	8fb20018 	lw	s2,24(sp)
+  ac:	8fb10014 	lw	s1,20(sp)
+  b0:	8fb00010 	lw	s0,16(sp)
+  b4:	08000000 	j	0 <usb_drv_send_internal>
+			b4: R_MIPS_26	.text.x5_finish_recovery_request
+  b8:	27bd0020 	addiu	sp,sp,32
+  bc:	90620028 	lbu	v0,40(v1)
+			bc: R_MIPS_LO16	.bss
+  c0:	304200ff 	andi	v0,v0,0xff
+  c4:	14400008 	bnez	v0,e8 <usb_drv_send_internal+0xe8>
+  c8:	00000000 	nop
+  cc:	40916000 	mtc0	s1,c0_status
+  d0:	8fbf001c 	lw	ra,28(sp)
+  d4:	8fb20018 	lw	s2,24(sp)
+  d8:	8fb10014 	lw	s1,20(sp)
+  dc:	8fb00010 	lw	s0,16(sp)
+  e0:	03e00008 	jr	ra
+  e4:	27bd0020 	addiu	sp,sp,32
+  e8:	a0600028 	sb	zero,40(v1)
+			e8: R_MIPS_LO16	.bss
+  ec:	24020001 	li	v0,1
+  f0:	ae00002c 	sw	zero,44(s0)
+  f4:	ae050024 	sw	a1,36(s0)
+  f8:	ae060028 	sw	a2,40(s0)
+  fc:	a2020034 	sb	v0,52(s0)
+ 100:	12400011 	beqz	s2,148 <usb_drv_send_internal+0x148>
+ 104:	2403ffff 	li	v1,-1
+ 108:	ae030030 	sw	v1,48(s0)
+ 10c:	a2020035 	sb	v0,53(s0)
+ 110:	8e020000 	lw	v0,0(s0)
+ 114:	1440000f 	bnez	v0,154 <usb_drv_send_internal+0x154>
+ 118:	3c040000 	lui	a0,0x0
+			118: R_MIPS_HI16	.data
+ 11c:	0c000000 	jal	0 <usb_drv_send_internal>
+			11c: R_MIPS_26	.text.EP0_send
+ 120:	00000000 	nop
+ 124:	40916000 	mtc0	s1,c0_status
+ 128:	5240ffea 	beqzl	s2,d4 <usb_drv_send_internal+0xd4>
+ 12c:	8fbf001c 	lw	ra,28(sp)
+ 130:	24050064 	li	a1,100
+ 134:	0c000000 	jal	0 <usb_drv_send_internal>
+			134: R_MIPS_26	semaphore_wait
+ 138:	26040010 	addiu	a0,s0,16
+ 13c:	a2000035 	sb	zero,53(s0)
+ 140:	1000ffe4 	b	d4 <usb_drv_send_internal+0xd4>
+ 144:	8fbf001c 	lw	ra,28(sp)
+ 148:	ae000030 	sw	zero,48(s0)
+ 14c:	1000fff1 	b	114 <usb_drv_send_internal+0x114>
+ 150:	8e020000 	lw	v0,0(s0)
+ 154:	24840008 	addiu	a0,a0,8
+			154: R_MIPS_LO16	.data
+ 158:	02042023 	subu	a0,s0,a0
+ 15c:	24030070 	li	v1,112
+ 160:	0083001b 	divu	zero,a0,v1
+ 164:	006001f4 	teq	v1,zero,0x7
+ 168:	0c000000 	jal	0 <usb_drv_send_internal>
+			168: R_MIPS_26	.text.EPIN_send
+ 16c:	00002012 	mflo	a0
+ 170:	1000ffec 	b	124 <usb_drv_send_internal+0x124>
+ 174:	00000000 	nop
+
+Disassembly of section .text.EPIN_complete:
+
+00000000 <EPIN_complete>:
+   0:	27bdffd8 	addiu	sp,sp,-40
+   4:	308200ff 	andi	v0,a0,0xff
+   8:	3c03b344 	lui	v1,0xb344
+   c:	afb0001c 	sw	s0,28(sp)
+  10:	afbf0024 	sw	ra,36(sp)
+  14:	afb10020 	sw	s1,32(sp)
+  18:	a062000e 	sb	v0,14(v1)
+  1c:	00808025 	move	s0,a0
+  20:	94640012 	lhu	a0,18(v1)
+  24:	3082ffff 	andi	v0,a0,0xffff
+  28:	30840020 	andi	a0,a0,0x20
+  2c:	10800008 	beqz	a0,50 <EPIN_complete+0x50>
+  30:	30440004 	andi	a0,v0,0x4
+  34:	3042ffdf 	andi	v0,v0,0xffdf
+  38:	a4620012 	sh	v0,18(v1)
+  3c:	8fbf0024 	lw	ra,36(sp)
+  40:	8fb10020 	lw	s1,32(sp)
+  44:	8fb0001c 	lw	s0,28(sp)
+  48:	03e00008 	jr	ra
+  4c:	27bd0028 	addiu	sp,sp,40
+  50:	10800005 	beqz	a0,68 <EPIN_complete+0x68>
+  54:	24050038 	li	a1,56
+  58:	3042fffa 	andi	v0,v0,0xfffa
+  5c:	344200a2 	ori	v0,v0,0xa2
+  60:	a4620012 	sh	v0,18(v1)
+  64:	24050038 	li	a1,56
+  68:	00101840 	sll	v1,s0,0x1
+  6c:	70653002 	mul	a2,v1,a1
+  70:	3c040000 	lui	a0,0x0
+			70: R_MIPS_HI16	.data
+  74:	24840008 	addiu	a0,a0,8
+			74: R_MIPS_LO16	.data
+  78:	00c42821 	addu	a1,a2,a0
+  7c:	90a60034 	lbu	a2,52(a1)
+  80:	30c600ff 	andi	a2,a2,0xff
+  84:	10c0ffee 	beqz	a2,40 <EPIN_complete+0x40>
+  88:	8fbf0024 	lw	ra,36(sp)
+  8c:	8ca5000c 	lw	a1,12(a1)
+  90:	04a1ffeb 	bgez	a1,40 <EPIN_complete+0x40>
+  94:	30451000 	andi	a1,v0,0x1000
+  98:	50a00007 	beqzl	a1,b8 <EPIN_complete+0xb8>
+  9c:	24020038 	li	v0,56
+  a0:	30426ffa 	andi	v0,v0,0x6ffa
+  a4:	344200a2 	ori	v0,v0,0xa2
+  a8:	3c05b344 	lui	a1,0xb344
+  ac:	a4a20012 	sh	v0,18(a1)
+  b0:	94a20012 	lhu	v0,18(a1)
+  b4:	24020038 	li	v0,56
+  b8:	70622802 	mul	a1,v1,v0
+  bc:	00a41021 	addu	v0,a1,a0
+  c0:	8c43002c 	lw	v1,44(v0)
+  c4:	8c450028 	lw	a1,40(v0)
+  c8:	0065182b 	sltu	v1,v1,a1
+  cc:	14600014 	bnez	v1,120 <EPIN_complete+0x120>
+  d0:	8fbf0024 	lw	ra,36(sp)
+  d4:	8c47002c 	lw	a3,44(v0)
+  d8:	90510035 	lbu	s1,53(v0)
+  dc:	ac400030 	sw	zero,48(v0)
+  e0:	24020070 	li	v0,112
+  e4:	72021802 	mul	v1,s0,v0
+  e8:	323100ff 	andi	s1,s1,0xff
+  ec:	afa70010 	sw	a3,16(sp)
+  f0:	0c000000 	jal	0 <EPIN_complete>
+			f0: R_MIPS_26	.text.ep_transfer_completed
+  f4:	00642021 	addu	a0,v1,a0
+  f8:	1620ffd0 	bnez	s1,3c <EPIN_complete+0x3c>
+  fc:	8fa70010 	lw	a3,16(sp)
+ 100:	8fbf0024 	lw	ra,36(sp)
+ 104:	8fb10020 	lw	s1,32(sp)
+ 108:	02002025 	move	a0,s0
+ 10c:	8fb0001c 	lw	s0,28(sp)
+ 110:	00003025 	move	a2,zero
+ 114:	24050080 	li	a1,128
+ 118:	08000000 	j	0 <EPIN_complete>
+			118: R_MIPS_26	usb_core_transfer_complete
+ 11c:	27bd0028 	addiu	sp,sp,40
+ 120:	8fb10020 	lw	s1,32(sp)
+ 124:	02002025 	move	a0,s0
+ 128:	8fb0001c 	lw	s0,28(sp)
+ 12c:	08000000 	j	0 <EPIN_complete>
+			12c: R_MIPS_26	.text.EPIN_send
+ 130:	27bd0028 	addiu	sp,sp,40
+
+Disassembly of section .text.EPOUT_ready:
+
+00000000 <EPOUT_ready>:
+   0:	27bdffd8 	addiu	sp,sp,-40
+   4:	24020001 	li	v0,1
+   8:	afb0001c 	sw	s0,28(sp)
+   c:	afbf0024 	sw	ra,36(sp)
+  10:	afb10020 	sw	s1,32(sp)
+  14:	14820005 	bne	a0,v0,2c <EPOUT_ready+0x2c>
+  18:	00808025 	move	s0,a0
+  1c:	3c030000 	lui	v1,0x0
+			1c: R_MIPS_HI16	.bss
+  20:	8c620010 	lw	v0,16(v1)
+			20: R_MIPS_LO16	.bss
+  24:	24420001 	addiu	v0,v0,1
+  28:	ac620010 	sw	v0,16(v1)
+			28: R_MIPS_LO16	.bss
+  2c:	00102040 	sll	a0,s0,0x1
+  30:	24830001 	addiu	v1,a0,1
+  34:	320200ff 	andi	v0,s0,0xff
+  38:	3c07b344 	lui	a3,0xb344
+  3c:	24050038 	li	a1,56
+  40:	a0e2000e 	sb	v0,14(a3)
+  44:	70651002 	mul	v0,v1,a1
+  48:	3c040000 	lui	a0,0x0
+			48: R_MIPS_HI16	.data
+  4c:	24840008 	addiu	a0,a0,8
+			4c: R_MIPS_LO16	.data
+  50:	94e60016 	lhu	a2,22(a3)
+  54:	30c6ffff 	andi	a2,a2,0xffff
+  58:	00442821 	addu	a1,v0,a0
+  5c:	90a20034 	lbu	v0,52(a1)
+  60:	304200ff 	andi	v0,v0,0xff
+  64:	1040002d 	beqz	v0,11c <EPOUT_ready+0x11c>
+  68:	8fbf0024 	lw	ra,36(sp)
+  6c:	8ca2000c 	lw	v0,12(a1)
+  70:	0440004c 	bltz	v0,1a4 <EPOUT_ready+0x1a4>
+  74:	30c22000 	andi	v0,a2,0x2000
+  78:	1040004b 	beqz	v0,1a8 <EPOUT_ready+0x1a8>
+  7c:	8fb10020 	lw	s1,32(sp)
+  80:	8ce20228 	lw	v0,552(a3)
+  84:	3c09a000 	lui	t1,0xa000
+  88:	8ca8002c 	lw	t0,44(a1)
+  8c:	00491025 	or	v0,v0,t1
+  90:	00481023 	subu	v0,v0,t0
+  94:	8ca80024 	lw	t0,36(a1)
+  98:	00481023 	subu	v0,v0,t0
+  9c:	30c857ff 	andi	t0,a2,0x57ff
+  a0:	35080045 	ori	t0,t0,0x45
+  a4:	a4e80016 	sh	t0,22(a3)
+  a8:	8ca7002c 	lw	a3,44(a1)
+  ac:	00473821 	addu	a3,v0,a3
+  b0:	aca7002c 	sw	a3,44(a1)
+  b4:	8ca7000c 	lw	a3,12(a1)
+  b8:	50e00008 	beqzl	a3,dc <EPOUT_ready+0xdc>
+  bc:	30c657fe 	andi	a2,a2,0x57fe
+  c0:	94a50008 	lhu	a1,8(a1)
+  c4:	0045001a 	div	zero,v0,a1
+  c8:	00a001f4 	teq	a1,zero,0x7
+  cc:	00002810 	mfhi	a1
+  d0:	10a00005 	beqz	a1,e8 <EPOUT_ready+0xe8>
+  d4:	24050038 	li	a1,56
+  d8:	30c657fe 	andi	a2,a2,0x57fe
+  dc:	3c05b344 	lui	a1,0xb344
+  e0:	a4a60016 	sh	a2,22(a1)
+  e4:	24050038 	li	a1,56
+  e8:	70653002 	mul	a2,v1,a1
+  ec:	00c42821 	addu	a1,a2,a0
+  f0:	8ca6002c 	lw	a2,44(a1)
+  f4:	8ca80028 	lw	t0,40(a1)
+  f8:	94a70008 	lhu	a3,8(a1)
+  fc:	00c8282b 	sltu	a1,a2,t0
+ 100:	50a0000a 	beqzl	a1,12c <EPOUT_ready+0x12c>
+ 104:	0047102a 	slt	v0,v0,a3
+ 108:	14470008 	bne	v0,a3,12c <EPOUT_ready+0x12c>
+ 10c:	0047102a 	slt	v0,v0,a3
+ 110:	3c02b344 	lui	v0,0xb344
+ 114:	94420016 	lhu	v0,22(v0)
+ 118:	8fbf0024 	lw	ra,36(sp)
+ 11c:	8fb10020 	lw	s1,32(sp)
+ 120:	8fb0001c 	lw	s0,28(sp)
+ 124:	03e00008 	jr	ra
+ 128:	27bd0028 	addiu	sp,sp,40
+ 12c:	14400008 	bnez	v0,150 <EPOUT_ready+0x150>
+ 130:	24020038 	li	v0,56
+ 134:	70622802 	mul	a1,v1,v0
+ 138:	00a41021 	addu	v0,a1,a0
+ 13c:	8c45002c 	lw	a1,44(v0)
+ 140:	8c420028 	lw	v0,40(v0)
+ 144:	00a2102b 	sltu	v0,a1,v0
+ 148:	14400016 	bnez	v0,1a4 <EPOUT_ready+0x1a4>
+ 14c:	8fbf0024 	lw	ra,36(sp)
+ 150:	24020038 	li	v0,56
+ 154:	70622802 	mul	a1,v1,v0
+ 158:	2402ffff 	li	v0,-1
+ 15c:	00a42021 	addu	a0,a1,a0
+ 160:	8c87002c 	lw	a3,44(a0)
+ 164:	90910035 	lbu	s1,53(a0)
+ 168:	ac82000c 	sw	v0,12(a0)
+ 16c:	ac800030 	sw	zero,48(a0)
+ 170:	323100ff 	andi	s1,s1,0xff
+ 174:	0c000000 	jal	0 <EPOUT_ready>
+			174: R_MIPS_26	.text.ep_transfer_completed
+ 178:	afa70010 	sw	a3,16(sp)
+ 17c:	1620ffe6 	bnez	s1,118 <EPOUT_ready+0x118>
+ 180:	8fa70010 	lw	a3,16(sp)
+ 184:	8fbf0024 	lw	ra,36(sp)
+ 188:	8fb10020 	lw	s1,32(sp)
+ 18c:	02002025 	move	a0,s0
+ 190:	8fb0001c 	lw	s0,28(sp)
+ 194:	00003025 	move	a2,zero
+ 198:	00002825 	move	a1,zero
+ 19c:	08000000 	j	0 <EPOUT_ready>
+			19c: R_MIPS_26	usb_core_transfer_complete
+ 1a0:	27bd0028 	addiu	sp,sp,40
+ 1a4:	8fb10020 	lw	s1,32(sp)
+ 1a8:	02002025 	move	a0,s0
+ 1ac:	8fb0001c 	lw	s0,28(sp)
+ 1b0:	08000000 	j	0 <EPOUT_ready>
+			1b0: R_MIPS_26	.text.EPOUT_handler
+ 1b4:	27bd0028 	addiu	sp,sp,40
+
+Disassembly of section .text.fiiox5_usb_reset_generation:
+
+00000000 <fiiox5_usb_reset_generation>:
+   0:	3c020000 	lui	v0,0x0
+			0: R_MIPS_HI16	.bss
+   4:	8c42002c 	lw	v0,44(v0)
+			4: R_MIPS_LO16	.bss
+   8:	03e00008 	jr	ra
+   c:	00000000 	nop
+
+Disassembly of section .text.fiiox5_usb_out_state:
+
+00000000 <fiiox5_usb_out_state>:
+   0:	27bdffe8 	addiu	sp,sp,-24
+   4:	afbf0014 	sw	ra,20(sp)
+   8:	0c000000 	jal	0 <fiiox5_usb_out_state>
+			8: R_MIPS_26	.text.disable_interrupt_save.constprop.0
+   c:	24050001 	li	a1,1
+  10:	3c03b344 	lui	v1,0xb344
+  14:	9067000e 	lbu	a3,14(v1)
+  18:	a065000e 	sb	a1,14(v1)
+  1c:	3c050000 	lui	a1,0x0
+			1c: R_MIPS_HI16	.bss
+  20:	8ca50018 	lw	a1,24(a1)
+			20: R_MIPS_LO16	.bss
+  24:	30e700ff 	andi	a3,a3,0xff
+  28:	ac850000 	sw	a1,0(a0)
+  2c:	3c050000 	lui	a1,0x0
+			2c: R_MIPS_HI16	.bss
+  30:	8ca50014 	lw	a1,20(a1)
+			30: R_MIPS_LO16	.bss
+  34:	ac850004 	sw	a1,4(a0)
+  38:	3c050000 	lui	a1,0x0
+			38: R_MIPS_HI16	.bss
+  3c:	8ca50010 	lw	a1,16(a1)
+			3c: R_MIPS_LO16	.bss
+  40:	ac850008 	sw	a1,8(a0)
+  44:	3c050000 	lui	a1,0x0
+			44: R_MIPS_HI16	.bss
+  48:	8ca5000c 	lw	a1,12(a1)
+			48: R_MIPS_LO16	.bss
+  4c:	ac85000c 	sw	a1,12(a0)
+  50:	3c050000 	lui	a1,0x0
+			50: R_MIPS_HI16	.bss
+  54:	8ca50008 	lw	a1,8(a1)
+			54: R_MIPS_LO16	.bss
+  58:	ac850010 	sw	a1,16(a0)
+  5c:	3c050000 	lui	a1,0x0
+			5c: R_MIPS_HI16	.data
+  60:	24a50008 	addiu	a1,a1,8
+			60: R_MIPS_LO16	.data
+  64:	8ca600a8 	lw	a2,168(a1)
+  68:	94a800b0 	lhu	t0,176(a1)
+  6c:	00063400 	sll	a2,a2,0x10
+  70:	00c83025 	or	a2,a2,t0
+  74:	ac860014 	sw	a2,20(a0)
+  78:	90a600dc 	lbu	a2,220(a1)
+  7c:	30c600ff 	andi	a2,a2,0xff
+  80:	ac860018 	sw	a2,24(a0)
+  84:	8ca600d0 	lw	a2,208(a1)
+  88:	8ca500d4 	lw	a1,212(a1)
+  8c:	ac86001c 	sw	a2,28(a0)
+  90:	ac850020 	sw	a1,32(a0)
+  94:	94650016 	lhu	a1,22(v1)
+  98:	30a5ffff 	andi	a1,a1,0xffff
+  9c:	ac850024 	sw	a1,36(a0)
+  a0:	94650018 	lhu	a1,24(v1)
+  a4:	30a5ffff 	andi	a1,a1,0xffff
+  a8:	ac850028 	sw	a1,40(a0)
+  ac:	3c050000 	lui	a1,0x0
+			ac: R_MIPS_HI16	.bss
+  b0:	8ca50004 	lw	a1,4(a1)
+			b0: R_MIPS_LO16	.bss
+  b4:	94660014 	lhu	a2,20(v1)
+  b8:	00052c00 	sll	a1,a1,0x10
+  bc:	30c6ffff 	andi	a2,a2,0xffff
+  c0:	00a62825 	or	a1,a1,a2
+  c4:	ac85002c 	sw	a1,44(a0)
+  c8:	94650008 	lhu	a1,8(v1)
+  cc:	30a5ffff 	andi	a1,a1,0xffff
+  d0:	ac850030 	sw	a1,48(a0)
+  d4:	94650004 	lhu	a1,4(v1)
+  d8:	30a5ffff 	andi	a1,a1,0xffff
+  dc:	ac850034 	sw	a1,52(a0)
+  e0:	90650001 	lbu	a1,1(v1)
+  e4:	30a500ff 	andi	a1,a1,0xff
+  e8:	ac850038 	sw	a1,56(a0)
+  ec:	a067000e 	sb	a3,14(v1)
+  f0:	40826000 	mtc0	v0,c0_status
+  f4:	8fbf0014 	lw	ra,20(sp)
+  f8:	03e00008 	jr	ra
+  fc:	27bd0018 	addiu	sp,sp,24
+
+Disassembly of section .text.usb_drv_device_vendor_request:
+
+00000000 <usb_drv_device_vendor_request>:
+   0:	27bdff38 	addiu	sp,sp,-200
+   4:	afbf00c4 	sw	ra,196(sp)
+   8:	afb100c0 	sw	s1,192(sp)
+   c:	afb000bc 	sw	s0,188(sp)
+  10:	90830000 	lbu	v1,0(a0)
+  14:	24020040 	li	v0,64
+  18:	14620021 	bne	v1,v0,a0 <usb_drv_device_vendor_request+0xa0>
+  1c:	afa500b4 	sw	a1,180(sp)
+  20:	90850001 	lbu	a1,1(a0)
+  24:	2403005b 	li	v1,91
+  28:	14a30018 	bne	a1,v1,8c <usb_drv_device_vendor_request+0x8c>
+  2c:	2402ffff 	li	v0,-1
+  30:	90830003 	lbu	v1,3(a0)
+  34:	90850002 	lbu	a1,2(a0)
+  38:	00031a00 	sll	v1,v1,0x8
+  3c:	00651825 	or	v1,v1,a1
+  40:	24054857 	li	a1,18519
+  44:	14650012 	bne	v1,a1,90 <usb_drv_device_vendor_request+0x90>
+  48:	8fbf00c4 	lw	ra,196(sp)
+  4c:	90830005 	lbu	v1,5(a0)
+  50:	90850004 	lbu	a1,4(a0)
+  54:	00031a00 	sll	v1,v1,0x8
+  58:	00651825 	or	v1,v1,a1
+  5c:	1460000d 	bnez	v1,94 <usb_drv_device_vendor_request+0x94>
+  60:	8fb100c0 	lw	s1,192(sp)
+  64:	90830007 	lbu	v1,7(a0)
+  68:	90850006 	lbu	a1,6(a0)
+  6c:	00031a00 	sll	v1,v1,0x8
+  70:	00651825 	or	v1,v1,a1
+  74:	14600007 	bnez	v1,94 <usb_drv_device_vendor_request+0x94>
+  78:	00000000 	nop
+  7c:	3c020000 	lui	v0,0x0
+			7c: R_MIPS_HI16	.bss
+  80:	24030001 	li	v1,1
+  84:	a043001c 	sb	v1,28(v0)
+			84: R_MIPS_LO16	.bss
+  88:	00001025 	move	v0,zero
+  8c:	8fbf00c4 	lw	ra,196(sp)
+  90:	8fb100c0 	lw	s1,192(sp)
+  94:	8fb000bc 	lw	s0,188(sp)
+  98:	03e00008 	jr	ra
+  9c:	27bd00c8 	addiu	sp,sp,200
+  a0:	240500c0 	li	a1,192
+  a4:	1465fff9 	bne	v1,a1,8c <usb_drv_device_vendor_request+0x8c>
+  a8:	2402ffff 	li	v0,-1
+  ac:	90830001 	lbu	v1,1(a0)
+  b0:	2405005c 	li	a1,92
+  b4:	1465003a 	bne	v1,a1,1a0 <usb_drv_device_vendor_request+0x1a0>
+  b8:	2405005a 	li	a1,90
+  bc:	90900003 	lbu	s0,3(a0)
+  c0:	90830002 	lbu	v1,2(a0)
+  c4:	00108200 	sll	s0,s0,0x8
+  c8:	02038025 	or	s0,s0,v1
+  cc:	24030002 	li	v1,2
+  d0:	1603ffef 	bne	s0,v1,90 <usb_drv_device_vendor_request+0x90>
+  d4:	8fbf00c4 	lw	ra,196(sp)
+  d8:	90830005 	lbu	v1,5(a0)
+  dc:	90850004 	lbu	a1,4(a0)
+  e0:	00031a00 	sll	v1,v1,0x8
+  e4:	00651825 	or	v1,v1,a1
+  e8:	1460ffea 	bnez	v1,94 <usb_drv_device_vendor_request+0x94>
+  ec:	8fb100c0 	lw	s1,192(sp)
+  f0:	2cc600b0 	sltiu	a2,a2,176
+  f4:	54c0ffe8 	bnezl	a2,98 <usb_drv_device_vendor_request+0x98>
+  f8:	8fb000bc 	lw	s0,188(sp)
+  fc:	0c000000 	jal	0 <usb_drv_device_vendor_request>
+			fc: R_MIPS_26	.text.disable_interrupt_save.constprop.0
+ 100:	27a40010 	addiu	a0,sp,16
+ 104:	0c000000 	jal	0 <usb_drv_device_vendor_request>
+			104: R_MIPS_26	fiiox5_usb_mode_diag_state
+ 108:	00408825 	move	s1,v0
+ 10c:	0c000000 	jal	0 <usb_drv_device_vendor_request>
+			10c: R_MIPS_26	fiiox5_usb_storage_diag_state
+ 110:	27a40030 	addiu	a0,sp,48
+ 114:	0c000000 	jal	0 <usb_drv_device_vendor_request>
+			114: R_MIPS_26	fiiox5_usb_out_state
+ 118:	27a40078 	addiu	a0,sp,120
+ 11c:	40916000 	mtc0	s1,c0_status
+ 120:	3c05324d 	lui	a1,0x324d
+ 124:	27a400b4 	addiu	a0,sp,180
+ 128:	0c000000 	jal	0 <usb_drv_device_vendor_request>
+			128: R_MIPS_26	.text.x5_diag_put_u32
+ 12c:	24a53558 	addiu	a1,a1,13656
+ 130:	8fa200b4 	lw	v0,180(sp)
+ 134:	24430001 	addiu	v1,v0,1
+ 138:	afa300b4 	sw	v1,180(sp)
+ 13c:	a0500000 	sb	s0,0(v0)
+ 140:	8fa200b4 	lw	v0,180(sp)
+ 144:	24430001 	addiu	v1,v0,1
+ 148:	afa300b4 	sw	v1,180(sp)
+ 14c:	a0400000 	sb	zero,0(v0)
+ 150:	8fa200b4 	lw	v0,180(sp)
+ 154:	24430001 	addiu	v1,v0,1
+ 158:	afa300b4 	sw	v1,180(sp)
+ 15c:	2403ffb0 	li	v1,-80
+ 160:	a0430000 	sb	v1,0(v0)
+ 164:	8fa200b4 	lw	v0,180(sp)
+ 168:	24430001 	addiu	v1,v0,1
+ 16c:	afa300b4 	sw	v1,180(sp)
+ 170:	a0400000 	sb	zero,0(v0)
+ 174:	3c020000 	lui	v0,0x0
+			174: R_MIPS_HI16	current_tick
+ 178:	8c450000 	lw	a1,0(v0)
+			178: R_MIPS_LO16	current_tick
+ 17c:	0c000000 	jal	0 <usb_drv_device_vendor_request>
+			17c: R_MIPS_26	.text.x5_diag_put_u32
+ 180:	27a60010 	addiu	a2,sp,16
+ 184:	0c000000 	jal	0 <usb_drv_device_vendor_request>
+			184: R_MIPS_26	.text.x5_diag_put_u32
+ 188:	8cc50000 	lw	a1,0(a2)
+ 18c:	24c60004 	addiu	a2,a2,4
+ 190:	1486fffc 	bne	a0,a2,184 <usb_drv_device_vendor_request+0x184>
+ 194:	240200b0 	li	v0,176
+ 198:	1000ffbd 	b	90 <usb_drv_device_vendor_request+0x90>
+ 19c:	8fbf00c4 	lw	ra,196(sp)
+ 1a0:	1465ffbb 	bne	v1,a1,90 <usb_drv_device_vendor_request+0x90>
+ 1a4:	8fbf00c4 	lw	ra,196(sp)
+ 1a8:	90900003 	lbu	s0,3(a0)
+ 1ac:	90830002 	lbu	v1,2(a0)
+ 1b0:	00108200 	sll	s0,s0,0x8
+ 1b4:	02038025 	or	s0,s0,v1
+ 1b8:	24030001 	li	v1,1
+ 1bc:	1603ffb5 	bne	s0,v1,94 <usb_drv_device_vendor_request+0x94>
+ 1c0:	8fb100c0 	lw	s1,192(sp)
+ 1c4:	90830005 	lbu	v1,5(a0)
+ 1c8:	90850004 	lbu	a1,4(a0)
+ 1cc:	00031a00 	sll	v1,v1,0x8
+ 1d0:	00651825 	or	v1,v1,a1
+ 1d4:	5460ffb0 	bnezl	v1,98 <usb_drv_device_vendor_request+0x98>
+ 1d8:	8fb000bc 	lw	s0,188(sp)
+ 1dc:	2cc600a0 	sltiu	a2,a2,160
+ 1e0:	54c0ffad 	bnezl	a2,98 <usb_drv_device_vendor_request+0x98>
+ 1e4:	8fb000bc 	lw	s0,188(sp)
+ 1e8:	0c000000 	jal	0 <usb_drv_device_vendor_request>
+			1e8: R_MIPS_26	.text.disable_interrupt_save.constprop.0
+ 1ec:	27a40010 	addiu	a0,sp,16
+ 1f0:	0c000000 	jal	0 <usb_drv_device_vendor_request>
+			1f0: R_MIPS_26	fiiox5_lcd_diag_state
+ 1f4:	00408825 	move	s1,v0
+ 1f8:	3c04b000 	lui	a0,0xb000
+ 1fc:	8c820000 	lw	v0,0(a0)
+ 200:	3c03b305 	lui	v1,0xb305
+ 204:	afa20020 	sw	v0,32(sp)
+ 208:	8c820020 	lw	v0,32(a0)
+ 20c:	afa20024 	sw	v0,36(sp)
+ 210:	8c820064 	lw	v0,100(a0)
+ 214:	afa20028 	sw	v0,40(sp)
+ 218:	8c620000 	lw	v0,0(v1)
+ 21c:	afa2002c 	sw	v0,44(sp)
+ 220:	8c620030 	lw	v0,48(v1)
+ 224:	afa20030 	sw	v0,48(sp)
+ 228:	8c620034 	lw	v0,52(v1)
+ 22c:	afa20034 	sw	v0,52(sp)
+ 230:	8c6200a0 	lw	v0,160(v1)
+ 234:	afa20038 	sw	v0,56(sp)
+ 238:	906200a4 	lbu	v0,164(v1)
+ 23c:	304200ff 	andi	v0,v0,0xff
+ 240:	afa2003c 	sw	v0,60(sp)
+ 244:	906200a8 	lbu	v0,168(v1)
+ 248:	3c03b001 	lui	v1,0xb001
+ 24c:	304200ff 	andi	v0,v0,0xff
+ 250:	afa20040 	sw	v0,64(sp)
+ 254:	8c620200 	lw	v0,512(v1)
+ 258:	afa20044 	sw	v0,68(sp)
+ 25c:	8c620210 	lw	v0,528(v1)
+ 260:	afa20048 	sw	v0,72(sp)
+ 264:	8c620240 	lw	v0,576(v1)
+ 268:	afa2004c 	sw	v0,76(sp)
+ 26c:	8c620250 	lw	v0,592(v1)
+ 270:	afa20050 	sw	v0,80(sp)
+ 274:	8c620260 	lw	v0,608(v1)
+ 278:	afa20054 	sw	v0,84(sp)
+ 27c:	8c620400 	lw	v0,1024(v1)
+ 280:	afa20058 	sw	v0,88(sp)
+ 284:	8c620410 	lw	v0,1040(v1)
+ 288:	afa2005c 	sw	v0,92(sp)
+ 28c:	8c620440 	lw	v0,1088(v1)
+ 290:	afa20060 	sw	v0,96(sp)
+ 294:	8c620450 	lw	v0,1104(v1)
+ 298:	afa20064 	sw	v0,100(sp)
+ 29c:	8c620460 	lw	v0,1120(v1)
+ 2a0:	afa20068 	sw	v0,104(sp)
+ 2a4:	8c620500 	lw	v0,1280(v1)
+ 2a8:	afa2006c 	sw	v0,108(sp)
+ 2ac:	8c620510 	lw	v0,1296(v1)
+ 2b0:	afa20070 	sw	v0,112(sp)
+ 2b4:	8c620540 	lw	v0,1344(v1)
+ 2b8:	afa20074 	sw	v0,116(sp)
+ 2bc:	8c620550 	lw	v0,1360(v1)
+ 2c0:	afa20078 	sw	v0,120(sp)
+ 2c4:	8c620560 	lw	v0,1376(v1)
+ 2c8:	afa2007c 	sw	v0,124(sp)
+ 2cc:	94822010 	lhu	v0,8208(a0)
+ 2d0:	3042ffff 	andi	v0,v0,0xffff
+ 2d4:	afa20080 	sw	v0,128(sp)
+ 2d8:	8c82201c 	lw	v0,8220(a0)
+ 2dc:	9483205c 	lhu	v1,8284(a0)
+ 2e0:	afa20084 	sw	v0,132(sp)
+ 2e4:	94822058 	lhu	v0,8280(a0)
+ 2e8:	00031c00 	sll	v1,v1,0x10
+ 2ec:	3042ffff 	andi	v0,v0,0xffff
+ 2f0:	00621825 	or	v1,v1,v0
+ 2f4:	afa30088 	sw	v1,136(sp)
+ 2f8:	94832054 	lhu	v1,8276(a0)
+ 2fc:	94822050 	lhu	v0,8272(a0)
+ 300:	00031c00 	sll	v1,v1,0x10
+ 304:	3042ffff 	andi	v0,v0,0xffff
+ 308:	00621825 	or	v1,v1,v0
+ 30c:	27a40090 	addiu	a0,sp,144
+ 310:	0c000000 	jal	0 <usb_drv_device_vendor_request>
+			310: R_MIPS_26	fiiox5_backlight_diag_state
+ 314:	afa3008c 	sw	v1,140(sp)
+ 318:	40916000 	mtc0	s1,c0_status
+ 31c:	3c053144 	lui	a1,0x3144
+ 320:	24a53558 	addiu	a1,a1,13656
+ 324:	0c000000 	jal	0 <usb_drv_device_vendor_request>
+			324: R_MIPS_26	.text.x5_diag_put_u32
+ 328:	27a400b4 	addiu	a0,sp,180
+ 32c:	8fa200b4 	lw	v0,180(sp)
+ 330:	27a400b4 	addiu	a0,sp,180
+ 334:	24430001 	addiu	v1,v0,1
+ 338:	afa300b4 	sw	v1,180(sp)
+ 33c:	a0500000 	sb	s0,0(v0)
+ 340:	8fa200b4 	lw	v0,180(sp)
+ 344:	24430001 	addiu	v1,v0,1
+ 348:	afa300b4 	sw	v1,180(sp)
+ 34c:	a0400000 	sb	zero,0(v0)
+ 350:	8fa200b4 	lw	v0,180(sp)
+ 354:	24430001 	addiu	v1,v0,1
+ 358:	afa300b4 	sw	v1,180(sp)
+ 35c:	2403ffa0 	li	v1,-96
+ 360:	a0430000 	sb	v1,0(v0)
+ 364:	8fa200b4 	lw	v0,180(sp)
+ 368:	24430001 	addiu	v1,v0,1
+ 36c:	afa300b4 	sw	v1,180(sp)
+ 370:	a0400000 	sb	zero,0(v0)
+ 374:	3c020000 	lui	v0,0x0
+			374: R_MIPS_HI16	current_tick
+ 378:	8c450000 	lw	a1,0(v0)
+			378: R_MIPS_LO16	current_tick
+ 37c:	0c000000 	jal	0 <usb_drv_device_vendor_request>
+			37c: R_MIPS_26	.text.x5_diag_put_u32
+ 380:	27a60010 	addiu	a2,sp,16
+ 384:	27a700a4 	addiu	a3,sp,164
+ 388:	8cc50000 	lw	a1,0(a2)
+ 38c:	0c000000 	jal	0 <usb_drv_device_vendor_request>
+			38c: R_MIPS_26	.text.x5_diag_put_u32
+ 390:	27a400b4 	addiu	a0,sp,180
+ 394:	24c60004 	addiu	a2,a2,4
+ 398:	54c7fffc 	bnel	a2,a3,38c <usb_drv_device_vendor_request+0x38c>
+ 39c:	8cc50000 	lw	a1,0(a2)
+ 3a0:	1000ff3a 	b	8c <usb_drv_device_vendor_request+0x8c>
+ 3a4:	240200a0 	li	v0,160
+
+Disassembly of section .text.OTG:
+
+00000000 <OTG>:
+   0:	27bdffe0 	addiu	sp,sp,-32
+   4:	3c02b344 	lui	v0,0xb344
+   8:	afb20018 	sw	s2,24(sp)
+   c:	afb10014 	sw	s1,20(sp)
+  10:	afbf001c 	sw	ra,28(sp)
+  14:	afb00010 	sw	s0,16(sp)
+  18:	9043000a 	lbu	v1,10(v0)
+  1c:	94510002 	lhu	s1,2(v0)
+  20:	94520004 	lhu	s2,4(v0)
+  24:	90500200 	lbu	s0,512(v0)
+  28:	30620004 	andi	v0,v1,0x4
+  2c:	10400007 	beqz	v0,4c <OTG+0x4c>
+  30:	3231ffff 	andi	s1,s1,0xffff
+  34:	8fbf001c 	lw	ra,28(sp)
+  38:	8fb20018 	lw	s2,24(sp)
+  3c:	8fb10014 	lw	s1,20(sp)
+  40:	8fb00010 	lw	s0,16(sp)
+  44:	08000000 	j	0 <OTG>
+			44: R_MIPS_26	.text.udc_reset
+  48:	27bd0020 	addiu	sp,sp,32
+  4c:	32220001 	andi	v0,s1,0x1
+  50:	3252ffff 	andi	s2,s2,0xffff
+  54:	10400003 	beqz	v0,64 <OTG+0x64>
+  58:	321000ff 	andi	s0,s0,0xff
+  5c:	0c000000 	jal	0 <OTG>
+			5c: R_MIPS_26	.text.EP0_handler
+  60:	00000000 	nop
+  64:	32220002 	andi	v0,s1,0x2
+  68:	50400004 	beqzl	v0,7c <OTG+0x7c>
+  6c:	32310004 	andi	s1,s1,0x4
+  70:	0c000000 	jal	0 <OTG>
+			70: R_MIPS_26	.text.EPIN_complete
+  74:	24040001 	li	a0,1
+  78:	32310004 	andi	s1,s1,0x4
+  7c:	12200004 	beqz	s1,90 <OTG+0x90>
+  80:	32420002 	andi	v0,s2,0x2
+  84:	0c000000 	jal	0 <OTG>
+			84: R_MIPS_26	.text.EPIN_complete
+  88:	24040002 	li	a0,2
+  8c:	32420002 	andi	v0,s2,0x2
+  90:	50400004 	beqzl	v0,a4 <OTG+0xa4>
+  94:	32520004 	andi	s2,s2,0x4
+  98:	0c000000 	jal	0 <OTG>
+			98: R_MIPS_26	.text.EPOUT_ready
+  9c:	24040001 	li	a0,1
+  a0:	32520004 	andi	s2,s2,0x4
+  a4:	12400004 	beqz	s2,b8 <OTG+0xb8>
+  a8:	32020002 	andi	v0,s0,0x2
+  ac:	0c000000 	jal	0 <OTG>
+			ac: R_MIPS_26	.text.EPOUT_ready
+  b0:	24040002 	li	a0,2
+  b4:	32020002 	andi	v0,s0,0x2
+  b8:	50400035 	beqzl	v0,190 <OTG+0x190>
+  bc:	32100004 	andi	s0,s0,0x4
+  c0:	3c05b344 	lui	a1,0xb344
+  c4:	94a40214 	lhu	a0,532(a1)
+  c8:	24020038 	li	v0,56
+  cc:	00042102 	srl	a0,a0,0x4
+  d0:	3084000f 	andi	a0,a0,0xf
+  d4:	00043040 	sll	a2,a0,0x1
+  d8:	70c23802 	mul	a3,a2,v0
+  dc:	3c030000 	lui	v1,0x0
+			dc: R_MIPS_HI16	.data
+  e0:	24630008 	addiu	v1,v1,8
+			e0: R_MIPS_LO16	.data
+  e4:	00e31021 	addu	v0,a3,v1
+  e8:	94a30214 	lhu	v1,532(a1)
+  ec:	30630002 	andi	v1,v1,0x2
+  f0:	50600001 	beqzl	v1,f8 <OTG+0xf8>
+  f4:	24420038 	addiu	v0,v0,56
+  f8:	3c03b344 	lui	v1,0xb344
+  fc:	8c630218 	lw	v1,536(v1)
+ 100:	3c06a000 	lui	a2,0xa000
+ 104:	8c45002c 	lw	a1,44(v0)
+ 108:	00661825 	or	v1,v1,a2
+ 10c:	00651823 	subu	v1,v1,a1
+ 110:	8c450024 	lw	a1,36(v0)
+ 114:	00651823 	subu	v1,v1,a1
+ 118:	8c45000c 	lw	a1,12(v0)
+ 11c:	10a00007 	beqz	a1,13c <OTG+0x13c>
+ 120:	308500ff 	andi	a1,a0,0xff
+ 124:	94450008 	lhu	a1,8(v0)
+ 128:	0065001a 	div	zero,v1,a1
+ 12c:	00a001f4 	teq	a1,zero,0x7
+ 130:	00002810 	mfhi	a1
+ 134:	10a0000f 	beqz	a1,174 <OTG+0x174>
+ 138:	308500ff 	andi	a1,a0,0xff
+ 13c:	3c06b344 	lui	a2,0xb344
+ 140:	a0c5000e 	sb	a1,14(a2)
+ 144:	94c50012 	lhu	a1,18(a2)
+ 148:	8c48000c 	lw	t0,12(v0)
+ 14c:	24070001 	li	a3,1
+ 150:	15070005 	bne	t0,a3,168 <OTG+0x168>
+ 154:	30a5ffff 	andi	a1,a1,0xffff
+ 158:	30a76fff 	andi	a3,a1,0x6fff
+ 15c:	30a56bff 	andi	a1,a1,0x6bff
+ 160:	a4c70012 	sh	a3,18(a2)
+ 164:	34a51000 	ori	a1,a1,0x1000
+ 168:	34a50001 	ori	a1,a1,0x1
+ 16c:	3c06b344 	lui	a2,0xb344
+ 170:	a4c50012 	sh	a1,18(a2)
+ 174:	8c45002c 	lw	a1,44(v0)
+ 178:	00651821 	addu	v1,v1,a1
+ 17c:	ac43002c 	sw	v1,44(v0)
+ 180:	2403ffff 	li	v1,-1
+ 184:	0c000000 	jal	0 <OTG>
+			184: R_MIPS_26	.text.EPIN_complete
+ 188:	ac43000c 	sw	v1,12(v0)
+ 18c:	32100004 	andi	s0,s0,0x4
+ 190:	12000018 	beqz	s0,1f4 <OTG+0x1f4>
+ 194:	8fbf001c 	lw	ra,28(sp)
+ 198:	3c05b344 	lui	a1,0xb344
+ 19c:	94a40224 	lhu	a0,548(a1)
+ 1a0:	24060038 	li	a2,56
+ 1a4:	00042102 	srl	a0,a0,0x4
+ 1a8:	3084000f 	andi	a0,a0,0xf
+ 1ac:	00041040 	sll	v0,a0,0x1
+ 1b0:	70463802 	mul	a3,v0,a2
+ 1b4:	3c030000 	lui	v1,0x0
+			1b4: R_MIPS_HI16	.data
+ 1b8:	24630008 	addiu	v1,v1,8
+			1b8: R_MIPS_LO16	.data
+ 1bc:	00e31021 	addu	v0,a3,v1
+ 1c0:	94a30224 	lhu	v1,548(a1)
+ 1c4:	30630002 	andi	v1,v1,0x2
+ 1c8:	50600001 	beqzl	v1,1d0 <OTG+0x1d0>
+ 1cc:	24420038 	addiu	v0,v0,56
+ 1d0:	3c03b344 	lui	v1,0xb344
+ 1d4:	8c630228 	lw	v1,552(v1)
+ 1d8:	8fbf001c 	lw	ra,28(sp)
+ 1dc:	8fb20018 	lw	s2,24(sp)
+ 1e0:	8fb10014 	lw	s1,20(sp)
+ 1e4:	8fb00010 	lw	s0,16(sp)
+ 1e8:	8c42002c 	lw	v0,44(v0)
+ 1ec:	08000000 	j	0 <OTG>
+			1ec: R_MIPS_26	.text.EPOUT_ready
+ 1f0:	27bd0020 	addiu	sp,sp,32
+ 1f4:	8fb20018 	lw	s2,24(sp)
+ 1f8:	8fb10014 	lw	s1,20(sp)
+ 1fc:	8fb00010 	lw	s0,16(sp)
+ 200:	03e00008 	jr	ra
+ 204:	27bd0020 	addiu	sp,sp,32
+
+Disassembly of section .text.usb_drv_stalled:
+
+00000000 <usb_drv_stalled>:
+   0:	3083007f 	andi	v1,a0,0x7f
+   4:	3c02b344 	lui	v0,0xb344
+   8:	a043000e 	sb	v1,14(v0)
+   c:	14600004 	bnez	v1,20 <usb_drv_stalled+0x20>
+  10:	00000000 	nop
+  14:	94420012 	lhu	v0,18(v0)
+  18:	10000005 	b	30 <usb_drv_stalled+0x30>
+  1c:	00021142 	srl	v0,v0,0x5
+  20:	10a00005 	beqz	a1,38 <usb_drv_stalled+0x38>
+  24:	00000000 	nop
+  28:	94420012 	lhu	v0,18(v0)
+  2c:	00021102 	srl	v0,v0,0x4
+  30:	03e00008 	jr	ra
+  34:	30420001 	andi	v0,v0,0x1
+  38:	94420016 	lhu	v0,22(v0)
+  3c:	1000fffc 	b	30 <usb_drv_stalled+0x30>
+  40:	00021142 	srl	v0,v0,0x5
+
+Disassembly of section .text.usb_drv_stall:
+
+00000000 <usb_drv_stall>:
+   0:	3083007f 	andi	v1,a0,0x7f
+   4:	3c02b344 	lui	v0,0xb344
+   8:	a043000e 	sb	v1,14(v0)
+   c:	14600012 	bnez	v1,58 <usb_drv_stall+0x58>
+  10:	00000000 	nop
+  14:	10a0000b 	beqz	a1,44 <usb_drv_stall+0x44>
+  18:	3c030000 	lui	v1,0x0
+			18: R_MIPS_HI16	.bss
+  1c:	90620027 	lbu	v0,39(v1)
+			1c: R_MIPS_LO16	.bss
+  20:	304200ff 	andi	v0,v0,0xff
+  24:	10400003 	beqz	v0,34 <usb_drv_stall+0x34>
+  28:	24040020 	li	a0,32
+  2c:	a0600027 	sb	zero,39(v1)
+			2c: R_MIPS_LO16	.bss
+  30:	24040060 	li	a0,96
+  34:	3c020000 	lui	v0,0x0
+			34: R_MIPS_HI16	.bss
+  38:	ac400020 	sw	zero,32(v0)
+			38: R_MIPS_LO16	.bss
+  3c:	08000000 	j	0 <usb_drv_stall>
+			3c: R_MIPS_26	.text.ep0_csr_command
+  40:	00000000 	nop
+  44:	94430012 	lhu	v1,18(v0)
+  48:	3063ffdf 	andi	v1,v1,0xffdf
+  4c:	a4430012 	sh	v1,18(v0)
+  50:	03e00008 	jr	ra
+  54:	00000000 	nop
+  58:	10c00009 	beqz	a2,80 <usb_drv_stall+0x80>
+  5c:	00000000 	nop
+  60:	94430012 	lhu	v1,18(v0)
+  64:	50a00004 	beqzl	a1,78 <usb_drv_stall+0x78>
+  68:	3063ffaf 	andi	v1,v1,0xffaf
+  6c:	3063ffff 	andi	v1,v1,0xffff
+  70:	1000fff6 	b	4c <usb_drv_stall+0x4c>
+  74:	34630010 	ori	v1,v1,0x10
+  78:	1000fff4 	b	4c <usb_drv_stall+0x4c>
+  7c:	34630040 	ori	v1,v1,0x40
+  80:	94430016 	lhu	v1,22(v0)
+  84:	50a00006 	beqzl	a1,a0 <usb_drv_stall+0xa0>
+  88:	3063ff5f 	andi	v1,v1,0xff5f
+  8c:	3063ffff 	andi	v1,v1,0xffff
+  90:	34630020 	ori	v1,v1,0x20
+  94:	a4430016 	sh	v1,22(v0)
+  98:	03e00008 	jr	ra
+  9c:	00000000 	nop
+  a0:	1000fffc 	b	94 <usb_drv_stall+0x94>
+  a4:	34630080 	ori	v1,v1,0x80
+
+Disassembly of section .text.usb_detect:
+
+00000000 <usb_detect>:
+   0:	03e00008 	jr	ra
+   4:	24020001 	li	v0,1
+
+Disassembly of section .text.usb_init_device:
+
+00000000 <usb_init_device>:
+   0:	27bdffe0 	addiu	sp,sp,-32
+   4:	24040015 	li	a0,21
+   8:	afb10018 	sw	s1,24(sp)
+   c:	afb00014 	sw	s0,20(sp)
+  10:	3c110000 	lui	s1,0x0
+			10: R_MIPS_HI16	.data
+  14:	3c100000 	lui	s0,0x0
+			14: R_MIPS_HI16	.data
+  18:	afbf001c 	sw	ra,28(sp)
+  1c:	0c000000 	jal	0 <usb_init_device>
+			1c: R_MIPS_26	system_enable_irq
+  20:	26100018 	addiu	s0,s0,24
+			20: R_MIPS_LO16	.data
+  24:	26310168 	addiu	s1,s1,360
+			24: R_MIPS_LO16	.data
+  28:	02002025 	move	a0,s0
+  2c:	00003025 	move	a2,zero
+  30:	24050001 	li	a1,1
+  34:	0c000000 	jal	0 <usb_init_device>
+			34: R_MIPS_26	semaphore_init
+  38:	26100038 	addiu	s0,s0,56
+  3c:	1611fffb 	bne	s0,s1,2c <usb_init_device+0x2c>
+  40:	02002025 	move	a0,s0
+  44:	8fbf001c 	lw	ra,28(sp)
+  48:	8fb10018 	lw	s1,24(sp)
+  4c:	8fb00014 	lw	s0,20(sp)
+  50:	03e00008 	jr	ra
+  54:	27bd0020 	addiu	sp,sp,32
+
+Disassembly of section .text.usb_enable:
+
+00000000 <usb_enable>:
+   0:	10800003 	beqz	a0,10 <usb_enable+0x10>
+   4:	00000000 	nop
+   8:	08000000 	j	0 <usb_enable>
+			8: R_MIPS_26	usb_core_init
+   c:	00000000 	nop
+  10:	08000000 	j	0 <usb_enable>
+			10: R_MIPS_26	usb_core_exit
+  14:	00000000 	nop
+
+Disassembly of section .text.usb_attach:
+
+00000000 <usb_attach>:
+   0:	27bdffe8 	addiu	sp,sp,-24
+   4:	afbf0014 	sw	ra,20(sp)
+   8:	0c000000 	jal	0 <usb_attach>
+			8: R_MIPS_26	usb_core_init
+   c:	00000000 	nop
+  10:	3c03b344 	lui	v1,0xb344
+  14:	90620001 	lbu	v0,1(v1)
+  18:	304200ff 	andi	v0,v0,0xff
+  1c:	34420040 	ori	v0,v0,0x40
+  20:	a0620001 	sb	v0,1(v1)
+  24:	90620001 	lbu	v0,1(v1)
+  28:	0000000f 	sync
+  2c:	8fbf0014 	lw	ra,20(sp)
+  30:	24040014 	li	a0,20
+  34:	08000000 	j	0 <usb_attach>
+			34: R_MIPS_26	mdelay
+  38:	27bd0018 	addiu	sp,sp,24
+
+Disassembly of section .text.usb_drv_init:
+
+00000000 <usb_drv_init>:
+   0:	27bdffe8 	addiu	sp,sp,-24
+   4:	afb00010 	sw	s0,16(sp)
+   8:	afbf0014 	sw	ra,20(sp)
+   c:	3c10b344 	lui	s0,0xb344
+  10:	92020001 	lbu	v0,1(s0)
+  14:	24040014 	li	a0,20
+  18:	304200bf 	andi	v0,v0,0xbf
+  1c:	a2020001 	sb	v0,1(s0)
+  20:	0c000000 	jal	0 <usb_drv_init>
+			20: R_MIPS_26	mdelay
+  24:	00000000 	nop
+  28:	92020001 	lbu	v0,1(s0)
+  2c:	304200ff 	andi	v0,v0,0xff
+  30:	34420020 	ori	v0,v0,0x20
+  34:	a2020001 	sb	v0,1(s0)
+  38:	8fbf0014 	lw	ra,20(sp)
+  3c:	8fb00010 	lw	s0,16(sp)
+  40:	08000000 	j	0 <usb_drv_init>
+			40: R_MIPS_26	.text.udc_reset
+  44:	27bd0018 	addiu	sp,sp,24
+
+Disassembly of section .text.usb_drv_exit:
+
+00000000 <usb_drv_exit>:
+   0:	3c02b344 	lui	v0,0xb344
+   4:	24030001 	li	v1,1
+   8:	a0400000 	sb	zero,0(v0)
+   c:	a040000e 	sb	zero,14(v0)
+  10:	a4400006 	sh	zero,6(v0)
+  14:	a4400008 	sh	zero,8(v0)
+  18:	a040000b 	sb	zero,11(v0)
+  1c:	a043000e 	sb	v1,14(v0)
+  20:	a4400214 	sh	zero,532(v0)
+  24:	a4400224 	sh	zero,548(v0)
+  28:	90430001 	lbu	v1,1(v0)
+  2c:	306300bf 	andi	v1,v1,0xbf
+  30:	a0430001 	sb	v1,1(v0)
+  34:	90420001 	lbu	v0,1(v0)
+  38:	0000000f 	sync
+  3c:	08000000 	j	0 <usb_drv_exit>
+			3c: R_MIPS_26	mdelay
+  40:	24040014 	li	a0,20
+
+Disassembly of section .text.usb_drv_set_address:
+
+00000000 <usb_drv_set_address>:
+   0:	27bdffe8 	addiu	sp,sp,-24
+   4:	afbf0014 	sw	ra,20(sp)
+   8:	0c000000 	jal	0 <usb_drv_set_address>
+			8: R_MIPS_26	.text.disable_interrupt_save.constprop.0
+   c:	00000000 	nop
+  10:	00404825 	move	t1,v0
+  14:	3c02b344 	lui	v0,0xb344
+  18:	a040000e 	sb	zero,14(v0)
+  1c:	3c020000 	lui	v0,0x0
+			1c: R_MIPS_HI16	.data
+  20:	0c000000 	jal	0 <usb_drv_set_address>
+			20: R_MIPS_26	.text.ep0_finish_status_in
+  24:	ac440158 	sw	a0,344(v0)
+			24: R_MIPS_LO16	.data
+  28:	40896000 	mtc0	t1,c0_status
+  2c:	10400009 	beqz	v0,54 <usb_drv_set_address+0x54>
+  30:	8fbf0014 	lw	ra,20(sp)
+  34:	00003825 	move	a3,zero
+  38:	00003025 	move	a2,zero
+  3c:	24050080 	li	a1,128
+  40:	0c000000 	jal	0 <usb_drv_set_address>
+			40: R_MIPS_26	usb_core_transfer_complete
+  44:	00002025 	move	a0,zero
+  48:	8fbf0014 	lw	ra,20(sp)
+  4c:	08000000 	j	0 <usb_drv_set_address>
+			4c: R_MIPS_26	.text.x5_finish_recovery_request
+  50:	27bd0018 	addiu	sp,sp,24
+  54:	03e00008 	jr	ra
+  58:	27bd0018 	addiu	sp,sp,24
+
+Disassembly of section .text.usb_drv_send_nonblocking:
+
+00000000 <usb_drv_send_nonblocking>:
+   0:	3084007f 	andi	a0,a0,0x7f
+   4:	00042040 	sll	a0,a0,0x1
+   8:	24030038 	li	v1,56
+   c:	70833802 	mul	a3,a0,v1
+  10:	3c020000 	lui	v0,0x0
+			10: R_MIPS_HI16	.data
+  14:	24420008 	addiu	v0,v0,8
+			14: R_MIPS_LO16	.data
+  18:	00e22021 	addu	a0,a3,v0
+  1c:	9083000a 	lbu	v1,10(a0)
+  20:	10600009 	beqz	v1,48 <usb_drv_send_nonblocking+0x48>
+  24:	00000000 	nop
+  28:	27bdffe8 	addiu	sp,sp,-24
+  2c:	afbf0014 	sw	ra,20(sp)
+  30:	0c000000 	jal	0 <usb_drv_send_nonblocking>
+			30: R_MIPS_26	.text.usb_drv_send_internal
+  34:	00003825 	move	a3,zero
+  38:	8fbf0014 	lw	ra,20(sp)
+  3c:	00001025 	move	v0,zero
+  40:	03e00008 	jr	ra
+  44:	27bd0018 	addiu	sp,sp,24
+  48:	03e00008 	jr	ra
+  4c:	2402ffff 	li	v0,-1
+
+Disassembly of section .text.usb_drv_send:
+
+00000000 <usb_drv_send>:
+   0:	27bdffe8 	addiu	sp,sp,-24
+   4:	afb00010 	sw	s0,16(sp)
+   8:	3090007f 	andi	s0,a0,0x7f
+   c:	00108040 	sll	s0,s0,0x1
+  10:	24020038 	li	v0,56
+  14:	72021802 	mul	v1,s0,v0
+  18:	3c040000 	lui	a0,0x0
+			18: R_MIPS_HI16	.data
+  1c:	24840008 	addiu	a0,a0,8
+			1c: R_MIPS_LO16	.data
+  20:	afbf0014 	sw	ra,20(sp)
+  24:	00648021 	addu	s0,v1,a0
+  28:	9203000a 	lbu	v1,10(s0)
+  2c:	10600005 	beqz	v1,44 <usb_drv_send+0x44>
+  30:	2402ffff 	li	v0,-1
+  34:	24070001 	li	a3,1
+  38:	0c000000 	jal	0 <usb_drv_send>
+			38: R_MIPS_26	.text.usb_drv_send_internal
+  3c:	02002025 	move	a0,s0
+  40:	8e020030 	lw	v0,48(s0)
+  44:	8fbf0014 	lw	ra,20(sp)
+  48:	8fb00010 	lw	s0,16(sp)
+  4c:	03e00008 	jr	ra
+  50:	27bd0018 	addiu	sp,sp,24
+
+Disassembly of section .text.usb_drv_set_test_mode:
+
+00000000 <usb_drv_set_test_mode>:
+   0:	2c820005 	sltiu	v0,a0,5
+   4:	1040000b 	beqz	v0,34 <usb_drv_set_test_mode+0x34>
+   8:	00000000 	nop
+   c:	3c020000 	lui	v0,0x0
+			c: R_MIPS_HI16	.rodata
+  10:	24420000 	addiu	v0,v0,0
+			10: R_MIPS_LO16	.rodata
+  14:	00042080 	sll	a0,a0,0x2
+  18:	00442021 	addu	a0,v0,a0
+  1c:	8c820000 	lw	v0,0(a0)
+  20:	00400008 	jr	v0
+  24:	3c03b344 	lui	v1,0xb344
+  28:	9062000f 	lbu	v0,15(v1)
+  2c:	304200c0 	andi	v0,v0,0xc0
+  30:	a062000f 	sb	v0,15(v1)
+  34:	03e00008 	jr	ra
+  38:	00000000 	nop
+  3c:	9062000f 	lbu	v0,15(v1)
+  40:	304200ff 	andi	v0,v0,0xff
+  44:	1000fffa 	b	30 <usb_drv_set_test_mode+0x30>
+  48:	34420002 	ori	v0,v0,0x2
+  4c:	9062000f 	lbu	v0,15(v1)
+  50:	304200ff 	andi	v0,v0,0xff
+  54:	1000fff6 	b	30 <usb_drv_set_test_mode+0x30>
+  58:	34420004 	ori	v0,v0,0x4
+  5c:	9062000f 	lbu	v0,15(v1)
+  60:	304200ff 	andi	v0,v0,0xff
+  64:	1000fff2 	b	30 <usb_drv_set_test_mode+0x30>
+  68:	34420001 	ori	v0,v0,0x1
+  6c:	9062000f 	lbu	v0,15(v1)
+  70:	304200ff 	andi	v0,v0,0xff
+  74:	1000ffee 	b	30 <usb_drv_set_test_mode+0x30>
+  78:	34420008 	ori	v0,v0,0x8
+
+Disassembly of section .text.usb_drv_port_speed:
+
+00000000 <usb_drv_port_speed>:
+   0:	3c02b344 	lui	v0,0xb344
+   4:	90420001 	lbu	v0,1(v0)
+   8:	00021102 	srl	v0,v0,0x4
+   c:	03e00008 	jr	ra
+  10:	30420001 	andi	v0,v0,0x1
+
+Disassembly of section .text.usb_drv_recv_nonblocking:
+
+00000000 <usb_drv_recv_nonblocking>:
+   0:	27bdffe0 	addiu	sp,sp,-32
+   4:	afb00014 	sw	s0,20(sp)
+   8:	afbf001c 	sw	ra,28(sp)
+   c:	afb10018 	sw	s1,24(sp)
+  10:	10a00003 	beqz	a1,20 <usb_drv_recv_nonblocking+0x20>
+  14:	3090007f 	andi	s0,a0,0x7f
+  18:	14c0002c 	bnez	a2,cc <usb_drv_recv_nonblocking+0xcc>
+  1c:	00103840 	sll	a3,s0,0x1
+  20:	12000003 	beqz	s0,30 <usb_drv_recv_nonblocking+0x30>
+  24:	00000000 	nop
+  28:	10000022 	b	b4 <usb_drv_recv_nonblocking+0xb4>
+  2c:	00008025 	move	s0,zero
+  30:	0c000000 	jal	0 <usb_drv_recv_nonblocking>
+			30: R_MIPS_26	.text.disable_interrupt_save.constprop.0
+  34:	00000000 	nop
+  38:	00403825 	move	a3,v0
+  3c:	3c02b344 	lui	v0,0xb344
+  40:	a040000e 	sb	zero,14(v0)
+  44:	24030001 	li	v1,1
+  48:	3c020000 	lui	v0,0x0
+			48: R_MIPS_HI16	.bss
+  4c:	a0430025 	sb	v1,37(v0)
+			4c: R_MIPS_LO16	.bss
+  50:	3c030000 	lui	v1,0x0
+			50: R_MIPS_HI16	.bss
+  54:	90620027 	lbu	v0,39(v1)
+			54: R_MIPS_LO16	.bss
+  58:	304200ff 	andi	v0,v0,0xff
+  5c:	1040000b 	beqz	v0,8c <usb_drv_recv_nonblocking+0x8c>
+  60:	3c020000 	lui	v0,0x0
+			60: R_MIPS_HI16	.bss
+  64:	90420028 	lbu	v0,40(v0)
+			64: R_MIPS_LO16	.bss
+  68:	304200ff 	andi	v0,v0,0xff
+  6c:	14400007 	bnez	v0,8c <usb_drv_recv_nonblocking+0x8c>
+  70:	00000000 	nop
+  74:	a0600027 	sb	zero,39(v1)
+			74: R_MIPS_LO16	.bss
+  78:	3c020000 	lui	v0,0x0
+			78: R_MIPS_HI16	.bss
+  7c:	24030003 	li	v1,3
+  80:	24040048 	li	a0,72
+  84:	0c000000 	jal	0 <usb_drv_recv_nonblocking>
+			84: R_MIPS_26	.text.ep0_csr_command
+  88:	ac430020 	sw	v1,32(v0)
+			88: R_MIPS_LO16	.bss
+  8c:	0c000000 	jal	0 <usb_drv_recv_nonblocking>
+			8c: R_MIPS_26	.text.ep0_finish_status_out
+  90:	00000000 	nop
+  94:	40876000 	mtc0	a3,c0_status
+  98:	50400006 	beqzl	v0,b4 <usb_drv_recv_nonblocking+0xb4>
+  9c:	00008025 	move	s0,zero
+  a0:	00003825 	move	a3,zero
+  a4:	00003025 	move	a2,zero
+  a8:	00002825 	move	a1,zero
+  ac:	0c000000 	jal	0 <usb_drv_recv_nonblocking>
+			ac: R_MIPS_26	usb_core_transfer_complete
+  b0:	00002025 	move	a0,zero
+  b4:	8fbf001c 	lw	ra,28(sp)
+  b8:	8fb10018 	lw	s1,24(sp)
+  bc:	02001025 	move	v0,s0
+  c0:	8fb00014 	lw	s0,20(sp)
+  c4:	03e00008 	jr	ra
+  c8:	27bd0020 	addiu	sp,sp,32
+  cc:	24020038 	li	v0,56
+  d0:	24e70001 	addiu	a3,a3,1
+  d4:	70e21802 	mul	v1,a3,v0
+  d8:	3c080000 	lui	t0,0x0
+			d8: R_MIPS_HI16	.data
+  dc:	25080008 	addiu	t0,t0,8
+			dc: R_MIPS_LO16	.data
+  e0:	00681021 	addu	v0,v1,t0
+  e4:	9042000a 	lbu	v0,10(v0)
+  e8:	10400040 	beqz	v0,1ec <usb_drv_recv_nonblocking+0x1ec>
+  ec:	24020001 	li	v0,1
+  f0:	16020004 	bne	s0,v0,104 <usb_drv_recv_nonblocking+0x104>
+  f4:	3c030000 	lui	v1,0x0
+			f4: R_MIPS_HI16	.bss
+  f8:	8c620018 	lw	v0,24(v1)
+			f8: R_MIPS_LO16	.bss
+  fc:	24420001 	addiu	v0,v0,1
+ 100:	ac620018 	sw	v0,24(v1)
+			100: R_MIPS_LO16	.bss
+ 104:	0c000000 	jal	0 <usb_drv_recv_nonblocking>
+			104: R_MIPS_26	.text.disable_interrupt_save.constprop.0
+ 108:	00000000 	nop
+ 10c:	16000003 	bnez	s0,11c <usb_drv_recv_nonblocking+0x11c>
+ 110:	00408825 	move	s1,v0
+ 114:	3c02b344 	lui	v0,0xb344
+ 118:	a040000e 	sb	zero,14(v0)
+ 11c:	24030038 	li	v1,56
+ 120:	70e31002 	mul	v0,a3,v1
+ 124:	00481821 	addu	v1,v0,t0
+ 128:	24020001 	li	v0,1
+ 12c:	ac60002c 	sw	zero,44(v1)
+ 130:	ac650024 	sw	a1,36(v1)
+ 134:	ac660028 	sw	a2,40(v1)
+ 138:	00002825 	move	a1,zero
+ 13c:	a0620034 	sb	v0,52(v1)
+ 140:	1600000b 	bnez	s0,170 <usb_drv_recv_nonblocking+0x170>
+ 144:	24020038 	li	v0,56
+ 148:	3c030000 	lui	v1,0x0
+			148: R_MIPS_HI16	.bss
+ 14c:	90620027 	lbu	v0,39(v1)
+			14c: R_MIPS_LO16	.bss
+ 150:	304200ff 	andi	v0,v0,0xff
+ 154:	10400005 	beqz	v0,16c <usb_drv_recv_nonblocking+0x16c>
+ 158:	02002825 	move	a1,s0
+ 15c:	24040040 	li	a0,64
+ 160:	a0600027 	sb	zero,39(v1)
+			160: R_MIPS_LO16	.bss
+ 164:	0c000000 	jal	0 <usb_drv_recv_nonblocking>
+			164: R_MIPS_26	.text.ep0_csr_command
+ 168:	24050001 	li	a1,1
+ 16c:	24020038 	li	v0,56
+ 170:	70e21802 	mul	v1,a3,v0
+ 174:	24020003 	li	v0,3
+ 178:	00683821 	addu	a3,v1,t0
+ 17c:	8ce30000 	lw	v1,0(a3)
+ 180:	1462000c 	bne	v1,v0,1b4 <usb_drv_recv_nonblocking+0x1b4>
+ 184:	3c04b344 	lui	a0,0xb344
+ 188:	320200ff 	andi	v0,s0,0xff
+ 18c:	a082000e 	sb	v0,14(a0)
+ 190:	0c000000 	jal	0 <usb_drv_recv_nonblocking>
+			190: R_MIPS_26	usb_drv_port_speed
+ 194:	24060096 	li	a2,150
+ 198:	24030126 	li	v1,294
+ 19c:	00c2180b 	movn	v1,a2,v0
+ 1a0:	a4830014 	sh	v1,20(a0)
+ 1a4:	90830017 	lbu	v1,23(a0)
+ 1a8:	306300ff 	andi	v1,v1,0xff
+ 1ac:	34630040 	ori	v1,v1,0x40
+ 1b0:	a0830017 	sb	v1,23(a0)
+ 1b4:	16000009 	bnez	s0,1dc <usb_drv_recv_nonblocking+0x1dc>
+ 1b8:	3c020000 	lui	v0,0x0
+			1b8: R_MIPS_HI16	.bss
+ 1bc:	a0400029 	sb	zero,41(v0)
+			1bc: R_MIPS_LO16	.bss
+ 1c0:	14a00003 	bnez	a1,1d0 <usb_drv_recv_nonblocking+0x1d0>
+ 1c4:	00000000 	nop
+ 1c8:	0c000000 	jal	0 <usb_drv_recv_nonblocking>
+			1c8: R_MIPS_26	.text.EP0_handler
+ 1cc:	00000000 	nop
+ 1d0:	40916000 	mtc0	s1,c0_status
+ 1d4:	1000ffb7 	b	b4 <usb_drv_recv_nonblocking+0xb4>
+ 1d8:	00008025 	move	s0,zero
+ 1dc:	0c000000 	jal	0 <usb_drv_recv_nonblocking>
+			1dc: R_MIPS_26	.text.EPOUT_handler
+ 1e0:	02002025 	move	a0,s0
+ 1e4:	1000fffa 	b	1d0 <usb_drv_recv_nonblocking+0x1d0>
+ 1e8:	00000000 	nop
+ 1ec:	1000ffb1 	b	b4 <usb_drv_recv_nonblocking+0xb4>
+ 1f0:	2410ffff 	li	s0,-1
+
+Disassembly of section .text.usb_drv_get_frame_number:
+
+00000000 <usb_drv_get_frame_number>:
+   0:	3c02b344 	lui	v0,0xb344
+   4:	9442000c 	lhu	v0,12(v0)
+   8:	03e00008 	jr	ra
+   c:	304207ff 	andi	v0,v0,0x7ff
+
+Disassembly of section .text.usb_drv_cancel_all_transfers:
+
+00000000 <usb_drv_cancel_all_transfers>:
+   0:	27bdffb8 	addiu	sp,sp,-72
+   4:	afbe0040 	sw	s8,64(sp)
+   8:	afb7003c 	sw	s7,60(sp)
+   c:	afb60038 	sw	s6,56(sp)
+  10:	afb50034 	sw	s5,52(sp)
+  14:	afb40030 	sw	s4,48(sp)
+  18:	afb3002c 	sw	s3,44(sp)
+  1c:	afb20028 	sw	s2,40(sp)
+  20:	afb10024 	sw	s1,36(sp)
+  24:	afb00020 	sw	s0,32(sp)
+  28:	3c110000 	lui	s1,0x0
+			28: R_MIPS_HI16	.bss
+  2c:	afbf0044 	sw	ra,68(sp)
+  30:	0c000000 	jal	0 <usb_drv_cancel_all_transfers>
+			30: R_MIPS_26	.text.disable_interrupt_save.constprop.0
+  34:	3c100000 	lui	s0,0x0
+			34: R_MIPS_HI16	.bss
+  38:	3c040000 	lui	a0,0x0
+			38: R_MIPS_HI16	.bss
+  3c:	92330027 	lbu	s3,39(s1)
+			3c: R_MIPS_LO16	.bss
+  40:	afa20010 	sw	v0,16(sp)
+  44:	92120024 	lbu	s2,36(s0)
+			44: R_MIPS_LO16	.bss
+  48:	8c820020 	lw	v0,32(a0)
+			48: R_MIPS_LO16	.bss
+  4c:	2403ffff 	li	v1,-1
+  50:	afa20014 	sw	v0,20(sp)
+  54:	3c02b344 	lui	v0,0xb344
+  58:	a4400214 	sh	zero,532(v0)
+  5c:	a4400224 	sh	zero,548(v0)
+  60:	3c020000 	lui	v0,0x0
+			60: R_MIPS_HI16	.bss
+  64:	a0400026 	sb	zero,38(v0)
+			64: R_MIPS_LO16	.bss
+  68:	3c020000 	lui	v0,0x0
+			68: R_MIPS_HI16	.bss
+  6c:	a0400025 	sb	zero,37(v0)
+			6c: R_MIPS_LO16	.bss
+  70:	3c020000 	lui	v0,0x0
+			70: R_MIPS_HI16	.data
+  74:	a2200027 	sb	zero,39(s1)
+			74: R_MIPS_LO16	.bss
+  78:	ac800020 	sw	zero,32(a0)
+			78: R_MIPS_LO16	.bss
+  7c:	a2000024 	sb	zero,36(s0)
+			7c: R_MIPS_LO16	.bss
+  80:	ac430158 	sw	v1,344(v0)
+			80: R_MIPS_LO16	.data
+  84:	3c030000 	lui	v1,0x0
+			84: R_MIPS_HI16	.data
+  88:	24770008 	addiu	s7,v1,8
+			88: R_MIPS_LO16	.data
+  8c:	327300ff 	andi	s3,s3,0xff
+  90:	325200ff 	andi	s2,s2,0xff
+  94:	0000b025 	move	s6,zero
+  98:	afa40018 	sw	a0,24(sp)
+  9c:	02e0a825 	move	s5,s7
+  a0:	24140038 	li	s4,56
+  a4:	3c1eb344 	lui	s8,0xb344
+  a8:	72d41002 	mul	v0,s6,s4
+  ac:	00552021 	addu	a0,v0,s5
+  b0:	90860034 	lbu	a2,52(a0)
+  b4:	90850035 	lbu	a1,53(a0)
+  b8:	24020001 	li	v0,1
+  bc:	a0800034 	sb	zero,52(a0)
+  c0:	30c600ff 	andi	a2,a2,0xff
+  c4:	30a500ff 	andi	a1,a1,0xff
+  c8:	a0800035 	sb	zero,53(a0)
+  cc:	56c20001 	bnel	s6,v0,d4 <usb_drv_cancel_all_transfers+0xd4>
+  d0:	aee00024 	sw	zero,36(s7)
+  d4:	72d41002 	mul	v0,s6,s4
+  d8:	00164042 	srl	t0,s6,0x1
+  dc:	00552021 	addu	a0,v0,s5
+  e0:	ac80002c 	sw	zero,44(a0)
+  e4:	ac80002c 	sw	zero,44(a0)
+  e8:	ac800028 	sw	zero,40(a0)
+  ec:	310400ff 	andi	a0,t0,0xff
+  f0:	a3c4000e 	sb	a0,14(s8)
+  f4:	0c000000 	jal	0 <usb_drv_cancel_all_transfers>
+			f4: R_MIPS_26	.text.flushFIFO
+  f8:	02e02025 	move	a0,s7
+  fc:	50c00006 	beqzl	a2,118 <usb_drv_cancel_all_transfers+0x118>
+ 100:	26d60001 	addiu	s6,s6,1
+ 104:	10a0001e 	beqz	a1,180 <usb_drv_cancel_all_transfers+0x180>
+ 108:	32c50001 	andi	a1,s6,0x1
+ 10c:	0c000000 	jal	0 <usb_drv_cancel_all_transfers>
+			10c: R_MIPS_26	semaphore_release
+ 110:	26e40010 	addiu	a0,s7,16
+ 114:	26d60001 	addiu	s6,s6,1
+ 118:	24020006 	li	v0,6
+ 11c:	16c2ffe2 	bne	s6,v0,a8 <usb_drv_cancel_all_transfers+0xa8>
+ 120:	26f70038 	addiu	s7,s7,56
+ 124:	3c02b344 	lui	v0,0xb344
+ 128:	a040000e 	sb	zero,14(v0)
+ 12c:	a2330027 	sb	s3,39(s1)
+			12c: R_MIPS_LO16	.bss
+ 130:	a2120024 	sb	s2,36(s0)
+			130: R_MIPS_LO16	.bss
+ 134:	12400005 	beqz	s2,14c <usb_drv_cancel_all_transfers+0x14c>
+ 138:	8fa20010 	lw	v0,16(sp)
+ 13c:	8fa20018 	lw	v0,24(sp)
+ 140:	8fa30014 	lw	v1,20(sp)
+ 144:	ac430020 	sw	v1,32(v0)
+			144: R_MIPS_LO16	.bss
+ 148:	8fa20010 	lw	v0,16(sp)
+ 14c:	40826000 	mtc0	v0,c0_status
+ 150:	8fbf0044 	lw	ra,68(sp)
+ 154:	8fbe0040 	lw	s8,64(sp)
+ 158:	8fb7003c 	lw	s7,60(sp)
+ 15c:	8fb60038 	lw	s6,56(sp)
+ 160:	8fb50034 	lw	s5,52(sp)
+ 164:	8fb40030 	lw	s4,48(sp)
+ 168:	8fb3002c 	lw	s3,44(sp)
+ 16c:	8fb20028 	lw	s2,40(sp)
+ 170:	8fb10024 	lw	s1,36(sp)
+ 174:	8fb00020 	lw	s0,32(sp)
+ 178:	03e00008 	jr	ra
+ 17c:	27bd0048 	addiu	sp,sp,72
+ 180:	2ca50001 	sltiu	a1,a1,1
+ 184:	00003825 	move	a3,zero
+ 188:	2406ffff 	li	a2,-1
+ 18c:	000529c0 	sll	a1,a1,0x7
+ 190:	0c000000 	jal	0 <usb_drv_cancel_all_transfers>
+			190: R_MIPS_26	usb_core_transfer_complete
+ 194:	01002025 	move	a0,t0
+ 198:	1000ffdf 	b	118 <usb_drv_cancel_all_transfers+0x118>
+ 19c:	26d60001 	addiu	s6,s6,1
+
+Disassembly of section .text.usb_drv_ep_init:
+
+00000000 <usb_drv_ep_init>:
+   0:	27bdffd0 	addiu	sp,sp,-48
+   4:	afb30020 	sw	s3,32(sp)
+   8:	30b3000f 	andi	s3,a1,0xf
+   c:	000529c3 	sra	a1,a1,0x7
+  10:	afb2001c 	sw	s2,28(sp)
+  14:	30b20001 	andi	s2,a1,0x1
+  18:	00131040 	sll	v0,s3,0x1
+  1c:	afb10018 	sw	s1,24(sp)
+  20:	3a510001 	xori	s1,s2,0x1
+  24:	00821821 	addu	v1,a0,v0
+  28:	00518821 	addu	s1,v0,s1
+  2c:	00521021 	addu	v0,v0,s2
+  30:	24420002 	addiu	v0,v0,2
+  34:	00021080 	sll	v0,v0,0x2
+  38:	afb00014 	sw	s0,20(sp)
+  3c:	afbf002c 	sw	ra,44(sp)
+  40:	afb50028 	sw	s5,40(sp)
+  44:	afb40024 	sw	s4,36(sp)
+  48:	00721821 	addu	v1,v1,s2
+  4c:	00821021 	addu	v0,a0,v0
+  50:	3c100000 	lui	s0,0x0
+			50: R_MIPS_HI16	.data
+  54:	80650000 	lb	a1,0(v1)
+  58:	8c420000 	lw	v0,0(v0)
+  5c:	16400004 	bnez	s2,70 <usb_drv_ep_init+0x70>
+  60:	26100008 	addiu	s0,s0,8
+			60: R_MIPS_LO16	.data
+  64:	24030001 	li	v1,1
+  68:	50a30025 	beql	a1,v1,100 <usb_drv_ep_init+0x100>
+  6c:	24020038 	li	v0,56
+  70:	24040002 	li	a0,2
+  74:	10a4001c 	beq	a1,a0,e8 <usb_drv_ep_init+0xe8>
+  78:	28a30003 	slti	v1,a1,3
+  7c:	10600009 	beqz	v1,a4 <usb_drv_ep_init+0xa4>
+  80:	24030003 	li	v1,3
+  84:	10a0000d 	beqz	a1,bc <usb_drv_ep_init+0xbc>
+  88:	24030038 	li	v1,56
+  8c:	24030001 	li	v1,1
+  90:	50a30084 	beql	a1,v1,2a4 <usb_drv_ep_init+0x2a4>
+  94:	24030038 	li	v1,56
+  98:	3c040000 	lui	a0,0x0
+			98: R_MIPS_HI16	$LC0
+  9c:	0c000000 	jal	0 <usb_drv_ep_init>
+			9c: R_MIPS_26	panicf
+  a0:	24840000 	addiu	a0,a0,0
+			a0: R_MIPS_LO16	$LC0
+  a4:	54a3fffd 	bnel	a1,v1,9c <usb_drv_ep_init+0x9c>
+  a8:	3c040000 	lui	a0,0x0
+			a8: R_MIPS_HI16	$LC0
+  ac:	24030038 	li	v1,56
+  b0:	72232802 	mul	a1,s1,v1
+  b4:	10000010 	b	f8 <usb_drv_ep_init+0xf8>
+  b8:	00b01821 	addu	v1,a1,s0
+  bc:	72232002 	mul	a0,s1,v1
+  c0:	00901821 	addu	v1,a0,s0
+  c4:	ac600000 	sw	zero,0(v1)
+  c8:	04430013 	bgezl	v0,118 <usb_drv_ep_init+0x118>
+  cc:	24150038 	li	s5,56
+  d0:	0c000000 	jal	0 <usb_drv_ep_init>
+			d0: R_MIPS_26	usb_drv_port_speed
+  d4:	24040200 	li	a0,512
+  d8:	24030040 	li	v1,64
+  dc:	0082180b 	movn	v1,a0,v0
+  e0:	1000000c 	b	114 <usb_drv_ep_init+0x114>
+  e4:	00601025 	move	v0,v1
+  e8:	24030038 	li	v1,56
+  ec:	72232002 	mul	a0,s1,v1
+  f0:	00901821 	addu	v1,a0,s0
+  f4:	24040001 	li	a0,1
+  f8:	1000fff3 	b	c8 <usb_drv_ep_init+0xc8>
+  fc:	ac640000 	sw	a0,0(v1)
+ 100:	72221802 	mul	v1,s1,v0
+ 104:	00701021 	addu	v0,v1,s0
+ 108:	24030003 	li	v1,3
+ 10c:	ac430000 	sw	v1,0(v0)
+ 110:	24020126 	li	v0,294
+ 114:	24150038 	li	s5,56
+ 118:	72352802 	mul	a1,s1,s5
+ 11c:	24040070 	li	a0,112
+ 120:	02051821 	addu	v1,s0,a1
+ 124:	a4620008 	sh	v0,8(v1)
+ 128:	24020001 	li	v0,1
+ 12c:	a062000a 	sb	v0,10(v1)
+ 130:	00701023 	subu	v0,v1,s0
+ 134:	0044001b 	divu	zero,v0,a0
+ 138:	008001f4 	teq	a0,zero,0x7
+ 13c:	3c04b344 	lui	a0,0xb344
+ 140:	0000a012 	mflo	s4
+ 144:	328600ff 	andi	a2,s4,0xff
+ 148:	a086000e 	sb	a2,14(a0)
+ 14c:	0055001b 	divu	zero,v0,s5
+ 150:	02a001f4 	teq	s5,zero,0x7
+ 154:	90640034 	lbu	a0,52(v1)
+ 158:	308400ff 	andi	a0,a0,0xff
+ 15c:	00001012 	mflo	v0
+ 160:	1080000a 	beqz	a0,18c <usb_drv_ep_init+0x18c>
+ 164:	30550001 	andi	s5,v0,0x1
+ 168:	12a0005a 	beqz	s5,2d4 <usb_drv_ep_init+0x2d4>
+ 16c:	00003825 	move	a3,zero
+ 170:	90620035 	lbu	v0,53(v1)
+ 174:	304200ff 	andi	v0,v0,0xff
+ 178:	10400051 	beqz	v0,2c0 <usb_drv_ep_init+0x2c0>
+ 17c:	2406ffff 	li	a2,-1
+ 180:	24a40010 	addiu	a0,a1,16
+ 184:	0c000000 	jal	0 <usb_drv_ep_init>
+			184: R_MIPS_26	semaphore_release
+ 188:	02042021 	addu	a0,s0,a0
+ 18c:	24030038 	li	v1,56
+ 190:	72231002 	mul	v0,s1,v1
+ 194:	00501821 	addu	v1,v0,s0
+ 198:	8c620000 	lw	v0,0(v1)
+ 19c:	a0600034 	sb	zero,52(v1)
+ 1a0:	a0600035 	sb	zero,53(v1)
+ 1a4:	ac60002c 	sw	zero,44(v1)
+ 1a8:	ac600028 	sw	zero,40(v1)
+ 1ac:	1040000a 	beqz	v0,1d8 <usb_drv_ep_init+0x1d8>
+ 1b0:	24020038 	li	v0,56
+ 1b4:	94620008 	lhu	v0,8(v1)
+ 1b8:	54400007 	bnezl	v0,1d8 <usb_drv_ep_init+0x1d8>
+ 1bc:	24020038 	li	v0,56
+ 1c0:	0c000000 	jal	0 <usb_drv_ep_init>
+			1c0: R_MIPS_26	usb_drv_port_speed
+ 1c4:	24050200 	li	a1,512
+ 1c8:	24040040 	li	a0,64
+ 1cc:	00a2200b 	movn	a0,a1,v0
+ 1d0:	a4640008 	sh	a0,8(v1)
+ 1d4:	24020038 	li	v0,56
+ 1d8:	72222802 	mul	a1,s1,v0
+ 1dc:	3c03b344 	lui	v1,0xb344
+ 1e0:	9064001f 	lbu	a0,31(v1)
+ 1e4:	00b01021 	addu	v0,a1,s0
+ 1e8:	a0440020 	sb	a0,32(v0)
+ 1ec:	12a0003c 	beqz	s5,2e0 <usb_drv_ep_init+0x2e0>
+ 1f0:	8c420000 	lw	v0,0(v0)
+ 1f4:	24030002 	li	v1,2
+ 1f8:	10430005 	beq	v0,v1,210 <usb_drv_ep_init+0x210>
+ 1fc:	24040028 	li	a0,40
+ 200:	38420003 	xori	v0,v0,0x3
+ 204:	24040020 	li	a0,32
+ 208:	24030060 	li	v1,96
+ 20c:	0062200a 	movz	a0,v1,v0
+ 210:	24030038 	li	v1,56
+ 214:	72231002 	mul	v0,s1,v1
+ 218:	3c03b344 	lui	v1,0xb344
+ 21c:	00508021 	addu	s0,v0,s0
+ 220:	96020008 	lhu	v0,8(s0)
+ 224:	a4620010 	sh	v0,16(v1)
+ 228:	24020048 	li	v0,72
+ 22c:	a4620012 	sh	v0,18(v1)
+ 230:	a0640013 	sb	a0,19(v1)
+ 234:	9202000a 	lbu	v0,10(s0)
+ 238:	10400008 	beqz	v0,25c <usb_drv_ep_init+0x25c>
+ 23c:	24020001 	li	v0,1
+ 240:	94620006 	lhu	v0,6(v1)
+ 244:	24040001 	li	a0,1
+ 248:	02842004 	sllv	a0,a0,s4
+ 24c:	00822025 	or	a0,a0,v0
+ 250:	3084ffff 	andi	a0,a0,0xffff
+ 254:	a4640006 	sh	a0,6(v1)
+ 258:	24020001 	li	v0,1
+ 25c:	02621004 	sllv	v0,v0,s3
+ 260:	00021400 	sll	v0,v0,0x10
+ 264:	00021403 	sra	v0,v0,0x10
+ 268:	1240003d 	beqz	s2,360 <usb_drv_ep_init+0x360>
+ 26c:	3c03b344 	lui	v1,0xb344
+ 270:	94640006 	lhu	a0,6(v1)
+ 274:	00441025 	or	v0,v0,a0
+ 278:	3042ffff 	andi	v0,v0,0xffff
+ 27c:	a4620006 	sh	v0,6(v1)
+ 280:	8fbf002c 	lw	ra,44(sp)
+ 284:	8fb50028 	lw	s5,40(sp)
+ 288:	8fb40024 	lw	s4,36(sp)
+ 28c:	8fb30020 	lw	s3,32(sp)
+ 290:	8fb2001c 	lw	s2,28(sp)
+ 294:	8fb10018 	lw	s1,24(sp)
+ 298:	8fb00014 	lw	s0,20(sp)
+ 29c:	03e00008 	jr	ra
+ 2a0:	27bd0030 	addiu	sp,sp,48
+ 2a4:	72232002 	mul	a0,s1,v1
+ 2a8:	00901821 	addu	v1,a0,s0
+ 2ac:	24040003 	li	a0,3
+ 2b0:	0441ff98 	bgez	v0,114 <usb_drv_ep_init+0x114>
+ 2b4:	ac640000 	sw	a0,0(v1)
+ 2b8:	1000ff96 	b	114 <usb_drv_ep_init+0x114>
+ 2bc:	240203ff 	li	v0,1023
+ 2c0:	24050080 	li	a1,128
+ 2c4:	0c000000 	jal	0 <usb_drv_ep_init>
+			2c4: R_MIPS_26	usb_core_transfer_complete
+ 2c8:	02802025 	move	a0,s4
+ 2cc:	1000ffb0 	b	190 <usb_drv_ep_init+0x190>
+ 2d0:	24030038 	li	v1,56
+ 2d4:	2406ffff 	li	a2,-1
+ 2d8:	1000fffa 	b	2c4 <usb_drv_ep_init+0x2c4>
+ 2dc:	00002825 	move	a1,zero
+ 2e0:	24040002 	li	a0,2
+ 2e4:	1044001c 	beq	v0,a0,358 <usb_drv_ep_init+0x358>
+ 2e8:	24040003 	li	a0,3
+ 2ec:	10440022 	beq	v0,a0,378 <usb_drv_ep_init+0x378>
+ 2f0:	00000000 	nop
+ 2f4:	00001825 	move	v1,zero
+ 2f8:	24020038 	li	v0,56
+ 2fc:	72222002 	mul	a0,s1,v0
+ 300:	00901021 	addu	v0,a0,s0
+ 304:	94440008 	lhu	a0,8(v0)
+ 308:	3c02b344 	lui	v0,0xb344
+ 30c:	a4440014 	sh	a0,20(v0)
+ 310:	3c02b344 	lui	v0,0xb344
+ 314:	24040090 	li	a0,144
+ 318:	a4440016 	sh	a0,22(v0)
+ 31c:	a0430017 	sb	v1,23(v0)
+ 320:	24030038 	li	v1,56
+ 324:	72232002 	mul	a0,s1,v1
+ 328:	00908021 	addu	s0,a0,s0
+ 32c:	9203000a 	lbu	v1,10(s0)
+ 330:	5060ffca 	beqzl	v1,25c <usb_drv_ep_init+0x25c>
+ 334:	24020001 	li	v0,1
+ 338:	94430008 	lhu	v1,8(v0)
+ 33c:	24040001 	li	a0,1
+ 340:	02842004 	sllv	a0,a0,s4
+ 344:	00832025 	or	a0,a0,v1
+ 348:	3084ffff 	andi	a0,a0,0xffff
+ 34c:	a4440008 	sh	a0,8(v0)
+ 350:	1000ffc2 	b	25c <usb_drv_ep_init+0x25c>
+ 354:	24020001 	li	v0,1
+ 358:	1000ffe7 	b	2f8 <usb_drv_ep_init+0x2f8>
+ 35c:	24030010 	li	v1,16
+ 360:	94640008 	lhu	a0,8(v1)
+ 364:	00441025 	or	v0,v0,a0
+ 368:	3042ffff 	andi	v0,v0,0xffff
+ 36c:	a4620008 	sh	v0,8(v1)
+ 370:	1000ffc4 	b	284 <usb_drv_ep_init+0x284>
+ 374:	8fbf002c 	lw	ra,44(sp)
+ 378:	0c000000 	jal	0 <usb_drv_ep_init>
+			378: R_MIPS_26	usb_drv_port_speed
+ 37c:	24050096 	li	a1,150
+ 380:	24040126 	li	a0,294
+ 384:	00a2200b 	movn	a0,a1,v0
+ 388:	a4640014 	sh	a0,20(v1)
+ 38c:	1000ffe0 	b	310 <usb_drv_ep_init+0x310>
+ 390:	24030040 	li	v1,64
+
+Disassembly of section .text.usb_drv_ep_deinit:
+
+00000000 <usb_drv_ep_deinit>:
+   0:	30a6000f 	andi	a2,a1,0xf
+   4:	000529c3 	sra	a1,a1,0x7
+   8:	30a50001 	andi	a1,a1,0x1
+   c:	38a20001 	xori	v0,a1,0x1
+  10:	00061840 	sll	v1,a2,0x1
+  14:	00621821 	addu	v1,v1,v0
+  18:	24020038 	li	v0,56
+  1c:	70623802 	mul	a3,v1,v0
+  20:	24020001 	li	v0,1
+  24:	3c040000 	lui	a0,0x0
+			24: R_MIPS_HI16	.data
+  28:	00c21004 	sllv	v0,v0,a2
+  2c:	24840008 	addiu	a0,a0,8
+			2c: R_MIPS_LO16	.data
+  30:	00021027 	nor	v0,zero,v0
+  34:	00021400 	sll	v0,v0,0x10
+  38:	00021403 	sra	v0,v0,0x10
+  3c:	00e41821 	addu	v1,a3,a0
+  40:	a060000a 	sb	zero,10(v1)
+  44:	10a00007 	beqz	a1,64 <usb_drv_ep_deinit+0x64>
+  48:	3c04b344 	lui	a0,0xb344
+  4c:	94830006 	lhu	v1,6(a0)
+  50:	3063ffff 	andi	v1,v1,0xffff
+  54:	00431024 	and	v0,v0,v1
+  58:	a4820006 	sh	v0,6(a0)
+  5c:	03e00008 	jr	ra
+  60:	00000000 	nop
+  64:	94830008 	lhu	v1,8(a0)
+  68:	3063ffff 	andi	v1,v1,0xffff
+  6c:	00431024 	and	v0,v0,v1
+  70:	a4820008 	sh	v0,8(a0)
+  74:	03e00008 	jr	ra
+  78:	00000000 	nop

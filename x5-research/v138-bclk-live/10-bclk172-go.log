@@ -1,0 +1,3 @@
+=== exactly one BCLK172 GO token=<TOKEN> ===
+BCLK172 QUEUED one-shot worker-delay=500ms
+exit=0

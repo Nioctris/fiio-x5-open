@@ -1,0 +1,7 @@
+pll172_fail_silent: EXACT lines=26/26
+pll172_preconditions: EXACT lines=125/125
+pll172_restore_modified_state: EXACT lines=58/58
+pll172_state_matches: EXACT lines=114/114
+pll172_wait_lock: EXACT lines=66/66
+pll172_worker: EXACT lines=493/493
+V130_V132_PLL_HARDWARE_SECTIONS_EXACT

@@ -1,0 +1,27 @@
+Final application origin:
+  <LOCAL_PATH>
+Configure:
+  ../../tools/configure --target=fiiox5 --type=normal
+Build:
+  PATH=/opt/rockbox-toolchain/bin:$PATH make -j$(nproc)
+  PATH=/opt/rockbox-toolchain/bin:$PATH make zip
+
+Final checked bootloader origin:
+  <LOCAL_PATH>
+Configure:
+  ../../tools/configure --target=fiiox5 --type=b
+Build:
+  PATH=/opt/rockbox-toolchain/bin:$PATH make -j$(nproc)
+
+Incremental comparison origins:
+  application baseline: <LOCAL_PATH>
+  checked bootloader baseline: <LOCAL_PATH>
+  v144 immutable package: <LOCAL_PATH>
+
+The effective-v144 source reconstruction and hashes are recorded in
+baseline-reconstruction.txt. Compiled object comparison is authoritative:
+615 common application objects with exactly two differences; 126 common
+checked-bootloader objects with zero differences.
+
+No hardware/build directory outside these listed canonical paths supplies a
+binary or log in this package.

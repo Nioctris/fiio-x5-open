@@ -1,0 +1,199 @@
+--- a/apps/fiiox5_usb_ui.c
++++ b/apps/fiiox5_usb_ui.c
+@@ -79,12 +79,13 @@
+ static unsigned char usb_recorder_buffer[USB_REC_BUFFER_SIZE];
+ static struct usb_recorder_snapshot usb_recorder_status;
+ static bool usb_recorder_ready;
++static bool usb_recorder_storage_locked;
+ 
+-static void usb_recorder_publish(enum usb_recorder_state state,
+-                                 uint32_t bytes, unsigned long frequency,
+-                                 int error, const char *filename)
++static void usb_recorder_publish_locked(enum usb_recorder_state state,
++                                        uint32_t bytes,
++                                        unsigned long frequency,
++                                        int error, const char *filename)
+ {
+-    mutex_lock(&usb_recorder_mutex);
+     usb_recorder_status.state = state;
+     usb_recorder_status.data_bytes = bytes;
+     usb_recorder_status.dropped_bytes =
+@@ -94,6 +95,14 @@
+     if (filename != NULL)
+         strlcpy(usb_recorder_status.filename, filename,
+                 sizeof(usb_recorder_status.filename));
++}
++
++static void usb_recorder_publish(enum usb_recorder_state state,
++                                 uint32_t bytes, unsigned long frequency,
++                                 int error, const char *filename)
++{
++    mutex_lock(&usb_recorder_mutex);
++    usb_recorder_publish_locked(state, bytes, frequency, error, filename);
+     mutex_unlock(&usb_recorder_mutex);
+ }
+ 
+@@ -240,7 +249,32 @@
+     ok = lseek(fd, 0, SEEK_SET) == 0 && write_all(fd, header, sizeof(header));
+     if (ok)
+         ok = fsync(fd) == 0;
+-    close(fd);
++    if (close(fd) < 0)
++        ok = false;
++    return ok;
++}
++
++static bool usb_recorder_stop_and_finalize(int *fd, uint32_t *data_bytes,
++                                           unsigned long frequency,
++                                           int *error)
++{
++    bool ok;
++    int saved_errno = 0;
++
++    usb_audio_record_stop();
++    ok = usb_recorder_drain(*fd, data_bytes);
++    if (!ok)
++        saved_errno = errno ? errno : EIO;
++
++    if (!usb_recorder_finalize(*fd, *data_bytes, frequency))
++    {
++        if (saved_errno == 0)
++            saved_errno = errno ? errno : EIO;
++        ok = false;
++    }
++
++    *fd = -1;
++    *error = saved_errno;
+     return ok;
+ }
+ 
+@@ -258,6 +292,46 @@
+         queue_wait_w_tmo(&usb_recorder_queue, &event,
+                          active ? MAX(1, HZ / 20) : TIMEOUT_BLOCK);
+ 
++        if (event.id == SYS_USB_CONNECTED)
++        {
++            /* Serialize the published recorder state and its private queue
++             * post against Files. If CONNECT was queued first, cancel a
++             * STARTING/STOPPING command which the disconnect wait will eat. */
++            mutex_lock(&usb_recorder_mutex);
++            usb_recorder_storage_locked = true;
++            if (!active &&
++                (usb_recorder_status.state == USB_REC_STARTING ||
++                 usb_recorder_status.state == USB_REC_STOPPING))
++                usb_recorder_publish_locked(USB_REC_ERROR,
++                                            usb_recorder_status.data_bytes,
++                                            usb_recorder_status.frequency,
++                                            EBUSY, NULL);
++            mutex_unlock(&usb_recorder_mutex);
++
++            if (active)
++            {
++                int saved_errno;
++                bool ok = usb_recorder_stop_and_finalize(&fd, &data_bytes,
++                                                          frequency,
++                                                          &saved_errno);
++                active = false;
++                usb_recorder_publish(ok ? USB_REC_SAVED : USB_REC_ERROR,
++                                     data_bytes, frequency,
++                                     saved_errno, filename);
++            }
++
++            /* This broadcast queue is counted by exclusive-storage setup.
++             * Release every disk handle before acknowledging the exact
++             * request, then consume no recorder command until Files exits. */
++            usb_acknowledge(SYS_USB_CONNECTED_ACK, event.data);
++            usb_wait_for_disconnect(&usb_recorder_queue);
++
++            mutex_lock(&usb_recorder_mutex);
++            usb_recorder_storage_locked = false;
++            mutex_unlock(&usb_recorder_mutex);
++            continue;
++        }
++
+         if (event.id == USB_REC_EVENT_START && !active)
+         {
+             unsigned char header[44];
+@@ -325,21 +399,14 @@
+ 
+         if (active && event.id == USB_REC_EVENT_STOP)
+         {
+-            bool ok;
+-            usb_audio_record_stop();
+-            ok = usb_recorder_drain(fd, &data_bytes);
+-            if (ok)
+-                ok = usb_recorder_finalize(fd, data_bytes, frequency);
+-            else
+-            {
+-                usb_recorder_finalize(fd, data_bytes, frequency);
+-                fd = -1;
+-            }
+-            fd = -1;
++            int saved_errno;
++            bool ok = usb_recorder_stop_and_finalize(&fd, &data_bytes,
++                                                      frequency,
++                                                      &saved_errno);
+             active = false;
+             usb_recorder_publish(ok ? USB_REC_SAVED : USB_REC_ERROR,
+                                  data_bytes, frequency,
+-                                 ok ? 0 : (errno ? errno : EIO), filename);
++                                 saved_errno, filename);
+         }
+         else if (active)
+         {
+@@ -365,30 +432,39 @@
+ 
+ static bool usb_recorder_start(unsigned long frequency)
+ {
+-    struct usb_recorder_snapshot status;
++    bool accepted = false;
+ 
+     if (!usb_recorder_ready || frequency == 0)
+         return false;
+-    usb_recorder_get_status(&status);
+-    if (status.state == USB_REC_STARTING || status.state == USB_REC_ACTIVE ||
+-        status.state == USB_REC_STOPPING)
+-        return false;
+ 
+-    usb_recorder_publish(USB_REC_STARTING, 0, frequency, 0, "");
+-    queue_post(&usb_recorder_queue, USB_REC_EVENT_START, frequency);
+-    return true;
++    mutex_lock(&usb_recorder_mutex);
++    if (!usb_recorder_storage_locked &&
++        usb_recorder_status.state != USB_REC_STARTING &&
++        usb_recorder_status.state != USB_REC_ACTIVE &&
++        usb_recorder_status.state != USB_REC_STOPPING)
++    {
++        usb_recorder_publish_locked(USB_REC_STARTING, 0, frequency, 0, "");
++        queue_post(&usb_recorder_queue, USB_REC_EVENT_START, frequency);
++        accepted = true;
++    }
++    mutex_unlock(&usb_recorder_mutex);
++    return accepted;
+ }
+ 
+ static void usb_recorder_stop(void)
+ {
+-    struct usb_recorder_snapshot status;
+-    usb_recorder_get_status(&status);
+-    if (status.state != USB_REC_STARTING && status.state != USB_REC_ACTIVE)
+-        return;
+-
+-    usb_recorder_publish(USB_REC_STOPPING, status.data_bytes,
+-                         status.frequency, 0, status.filename);
+-    queue_post(&usb_recorder_queue, USB_REC_EVENT_STOP, 0);
++    mutex_lock(&usb_recorder_mutex);
++    if (!usb_recorder_storage_locked &&
++        (usb_recorder_status.state == USB_REC_STARTING ||
++         usb_recorder_status.state == USB_REC_ACTIVE))
++    {
++        usb_recorder_publish_locked(USB_REC_STOPPING,
++                                    usb_recorder_status.data_bytes,
++                                    usb_recorder_status.frequency, 0,
++                                    usb_recorder_status.filename);
++        queue_post(&usb_recorder_queue, USB_REC_EVENT_STOP, 0);
++    }
++    mutex_unlock(&usb_recorder_mutex);
+ }
+ 
+ static void usb_recorder_stop_and_wait(void)

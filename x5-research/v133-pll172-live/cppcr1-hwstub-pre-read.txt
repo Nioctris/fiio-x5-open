@@ -1,0 +1,1 @@
+read 4 bytes from 0xb0000030 to x5-research/v133-pll172-live/cppcr1-hwstub-pre.bin

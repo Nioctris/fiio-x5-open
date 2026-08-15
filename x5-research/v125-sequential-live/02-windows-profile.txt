@@ -1,0 +1,11 @@
+
+Profile               Status Class    Service   DriverProvider DriverVersion   FriendlyName                         
+-------               ------ -----    -------   -------------- -------------   ------------                         
+RockboxUAC2Sequential OK     HIDClass           Microsoft      10.0.26100.8875 HID-compliant vendor-defined device  
+RockboxUAC2Sequential OK     HIDClass           Microsoft      10.0.26100.1    HID-compliant consumer control device
+RockboxUAC2Sequential OK     HIDClass HidUsb    Microsoft      10.0.26100.8875 USB Input Device                     
+RockboxUAC2Sequential OK     MEDIA    usbaudio2 Microsoft      10.0.26100.8875 Rockbox media player                 
+RockboxUAC2Sequential OK     USB      usbccgp   Microsoft      10.0.26100.8737 USB Composite Device                 
+
+
+PASS: healthy X5 USB audio profile: RockboxUAC2Sequential.

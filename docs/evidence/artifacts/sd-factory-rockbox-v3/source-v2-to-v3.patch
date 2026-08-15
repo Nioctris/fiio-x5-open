@@ -1,0 +1,119 @@
+--- artifacts/sd-factory-rockbox-v2/source/factory-loader.c	2026-07-20 21:18:33.803724864 +0300
++++ x5-research/sd-factory-loader-v3/factory-loader.c	2026-07-20 21:52:49.075547308 +0300
+@@ -1,4 +1,5 @@
+ typedef unsigned char uint8_t;
++typedef unsigned short uint16_t;
+ typedef unsigned int uint32_t;
+ typedef unsigned long uintptr_t;
+ 
+@@ -10,7 +11,20 @@
+ #define CACHE_BASE 0x80000000u
+ #define CACHE_SIZE 0x00004000u
+ #define CACHE_LINE 32u
++#define CPM_CLKGR0 0xb0000020u
++#define CPM_CLKGR0_MSC1 (1u << 11)
++#define MSC1_STRPCL 0xb0022000u
++#define MSC1_STAT 0xb0022004u
++#define MSC_STRPCL_STOP 0x0001u
++#define MSC_STAT_CLK_EN 0x00000100u
++#define MSC_STOP_POLL_LIMIT 1000000u
++#define GPIOD_PXPES 0xb0010334u
++#define GPIOD_PXFUNC 0xb0010348u
++#define GPIOD_PXSELC 0xb0010358u
++#define GPIOD_PXDIRC 0xb0010368u
++#define TF1_PIN_MASK 0x03f00000u
+ #define GPIOF_PXDATS 0xb0010514u
++#define GPIOF_PXDATC 0xb0010518u
+ #define TF_POWER_MASK 0x00000080u
+ 
+ struct sha256_ctx {
+@@ -208,6 +222,26 @@
+         : "=&r"(status) : : "$8", "memory");
+ }
+ 
++__attribute__((noreturn)) static void fail_stop(void)
++{
++    for (;;)
++        __asm__ volatile("wait");
++}
++
++static void isolate_tf1_and_power_off(void)
++{
++    /* Preload GPIO input/no-pull state before disconnecting MSC1 from all six
++     * TF1 contacts. TF2 is absent for this factory-only reset experiment. */
++    *(volatile uint32_t *)GPIOD_PXDIRC = TF1_PIN_MASK;
++    *(volatile uint32_t *)GPIOD_PXPES = TF1_PIN_MASK;
++    *(volatile uint32_t *)GPIOD_PXSELC = TF1_PIN_MASK;
++    *(volatile uint32_t *)GPIOD_PXFUNC = TF1_PIN_MASK;
++    __asm__ volatile("sync" : : : "memory");
++
++    *(volatile uint32_t *)GPIOF_PXDATC = TF_POWER_MASK;
++    __asm__ volatile("sync" : : : "memory");
++}
++
+ static void commit_discard_idcache(void)
+ {
+     uintptr_t address;
+@@ -240,33 +274,51 @@
+ __attribute__((section(".text.start"), noreturn)) void main(void)
+ {
+     void (*rockbox)(void) = (void (*)(void))ROCKBOX_ADDRESS;
++    uint32_t timeout;
++    int clock_stopped;
+ 
+     disable_interrupts();
+ 
+-    /* X-Boot drops the shared TF rail after closing factory.x5. Restore PF7
+-     * before verification so the SHA passes also provide card-settle time. */
+-    *(volatile uint32_t *)GPIOF_PXDATS = TF_POWER_MASK;
++    /* Stop only the externally visible MSC1 card clock. Do not touch the CPM
++     * gate or reset/controller state; unchanged v116 owns later reinit. */
++    if ((*(volatile uint32_t *)CPM_CLKGR0 & CPM_CLKGR0_MSC1) == 0) {
++        *(volatile uint16_t *)MSC1_STRPCL = MSC_STRPCL_STOP;
++        clock_stopped = 0;
++        for (timeout = MSC_STOP_POLL_LIMIT; timeout != 0; --timeout) {
++            if ((*(volatile uint32_t *)MSC1_STAT & MSC_STAT_CLK_EN) == 0) {
++                clock_stopped = 1;
++                break;
++            }
++        }
++    } else {
++        clock_stopped = 1;
++    }
++
++    isolate_tf1_and_power_off();
++    if (!clock_stopped)
++        fail_stop();
+ 
++    /* Keep TF1 isolated and unpowered through all bounded integrity work. */
+     if (!verify_sha256((const void *)ROCKBOX_ADDRESS, ROCKBOX_SIZE,
+                        rockbox_sha256))
+-        for (;;)
+-            __asm__ volatile("wait");
++        fail_stop();
+     if (!verify_sha256((const void *)RECOVERY_SOURCE, RECOVERY_SIZE,
+                        recovery_sha256))
+-        for (;;)
+-            __asm__ volatile("wait");
++        fail_stop();
+ 
+     copy_bytes((void *)RECOVERY_ADDRESS, (const void *)RECOVERY_SOURCE,
+                RECOVERY_SIZE);
+     if (!verify_sha256((const void *)RECOVERY_ADDRESS, RECOVERY_SIZE,
+                        recovery_sha256))
+-        for (;;)
+-            __asm__ volatile("wait");
++        fail_stop();
++
++    /* Restore only the shared rail. v116 remuxes PD20..PD25 and resets MSC1. */
++    *(volatile uint32_t *)GPIOF_PXDATS = TF_POWER_MASK;
++    __asm__ volatile("sync" : : : "memory");
+ 
+     commit_discard_idcache();
+     rockbox();
+-    for (;;)
+-        __asm__ volatile("wait");
++    fail_stop();
+ }
+ #else
+ static int host_vector(const uint8_t *data, uint32_t size,

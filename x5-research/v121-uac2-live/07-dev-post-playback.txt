@@ -1,0 +1,6 @@
+2026-07-21T16:26:56+03:00
+Bus <USB_BUS> Device <USB_DEVICE>: ID 0525:a4aa Netchip Technology, Inc. Linux-USB CDC Composite Gadge (Ethernet and ACM)
+--- ping ---
+PONG tick=59820
+--- audio ---
+AUDIO session=10 active=1 playing=0 alt=0 freq=48000 bytes=5500992 queued=6 dropped=0 underflow=0 overflow=0 volume=-31 alloc_failed=0

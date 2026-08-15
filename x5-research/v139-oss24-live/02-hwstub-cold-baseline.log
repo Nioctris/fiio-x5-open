@@ -1,0 +1,7 @@
+=== hwstub identity ===
+hwstub protocol: 4.3.0
+target: JZ4760(B)
+JZ chip: 4760 revision=B
+layout: code=0xf4000000+0x3250 stack=0xf4003250+0x300 buffer=0xf4003550+0xab0
+=== cold CPPCR1 read-only baseline ===
+0xb0000030: 0x480900c5

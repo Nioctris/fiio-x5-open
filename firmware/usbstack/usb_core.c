@@ -112,6 +112,11 @@ static struct usb_device_descriptor __attribute__((aligned(2)))
     .bNumConfigurations = NUM_CONFIGS
 } ;
 
+void usb_core_set_product_id(uint16_t product_id)
+{
+    device_descriptor.idProduct = product_id;
+}
+
 static struct usb_config_descriptor __attribute__((aligned(2)))
                                     config_descriptor =
 {
@@ -125,8 +130,8 @@ static struct usb_config_descriptor __attribute__((aligned(2)))
     .bMaxPower           = (USB_MAX_CURRENT + 1) / 2, /* In 2mA units */
 };
 
-static const struct usb_qualifier_descriptor __attribute__((aligned(2)))
-                                             qualifier_descriptor =
+static struct usb_qualifier_descriptor __attribute__((aligned(2)))
+                                       qualifier_descriptor =
 {
     .bLength            = sizeof(struct usb_qualifier_descriptor),
     .bDescriptorType    = USB_DT_DEVICE_QUALIFIER,
@@ -137,6 +142,17 @@ static const struct usb_qualifier_descriptor __attribute__((aligned(2)))
     .bMaxPacketSize0    = 64,
     .bNumConfigurations = NUM_CONFIGS
 };
+
+void usb_core_set_device_class(uint8_t device_class, uint8_t device_subclass,
+                               uint8_t device_protocol)
+{
+    device_descriptor.bDeviceClass = device_class;
+    device_descriptor.bDeviceSubClass = device_subclass;
+    device_descriptor.bDeviceProtocol = device_protocol;
+    qualifier_descriptor.bDeviceClass = device_class;
+    qualifier_descriptor.bDeviceSubClass = device_subclass;
+    qualifier_descriptor.bDeviceProtocol = device_protocol;
+}
 
 static const struct usb_string_descriptor usb_string_iManufacturer =
 USB_STRING_INITIALIZER(u"Rockbox.org");
@@ -477,6 +493,11 @@ void usb_core_exit(void)
         usb_drv_exit();
         initialized = false;
     }
+    int oldlevel = disable_irq_save();
+    have_pending_request = false;
+    bus_reset_pending = false;
+    set_ep0_state(EP0_READY);
+    restore_irq(oldlevel);
     usb_state = DEFAULT;
 #ifdef HAVE_USB_CHARGING_ENABLE
     usb_no_host = false;
@@ -495,8 +516,22 @@ void usb_core_handle_transfer_completion(
     int dir = EP_DIR(event->ep);
 
     if(num == EP_CONTROL) {
-        logf("ctrl handled %ld req=0x%x", current_tick,event->req->bRequest);
-        usb_core_control_request_handler(event->req, usb_control_data, sizeof(usb_control_data));
+        logf("ctrl handled %ld req=0x%x status=%d length=%d",
+             current_tick, event->req->bRequest, event->status, event->length);
+        if(dir == DIR_OUT) {
+            if(event->status != 0 || event->length != event->req->wLength) {
+                logf("usb_core: rejecting incomplete control OUT data stage");
+                usb_core_control_response(USB_CONTROL_STALL, NULL, 0);
+            } else {
+                usb_core_control_request_handler(event->req, usb_control_data,
+                                                 event->length);
+            }
+        } else {
+            /* Control-IN is dispatched from a synthetic zero-length event;
+             * handlers need the full response-buffer capacity. */
+            usb_core_control_request_handler(event->req, usb_control_data,
+                                             sizeof(usb_control_data));
+        }
         return;
     }
 
@@ -958,6 +993,27 @@ static void request_handler_device(struct usb_ctrlrequest* req, uint8_t* reqdata
 {
     unsigned address;
 
+    if ((req->bRequestType & USB_TYPE_MASK) != USB_TYPE_STANDARD)
+    {
+#ifdef HAVE_USB_DEVICE_VENDOR_REQUEST
+        if ((req->bRequestType & USB_TYPE_MASK) == USB_TYPE_VENDOR)
+        {
+            int length = usb_drv_device_vendor_request(req, reqdata,
+                                                       reqdata_size);
+
+            if (length >= 0 && (size_t)length <= reqdata_size)
+            {
+                if ((unsigned int)length > req->wLength)
+                    length = req->wLength;
+                usb_core_control_response(USB_CONTROL_ACK, reqdata, length);
+                return;
+            }
+        }
+#endif
+        usb_core_control_response(USB_CONTROL_STALL, NULL, 0);
+        return;
+    }
+
     switch(req->bRequest) {
         case USB_REQ_GET_CONFIGURATION:
             logf("usb_core: GET_CONFIG");
@@ -1168,13 +1224,15 @@ static void do_bus_reset(void) {
     usb_state = DEFAULT;
     bus_reset_pending = false;
     set_ep0_state(EP0_READY);
-    have_pending_request = false;
 }
 
 /* called by usb_drv_int() */
 void usb_core_bus_reset(void)
 {
     logf("usb_core: bus reset");
+    /* A second reset invalidates any SETUP buffered from the first reset even
+     * when the class-deconfiguration notification is already queued. */
+    have_pending_request = false;
     if(bus_reset_pending) {
         return;
     }
@@ -1303,6 +1361,7 @@ void usb_core_handle_notify(long id, intptr_t data)
         case USB_NOTIFY_BUS_RESET:
             usb_core_do_set_config(0);
             do_bus_reset();
+            check_for_new_setup();
 #ifdef HAVE_USB_CHARGING_ENABLE
             usb_charging_maxcurrent_change(usb_charging_maxcurrent());
 #endif
@@ -1329,6 +1388,8 @@ void usb_core_handle_notify(long id, intptr_t data)
 void usb_core_setup_received(struct usb_ctrlrequest* req) {
     if(bus_reset_pending) {
         logf("usb_core: bus resetting tick=%lu", current_tick);
+        pending_request = *req;
+        have_pending_request = true;
         return;
     }
     if(ep0_state != EP0_READY) {

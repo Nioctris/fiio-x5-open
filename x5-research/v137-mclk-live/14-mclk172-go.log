@@ -1,0 +1,3 @@
+=== exactly one MCLK172 GO token=<TOKEN> ===
+MCLK172 QUEUED one-shot worker-delay=500ms
+exit=0

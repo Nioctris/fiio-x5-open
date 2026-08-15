@@ -1,0 +1,16 @@
+v106 exact functional delta on top of the current selector source:
+
+1. firmware/usbstack/usb_storage.c
+   Arm CBW receives with sizeof(struct command_block_wrapper), 31 bytes,
+   rather than the 512-byte allocation capacity.
+2. firmware/target/mips/ingenic_jz47xx/usb-jz4760.c
+   Force selector bulk IN/OUT transfers through FIFO PIO. The JZ4760 DMA path
+   trapped short mode-1 OUT packets and shifted aligned IN buffers by 4 bytes.
+3. Read-only X5M2 telemetry from v103-v104 remains compiled in.
+
+Source hashes at build time:
+
+  6d509ebfb748572187beeea2e5def6c6ffbf05b726e29b9b40feee0caebed6b4  firmware/usb.c
+  1ac0d321d374c83c491470195b5f303a16d8d10dbc52eaf661cd95c2d30c4007  firmware/usbstack/usb_storage.c
+  618cc32338dfc2a5f86811cda7e71c9bb40058e382365c2620bf07bc930e1f5f  firmware/target/mips/ingenic_jz47xx/usb-jz4760.c
+  f3669c7b8683d7f76a9c80879761ce40e155fb7b592e79ed2952a227d5799083  x5-research/read-x5-msc-diag.py

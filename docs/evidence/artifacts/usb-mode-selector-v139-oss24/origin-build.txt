@@ -1,0 +1,6 @@
+normal build: build/usb-mode-selector-v139-oss24
+bootloader build: build/usb-mode-selector-v139-oss24-bootloader
+normal configure: tools/configure --target=fiiox5 --type=normal
+bootloader configure: tools/configure --target=fiiox5 --type=b
+build commands: make -j$(nproc); normal make zip
+status at staging: offline build/test passed; not hardware-authorized

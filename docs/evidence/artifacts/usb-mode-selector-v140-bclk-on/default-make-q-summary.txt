@@ -1,0 +1,2 @@
+normal-default-make-q=1
+boot-default-make-q=1

@@ -1,0 +1,58 @@
+Source of truth:
+  <LOCAL_PATH> current working tree on 2026-07-25
+Base Git commit reported by RBVERSION:
+  c35271a3f0 (modified working tree)
+
+Incremental source baseline:
+  artifacts/usb-mode-selector-v144-files-exit/
+  build/usb-mode-selector-v144-files-exit/
+  build/fiiox5-bootloader-v144-files-exit-b/
+v144 payload SHA-256:
+  18d76c83cf3ad2a8d89e99542b740440afddf97ee495598aed0ce1b6e71f7b18
+Live behavioral baseline retained separately:
+  artifacts/usb-mode-selector-v142-files-ack/
+  v142 payload SHA-256 23c201c5cd89f5fa5586521e5f67b039f8e445f4b8cc3dcfba09a02ad2ea6bb1
+
+v145 production inputs:
+  firmware/target/mips/ingenic_jz47xx/fiio_x5/power-presence-fiio-x5.h
+  firmware/target/mips/ingenic_jz47xx/fiio_x5/power-fiio_x5.c
+  firmware/target/mips/ingenic_jz47xx/fiio_x5/debug-fiio_x5.c
+Direct read-path dependency:
+  firmware/target/mips/ingenic_jz47xx/i2c-jz4760.c
+Host verification inputs:
+  x5-research/test_v145_power_presence.py
+  x5-research/test_v144_files_exit.py
+  x5-research/test_v142_files_ack.py
+  x5-research/x5-control.py
+  x5-research/verify-port.py
+Repository-derived v144 predicate constants:
+  firmware/export/button.h
+  firmware/target/mips/ingenic_jz47xx/fiio_x5/button-target.h
+  firmware/kernel/include/queue.h
+
+Primary register reference:
+  X-Powers AXP192 datasheet, REG00H input-power status
+  https://dl.linux-sunxi.org/AXP/AXP192%20Datasheet%20v1.13.pdf
+Pinned independent mirror reviewed:
+  https://raw.githubusercontent.com/m5stack/M5-Schematic/686d1ec36a89046f79b57d8e9611b3868efc4868/Core/AXP192%20Datasheet_v1.1_en_draft_2211.pdf
+  SHA-256 b15b800222b91480ab3ab9a73dacdea1ef2643598d11358913532cf02e0183f0
+
+Toolchain:
+  /opt/rockbox-toolchain/bin/mipsel-elf-gcc 9.5.0
+  /opt/rockbox-toolchain/bin/mipsel-elf-ld
+  /opt/rockbox-toolchain/bin/mipsel-elf-{nm,objdump,readelf,objcopy,strings}
+  GNU Make 4.3
+  host Python 3
+  host C compiler used by the header-first focused test
+
+Recovery dependency for any future live run (not included as an application):
+  x5-research/build/hwstub.bin
+  12,692 bytes
+  e302fe3e3a6313b4cb38f8344c12276804388eed8046956bc666a403840b09d5
+  parked destination 0x82000000
+
+Excluded:
+  hardware, TF1/TF2, factory.x5 and every NAND operation
+  v143 Dev filesystem work
+  v146+ backlight/idle/shutdown policy work
+  any live acceptance of inherited v144 Files exit

@@ -1,0 +1,123 @@
+[1/3] Attaching the JZ4760 USB ROM
++ /usr/bin/python3 <LOCAL_PATH> probe-rom
+boot ROM: 601a:4760 cpu=b'JZ4760V1'
+[2/3] Initializing DDR and starting hwstub
++ /usr/bin/python3 <LOCAL_PATH> run-stage1 <LOCAL_PATH> --entry 0x800000a0 --wait-stub 0
+loaded 16384-byte stage 1 at 0x80000000 and executed entry 0x800000a0 (RAM/cache only)
++ <USBIPD_PATH> attach --wsl --busid <BUSID>
+usbipd: info: Using WSL distribution 'Ubuntu-24.04' to attach; the device will be available in all WSL 2 distributions.
+usbipd: info: Detected networking mode 'nat'.
+usbipd: info: Using IP address <IP> to reach the host.
+WSL usbip: error: Attach Request for <BUSID> failed - Device busy (exported)
+usbipd: warning: The device appears to be used by Windows; stop the software using the device, or bind the device using the '--force' option.
+usbipd: error: Failed to attach device with busid '<BUSID>'.
+error: Command '['<USBIPD_PATH>', 'attach', '--wsl', '--busid', '<BUSID>']' returned non-zero exit status 1.
+[resume 1/4] initial hwstub state
+hwstub protocol: 4.3.0
+target: JZ4760(B)
+JZ chip: 4760 revision=B
+layout: code=0xf4000000+0x3250 stack=0xf4003250+0x300 buffer=0xf4003550+0xab0
+CP0 PRId    (15,0): 0x2ed0024f
+CP0 EBase   (15,1): 0xb32b3000
+CP0 Status  (12,0): 0x00000000
+CP0 Cause   (13,0): 0x20800000
+CP0 Config  (16,0): 0x80000483
+CP0 Config1 (16,1): 0x3e63318a
+CPM_RSR     0xb0000008: 0x00000001
+CPM_CPCCR   0xb0000000: 0x03633310
+CPM_CPPCR0  0xb0000010: 0x60098520
+CPM_CPPCR1  0xb0000030: 0x480900c5
+RTC_RTCCR   0xb0003000: 0x000000d1
+RTC_HWRSR   0xb0003030: 0x00000113
+RTC_HSPR    0xb0003034: 0x00000108
+DDRC_CFG    0xb3020004: 0x0000b669
+DDRC_CTRL   0xb3020008: 0x00000110
+DDRC_MMAP0  0xb3020024: 0x000020f8
+DDRC_MMAP1  0xb3020028: 0x000028f8
+trace magic:  0x333fcba2
+trace marker: 0x7dfb5b72
+trace check:  0x24d1105e (invalid)
+stage status: 0x39aff28b
+[resume 2/4] self-test at 0x80004000
+uploaded and verified 12692 bytes at 0x80004000; jumped to 0x80004000 (RAM only)
+[resume 3/4] post-self-test identity
+Bus <USB_BUS> Device <USB_DEVICE>: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus <USB_BUS> Device <USB_DEVICE>: ID 1d6b:0003 Linux Foundation 3.0 root hub
+error: Rockbox hwstub not found (fee1:dead)
+[post-self-test] confirming hwstub
+hwstub protocol: 4.3.0
+target: JZ4760(B)
+JZ chip: 4760 revision=B
+layout: code=0xf4000000+0x3250 stack=0xf4003250+0x300 buffer=0xf4003550+0xab0
+CP0 PRId    (15,0): 0x2ed0024f
+CP0 EBase   (15,1): 0xb32b3000
+CP0 Status  (12,0): 0x00000000
+CP0 Cause   (13,0): 0x20800000
+CP0 Config  (16,0): 0x80000483
+CP0 Config1 (16,1): 0x3e63318a
+CPM_RSR     0xb0000008: 0x00000001
+CPM_CPCCR   0xb0000000: 0x03633310
+CPM_CPPCR0  0xb0000010: 0x60098520
+CPM_CPPCR1  0xb0000030: 0x480900c5
+RTC_RTCCR   0xb0003000: 0x000000d1
+RTC_HWRSR   0xb0003030: 0x00000113
+RTC_HSPR    0xb0003034: 0x00000108
+DDRC_CFG    0xb3020004: 0x0000b669
+DDRC_CTRL   0xb3020008: 0x00000110
+DDRC_MMAP0  0xb3020024: 0x000020f8
+DDRC_MMAP1  0xb3020028: 0x000028f8
+trace magic:  0x333fcba2
+trace marker: 0x7dfb5b72
+trace check:  0x24d1105e (invalid)
+stage status: 0x39aff28b
+[launch] verifying artifact hash
+sha256sum: artifacts/usb-mode-selector-v97/rockbox.elf: No such file or directory
+artifacts/usb-mode-selector-v97/rockbox.elf: FAILED open or read
+sha256sum: artifacts/usb-mode-selector-v97/rockbox.x5: No such file or directory
+artifacts/usb-mode-selector-v97/rockbox.x5: FAILED open or read
+sha256sum: artifacts/usb-mode-selector-v97/rockbox.zip: No such file or directory
+artifacts/usb-mode-selector-v97/rockbox.zip: FAILED open or read
+sha256sum: WARNING: 3 listed files could not be read
+[launch] verifying artifact hash
+rockbox.elf: OK
+rockbox.x5: OK
+rockbox.zip: OK
+[launch] parking recovery hwstub at 0x82000000
+uploaded and verified 12692 bytes at 0x82000000 (not executed)
+[launch] priming trace
+primed TCSM trace at 0xf4003fe0 with marker 0x5052454a
+trace magic:  0x58355452
+trace marker: 0x5052454a
+trace check:  0xafadbab5 (valid)
+stage status: 0x39aff28b
+[launch] uploading, verifying, and jumping to v97 at 0x80004000
+uploaded 131072/1127308 bytes
+uploaded 262144/1127308 bytes
+uploaded 393216/1127308 bytes
+uploaded 524288/1127308 bytes
+uploaded 655360/1127308 bytes
+uploaded 786432/1127308 bytes
+uploaded 917504/1127308 bytes
+uploaded 1048576/1127308 bytes
+uploaded and verified 1127308 bytes at 0x80004000; jumped to 0x80004000 (RAM only)
+[relaunch] confirming recovery hwstub
+hwstub protocol: 4.3.0
+target: JZ4760(B)
+JZ chip: 4760 revision=B
+layout: code=0xf4000000+0x3250 stack=0xf4003250+0x300 buffer=0xf4003550+0xab0
+[relaunch] verifying v97 artifact
+rockbox.elf: OK
+rockbox.x5: OK
+rockbox.zip: OK
+[relaunch] priming trace
+primed TCSM trace at 0xf4003fe0 with marker 0x5052454a
+[relaunch] uploading and jumping to v97 at 0x80004000
+uploaded 131072/1127308 bytes
+uploaded 262144/1127308 bytes
+uploaded 393216/1127308 bytes
+uploaded 524288/1127308 bytes
+uploaded 655360/1127308 bytes
+uploaded 786432/1127308 bytes
+uploaded 917504/1127308 bytes
+uploaded 1048576/1127308 bytes
+uploaded and verified 1127308 bytes at 0x80004000; jumped to 0x80004000 (RAM only)

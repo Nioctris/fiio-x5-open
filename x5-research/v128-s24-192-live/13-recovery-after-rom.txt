@@ -1,0 +1,6 @@
+2026-07-21T23:42:37+03:00
+Bus <USB_BUS> Device <USB_DEVICE>: ID fee1:dead Rockbox.org Rockbox hardware stub
+read 12692 bytes from 0x82000000 to x5-research/v128-s24-192-live/recovery-after-rom.bin
+e302fe3e3a6313b4cb38f8344c12276804388eed8046956bc666a403840b09d5  x5-research/v128-s24-192-live/recovery-after-rom.bin
+RECOVERY_AFTER_ROM_FULL_CMP_OK
+bf37699aa81b9b40df5610cc2dd1818908213f5970a461595d6793e99bc0e372  x5-research/nand-dumps/ddr-hwstub-stage1-v4.bin

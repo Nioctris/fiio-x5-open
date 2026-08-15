@@ -1,0 +1,90 @@
+
+build/usb-mode-selector-v139-oss24/rockbox.elf:     file format elf32-littlemips
+
+
+Disassembly of section .text:
+
+8008fe0c <pll172_oss24_matches>:
+8008fe0c:	3c02a1ff 	lui	v0,0xa1ff
+8008fe10:	27bdffe0 	addiu	sp,sp,-32
+8008fe14:	3442f000 	ori	v0,v0,0xf000
+8008fe18:	afb20018 	sw	s2,24(sp)
+8008fe1c:	8c520040 	lw	s2,64(v0)
+8008fe20:	3c02b000 	lui	v0,0xb000
+8008fe24:	afb00010 	sw	s0,16(sp)
+8008fe28:	8c500060 	lw	s0,96(v0)
+8008fe2c:	3c023fff 	lui	v0,0x3fff
+8008fe30:	3442fffa 	ori	v0,v0,0xfffa
+8008fe34:	02028021 	addu	s0,s0,v0
+8008fe38:	3c02b002 	lui	v0,0xb002
+8008fe3c:	8c420010 	lw	v0,16(v0)
+8008fe40:	36521000 	ori	s2,s2,0x1000
+8008fe44:	afb10014 	sw	s1,20(sp)
+8008fe48:	afbf001c 	sw	ra,28(sp)
+8008fe4c:	00808825 	move	s1,a0
+8008fe50:	14520002 	bne	v0,s2,8008fe5c <pll172_oss24_matches+0x50>
+8008fe54:	2e100001 	sltiu	s0,s0,1
+8008fe58:	36100002 	ori	s0,s0,0x2
+8008fe5c:	3c02b002 	lui	v0,0xb002
+8008fe60:	8c430030 	lw	v1,48(v0)
+8008fe64:	24020001 	li	v0,1
+8008fe68:	50620001 	beql	v1,v0,8008fe70 <pll172_oss24_matches+0x64>
+8008fe6c:	36100004 	ori	s0,s0,0x4
+8008fe70:	3c02b002 	lui	v0,0xb002
+8008fe74:	8c420004 	lw	v0,4(v0)
+8008fe78:	50510001 	beql	v0,s1,8008fe80 <pll172_oss24_matches+0x74>
+8008fe7c:	36100008 	ori	s0,s0,0x8
+8008fe80:	3c02b002 	lui	v0,0xb002
+8008fe84:	8c420004 	lw	v0,4(v0)
+8008fe88:	3c031000 	lui	v1,0x1000
+8008fe8c:	00431024 	and	v0,v0,v1
+8008fe90:	50400001 	beqzl	v0,8008fe98 <pll172_oss24_matches+0x8c>
+8008fe94:	36100010 	ori	s0,s0,0x10
+8008fe98:	3c02b002 	lui	v0,0xb002
+8008fe9c:	8c420014 	lw	v0,20(v0)
+8008fea0:	00021202 	srl	v0,v0,0x8
+8008fea4:	3042003f 	andi	v0,v0,0x3f
+8008fea8:	50400001 	beqzl	v0,8008feb0 <pll172_oss24_matches+0xa4>
+8008feac:	36100020 	ori	s0,s0,0x20
+8008feb0:	0c021d5a 	jal	80087568 <udelay>
+8008feb4:	24040064 	li	a0,100
+8008feb8:	3c02b000 	lui	v0,0xb000
+8008febc:	8c430060 	lw	v1,96(v0)
+8008fec0:	3c02c000 	lui	v0,0xc000
+8008fec4:	24420006 	addiu	v0,v0,6
+8008fec8:	50620001 	beql	v1,v0,8008fed0 <pll172_oss24_matches+0xc4>
+8008fecc:	36100100 	ori	s0,s0,0x100
+8008fed0:	3c02b002 	lui	v0,0xb002
+8008fed4:	8c420010 	lw	v0,16(v0)
+8008fed8:	50520001 	beql	v0,s2,8008fee0 <pll172_oss24_matches+0xd4>
+8008fedc:	36100200 	ori	s0,s0,0x200
+8008fee0:	3c02b002 	lui	v0,0xb002
+8008fee4:	8c430030 	lw	v1,48(v0)
+8008fee8:	24020001 	li	v0,1
+8008feec:	50620001 	beql	v1,v0,8008fef4 <pll172_oss24_matches+0xe8>
+8008fef0:	36100400 	ori	s0,s0,0x400
+8008fef4:	3c02b002 	lui	v0,0xb002
+8008fef8:	8c420004 	lw	v0,4(v0)
+8008fefc:	50510001 	beql	v0,s1,8008ff04 <pll172_oss24_matches+0xf8>
+8008ff00:	36100800 	ori	s0,s0,0x800
+8008ff04:	3c02b002 	lui	v0,0xb002
+8008ff08:	8c420004 	lw	v0,4(v0)
+8008ff0c:	3c031000 	lui	v1,0x1000
+8008ff10:	00431024 	and	v0,v0,v1
+8008ff14:	50400001 	beqzl	v0,8008ff1c <pll172_oss24_matches+0x110>
+8008ff18:	36101000 	ori	s0,s0,0x1000
+8008ff1c:	3c02b002 	lui	v0,0xb002
+8008ff20:	8c420014 	lw	v0,20(v0)
+8008ff24:	00021202 	srl	v0,v0,0x8
+8008ff28:	3042003f 	andi	v0,v0,0x3f
+8008ff2c:	50400001 	beqzl	v0,8008ff34 <pll172_oss24_matches+0x128>
+8008ff30:	36102000 	ori	s0,s0,0x2000
+8008ff34:	8fbf001c 	lw	ra,28(sp)
+8008ff38:	8fb20018 	lw	s2,24(sp)
+8008ff3c:	8fb10014 	lw	s1,20(sp)
+8008ff40:	02001025 	move	v0,s0
+8008ff44:	8fb00010 	lw	s0,16(sp)
+8008ff48:	03e00008 	jr	ra
+8008ff4c:	27bd0020 	addiu	sp,sp,32
+
+Disassembly of section .iram:

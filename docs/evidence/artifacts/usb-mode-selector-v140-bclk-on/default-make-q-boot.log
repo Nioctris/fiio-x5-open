@@ -1,0 +1,3 @@
+make: Entering directory '<LOCAL_PATH>'
+CC tools/scramble
+make: Leaving directory '<LOCAL_PATH>'

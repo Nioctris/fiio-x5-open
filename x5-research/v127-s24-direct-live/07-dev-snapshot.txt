@@ -1,0 +1,5 @@
+Bus <USB_BUS> Device <USB_DEVICE>: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus <USB_BUS> Device <USB_DEVICE>: ID 0525:a4aa Netchip Technology, Inc. Linux-USB CDC Composite Gadge (Ethernet and ACM)
+Bus <USB_BUS> Device <USB_DEVICE>: ID 1d6b:0003 Linux Foundation 3.0 root hub
+PONG tick=132530
+AUDIO session=6 active=1 playing=1 alt=1 freq=48000 bytes=19248192 queued=0 dropped=0 packets=534672 statuserr=0 badpkt=0 badgroup=0 ringdrop=0 underevents=1 underflow=1 overflow=0 volume=-36 alloc_failed=0

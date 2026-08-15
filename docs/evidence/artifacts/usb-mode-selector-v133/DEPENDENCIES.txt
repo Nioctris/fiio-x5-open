@@ -1,0 +1,17 @@
+v133 exact-baseline PLL172 diagnostic dependencies
+
+- Rockbox MIPS toolchain: /opt/rockbox-toolchain/bin
+- Python 3, pyusb, host C compiler
+- usbipd-win and sudo/libusb access from WSL
+- physical user-operated FiiO X5 ROM/power-reset gesture
+- validated DDR-stage SHA-256:
+  bf37699aa81b9b40df5610cc2dd1818908213f5970a461595d6793e99bc0e372
+- validated build/boot-v60/bootloader.elf verifier input
+- audited 12,692-byte x5-research/build/hwstub.bin, SHA-256:
+  e302fe3e3a6313b4cb38f8344c12276804388eed8046956bc666a403840b09d5
+- exact pre-Rockbox read-only CPPCR1 word at 0xb0000030:
+  0x480900c5 (otherwise abort before launch)
+
+Both SD slots must be empty and analog outputs disconnected. The sole run is
+conditional ARM, conditional token-matched GO, one bounded strict retrieval and
+immediate full recovery. No NAND/card/Files/audio/DAC/filesystem diagnostics.

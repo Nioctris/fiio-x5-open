@@ -1,0 +1,88 @@
+v144 immutable artifact copy audit
+2026-07-25T12:03:02Z
+source=<TEMP_PATH>
+destination=artifacts/usb-mode-selector-v144-files-exit
+== stage/destination file sets ==
+PASS exact file set
+== recursive byte equality ==
+PASS recursive byte equality
+== destination manifest ==
+DEPENDENCIES.txt: OK
+FILES.txt: OK
+README.md: OK
+bootloader-build.log: OK
+bootloader-configure.log: OK
+bootloader.bin: OK
+bootloader.elf: OK
+build.log: OK
+configure.log: OK
+copy-source-transcript.txt: OK
+files-exit-test.log: OK
+origin-build.txt: OK
+package-audit.log: OK
+postbuild-audit.log: OK
+reviews/initial-package-review.md: OK
+reviews/package-rereview.md: OK
+reviews/postbuild-review.md: OK
+reviews/source-rereview.md: OK
+reviews/source-review.md: OK
+rockbox.elf: OK
+rockbox.x5: OK
+rockbox.zip: OK
+snapshot-scope.md: OK
+source-current/apps/fiiox5_usb_ui.c: OK
+source-current/apps/gui/fiiox5_usb_exit.h: OK
+source-current/apps/gui/usb_screen.c: OK
+source-current/x5-research/PLAN.md: OK
+source-current/x5-research/test_v142_files_ack.py: OK
+source-current/x5-research/test_v144_files_exit.py: OK
+source-current/x5-research/verify-port.py: OK
+source-v142-effective-to-v144.patch: OK
+usb_screen-v142-control.dis: OK
+usb_screen-v142-to-v144.dis.diff: OK
+usb_screen-v144.dis: OK
+v142-control-v144-boot-object-equivalence.txt: OK
+v142-control-v144-object-equivalence.txt: OK
+v142-files-ack-regression.log: OK
+verifier-invocation.txt: OK
+verify-port-help.txt: OK
+verify-port.log: OK
+wrong-build-exclusion.txt: OK
+== counts ==
+files=42
+hashes=41
+== permissions ==
+-r--r--r-- DEPENDENCIES.txt
+-r--r--r-- FILES.txt
+-r--r--r-- README.md
+-r--r--r-- SHA256SUMS
+-r--r--r-- bootloader-build.log
+-r--r--r-- bootloader-configure.log
+-r--r--r-- build.log
+-r--r--r-- configure.log
+-r--r--r-- copy-source-transcript.txt
+-r--r--r-- files-exit-test.log
+-r--r--r-- origin-build.txt
+-r--r--r-- package-audit.log
+-r--r--r-- postbuild-audit.log
+-r--r--r-- rockbox.zip
+-r--r--r-- snapshot-scope.md
+-r--r--r-- source-v142-effective-to-v144.patch
+-r--r--r-- usb_screen-v142-control.dis
+-r--r--r-- usb_screen-v142-to-v144.dis.diff
+-r--r--r-- usb_screen-v144.dis
+-r--r--r-- v142-control-v144-boot-object-equivalence.txt
+-r--r--r-- v142-control-v144-object-equivalence.txt
+-r--r--r-- v142-files-ack-regression.log
+-r--r--r-- verifier-invocation.txt
+-r--r--r-- verify-port-help.txt
+-r--r--r-- verify-port.log
+-r--r--r-- wrong-build-exclusion.txt
+-r-xr-xr-x bootloader.bin
+-r-xr-xr-x bootloader.elf
+-r-xr-xr-x rockbox.elf
+-r-xr-xr-x rockbox.x5
+dr-xr-xr-x 
+dr-xr-xr-x reviews
+dr-xr-xr-x source-current
+IMMUTABLE ARTIFACT COPY PASSED

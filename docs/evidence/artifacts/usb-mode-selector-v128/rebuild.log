@@ -1,0 +1,8 @@
+make: Entering directory '<LOCAL_PATH>'
+CC firmware/usbstack/usb_audio.c
+AR libfirmware.a
+LD rockbox.elf
+OC rockbox.bin
+SCRAMBLE rockbox.x5
+Creating rockbox-info.txt
+make: Leaving directory '<LOCAL_PATH>'

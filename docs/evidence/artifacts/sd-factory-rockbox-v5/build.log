@@ -1,0 +1,14 @@
+/opt/rockbox-toolchain/bin/mipsel-elf-gcc -Os -std=c99 -ffreestanding -fno-builtin -fno-stack-protector -mips32 -EL -msoft-float -mno-abicalls -fno-pic -G0 -Wall -Wextra -Werror -ffunction-sections -fdata-sections -c -o factory-loader.o factory-loader.c
+/opt/rockbox-toolchain/bin/mipsel-elf-gcc -Os -std=c99 -ffreestanding -fno-builtin -fno-stack-protector -mips32 -EL -msoft-float -mno-abicalls -fno-pic -G0 -Wall -Wextra -Werror -nostdlib -Wl,-T,linker.ld -Wl,-Map,factory-loader.map -Wl,--build-id=none -Wl,--gc-sections -o factory-loader.elf factory-loader.o
+/opt/rockbox-toolchain/bin/mipsel-elf-objcopy -O binary factory-loader.elf factory-loader.bin
+/opt/rockbox-toolchain/bin/mipsel-elf-objdump -d -S factory-loader.elf > factory-loader.dis
+python3 build_bundle.py factory-loader.bin \
+	../../artifacts/usb-mode-selector-v142-files-ack/rockbox.x5 \
+	../../utils/hwstub/stub/jz4760b/build/hwstub.bin \
+	factory-bundle.dec.bin factory.x5
+loader:      2108 bytes sha256=1870fa20cff3c397d1fc8835c6cefaa9c485bde13c388e409a27db56b68883a7
+rockbox:  1145716 bytes sha256=23c201c5cd89f5fa5586521e5f67b039f8e445f4b8cc3dcfba09a02ad2ea6bb1
+recovery:   12692 bytes sha256=e302fe3e3a6313b4cb38f8344c12276804388eed8046956bc666a403840b09d5
+decoded:  1171860 bytes sha256=51a5b2f9e8d8e95bd098dc8bb33e5b53e48595db72506c3cecae22fa218eb9af
+factory:  1171860 bytes sha256=ff443bdaa621d0bfc00dd7ccecc244eb11ef49ab7250a3c9540ac1cc509f41fc
+layout: loader=0x80001000 rockbox=0x80004000 recovery-source=0x8011c000

@@ -1,0 +1,9 @@
+v114 exact single change from accepted v113:
+Add one-shot hpfps: 37 Hz PCM sine, 800 ms, amplitude 512, 100 ms linear fade-in/out, one mixer start/stop, eight restored ADC samples.
+Reject playback active; recovery deferred for the full sine window; v113 mixer_reset/audiohw_close retained.
+No global volume/gain/frequency/mute setting, GPIO3, storage, or NAND mutation.
+
+63aeacfe9e0d525948291e7043480f7d05bf57495c0aeaeed2b3b906537c0e64  firmware/target/mips/ingenic_jz47xx/fiio_x5/power-fiio_x5.c
+0efd59e147a5d66485eb48b8d2f08b3a873f8c8da4fe871680a9b77a7370a307  firmware/target/mips/ingenic_jz47xx/fiio_x5/debug-fiio_x5.c
+668b6ddfeb56c5fb3b5f0427746e83d61d7045b9392ad61981fce3fdc6e6da01  x5-research/x5-control.py
+22f5a1d144223c53d89a8b5860c0b870b46a7a3f4b512acc3e94644417c8d09e  x5-research/verify-port.py

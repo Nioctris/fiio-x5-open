@@ -1,0 +1,1153 @@
+
+build/usb-mode-selector-v129/firmware/target/mips/ingenic_jz47xx/system-jz4760.o:     file format elf32-littlemips
+
+
+Disassembly of section .text.init_delaytimer:
+
+00000000 <init_delaytimer>:
+   0:	3c02b000 	lui	v0,0xb000
+   4:	94432018 	lhu	v1,8216(v0)
+   8:	3c040008 	lui	a0,0x8
+   c:	3063ffff 	andi	v1,v1,0xffff
+  10:	34630008 	ori	v1,v1,0x8
+  14:	a4432018 	sh	v1,8216(v0)
+  18:	9443207c 	lhu	v1,8316(v0)
+  1c:	3063ff7f 	andi	v1,v1,0xff7f
+  20:	a443207c 	sh	v1,8316(v0)
+  24:	9443207c 	lhu	v1,8316(v0)
+  28:	3063fff8 	andi	v1,v1,0xfff8
+  2c:	34630004 	ori	v1,v1,0x4
+  30:	a443207c 	sh	v1,8316(v0)
+  34:	24030008 	li	v1,8
+  38:	ac442028 	sw	a0,8232(v0)
+  3c:	ac432028 	sw	v1,8232(v0)
+  40:	ac442034 	sw	a0,8244(v0)
+  44:	ac432034 	sw	v1,8244(v0)
+  48:	9443207c 	lhu	v1,8316(v0)
+  4c:	3063ffc7 	andi	v1,v1,0xffc7
+  50:	34630008 	ori	v1,v1,0x8
+  54:	a443207c 	sh	v1,8316(v0)
+  58:	2403ffff 	li	v1,-1
+  5c:	a4402078 	sh	zero,8312(v0)
+  60:	a4432070 	sh	v1,8304(v0)
+  64:	94432014 	lhu	v1,8212(v0)
+  68:	3063ffff 	andi	v1,v1,0xffff
+  6c:	34630008 	ori	v1,v1,0x8
+  70:	a4432014 	sh	v1,8212(v0)
+  74:	03e00008 	jr	ra
+  78:	00000000 	nop
+
+Disassembly of section .text.UIRQ:
+
+00000000 <AIC>:
+   0:	3c020000 	lui	v0,0x0
+			0: R_MIPS_HI16	.bss
+   4:	3c040000 	lui	a0,0x0
+			4: R_MIPS_HI16	$LC0
+   8:	8c450028 	lw	a1,40(v0)
+			8: R_MIPS_LO16	.bss
+   c:	27bdffe8 	addiu	sp,sp,-24
+  10:	afbf0014 	sw	ra,20(sp)
+  14:	0c000000 	jal	0 <AIC>
+			14: R_MIPS_26	panicf
+  18:	24840000 	addiu	a0,a0,0
+			18: R_MIPS_LO16	$LC0
+
+Disassembly of section .text.pll_calc_m_n_od.constprop.0:
+
+00000000 <pll_calc_m_n_od.constprop.0>:
+   0:	3c020804 	lui	v0,0x804
+   4:	27bdfff0 	addiu	sp,sp,-16
+   8:	24420201 	addiu	v0,v0,513
+   c:	3c0ae232 	lui	t2,0xe232
+  10:	3c0b3b9a 	lui	t3,0x3b9a
+  14:	3c0800b7 	lui	t0,0xb7
+  18:	3c0c000f 	lui	t4,0xf
+  1c:	00003825 	move	a3,zero
+  20:	afb00008 	sw	s0,8(sp)
+  24:	afa20000 	sw	v0,0(sp)
+  28:	afb1000c 	sw	s1,12(sp)
+  2c:	2410ffff 	li	s0,-1
+  30:	00001025 	move	v0,zero
+  34:	354a9b00 	ori	t2,t2,0x9b00
+  38:	356bca01 	ori	t3,t3,0xca01
+  3c:	25081b00 	addiu	t0,t0,6912
+  40:	240f0080 	li	t7,128
+  44:	24180010 	li	t8,16
+  48:	258c4240 	addiu	t4,t4,16960
+  4c:	240e0004 	li	t6,4
+  50:	03a71821 	addu	v1,sp,a3
+  54:	906d0000 	lbu	t5,0(v1)
+  58:	71a42802 	mul	a1,t5,a0
+  5c:	00aa1821 	addu	v1,a1,t2
+  60:	006b182b 	sltu	v1,v1,t3
+  64:	50600024 	beqzl	v1,f8 <pll_calc_m_n_od.constprop.0+0xf8>
+  68:	24e70001 	addiu	a3,a3,1
+  6c:	0007cc00 	sll	t9,a3,0x10
+  70:	24050002 	li	a1,2
+  74:	24060004 	li	a2,4
+  78:	00061840 	sll	v1,a2,0x1
+  7c:	70681802 	mul	v1,v1,t0
+  80:	71a54802 	mul	t1,t5,a1
+  84:	0069001b 	divu	zero,v1,t1
+  88:	012001f4 	teq	t1,zero,0x7
+  8c:	00001812 	mflo	v1
+  90:	0083882b 	sltu	s1,a0,v1
+  94:	12200002 	beqz	s1,a0 <pll_calc_m_n_od.constprop.0+0xa0>
+  98:	00834823 	subu	t1,a0,v1
+  9c:	00644823 	subu	t1,v1,a0
+  a0:	0130182b 	sltu	v1,t1,s0
+  a4:	50600008 	beqzl	v1,c8 <pll_calc_m_n_od.constprop.0+0xc8>
+  a8:	24c60001 	addiu	a2,a2,1
+  ac:	00061600 	sll	v0,a2,0x18
+  b0:	00051c80 	sll	v1,a1,0x12
+  b4:	00431025 	or	v0,v0,v1
+  b8:	11200011 	beqz	t1,100 <pll_calc_m_n_od.constprop.0+0x100>
+  bc:	00591025 	or	v0,v0,t9
+  c0:	01208025 	move	s0,t1
+  c4:	24c60001 	addiu	a2,a2,1
+  c8:	14cfffec 	bne	a2,t7,7c <pll_calc_m_n_od.constprop.0+0x7c>
+  cc:	00061840 	sll	v1,a2,0x1
+  d0:	24a50001 	addiu	a1,a1,1
+  d4:	50b80008 	beql	a1,t8,f8 <pll_calc_m_n_od.constprop.0+0xf8>
+  d8:	24e70001 	addiu	a3,a3,1
+  dc:	0105001b 	divu	zero,t0,a1
+  e0:	00a001f4 	teq	a1,zero,0x7
+  e4:	00001812 	mflo	v1
+  e8:	006c182b 	sltu	v1,v1,t4
+  ec:	5060ffe2 	beqzl	v1,78 <pll_calc_m_n_od.constprop.0+0x78>
+  f0:	24060004 	li	a2,4
+  f4:	24e70001 	addiu	a3,a3,1
+  f8:	14eeffd6 	bne	a3,t6,54 <pll_calc_m_n_od.constprop.0+0x54>
+  fc:	03a71821 	addu	v1,sp,a3
+ 100:	8fb1000c 	lw	s1,12(sp)
+ 104:	8fb00008 	lw	s0,8(sp)
+ 108:	03e00008 	jr	ra
+ 10c:	27bd0010 	addiu	sp,sp,16
+
+Disassembly of section .text.system_enable_irq:
+
+00000000 <system_enable_irq>:
+   0:	2483ffc0 	addiu	v1,a0,-64
+   4:	2c6200c1 	sltiu	v0,v1,193
+   8:	10400017 	beqz	v0,68 <system_enable_irq+0x68>
+   c:	2482ffd2 	addiu	v0,a0,-46
+  10:	3c0200b0 	lui	v0,0xb0
+  14:	00031942 	srl	v1,v1,0x5
+  18:	24420100 	addiu	v0,v0,256
+  1c:	00621021 	addu	v0,v1,v0
+  20:	24050001 	li	a1,1
+  24:	00021200 	sll	v0,v0,0x8
+  28:	00852004 	sllv	a0,a1,a0
+  2c:	3c060000 	lui	a2,0x0
+			2c: R_MIPS_HI16	.bss
+  30:	ac440028 	sw	a0,40(v0)
+  34:	24c60008 	addiu	a2,a2,8
+			34: R_MIPS_LO16	.bss
+  38:	00031080 	sll	v0,v1,0x2
+  3c:	00461021 	addu	v0,v0,a2
+  40:	8c460000 	lw	a2,0(v0)
+  44:	00c42025 	or	a0,a2,a0
+  48:	ac440000 	sw	a0,0(v0)
+  4c:	24020011 	li	v0,17
+  50:	00431823 	subu	v1,v0,v1
+  54:	00652804 	sllv	a1,a1,v1
+  58:	3c02b000 	lui	v0,0xb000
+  5c:	ac45100c 	sw	a1,4108(v0)
+  60:	03e00008 	jr	ra
+  64:	00000000 	nop
+  68:	2c43000d 	sltiu	v1,v0,13
+  6c:	50600018 	beqzl	v1,d0 <system_enable_irq+0xd0>
+  70:	2485ffc6 	addiu	a1,a0,-58
+  74:	24030006 	li	v1,6
+  78:	0043001b 	divu	zero,v0,v1
+  7c:	006001f4 	teq	v1,zero,0x7
+  80:	00002012 	mflo	a0
+  84:	000418c0 	sll	v1,a0,0x3
+  88:	00002810 	mfhi	a1
+  8c:	00651821 	addu	v1,v1,a1
+  90:	3c05b342 	lui	a1,0xb342
+  94:	24a50014 	addiu	a1,a1,20
+  98:	00031940 	sll	v1,v1,0x5
+  9c:	00651821 	addu	v1,v1,a1
+  a0:	8c650000 	lw	a1,0(v1)
+  a4:	34a50002 	ori	a1,a1,0x2
+  a8:	ac650000 	sw	a1,0(v1)
+  ac:	3c030000 	lui	v1,0x0
+			ac: R_MIPS_HI16	.bss
+  b0:	8c660024 	lw	a2,36(v1)
+			b0: R_MIPS_LO16	.bss
+  b4:	24050001 	li	a1,1
+  b8:	00451004 	sllv	v0,a1,v0
+  bc:	00461025 	or	v0,v0,a2
+  c0:	ac620024 	sw	v0,36(v1)
+			c0: R_MIPS_LO16	.bss
+  c4:	24030018 	li	v1,24
+  c8:	1000ffe2 	b	54 <system_enable_irq+0x54>
+  cc:	00641823 	subu	v1,v1,a0
+  d0:	2ca20004 	sltiu	v0,a1,4
+  d4:	50400013 	beqzl	v0,124 <system_enable_irq+0x124>
+  d8:	2485ffc3 	addiu	a1,a0,-61
+  dc:	3c02b303 	lui	v0,0xb303
+  e0:	24420014 	addiu	v0,v0,20
+  e4:	00051940 	sll	v1,a1,0x5
+  e8:	00621821 	addu	v1,v1,v0
+  ec:	8c620000 	lw	v0,0(v1)
+  f0:	34420002 	ori	v0,v0,0x2
+  f4:	ac620000 	sw	v0,0(v1)
+  f8:	3c030000 	lui	v1,0x0
+			f8: R_MIPS_HI16	.bss
+  fc:	90640021 	lbu	a0,33(v1)
+			fc: R_MIPS_LO16	.bss
+ 100:	24020001 	li	v0,1
+ 104:	00a21004 	sllv	v0,v0,a1
+ 108:	00441025 	or	v0,v0,a0
+ 10c:	a0620021 	sb	v0,33(v1)
+			10c: R_MIPS_LO16	.bss
+ 110:	3c02b000 	lui	v0,0xb000
+ 114:	3c030040 	lui	v1,0x40
+ 118:	ac43100c 	sw	v1,4108(v0)
+ 11c:	03e00008 	jr	ra
+ 120:	00000000 	nop
+ 124:	2ca20004 	sltiu	v0,a1,4
+ 128:	50400011 	beqzl	v0,170 <system_enable_irq+0x170>
+ 12c:	2c82002d 	sltiu	v0,a0,45
+ 130:	3c02b345 	lui	v0,0xb345
+ 134:	24420014 	addiu	v0,v0,20
+ 138:	00051940 	sll	v1,a1,0x5
+ 13c:	00621821 	addu	v1,v1,v0
+ 140:	8c620000 	lw	v0,0(v1)
+ 144:	34420002 	ori	v0,v0,0x2
+ 148:	ac620000 	sw	v0,0(v1)
+ 14c:	3c030000 	lui	v1,0x0
+			14c: R_MIPS_HI16	.bss
+ 150:	90640020 	lbu	a0,32(v1)
+			150: R_MIPS_LO16	.bss
+ 154:	24020001 	li	v0,1
+ 158:	00a21004 	sllv	v0,v0,a1
+ 15c:	00441025 	or	v0,v0,a0
+ 160:	a0620020 	sb	v0,32(v1)
+			160: R_MIPS_LO16	.bss
+ 164:	3c02b000 	lui	v0,0xb000
+ 168:	1000ffeb 	b	118 <system_enable_irq+0x118>
+ 16c:	24030400 	li	v1,1024
+ 170:	1040ffbb 	beqz	v0,60 <system_enable_irq+0x60>
+ 174:	2402ffe0 	li	v0,-32
+ 178:	3c03b000 	lui	v1,0xb000
+ 17c:	00821024 	and	v0,a0,v0
+ 180:	2463100c 	addiu	v1,v1,4108
+ 184:	00431021 	addu	v0,v0,v1
+ 188:	24030001 	li	v1,1
+ 18c:	00832004 	sllv	a0,v1,a0
+ 190:	ac440000 	sw	a0,0(v0)
+ 194:	03e00008 	jr	ra
+ 198:	00000000 	nop
+
+Disassembly of section .text.intr_handler:
+
+00000000 <intr_handler>:
+   0:	27bdffe0 	addiu	sp,sp,-32
+   4:	afb10014 	sw	s1,20(sp)
+   8:	3c110000 	lui	s1,0x0
+			8: R_MIPS_HI16	.rodata
+   c:	afb20018 	sw	s2,24(sp)
+  10:	afb00010 	sw	s0,16(sp)
+  14:	afbf001c 	sw	ra,28(sp)
+  18:	3c100000 	lui	s0,0x0
+			18: R_MIPS_HI16	.bss
+  1c:	2412001b 	li	s2,27
+  20:	26310000 	addiu	s1,s1,0
+			20: R_MIPS_LO16	.rodata
+  24:	3c03b000 	lui	v1,0xb000
+  28:	3c040000 	lui	a0,0x0
+			28: R_MIPS_HI16	.bss
+  2c:	8c651010 	lw	a1,4112(v1)
+  30:	8c820004 	lw	v0,4(a0)
+			30: R_MIPS_LO16	.bss
+  34:	8c661030 	lw	a2,4144(v1)
+  38:	3c030000 	lui	v1,0x0
+			38: R_MIPS_HI16	.bss
+  3c:	00a21025 	or	v0,a1,v0
+  40:	8c650000 	lw	a1,0(v1)
+			40: R_MIPS_LO16	.bss
+  44:	ac820004 	sw	v0,4(a0)
+			44: R_MIPS_LO16	.bss
+  48:	00c53025 	or	a2,a2,a1
+  4c:	00462825 	or	a1,v0,a2
+  50:	ac660000 	sw	a2,0(v1)
+			50: R_MIPS_LO16	.bss
+  54:	10a000a2 	beqz	a1,2e0 <intr_handler+0x2e0>
+  58:	00603825 	move	a3,v1
+  5c:	00094023 	negu	t0,t1
+  60:	01284024 	and	t0,t1,t0
+  64:	70494820 	clz	t1,v0
+  68:	2408001f 	li	t0,31
+  6c:	01094823 	subu	t1,t0,t1
+  70:	00054023 	negu	t0,a1
+  74:	00a84024 	and	t0,a1,t0
+  78:	70c52820 	clz	a1,a2
+  7c:	2408001f 	li	t0,31
+  80:	01052823 	subu	a1,t0,a1
+  84:	05210003 	bgez	t1,94 <intr_handler+0x94>
+  88:	3c030100 	lui	v1,0x100
+  8c:	04a00095 	bltz	a1,2e4 <intr_handler+0x2e4>
+  90:	8fbf001c 	lw	ra,28(sp)
+  94:	00431824 	and	v1,v0,v1
+  98:	1060001d 	beqz	v1,110 <intr_handler+0x110>
+  9c:	3c030800 	lui	v1,0x800
+  a0:	3c03feff 	lui	v1,0xfeff
+  a4:	3463ffff 	ori	v1,v1,0xffff
+  a8:	00431024 	and	v0,v0,v1
+  ac:	ac820004 	sw	v0,4(a0)
+			ac: R_MIPS_LO16	.bss
+  b0:	3c05b342 	lui	a1,0xb342
+  b4:	00001025 	move	v0,zero
+  b8:	24060006 	li	a2,6
+  bc:	24a50304 	addiu	a1,a1,772
+  c0:	24080001 	li	t0,1
+  c4:	2407000c 	li	a3,12
+  c8:	0046001a 	div	zero,v0,a2
+  cc:	00c001f4 	teq	a2,zero,0x7
+  d0:	00002012 	mflo	a0
+  d4:	00042200 	sll	a0,a0,0x8
+  d8:	00852021 	addu	a0,a0,a1
+  dc:	8c840000 	lw	a0,0(a0)
+  e0:	00001810 	mfhi	v1
+  e4:	00681804 	sllv	v1,t0,v1
+  e8:	00641824 	and	v1,v1,a0
+  ec:	54600006 	bnezl	v1,108 <intr_handler+0x108>
+  f0:	2442002e 	addiu	v0,v0,46
+  f4:	24420001 	addiu	v0,v0,1
+  f8:	1447fff3 	bne	v0,a3,c8 <intr_handler+0xc8>
+  fc:	00000000 	nop
+ 100:	2402ffff 	li	v0,-1
+ 104:	2442002e 	addiu	v0,v0,46
+ 108:	10000009 	b	130 <intr_handler+0x130>
+ 10c:	ae020028 	sw	v0,40(s0)
+			10c: R_MIPS_LO16	.bss
+ 110:	00431824 	and	v1,v0,v1
+ 114:	1060001b 	beqz	v1,184 <intr_handler+0x184>
+ 118:	00000000 	nop
+ 11c:	3c03f7ff 	lui	v1,0xf7ff
+ 120:	3463ffff 	ori	v1,v1,0xffff
+ 124:	00431024 	and	v0,v0,v1
+ 128:	ae120028 	sw	s2,40(s0)
+			128: R_MIPS_LO16	.bss
+ 12c:	ac820004 	sw	v0,4(a0)
+			12c: R_MIPS_LO16	.bss
+ 130:	8e020028 	lw	v0,40(s0)
+			130: R_MIPS_LO16	.bss
+ 134:	0440006a 	bltz	v0,2e0 <intr_handler+0x2e0>
+ 138:	2443ffc0 	addiu	v1,v0,-64
+ 13c:	2c6400c1 	sltiu	a0,v1,193
+ 140:	5080000a 	beqzl	a0,16c <intr_handler+0x16c>
+ 144:	00021080 	sll	v0,v0,0x2
+ 148:	3c0400b0 	lui	a0,0xb0
+ 14c:	24840100 	addiu	a0,a0,256
+ 150:	00031942 	srl	v1,v1,0x5
+ 154:	00641821 	addu	v1,v1,a0
+ 158:	24040001 	li	a0,1
+ 15c:	00031a00 	sll	v1,v1,0x8
+ 160:	00442004 	sllv	a0,a0,v0
+ 164:	ac640014 	sw	a0,20(v1)
+ 168:	00021080 	sll	v0,v0,0x2
+ 16c:	00511021 	addu	v0,v0,s1
+ 170:	8c420000 	lw	v0,0(v0)
+ 174:	0040f809 	jalr	v0
+ 178:	00000000 	nop
+ 17c:	1000ffaa 	b	28 <intr_handler+0x28>
+ 180:	3c03b000 	lui	v1,0xb000
+ 184:	50c00021 	beqzl	a2,20c <intr_handler+0x20c>
+ 188:	24050001 	li	a1,1
+ 18c:	24a20020 	addiu	v0,a1,32
+ 190:	ae020028 	sw	v0,40(s0)
+			190: R_MIPS_LO16	.bss
+ 194:	24020001 	li	v0,1
+ 198:	00a21004 	sllv	v0,v0,a1
+ 19c:	00021027 	nor	v0,zero,v0
+ 1a0:	00461024 	and	v0,v0,a2
+ 1a4:	ace20000 	sw	v0,0(a3)
+			1a4: R_MIPS_LO16	.bss
+ 1a8:	8e020028 	lw	v0,40(s0)
+			1a8: R_MIPS_LO16	.bss
+ 1ac:	28440012 	slti	a0,v0,18
+ 1b0:	1080001c 	beqz	a0,224 <intr_handler+0x224>
+ 1b4:	2844000c 	slti	a0,v0,12
+ 1b8:	10800033 	beqz	a0,288 <intr_handler+0x288>
+ 1bc:	3c05b001 	lui	a1,0xb001
+ 1c0:	2403000a 	li	v1,10
+ 1c4:	1443ffdb 	bne	v0,v1,134 <intr_handler+0x134>
+ 1c8:	3c03b345 	lui	v1,0xb345
+ 1cc:	8c640304 	lw	a0,772(v1)
+ 1d0:	30840001 	andi	a0,a0,0x1
+ 1d4:	1480000b 	bnez	a0,204 <intr_handler+0x204>
+ 1d8:	00001025 	move	v0,zero
+ 1dc:	8c640304 	lw	a0,772(v1)
+ 1e0:	30840002 	andi	a0,a0,0x2
+ 1e4:	14800007 	bnez	a0,204 <intr_handler+0x204>
+ 1e8:	24020001 	li	v0,1
+ 1ec:	8c620304 	lw	v0,772(v1)
+ 1f0:	2404ffff 	li	a0,-1
+ 1f4:	30420004 	andi	v0,v0,0x4
+ 1f8:	24030002 	li	v1,2
+ 1fc:	0082180a 	movz	v1,a0,v0
+ 200:	00601025 	move	v0,v1
+ 204:	1000ffc0 	b	108 <intr_handler+0x108>
+ 208:	2442003d 	addiu	v0,v0,61
+ 20c:	01252804 	sllv	a1,a1,t1
+ 210:	00052827 	nor	a1,zero,a1
+ 214:	00a21024 	and	v0,a1,v0
+ 218:	ae090028 	sw	t1,40(s0)
+			218: R_MIPS_LO16	.bss
+ 21c:	1000ffe2 	b	1a8 <intr_handler+0x1a8>
+ 220:	ac820004 	sw	v0,4(a0)
+			220: R_MIPS_LO16	.bss
+ 224:	24030016 	li	v1,22
+ 228:	10430007 	beq	v0,v1,248 <intr_handler+0x248>
+ 22c:	3c03b303 	lui	v1,0xb303
+ 230:	2442ffe9 	addiu	v0,v0,-23
+ 234:	2c420002 	sltiu	v0,v0,2
+ 238:	1040ffbe 	beqz	v0,134 <intr_handler+0x134>
+ 23c:	8e020028 	lw	v0,40(s0)
+			23c: R_MIPS_LO16	.bss
+ 240:	1000ff9c 	b	b4 <intr_handler+0xb4>
+ 244:	3c05b342 	lui	a1,0xb342
+ 248:	8c640304 	lw	a0,772(v1)
+ 24c:	30840001 	andi	a0,a0,0x1
+ 250:	1480000b 	bnez	a0,280 <intr_handler+0x280>
+ 254:	00001025 	move	v0,zero
+ 258:	8c640304 	lw	a0,772(v1)
+ 25c:	30840002 	andi	a0,a0,0x2
+ 260:	14800007 	bnez	a0,280 <intr_handler+0x280>
+ 264:	24020001 	li	v0,1
+ 268:	8c620304 	lw	v0,772(v1)
+ 26c:	2404ffff 	li	a0,-1
+ 270:	30420004 	andi	v0,v0,0x4
+ 274:	24030002 	li	v1,2
+ 278:	0082180a 	movz	v1,a0,v0
+ 27c:	00601025 	move	v0,v1
+ 280:	1000ffa1 	b	108 <intr_handler+0x108>
+ 284:	2442003a 	addiu	v0,v0,58
+ 288:	240200a0 	li	v0,160
+ 28c:	24a50080 	addiu	a1,a1,128
+ 290:	24080001 	li	t0,1
+ 294:	24090020 	li	t1,32
+ 298:	2407ffe0 	li	a3,-32
+ 29c:	000220c0 	sll	a0,v0,0x3
+ 2a0:	00852021 	addu	a0,a0,a1
+ 2a4:	8c8a0000 	lw	t2,0(a0)
+ 2a8:	00002025 	move	a0,zero
+ 2ac:	00883004 	sllv	a2,t0,a0
+ 2b0:	00ca3024 	and	a2,a2,t2
+ 2b4:	54c00001 	bnezl	a2,2bc <intr_handler+0x2bc>
+ 2b8:	00821821 	addu	v1,a0,v0
+ 2bc:	24840001 	addiu	a0,a0,1
+ 2c0:	1489fffb 	bne	a0,t1,2b0 <intr_handler+0x2b0>
+ 2c4:	00883004 	sllv	a2,t0,a0
+ 2c8:	2442ffe0 	addiu	v0,v0,-32
+ 2cc:	5447fff4 	bnel	v0,a3,2a0 <intr_handler+0x2a0>
+ 2d0:	000220c0 	sll	a0,v0,0x3
+ 2d4:	24630040 	addiu	v1,v1,64
+ 2d8:	1000ff95 	b	130 <intr_handler+0x130>
+ 2dc:	ae030028 	sw	v1,40(s0)
+			2dc: R_MIPS_LO16	.bss
+ 2e0:	8fbf001c 	lw	ra,28(sp)
+ 2e4:	8fb20018 	lw	s2,24(sp)
+ 2e8:	8fb10014 	lw	s1,20(sp)
+ 2ec:	8fb00010 	lw	s0,16(sp)
+ 2f0:	03e00008 	jr	ra
+ 2f4:	27bd0020 	addiu	sp,sp,32
+
+Disassembly of section .text.udelay:
+
+00000000 <udelay>:
+   0:	3c02b000 	lui	v0,0xb000
+   4:	94422010 	lhu	v0,8208(v0)
+   8:	30420008 	andi	v0,v0,0x8
+   c:	14400014 	bnez	v0,60 <udelay+0x60>
+  10:	00802825 	move	a1,a0
+  14:	27bdffe8 	addiu	sp,sp,-24
+  18:	afbf0014 	sw	ra,20(sp)
+  1c:	0c000000 	jal	0 <udelay>
+			1c: R_MIPS_26	.text.init_delaytimer
+  20:	00000000 	nop
+  24:	3c02b000 	lui	v0,0xb000
+  28:	24a40001 	addiu	a0,a1,1
+  2c:	94432078 	lhu	v1,8312(v0)
+  30:	00041040 	sll	v0,a0,0x1
+  34:	3063ffff 	andi	v1,v1,0xffff
+  38:	00442021 	addu	a0,v0,a0
+  3c:	3c05b000 	lui	a1,0xb000
+  40:	94a22078 	lhu	v0,8312(a1)
+  44:	00431023 	subu	v0,v0,v1
+  48:	3042ffff 	andi	v0,v0,0xffff
+  4c:	0044102b 	sltu	v0,v0,a0
+  50:	1440fffb 	bnez	v0,40 <udelay+0x40>
+  54:	8fbf0014 	lw	ra,20(sp)
+  58:	03e00008 	jr	ra
+  5c:	27bd0018 	addiu	sp,sp,24
+  60:	3c02b000 	lui	v0,0xb000
+  64:	94432078 	lhu	v1,8312(v0)
+  68:	24840001 	addiu	a0,a0,1
+  6c:	00041040 	sll	v0,a0,0x1
+  70:	3063ffff 	andi	v1,v1,0xffff
+  74:	00442021 	addu	a0,v0,a0
+  78:	3c05b000 	lui	a1,0xb000
+  7c:	94a22078 	lhu	v0,8312(a1)
+  80:	00431023 	subu	v0,v0,v1
+  84:	3042ffff 	andi	v0,v0,0xffff
+  88:	0044102b 	sltu	v0,v0,a0
+  8c:	1440fffb 	bnez	v0,7c <udelay+0x7c>
+  90:	00000000 	nop
+  94:	03e00008 	jr	ra
+  98:	00000000 	nop
+
+Disassembly of section .text.mdelay:
+
+00000000 <mdelay>:
+   0:	00003825 	move	a3,zero
+   4:	14e40003 	bne	a3,a0,14 <mdelay+0x14>
+   8:	00803025 	move	a2,a0
+   c:	03e00008 	jr	ra
+  10:	00000000 	nop
+  14:	27bdffe8 	addiu	sp,sp,-24
+  18:	afbf0014 	sw	ra,20(sp)
+  1c:	0c000000 	jal	0 <mdelay>
+			1c: R_MIPS_26	udelay
+  20:	240403e8 	li	a0,1000
+  24:	24e70001 	addiu	a3,a3,1
+  28:	14e6fffc 	bne	a3,a2,1c <mdelay+0x1c>
+  2c:	8fbf0014 	lw	ra,20(sp)
+  30:	03e00008 	jr	ra
+  34:	27bd0018 	addiu	sp,sp,24
+
+Disassembly of section .text.pll1_init:
+
+00000000 <pll1_init>:
+   0:	27bdffe8 	addiu	sp,sp,-24
+   4:	afbf0014 	sw	ra,20(sp)
+   8:	0c000000 	jal	0 <pll1_init>
+			8: R_MIPS_26	.text.pll_calc_m_n_od.constprop.0
+   c:	00000000 	nop
+  10:	34420080 	ori	v0,v0,0x80
+  14:	3c03b000 	lui	v1,0xb000
+  18:	ac620030 	sw	v0,48(v1)
+  1c:	8c620000 	lw	v0,0(v1)
+  20:	3c040040 	lui	a0,0x40
+  24:	00441025 	or	v0,v0,a0
+  28:	ac620000 	sw	v0,0(v1)
+  2c:	3c04b000 	lui	a0,0xb000
+  30:	8c820030 	lw	v0,48(a0)
+  34:	30420040 	andi	v0,v0,0x40
+  38:	1040fffd 	beqz	v0,30 <pll1_init+0x30>
+  3c:	24830030 	addiu	v1,a0,48
+  40:	8c820030 	lw	v0,48(a0)
+  44:	8fbf0014 	lw	ra,20(sp)
+  48:	2404fffb 	li	a0,-5
+  4c:	00441024 	and	v0,v0,a0
+  50:	ac620000 	sw	v0,0(v1)
+  54:	03e00008 	jr	ra
+  58:	27bd0018 	addiu	sp,sp,24
+
+Disassembly of section .text.pll1_init_bounded:
+
+00000000 <pll1_init_bounded>:
+   0:	27bdffe0 	addiu	sp,sp,-32
+   4:	3c02b000 	lui	v0,0xb000
+   8:	afb20018 	sw	s2,24(sp)
+   c:	afb10014 	sw	s1,20(sp)
+  10:	afb00010 	sw	s0,16(sp)
+  14:	8c520030 	lw	s2,48(v0)
+  18:	afbf001c 	sw	ra,28(sp)
+  1c:	00a08025 	move	s0,a1
+  20:	0c000000 	jal	0 <pll1_init_bounded>
+			20: R_MIPS_26	.text.pll_calc_m_n_od.constprop.0
+  24:	00c08825 	move	s1,a2
+  28:	12200002 	beqz	s1,34 <pll1_init_bounded+0x34>
+  2c:	34420080 	ori	v0,v0,0x80
+  30:	a2200000 	sb	zero,0(s1)
+  34:	3c03b000 	lui	v1,0xb000
+  38:	ac620030 	sw	v0,48(v1)
+  3c:	8c620000 	lw	v0,0(v1)
+  40:	3c040040 	lui	a0,0x40
+  44:	00441025 	or	v0,v0,a0
+  48:	ac620000 	sw	v0,0(v1)
+  4c:	3c04b000 	lui	a0,0xb000
+  50:	02001025 	move	v0,s0
+  54:	14400012 	bnez	v0,a0 <pll1_init_bounded+0xa0>
+  58:	2403ffbb 	li	v1,-69
+  5c:	02431824 	and	v1,s2,v1
+  60:	3c02b000 	lui	v0,0xb000
+  64:	ac430030 	sw	v1,48(v0)
+  68:	8c430000 	lw	v1,0(v0)
+  6c:	3c040040 	lui	a0,0x40
+  70:	00641825 	or	v1,v1,a0
+  74:	32520080 	andi	s2,s2,0x80
+  78:	ac430000 	sw	v1,0(v0)
+  7c:	16400017 	bnez	s2,dc <pll1_init_bounded+0xdc>
+  80:	3c03b000 	lui	v1,0xb000
+  84:	3c03b000 	lui	v1,0xb000
+  88:	8c620030 	lw	v0,48(v1)
+  8c:	2404fffb 	li	a0,-5
+  90:	00441024 	and	v0,v0,a0
+  94:	ac620030 	sw	v0,48(v1)
+  98:	1000000a 	b	c4 <pll1_init_bounded+0xc4>
+  9c:	00001025 	move	v0,zero
+  a0:	8c830030 	lw	v1,48(a0)
+  a4:	30630040 	andi	v1,v1,0x40
+  a8:	1060ffea 	beqz	v1,54 <pll1_init_bounded+0x54>
+  ac:	2442ffff 	addiu	v0,v0,-1
+  b0:	8c820030 	lw	v0,48(a0)
+  b4:	2403fffb 	li	v1,-5
+  b8:	00431024 	and	v0,v0,v1
+  bc:	ac820030 	sw	v0,48(a0)
+  c0:	24020001 	li	v0,1
+  c4:	8fbf001c 	lw	ra,28(sp)
+  c8:	8fb20018 	lw	s2,24(sp)
+  cc:	8fb10014 	lw	s1,20(sp)
+  d0:	8fb00010 	lw	s0,16(sp)
+  d4:	03e00008 	jr	ra
+  d8:	27bd0020 	addiu	sp,sp,32
+  dc:	5200ffea 	beqzl	s0,88 <pll1_init_bounded+0x88>
+  e0:	3c03b000 	lui	v1,0xb000
+  e4:	8c620030 	lw	v0,48(v1)
+  e8:	30420040 	andi	v0,v0,0x40
+  ec:	1040fffb 	beqz	v0,dc <pll1_init_bounded+0xdc>
+  f0:	2610ffff 	addiu	s0,s0,-1
+  f4:	1220ffe4 	beqz	s1,88 <pll1_init_bounded+0x88>
+  f8:	3c03b000 	lui	v1,0xb000
+  fc:	24020001 	li	v0,1
+ 100:	1000ffe1 	b	88 <pll1_init_bounded+0x88>
+ 104:	a2220000 	sb	v0,0(s1)
+
+Disassembly of section .text.pll1_disable:
+
+00000000 <pll1_disable>:
+   0:	3c03b000 	lui	v1,0xb000
+   4:	8c620030 	lw	v0,48(v1)
+   8:	2404ff7f 	li	a0,-129
+   c:	00441024 	and	v0,v0,a0
+  10:	ac620030 	sw	v0,48(v1)
+  14:	03e00008 	jr	ra
+  18:	00000000 	nop
+
+Disassembly of section .icode:
+
+00000000 <system_early_init>:
+   0:	27bdffe0 	addiu	sp,sp,-32
+   4:	afbf001c 	sw	ra,28(sp)
+   8:	afb10018 	sw	s1,24(sp)
+   c:	0c000000 	jal	0 <system_early_init>
+			c: R_MIPS_26	commit_discard_idcache
+  10:	afb00014 	sw	s0,20(sp)
+  14:	3c021000 	lui	v0,0x1000
+  18:	24420400 	addiu	v0,v0,1024
+  1c:	40826000 	mtc0	v0,c0_status
+  20:	3c10b000 	lui	s0,0xb000
+  24:	00001025 	move	v0,zero
+  28:	2407ffe0 	li	a3,-32
+  2c:	26061008 	addiu	a2,s0,4104
+  30:	24110001 	li	s1,1
+  34:	2404002d 	li	a0,45
+  38:	00471824 	and	v1,v0,a3
+  3c:	00512804 	sllv	a1,s1,v0
+  40:	00661821 	addu	v1,v1,a2
+  44:	24420001 	addiu	v0,v0,1
+  48:	ac650000 	sw	a1,0(v1)
+  4c:	1444fffb 	bne	v0,a0,3c <system_early_init+0x3c>
+  50:	00471824 	and	v1,v0,a3
+  54:	0c000000 	jal	0 <system_early_init>
+			54: R_MIPS_26	.text.init_delaytimer
+  58:	00000000 	nop
+  5c:	0c000000 	jal	0 <system_early_init>
+			5c: R_MIPS_26	mmu_init
+  60:	00000000 	nop
+  64:	3c02b300 	lui	v0,0xb300
+  68:	3c030030 	lui	v1,0x30
+  6c:	ac430000 	sw	v1,0(v0)
+  70:	3c02b307 	lui	v0,0xb307
+  74:	ac400048 	sw	zero,72(v0)
+  78:	3c0200ff 	lui	v0,0xff
+  7c:	3c03b340 	lui	v1,0xb340
+  80:	3442ffff 	ori	v0,v0,0xffff
+  84:	3c06b000 	lui	a2,0xb000
+  88:	ac620000 	sw	v0,0(v1)
+  8c:	8cc20020 	lw	v0,32(a2)
+  90:	3c030001 	lui	v1,0x1
+  94:	34428000 	ori	v0,v0,0x8000
+  98:	acc20020 	sw	v0,32(a2)
+  9c:	8cc20020 	lw	v0,32(a2)
+  a0:	3c077fff 	lui	a3,0x7fff
+  a4:	00431025 	or	v0,v0,v1
+  a8:	acc20020 	sw	v0,32(a2)
+  ac:	8cc20020 	lw	v0,32(a2)
+  b0:	3c030002 	lui	v1,0x2
+  b4:	00431025 	or	v0,v0,v1
+  b8:	acc20020 	sw	v0,32(a2)
+  bc:	8e020000 	lw	v0,0(s0)
+  c0:	34e7ffff 	ori	a3,a3,0xffff
+  c4:	00471024 	and	v0,v0,a3
+  c8:	ae020000 	sw	v0,0(s0)
+  cc:	acc00050 	sw	zero,80(a2)
+  d0:	8e030000 	lw	v1,0(s0)
+  d4:	3c080040 	lui	t0,0x40
+  d8:	00681825 	or	v1,v1,t0
+  dc:	ae030000 	sw	v1,0(s0)
+  e0:	0c000000 	jal	0 <system_early_init>
+			e0: R_MIPS_26	udelay
+  e4:	24040003 	li	a0,3
+  e8:	8cc30020 	lw	v1,32(a2)
+  ec:	2402fffb 	li	v0,-5
+  f0:	00621824 	and	v1,v1,v0
+  f4:	24020080 	li	v0,128
+  f8:	acc30020 	sw	v1,32(a2)
+  fc:	acc20044 	sw	v0,68(a2)
+ 100:	24020120 	li	v0,288
+ 104:	acc20040 	sw	v0,64(a2)
+ 108:	8cc30040 	lw	v1,64(a2)
+ 10c:	3c020200 	lui	v0,0x200
+ 110:	00621825 	or	v1,v1,v0
+ 114:	acc30040 	sw	v1,64(a2)
+ 118:	8cc3003c 	lw	v1,60(a2)
+ 11c:	2402ffc0 	li	v0,-64
+ 120:	00621824 	and	v1,v1,v0
+ 124:	acc3003c 	sw	v1,60(a2)
+ 128:	8cc3003c 	lw	v1,60(a2)
+ 12c:	3c020100 	lui	v0,0x100
+ 130:	34630035 	ori	v1,v1,0x35
+ 134:	acc3003c 	sw	v1,60(a2)
+ 138:	8cc3003c 	lw	v1,60(a2)
+ 13c:	2404001e 	li	a0,30
+ 140:	34630040 	ori	v1,v1,0x40
+ 144:	acc3003c 	sw	v1,60(a2)
+ 148:	8cc3003c 	lw	v1,60(a2)
+ 14c:	3463000f 	ori	v1,v1,0xf
+ 150:	acc3003c 	sw	v1,60(a2)
+ 154:	8cc3003c 	lw	v1,60(a2)
+ 158:	00673824 	and	a3,v1,a3
+ 15c:	acc7003c 	sw	a3,60(a2)
+ 160:	8cc3003c 	lw	v1,60(a2)
+ 164:	00621825 	or	v1,v1,v0
+ 168:	acc3003c 	sw	v1,60(a2)
+ 16c:	8cc2003c 	lw	v0,60(a2)
+ 170:	00481025 	or	v0,v0,t0
+ 174:	0c000000 	jal	0 <system_early_init>
+			174: R_MIPS_26	udelay
+ 178:	acc2003c 	sw	v0,60(a2)
+ 17c:	8cc2003c 	lw	v0,60(a2)
+ 180:	3c03ffbf 	lui	v1,0xffbf
+ 184:	3463ffff 	ori	v1,v1,0xffff
+ 188:	00431024 	and	v0,v0,v1
+ 18c:	acc2003c 	sw	v0,60(a2)
+ 190:	0c000000 	jal	0 <system_early_init>
+			190: R_MIPS_26	udelay
+ 194:	2404012c 	li	a0,300
+ 198:	8cc20024 	lw	v0,36(a2)
+ 19c:	2404012c 	li	a0,300
+ 1a0:	34420080 	ori	v0,v0,0x80
+ 1a4:	0c000000 	jal	0 <system_early_init>
+			1a4: R_MIPS_26	udelay
+ 1a8:	acc20024 	sw	v0,36(a2)
+ 1ac:	8cc20020 	lw	v0,32(a2)
+ 1b0:	3c03fdff 	lui	v1,0xfdff
+ 1b4:	3463ffff 	ori	v1,v1,0xffff
+ 1b8:	00431024 	and	v0,v0,v1
+ 1bc:	acc20020 	sw	v0,32(a2)
+ 1c0:	8cc20020 	lw	v0,32(a2)
+ 1c4:	3c03ffdf 	lui	v1,0xffdf
+ 1c8:	3463ffff 	ori	v1,v1,0xffff
+ 1cc:	00431024 	and	v0,v0,v1
+ 1d0:	acc20020 	sw	v0,32(a2)
+ 1d4:	3c02b303 	lui	v0,0xb303
+ 1d8:	ac510314 	sw	s1,788(v0)
+ 1dc:	3c020800 	lui	v0,0x800
+ 1e0:	3c03b342 	lui	v1,0xb342
+ 1e4:	24420001 	addiu	v0,v0,1
+ 1e8:	ac620300 	sw	v0,768(v1)
+ 1ec:	3c028000 	lui	v0,0x8000
+ 1f0:	24420001 	addiu	v0,v0,1
+ 1f4:	ac620900 	sw	v0,2304(v1)
+ 1f8:	ac620a00 	sw	v0,2560(v1)
+ 1fc:	ac620b00 	sw	v0,2816(v1)
+ 200:	ac620c00 	sw	v0,3072(v1)
+ 204:	40026000 	mfc0	v0,c0_status
+ 208:	34420001 	ori	v0,v0,0x1
+ 20c:	40826000 	mtc0	v0,c0_status
+ 210:	8fbf001c 	lw	ra,28(sp)
+ 214:	8fb10018 	lw	s1,24(sp)
+ 218:	8fb00014 	lw	s0,20(sp)
+ 21c:	03e00008 	jr	ra
+ 220:	27bd0020 	addiu	sp,sp,32
+
+Disassembly of section .text.system_reboot:
+
+00000000 <system_reboot>:
+   0:	3c035835 	lui	v1,0x5835
+   4:	3c02f400 	lui	v0,0xf400
+   8:	27bdfff8 	addiu	sp,sp,-8
+   c:	24635242 	addiu	v1,v1,21058
+  10:	afbf0004 	sw	ra,4(sp)
+  14:	ac433fe0 	sw	v1,16352(v0)
+  18:	ac5f3fe4 	sw	ra,16356(v0)
+  1c:	3c03b000 	lui	v1,0xb000
+  20:	8c630008 	lw	v1,8(v1)
+  24:	ac433fe8 	sw	v1,16360(v0)
+  28:	0000000f 	sync
+  2c:	1000ffff 	b	2c <system_reboot+0x2c>
+  30:	00000040 	ssnop
+
+Disassembly of section .text.system_exception_wait:
+
+00000000 <system_exception_wait>:
+   0:	1000ffff 	b	0 <system_exception_wait>
+   4:	00000040 	ssnop
+
+Disassembly of section .text.power_off:
+
+00000000 <power_off>:
+   0:	3c02b000 	lui	v0,0xb000
+   4:	ac400008 	sw	zero,8(v0)
+   8:	24031001 	li	v1,4097
+   c:	3c060001 	lui	a2,0x1
+  10:	3c05b000 	lui	a1,0xb000
+  14:	24c40001 	addiu	a0,a2,1
+  18:	8ca23000 	lw	v0,12288(a1)
+  1c:	8ca73000 	lw	a3,12288(a1)
+  20:	10e20004 	beq	a3,v0,34 <power_off+0x34>
+  24:	30420080 	andi	v0,v0,0x80
+  28:	2484ffff 	addiu	a0,a0,-1
+  2c:	1480fffa 	bnez	a0,18 <power_off+0x18>
+  30:	00000000 	nop
+  34:	14400003 	bnez	v0,44 <power_off+0x44>
+  38:	2463ffff 	addiu	v1,v1,-1
+  3c:	1460fff6 	bnez	v1,18 <power_off+0x18>
+  40:	24c40001 	addiu	a0,a2,1
+  44:	3403a55a 	li	v1,0xa55a
+  48:	3c02b000 	lui	v0,0xb000
+  4c:	ac43303c 	sw	v1,12348(v0)
+  50:	3c060001 	lui	a2,0x1
+  54:	24031001 	li	v1,4097
+  58:	3c05b000 	lui	a1,0xb000
+  5c:	24c40001 	addiu	a0,a2,1
+  60:	8ca23000 	lw	v0,12288(a1)
+  64:	8ca73000 	lw	a3,12288(a1)
+  68:	10e20004 	beq	a3,v0,7c <power_off+0x7c>
+  6c:	30420080 	andi	v0,v0,0x80
+  70:	2484ffff 	addiu	a0,a0,-1
+  74:	1480fffa 	bnez	a0,60 <power_off+0x60>
+  78:	00000000 	nop
+  7c:	14400003 	bnez	v0,8c <power_off+0x8c>
+  80:	2463ffff 	addiu	v1,v1,-1
+  84:	1460fff6 	bnez	v1,60 <power_off+0x60>
+  88:	24c40001 	addiu	a0,a2,1
+  8c:	24021001 	li	v0,4097
+  90:	3c060001 	lui	a2,0x1
+  94:	3c04b000 	lui	a0,0xb000
+  98:	24c30001 	addiu	v1,a2,1
+  9c:	8c85303c 	lw	a1,12348(a0)
+  a0:	8c87303c 	lw	a3,12348(a0)
+  a4:	10e50004 	beq	a3,a1,b8 <power_off+0xb8>
+  a8:	00000000 	nop
+  ac:	2463ffff 	addiu	v1,v1,-1
+  b0:	1460fffa 	bnez	v1,9c <power_off+0x9c>
+  b4:	00000000 	nop
+  b8:	04a00003 	bltz	a1,c8 <power_off+0xc8>
+  bc:	2442ffff 	addiu	v0,v0,-1
+  c0:	1440fff6 	bnez	v0,9c <power_off+0x9c>
+  c4:	24c30001 	addiu	v1,a2,1
+  c8:	24037d00 	li	v1,32000
+  cc:	3c02b000 	lui	v0,0xb000
+  d0:	ac433024 	sw	v1,12324(v0)
+  d4:	3c060001 	lui	a2,0x1
+  d8:	24031001 	li	v1,4097
+  dc:	3c05b000 	lui	a1,0xb000
+  e0:	24c40001 	addiu	a0,a2,1
+  e4:	8ca23000 	lw	v0,12288(a1)
+  e8:	8ca73000 	lw	a3,12288(a1)
+  ec:	10e20004 	beq	a3,v0,100 <power_off+0x100>
+  f0:	30420080 	andi	v0,v0,0x80
+  f4:	2484ffff 	addiu	a0,a0,-1
+  f8:	1480fffa 	bnez	a0,e4 <power_off+0xe4>
+  fc:	00000000 	nop
+ 100:	14400003 	bnez	v0,110 <power_off+0x110>
+ 104:	2463ffff 	addiu	v1,v1,-1
+ 108:	1460fff6 	bnez	v1,e4 <power_off+0xe4>
+ 10c:	24c40001 	addiu	a0,a2,1
+ 110:	24021001 	li	v0,4097
+ 114:	3c060001 	lui	a2,0x1
+ 118:	3c05b000 	lui	a1,0xb000
+ 11c:	24c40001 	addiu	a0,a2,1
+ 120:	8ca33000 	lw	v1,12288(a1)
+ 124:	8ca73000 	lw	a3,12288(a1)
+ 128:	10e30004 	beq	a3,v1,13c <power_off+0x13c>
+ 12c:	30630080 	andi	v1,v1,0x80
+ 130:	2484ffff 	addiu	a0,a0,-1
+ 134:	1480fffa 	bnez	a0,120 <power_off+0x120>
+ 138:	00000000 	nop
+ 13c:	14600003 	bnez	v1,14c <power_off+0x14c>
+ 140:	2442ffff 	addiu	v0,v0,-1
+ 144:	1440fff6 	bnez	v0,120 <power_off+0x120>
+ 148:	24c40001 	addiu	a0,a2,1
+ 14c:	3403a55a 	li	v1,0xa55a
+ 150:	3c02b000 	lui	v0,0xb000
+ 154:	ac43303c 	sw	v1,12348(v0)
+ 158:	3c060001 	lui	a2,0x1
+ 15c:	24031001 	li	v1,4097
+ 160:	3c05b000 	lui	a1,0xb000
+ 164:	24c40001 	addiu	a0,a2,1
+ 168:	8ca23000 	lw	v0,12288(a1)
+ 16c:	8ca73000 	lw	a3,12288(a1)
+ 170:	10e20004 	beq	a3,v0,184 <power_off+0x184>
+ 174:	30420080 	andi	v0,v0,0x80
+ 178:	2484ffff 	addiu	a0,a0,-1
+ 17c:	1480fffa 	bnez	a0,168 <power_off+0x168>
+ 180:	00000000 	nop
+ 184:	14400003 	bnez	v0,194 <power_off+0x194>
+ 188:	2463ffff 	addiu	v1,v1,-1
+ 18c:	1460fff6 	bnez	v1,168 <power_off+0x168>
+ 190:	24c40001 	addiu	a0,a2,1
+ 194:	24021001 	li	v0,4097
+ 198:	3c060001 	lui	a2,0x1
+ 19c:	3c04b000 	lui	a0,0xb000
+ 1a0:	24c30001 	addiu	v1,a2,1
+ 1a4:	8c85303c 	lw	a1,12348(a0)
+ 1a8:	8c87303c 	lw	a3,12348(a0)
+ 1ac:	10e50004 	beq	a3,a1,1c0 <power_off+0x1c0>
+ 1b0:	00000000 	nop
+ 1b4:	2463ffff 	addiu	v1,v1,-1
+ 1b8:	1460fffa 	bnez	v1,1a4 <power_off+0x1a4>
+ 1bc:	00000000 	nop
+ 1c0:	04a00003 	bltz	a1,1d0 <power_off+0x1d0>
+ 1c4:	2442ffff 	addiu	v0,v0,-1
+ 1c8:	1440fff6 	bnez	v0,1a4 <power_off+0x1a4>
+ 1cc:	24c30001 	addiu	v1,a2,1
+ 1d0:	24030780 	li	v1,1920
+ 1d4:	3c02b000 	lui	v0,0xb000
+ 1d8:	ac433028 	sw	v1,12328(v0)
+ 1dc:	3c060001 	lui	a2,0x1
+ 1e0:	24031001 	li	v1,4097
+ 1e4:	3c05b000 	lui	a1,0xb000
+ 1e8:	24c40001 	addiu	a0,a2,1
+ 1ec:	8ca23000 	lw	v0,12288(a1)
+ 1f0:	8ca73000 	lw	a3,12288(a1)
+ 1f4:	10e20004 	beq	a3,v0,208 <power_off+0x208>
+ 1f8:	30420080 	andi	v0,v0,0x80
+ 1fc:	2484ffff 	addiu	a0,a0,-1
+ 200:	1480fffa 	bnez	a0,1ec <power_off+0x1ec>
+ 204:	00000000 	nop
+ 208:	14400003 	bnez	v0,218 <power_off+0x218>
+ 20c:	2463ffff 	addiu	v1,v1,-1
+ 210:	1460fff6 	bnez	v1,1ec <power_off+0x1ec>
+ 214:	24c40001 	addiu	a0,a2,1
+ 218:	24021001 	li	v0,4097
+ 21c:	3c060001 	lui	a2,0x1
+ 220:	3c05b000 	lui	a1,0xb000
+ 224:	24c40001 	addiu	a0,a2,1
+ 228:	8ca33000 	lw	v1,12288(a1)
+ 22c:	8ca73000 	lw	a3,12288(a1)
+ 230:	10e30004 	beq	a3,v1,244 <power_off+0x244>
+ 234:	30630080 	andi	v1,v1,0x80
+ 238:	2484ffff 	addiu	a0,a0,-1
+ 23c:	1480fffa 	bnez	a0,228 <power_off+0x228>
+ 240:	00000000 	nop
+ 244:	14600003 	bnez	v1,254 <power_off+0x254>
+ 248:	2442ffff 	addiu	v0,v0,-1
+ 24c:	1440fff6 	bnez	v0,228 <power_off+0x228>
+ 250:	24c40001 	addiu	a0,a2,1
+ 254:	3403a55a 	li	v1,0xa55a
+ 258:	3c02b000 	lui	v0,0xb000
+ 25c:	ac43303c 	sw	v1,12348(v0)
+ 260:	3c060001 	lui	a2,0x1
+ 264:	24031001 	li	v1,4097
+ 268:	3c05b000 	lui	a1,0xb000
+ 26c:	24c40001 	addiu	a0,a2,1
+ 270:	8ca23000 	lw	v0,12288(a1)
+ 274:	8ca73000 	lw	a3,12288(a1)
+ 278:	10e20004 	beq	a3,v0,28c <power_off+0x28c>
+ 27c:	30420080 	andi	v0,v0,0x80
+ 280:	2484ffff 	addiu	a0,a0,-1
+ 284:	1480fffa 	bnez	a0,270 <power_off+0x270>
+ 288:	00000000 	nop
+ 28c:	14400003 	bnez	v0,29c <power_off+0x29c>
+ 290:	2463ffff 	addiu	v1,v1,-1
+ 294:	1460fff6 	bnez	v1,270 <power_off+0x270>
+ 298:	24c40001 	addiu	a0,a2,1
+ 29c:	24021001 	li	v0,4097
+ 2a0:	3c060001 	lui	a2,0x1
+ 2a4:	3c04b000 	lui	a0,0xb000
+ 2a8:	24c30001 	addiu	v1,a2,1
+ 2ac:	8c85303c 	lw	a1,12348(a0)
+ 2b0:	8c87303c 	lw	a3,12348(a0)
+ 2b4:	10e50004 	beq	a3,a1,2c8 <power_off+0x2c8>
+ 2b8:	00000000 	nop
+ 2bc:	2463ffff 	addiu	v1,v1,-1
+ 2c0:	1460fffa 	bnez	v1,2ac <power_off+0x2ac>
+ 2c4:	00000000 	nop
+ 2c8:	04a00003 	bltz	a1,2d8 <power_off+0x2d8>
+ 2cc:	2442ffff 	addiu	v0,v0,-1
+ 2d0:	1440fff6 	bnez	v0,2ac <power_off+0x2ac>
+ 2d4:	24c30001 	addiu	v1,a2,1
+ 2d8:	3c02b000 	lui	v0,0xb000
+ 2dc:	ac403030 	sw	zero,12336(v0)
+ 2e0:	24031001 	li	v1,4097
+ 2e4:	3c060001 	lui	a2,0x1
+ 2e8:	3c05b000 	lui	a1,0xb000
+ 2ec:	24c40001 	addiu	a0,a2,1
+ 2f0:	8ca23000 	lw	v0,12288(a1)
+ 2f4:	8ca73000 	lw	a3,12288(a1)
+ 2f8:	10e20004 	beq	a3,v0,30c <power_off+0x30c>
+ 2fc:	30420080 	andi	v0,v0,0x80
+ 300:	2484ffff 	addiu	a0,a0,-1
+ 304:	1480fffa 	bnez	a0,2f0 <power_off+0x2f0>
+ 308:	00000000 	nop
+ 30c:	14400003 	bnez	v0,31c <power_off+0x31c>
+ 310:	2463ffff 	addiu	v1,v1,-1
+ 314:	1460fff6 	bnez	v1,2f0 <power_off+0x2f0>
+ 318:	24c40001 	addiu	a0,a2,1
+ 31c:	24021001 	li	v0,4097
+ 320:	3c060001 	lui	a2,0x1
+ 324:	3c05b000 	lui	a1,0xb000
+ 328:	24c40001 	addiu	a0,a2,1
+ 32c:	8ca33000 	lw	v1,12288(a1)
+ 330:	8ca73000 	lw	a3,12288(a1)
+ 334:	10e30004 	beq	a3,v1,348 <power_off+0x348>
+ 338:	30630080 	andi	v1,v1,0x80
+ 33c:	2484ffff 	addiu	a0,a0,-1
+ 340:	1480fffa 	bnez	a0,32c <power_off+0x32c>
+ 344:	00000000 	nop
+ 348:	14600003 	bnez	v1,358 <power_off+0x358>
+ 34c:	2442ffff 	addiu	v0,v0,-1
+ 350:	1440fff6 	bnez	v0,32c <power_off+0x32c>
+ 354:	24c40001 	addiu	a0,a2,1
+ 358:	3403a55a 	li	v1,0xa55a
+ 35c:	3c02b000 	lui	v0,0xb000
+ 360:	ac43303c 	sw	v1,12348(v0)
+ 364:	3c060001 	lui	a2,0x1
+ 368:	24031001 	li	v1,4097
+ 36c:	3c05b000 	lui	a1,0xb000
+ 370:	24c40001 	addiu	a0,a2,1
+ 374:	8ca23000 	lw	v0,12288(a1)
+ 378:	8ca73000 	lw	a3,12288(a1)
+ 37c:	10e20004 	beq	a3,v0,390 <power_off+0x390>
+ 380:	30420080 	andi	v0,v0,0x80
+ 384:	2484ffff 	addiu	a0,a0,-1
+ 388:	1480fffa 	bnez	a0,374 <power_off+0x374>
+ 38c:	00000000 	nop
+ 390:	14400003 	bnez	v0,3a0 <power_off+0x3a0>
+ 394:	2463ffff 	addiu	v1,v1,-1
+ 398:	1460fff6 	bnez	v1,374 <power_off+0x374>
+ 39c:	24c40001 	addiu	a0,a2,1
+ 3a0:	24021001 	li	v0,4097
+ 3a4:	3c060001 	lui	a2,0x1
+ 3a8:	3c04b000 	lui	a0,0xb000
+ 3ac:	24c30001 	addiu	v1,a2,1
+ 3b0:	8c85303c 	lw	a1,12348(a0)
+ 3b4:	8c87303c 	lw	a3,12348(a0)
+ 3b8:	10e50004 	beq	a3,a1,3cc <power_off+0x3cc>
+ 3bc:	00000000 	nop
+ 3c0:	2463ffff 	addiu	v1,v1,-1
+ 3c4:	1460fffa 	bnez	v1,3b0 <power_off+0x3b0>
+ 3c8:	00000000 	nop
+ 3cc:	04a00003 	bltz	a1,3dc <power_off+0x3dc>
+ 3d0:	2442ffff 	addiu	v0,v0,-1
+ 3d4:	1440fff6 	bnez	v0,3b0 <power_off+0x3b0>
+ 3d8:	24c30001 	addiu	v1,a2,1
+ 3dc:	24030008 	li	v1,8
+ 3e0:	3c02b000 	lui	v0,0xb000
+ 3e4:	ac43302c 	sw	v1,12332(v0)
+ 3e8:	3c060001 	lui	a2,0x1
+ 3ec:	24031001 	li	v1,4097
+ 3f0:	3c05b000 	lui	a1,0xb000
+ 3f4:	24c40001 	addiu	a0,a2,1
+ 3f8:	8ca23000 	lw	v0,12288(a1)
+ 3fc:	8ca73000 	lw	a3,12288(a1)
+ 400:	10e20004 	beq	a3,v0,414 <power_off+0x414>
+ 404:	30420080 	andi	v0,v0,0x80
+ 408:	2484ffff 	addiu	a0,a0,-1
+ 40c:	1480fffa 	bnez	a0,3f8 <power_off+0x3f8>
+ 410:	00000000 	nop
+ 414:	14400003 	bnez	v0,424 <power_off+0x424>
+ 418:	2463ffff 	addiu	v1,v1,-1
+ 41c:	1460fff6 	bnez	v1,3f8 <power_off+0x3f8>
+ 420:	24c40001 	addiu	a0,a2,1
+ 424:	24021001 	li	v0,4097
+ 428:	3c060001 	lui	a2,0x1
+ 42c:	3c05b000 	lui	a1,0xb000
+ 430:	24c40001 	addiu	a0,a2,1
+ 434:	8ca33000 	lw	v1,12288(a1)
+ 438:	8ca73000 	lw	a3,12288(a1)
+ 43c:	10e30004 	beq	a3,v1,450 <power_off+0x450>
+ 440:	30630080 	andi	v1,v1,0x80
+ 444:	2484ffff 	addiu	a0,a0,-1
+ 448:	1480fffa 	bnez	a0,434 <power_off+0x434>
+ 44c:	00000000 	nop
+ 450:	14600003 	bnez	v1,460 <power_off+0x460>
+ 454:	2442ffff 	addiu	v0,v0,-1
+ 458:	1440fff6 	bnez	v0,434 <power_off+0x434>
+ 45c:	24c40001 	addiu	a0,a2,1
+ 460:	3403a55a 	li	v1,0xa55a
+ 464:	3c02b000 	lui	v0,0xb000
+ 468:	ac43303c 	sw	v1,12348(v0)
+ 46c:	3c060001 	lui	a2,0x1
+ 470:	24031001 	li	v1,4097
+ 474:	3c05b000 	lui	a1,0xb000
+ 478:	24c40001 	addiu	a0,a2,1
+ 47c:	8ca23000 	lw	v0,12288(a1)
+ 480:	8ca73000 	lw	a3,12288(a1)
+ 484:	10e20004 	beq	a3,v0,498 <power_off+0x498>
+ 488:	30420080 	andi	v0,v0,0x80
+ 48c:	2484ffff 	addiu	a0,a0,-1
+ 490:	1480fffa 	bnez	a0,47c <power_off+0x47c>
+ 494:	00000000 	nop
+ 498:	14400003 	bnez	v0,4a8 <power_off+0x4a8>
+ 49c:	2463ffff 	addiu	v1,v1,-1
+ 4a0:	1460fff6 	bnez	v1,47c <power_off+0x47c>
+ 4a4:	24c40001 	addiu	a0,a2,1
+ 4a8:	24021001 	li	v0,4097
+ 4ac:	3c060001 	lui	a2,0x1
+ 4b0:	3c04b000 	lui	a0,0xb000
+ 4b4:	24c30001 	addiu	v1,a2,1
+ 4b8:	8c85303c 	lw	a1,12348(a0)
+ 4bc:	8c87303c 	lw	a3,12348(a0)
+ 4c0:	10e50004 	beq	a3,a1,4d4 <power_off+0x4d4>
+ 4c4:	00000000 	nop
+ 4c8:	2463ffff 	addiu	v1,v1,-1
+ 4cc:	1460fffa 	bnez	v1,4b8 <power_off+0x4b8>
+ 4d0:	00000000 	nop
+ 4d4:	04a00003 	bltz	a1,4e4 <power_off+0x4e4>
+ 4d8:	2442ffff 	addiu	v0,v0,-1
+ 4dc:	1440fff6 	bnez	v0,4b8 <power_off+0x4b8>
+ 4e0:	24c30001 	addiu	v1,a2,1
+ 4e4:	24030001 	li	v1,1
+ 4e8:	3c02b000 	lui	v0,0xb000
+ 4ec:	ac433020 	sw	v1,12320(v0)
+ 4f0:	3c060001 	lui	a2,0x1
+ 4f4:	24031001 	li	v1,4097
+ 4f8:	3c05b000 	lui	a1,0xb000
+ 4fc:	24c40001 	addiu	a0,a2,1
+ 500:	8ca23000 	lw	v0,12288(a1)
+ 504:	8ca73000 	lw	a3,12288(a1)
+ 508:	10e20004 	beq	a3,v0,51c <power_off+0x51c>
+ 50c:	30420080 	andi	v0,v0,0x80
+ 510:	2484ffff 	addiu	a0,a0,-1
+ 514:	1480fffa 	bnez	a0,500 <power_off+0x500>
+ 518:	00000000 	nop
+ 51c:	14400004 	bnez	v0,530 <power_off+0x530>
+ 520:	00000000 	nop
+ 524:	2463ffff 	addiu	v1,v1,-1
+ 528:	5460fff5 	bnezl	v1,500 <power_off+0x500>
+ 52c:	24c40001 	addiu	a0,a2,1
+ 530:	1000ffff 	b	530 <power_off+0x530>
+ 534:	00000000 	nop
+
+Disassembly of section .text.system_init:
+
+00000000 <system_init>:
+   0:	03e00008 	jr	ra
+   4:	00000000 	nop
+
+Disassembly of section .text.system_memory_guard:
+
+00000000 <system_memory_guard>:
+   0:	03e00008 	jr	ra
+   4:	00001025 	move	v0,zero

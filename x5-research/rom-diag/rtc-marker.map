@@ -1,0 +1,40 @@
+
+Discarded input sections
+
+ .reginfo       0x0000000000000000       0x18 rtc-marker.o
+ .MIPS.abiflags
+                0x0000000000000000       0x18 rtc-marker.o
+ .pdr           0x0000000000000000       0x20 rtc-marker.o
+ .gnu.attributes
+                0x0000000000000000       0x10 rtc-marker.o
+
+Memory Configuration
+
+Name             Origin             Length             Attributes
+*default*        0x0000000000000000 0xffffffffffffffff
+
+Linker script and memory map
+
+                0x0000000080000000                . = 0x80000000
+
+.text           0x0000000080000000       0x7c
+ *(.text.start)
+ .text.start    0x0000000080000000       0x7c rtc-marker.o
+                0x0000000080000000                _start
+ *(.text*)
+ .text          0x000000008000007c        0x0 rtc-marker.o
+
+.data           0x000000008000007c        0x0
+ .data          0x000000008000007c        0x0 rtc-marker.o
+
+.bss            0x000000008000007c        0x0
+ .bss           0x000000008000007c        0x0 rtc-marker.o
+
+/DISCARD/
+ *(.MIPS.abiflags)
+ *(.reginfo)
+ *(.pdr)
+ *(.comment)
+ *(.gnu.attributes)
+LOAD rtc-marker.o
+OUTPUT(rtc-marker.elf elf32-littlemips)

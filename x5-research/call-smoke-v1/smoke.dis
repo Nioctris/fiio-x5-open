@@ -1,0 +1,17 @@
+
+smoke.elf:     file format elf32-littlemips
+
+
+Disassembly of section .text:
+
+f4003800 <main>:
+f4003800:	3c02314b 	lui	v0,0x314b
+f4003804:	3c03a3f0 	lui	v1,0xa3f0
+f4003808:	24424d53 	addiu	v0,v0,19795
+f400380c:	ac621000 	sw	v0,4096(v1)
+f4003810:	3c021357 	lui	v0,0x1357
+f4003814:	34429bdf 	ori	v0,v0,0x9bdf
+f4003818:	ac621004 	sw	v0,4100(v1)
+f400381c:	0000000f 	sync
+f4003820:	03e00008 	jr	ra
+f4003824:	00001025 	move	v0,zero

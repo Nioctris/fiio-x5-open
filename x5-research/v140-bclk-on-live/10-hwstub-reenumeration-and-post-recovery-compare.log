@@ -1,0 +1,56 @@
+=== wait for protected recovery hwstub fee1:dead ===
+HWSTUB_FOUND attempt=1
+Connected:
+BUSID  VID:PID    DEVICE                                                        STATE
+<BUSID>   152d:0562  USB Attached SCSI (UAS) Mass Storage Device                   Not shared
+<BUSID>   fee1:dead  Rockbox hardware stub                                         Shared
+<BUSID>   05e3:0749  USB Mass Storage Device                                       Not shared
+<BUSID>   1d5c:5100  Generic Billboard Device                                      Not shared
+
+Persisted:
+GUID                                  DEVICE
+<GUID>  JZ4760 USB Boot Device
+<GUID>  USB Mass Storage Device
+<GUID>  USB Input Device, Rockbox media player
+<GUID>  Unknown USB Device (Device Descriptor Request Failed)
+<GUID>  Rockbox hardware stub
+<GUID>  Rockbox media player
+<GUID>  USB Serial Device (COM<n>)
+<GUID>  USB Serial Device (COM<n>)
+<GUID>  Rockbox hardware stub
+<GUID>  USB Serial Device
+<GUID>  Rockbox media player
+<GUID>  USB Serial Device (COM<n>)
+<GUID>  Rockbox hardware stub
+<GUID>  JZ4760 USB Boot Device
+<GUID>  Rockbox media player
+<GUID>  JZ4760 USB Boot Device
+<GUID>  USB Input Device, Rockbox media player
+<GUID>  JZ4760 USB Boot Device
+<GUID>  USB Serial Device (COM<n>)
+<GUID>  USB Input Device, Rockbox media player
+<GUID>  USB Serial Device (COM<n>)
+<GUID>  USB Mass Storage Device
+<GUID>  Rockbox hardware stub
+<GUID>  Rockbox hardware stub
+<GUID>  Rockbox media player
+<GUID>  USB Input Device, Rockbox media player
+<GUID>  JZ4760 USB Boot Device
+<GUID>  JZ4760 USB Boot Device
+
+=== attach recovered hwstub to WSL ===
+usbipd: info: Using WSL distribution 'Ubuntu-24.04' to attach; the device will be available in all WSL 2 distributions.
+usbipd: info: Detected networking mode 'nat'.
+usbipd: info: Using IP address <IP> to reach the host.
+=== recovered hwstub identity ===
+hwstub protocol: 4.3.0
+target: JZ4760(B)
+JZ chip: 4760 revision=B
+layout: code=0xf4000000+0x3250 stack=0xf4003250+0x300 buffer=0xf4003550+0xab0
+=== independent full post-recovery readback ===
+read 12692 bytes from 0x82000000 to x5-research/v140-bclk-on-live/post-hwstub.bin
+e302fe3e3a6313b4cb38f8344c12276804388eed8046956bc666a403840b09d5  x5-research/v140-bclk-on-live/pre-hwstub.bin
+e302fe3e3a6313b4cb38f8344c12276804388eed8046956bc666a403840b09d5  x5-research/v140-bclk-on-live/post-hwstub.bin
+e302fe3e3a6313b4cb38f8344c12276804388eed8046956bc666a403840b09d5  utils/hwstub/stub/jz4760b/build/hwstub.bin
+pre-post-recovery-cmp=OK
+post-audited-recovery-cmp=OK

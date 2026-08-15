@@ -1,0 +1,24 @@
+LCD tick=225696 ready=1 fast=0 updates=2056 fast_updates=0 failures=0 phase=00000202 req_s=0 pres_s=0 flush_s=0 kpix_s=0 same_s=0 failed_s=0 cfg=00000000 ctrl=00000000 state=00000000 slcd_cfg=00000000 slcd_ctrl=00 slcd_state=00 pc_pin=ffffcd03 pc_fun=00000000 pc_sel=00000000 pc_dir=100c32fc
+OK key-down
+OK key-down
+OK key-down
+OK key-down
+OK key-down
+OK key-down
+OK key-down
+OK key-down
+OK key-down
+OK key-down
+OK key-up
+OK key-up
+OK key-up
+OK key-up
+OK key-up
+OK key-up
+OK key-up
+OK key-up
+OK key-up
+OK key-up
+LCD tick=225825 ready=1 fast=0 updates=2098 fast_updates=0 failures=0 phase=00000202 req_s=20 pres_s=17 flush_s=32 kpix_s=248 same_s=3 failed_s=0 cfg=00000000 ctrl=00000000 state=00000000 slcd_cfg=00000000 slcd_ctrl=00 slcd_state=00 pc_pin=ffffcd03 pc_fun=00000000 pc_sel=00000000 pc_dir=100c32fc
+CLOCK busy=100 idle=0 cclk=576000000 pll0=576000000 cpccr=03633310 cppcr0=60098520 tcu2=001c4c56 idle_ticks=0 tstr=00060000 invalid=0
+POWER status=0:fb mode=0:30 outputs=0:5f ldo23=0:f0 gpio0=0:07 gpio1=0:a0 gpio2=0:07 gpio_sig=0:07 dcdc2=0:1c:1400mV temp=0:759:43.4C adc2=0:80

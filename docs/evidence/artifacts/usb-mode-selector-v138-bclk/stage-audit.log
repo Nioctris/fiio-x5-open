@@ -1,0 +1,21 @@
+v138 stage audit
+payload comparisons:
+OK rockbox.elf
+OK rockbox.bin
+OK rockbox.x5
+OK rockbox.zip
+OK bootloader.elf
+OK bootloader.bin
+No errors detected in compressed data of <TEMP_PATH>
+OK embedded-image
+OK delta-reconstructs-snapshot
+OK no-symlink-or-bytecode
+OK git-diff-check
+OK BCLK172_PREFLIGHT_TESTS_OK
+OK BCLK172_RECORD_DECODER_TESTS_OK
+OK BCLK172_DIAGNOSTIC_MODEL_TESTS_OK
+OK BCLK172_DIAGNOSTIC_TESTS_OK
+OK PLL172_RECORD_PARSER_TESTS_OK
+OK BCLK_COMPILED_DEV_SERIAL_ONLY_OK
+PORT VERIFICATION PASSED
+STAGE_AUDIT_PASSED

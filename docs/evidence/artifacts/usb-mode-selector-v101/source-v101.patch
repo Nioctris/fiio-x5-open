@@ -1,0 +1,91 @@
+--- a/firmware/target/mips/ingenic_jz47xx/fiio_x5/debug-fiio_x5.c
++++ b/firmware/target/mips/ingenic_jz47xx/fiio_x5/debug-fiio_x5.c
+@@ -56,6 +56,7 @@
+ #include "dir.h"
+ #include "disk.h"
+ #include "file.h"
++#include "file_internal.h"
+ #include "kernel.h"
+ #include "mv.h"
+ #include "pathfuncs.h"
+@@ -312,6 +313,70 @@
+     return true;
+ }
+ 
++/* The root-contents mount is readable as "/", but the namespace root is not
++ * a FAT directory and cannot be the parent of a newly-created top-level
++ * entry. Create directories through the mounted volume's device path while
++ * retaining root-relative paths for normal file access. */
++static int sync_mkdir_device_path(const char *relative)
++{
++#ifdef HAVE_MULTIVOLUME
++    char path[MAX_PATH];
++    char volume_root[VOL_MAX_LEN + 2];
++    int volume = -1;
++
++    for (int candidate = 0; candidate < NUM_VOLUMES; ++candidate)
++    {
++        if (volume_ismounted(candidate))
++        {
++            volume = candidate;
++            break;
++        }
++    }
++    if (volume < 0)
++    {
++        errno = ENODEV;
++        return -1;
++    }
++
++    make_volume_root(volume, volume_root);
++    int used = snprintf(path, sizeof(path), "%s/%s", volume_root, relative);
++    if (used < 0 || used >= (int)sizeof(path))
++    {
++        errno = ENAMETOOLONG;
++        return -1;
++    }
++
++    int rc;
++    struct filestr_base stream;
++    struct path_component_info compinfo;
++
++    file_internal_lock_WRITER();
++    rc = open_stream_internal(path, FF_DIR | FF_PARENTINFO | FF_DEVPATH,
++                              &stream, &compinfo);
++    if (rc == 0)
++        rc = create_stream_internal(&compinfo.parentinfo, compinfo.name,
++                                    compinfo.length, ATTR_NEW_DIRECTORY,
++                                    FO_DIRECTORY, &stream);
++    else if (rc > 0)
++        rc = 0;
++    close_stream_internal(&stream);
++    file_internal_unlock_WRITER();
++
++    if (rc < 0 && errno == 0)
++        errno = EIO;
++    return rc;
++#else
++    char path[MAX_PATH];
++    int used = snprintf(path, sizeof(path), "/%s", relative);
++    if (used < 0 || used >= (int)sizeof(path))
++    {
++        errno = ENAMETOOLONG;
++        return -1;
++    }
++    return mkdir(path);
++#endif
++}
++
+ static void sync_reset_transfer(bool remove_temporary)
+ {
+     sync_receiving = false;
+@@ -547,7 +612,8 @@
+         if (!sync_resolve_path(relative, path, sizeof(path)))
+             snprintf(reply, sizeof(reply), "ERR fs-mkdir errno=%d\r\n",
+                      errno ? errno : EINVAL);
+-        else if (dir_exists(path) || mkdir(path) == 0)
++        else if (dir_exists(path) || mkdir(path) == 0 ||
++                 sync_mkdir_device_path(relative) == 0)
+             snprintf(reply, sizeof(reply), "OK mkdir %s\r\n", relative);
+         else
+             snprintf(reply, sizeof(reply), "ERR fs-mkdir errno=%d\r\n",

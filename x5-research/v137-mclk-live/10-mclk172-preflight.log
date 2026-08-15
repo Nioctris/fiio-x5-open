@@ -1,0 +1,7 @@
+=== attach Dev 16-2 ===
+usbipd: info: Using WSL distribution 'Ubuntu-24.04' to attach; the device will be available in all WSL 2 distributions.
+usbipd: info: Detected networking mode 'nat'.
+usbipd: info: Using IP address <IP> to reach the host.
+=== exactly one MCLK172 raw preflight ===
+MCLK172 PREFLIGHT cppcr1=480900c5/480900c5 i2scdr=c000000e/c000000e i2scr=00000010/00000010 exact=1
+MCLK172 PREFLIGHT accepting=1 expected=cppcr1=480900c5 i2scdr=c000000e i2scr=00000010 observed=480900c5/480900c5 c000000e/c000000e 00000010/00000010

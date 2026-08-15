@@ -1,0 +1,60 @@
+2026-07-21T18:47:01+03:00
+
+Profile              Status Class    Service   DriverProvider DriverVersion   FriendlyName                         
+-------              ------ -----    -------   -------------- -------------   ------------                         
+RockboxUAC2ClockDiag OK     HIDClass HidUsb    Microsoft      10.0.26100.8875 USB Input Device                     
+RockboxUAC2ClockDiag OK     MEDIA    usbaudio2 Microsoft      10.0.26100.8875 Rockbox media player                 
+RockboxUAC2ClockDiag OK     HIDClass           Microsoft      10.0.26100.8875 HID-compliant vendor-defined device  
+RockboxUAC2ClockDiag OK     HIDClass           Microsoft      10.0.26100.1    HID-compliant consumer control device
+RockboxUAC2ClockDiag OK     USB      usbccgp   Microsoft      10.0.26100.8737 USB Composite Device                 
+
+
+PASS: healthy X5 USB audio profile: RockboxUAC2ClockDiag.
+--- python ---
+Python 3.11.15
+Traceback (most recent call last):
+  File "<WSL_PATH>", line 317, in _import_hid
+    import hid  # type: ignore
+    ^^^^^^^^^^
+ModuleNotFoundError: No module named 'hid'
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "<WSL_PATH>", line 708, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "<WSL_PATH>", line 677, in main
+    with X5LinkDevice() as link:
+         ^^^^^^^^^^^^^^
+  File "<WSL_PATH>", line 328, in __init__
+    self._hid = _import_hid()
+                ^^^^^^^^^^^^^
+  File "<WSL_PATH>", line 319, in _import_hid
+    raise RuntimeError(
+RuntimeError: hidapi is required for USB access; install the Python 'hid' package. Dry-run and self-test need no package.
+Traceback (most recent call last):
+  File "<WSL_PATH>", line 317, in _import_hid
+    import hid  # type: ignore
+    ^^^^^^^^^^
+  File "<WINDOWS_PATH>", line 31, in <module>
+    raise ImportError(error)
+ImportError: Unable to load any of the following libraries:libhidapi-hidraw.so libhidapi-hidraw.so.0 libhidapi-libusb.so libhidapi-libusb.so.0 libhidapi-iohidmanager.so libhidapi-iohidmanager.so.0 libhidapi.dylib hidapi.dll libhidapi-0.dll
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "<WSL_PATH>", line 708, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "<WSL_PATH>", line 677, in main
+    with X5LinkDevice() as link:
+         ^^^^^^^^^^^^^^
+  File "<WSL_PATH>", line 328, in __init__
+    self._hid = _import_hid()
+                ^^^^^^^^^^^^^
+  File "<WSL_PATH>", line 319, in _import_hid
+    raise RuntimeError(
+RuntimeError: hidapi is required for USB access; install the Python 'hid' package. Dry-run and self-test need no package.
+session=12 freq=48000 active=1 playing=1 alt=1 queue=45 bytes=4129704 packets=172071 statuserr=0 badpkt=0 badgroup=0 ringdrop=0 underevents=0 dropped=0 underflow=0 overflow=0 alloc_failed=0
+cppcr1=560f00c1 i2scdr=c0000006 i2sdiv=03 aic_sr=02003520 aic_i2ssr=00000034 pll1=86000000.000 mclk=12285714.286 bclk=3071428.571 lrclk=47991.071429 ppm=-186.012

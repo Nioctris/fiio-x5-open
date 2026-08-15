@@ -1,0 +1,1166 @@
+diff -ruN a/firmware/export/config/fiiox5.h b/firmware/export/config/fiiox5.h
+--- a/firmware/export/config/fiiox5.h	2026-07-21 16:03:28.089715491 +0300
++++ b/firmware/export/config/fiiox5.h	2026-07-21 16:03:28.020361614 +0300
+@@ -96,6 +96,7 @@
+ /* Host attenuation remains in the host PCM path. UAC requests must never
+  * write the player gain; the X5 volume keys remain the only DAC gain control. */
+ #define FIIO_X5_USB_FIXED_DAP_VOLUME
++#define FIIO_X5_USB_AUDIO_UAC2
+ #define FIIO_X5_USB_HID_LINK
+ #define FIIO_X5_USB_RECORDING
+ #define FIIO_X5_FULL_FIRMWARE
+@@ -123,13 +124,14 @@
+ #define USB_HAS_INTERRUPT
+ #define TARGET_USB_AUDIO_DEFAULT 1
+ #define USB_AUDIO_ADAPTIVE_MODE
+-/* 96 kHz x stereo x 16-bit = 384 bytes per 1 ms service interval. */
+-#define USB_AUDIO_MAX_PACKET_SIZE 384
+-#define USB_AUDIO_EP_ALLOC_MAX_PACKET_SIZE 384
++/* UAC2 adaptive OUT reserves one additional stereo audio slot for the
++ * Windows packet-size tolerance: (96 + 1) frames x 4 bytes = 388 bytes/ms. */
++#define USB_AUDIO_MAX_PACKET_SIZE 388
++#define USB_AUDIO_EP_ALLOC_MAX_PACKET_SIZE 388
+ #define USB_AUDIO_FEEDBACK_EP_ALLOC_MAX_PACKET_SIZE 4
+ #define USB_VENDOR_ID  0x0525
+-/* Fresh PID prevents Windows from reusing v117's 44.1/48 kHz descriptors. */
+-#define FIIO_X5_USB_PID_DAC      0xa4b1
++/* Fresh PID prevents Windows from reusing the v118/v119 UAC1 descriptors. */
++#define FIIO_X5_USB_PID_DAC      0xa4b2
+ #define FIIO_X5_USB_PID_DEV      0xa4aa
+ #define FIIO_X5_USB_PID_FILES    0xa4af
+ #define FIIO_X5_USB_PID_CHARGE   0xa4ae
+diff -ruN a/firmware/export/usb_core.h b/firmware/export/usb_core.h
+--- a/firmware/export/usb_core.h	2026-07-21 16:03:28.112990493 +0300
++++ b/firmware/export/usb_core.h	2026-07-21 16:03:28.027152133 +0300
+@@ -62,6 +62,8 @@
+ void usb_core_enable_driver(int driver,bool enabled);
+ bool usb_core_driver_enabled(int driver);
+ void usb_core_set_product_id(uint16_t product_id);
++void usb_core_set_device_class(uint8_t device_class, uint8_t device_subclass,
++                               uint8_t device_protocol);
+ #ifdef HAVE_USBSTACK
+ void usb_core_handle_transfer_completion(
+         struct usb_transfer_completion_event_data* event);
+diff -ruN a/firmware/target/mips/ingenic_jz47xx/usb-jz4760.c b/firmware/target/mips/ingenic_jz47xx/usb-jz4760.c
+--- a/firmware/target/mips/ingenic_jz47xx/usb-jz4760.c	2026-07-21 16:03:28.113244453 +0300
++++ b/firmware/target/mips/ingenic_jz47xx/usb-jz4760.c	2026-07-21 16:03:28.066023006 +0300
+@@ -1425,6 +1425,15 @@
+ void usb_attach(void)
+ {
+     usb_enable(true);
++#ifdef FIIO_X5_USB_MODE_SELECTOR
++    /* usb_core_init() intentionally leaves the X5 selector disconnected so
++     * the mode-specific PID, class and enabled drivers can be committed
++     * before the host can issue its first descriptor request. */
++    REG_USB_POWER |= USB_POWER_SOFTCONN;
++    (void)REG_USB_POWER;
++    asm volatile("sync" ::: "memory");
++    mdelay(20);
++#endif
+ }
+ 
+ void usb_drv_init(void)
+@@ -1460,8 +1469,10 @@
+     mdelay(20);
+     REG_USB_POWER |= USB_POWER_HSENAB;
+     udc_reset();
++#ifndef FIIO_X5_USB_MODE_SELECTOR
+     REG_USB_POWER |= USB_POWER_SOFTCONN;
+     mdelay(20);
++#endif
+ }
+ 
+ void usb_drv_exit(void)
+diff -ruN a/firmware/usb.c b/firmware/usb.c
+--- a/firmware/usb.c	2026-07-21 16:03:28.091890356 +0300
++++ b/firmware/usb.c	2026-07-21 16:03:28.033084553 +0300
+@@ -105,6 +105,17 @@
+         return FIIO_X5_USB_PID_CHARGE;
+     }
+ }
++
++static void usb_mode_apply_identity(int mode)
++{
++    usb_core_set_product_id(usb_mode_product_id(mode));
++#ifdef FIIO_X5_USB_AUDIO_UAC2
++    if (mode == USB_MODE_DAC)
++        usb_core_set_device_class(USB_CLASS_MISC, 0x02, 0x01);
++    else
++#endif
++        usb_core_set_device_class(USB_CLASS_PER_INTERFACE, 0, 0);
++}
+ #endif
+ void usb_set_mode(int mode)
+ {
+@@ -115,9 +126,6 @@
+         return;
+ #endif
+     usb_mode = mode;
+-#ifdef FIIO_X5_USB_MODE_SELECTOR
+-    usb_core_set_product_id(usb_mode_product_id(mode));
+-#endif
+ #if defined(DX50) || defined(DX90)
+     ibasso_set_usb_mode(mode);
+ #elif defined(HIBY_R3PROII) || defined(HIBY_R1)
+@@ -282,7 +290,7 @@
+     usb_core_enable_driver(USB_DRIVER_SERIAL, dev);
+     usb_core_enable_driver(USB_DRIVER_CHARGING_ONLY, charge);
+ 
+-    usb_core_set_product_id(usb_mode_product_id(usb_mode));
++    usb_mode_apply_identity(usb_mode);
+     usb_attach();
+     return;
+ #else
+diff -ruN a/firmware/usbstack/usb_audio.c b/firmware/usbstack/usb_audio.c
+--- a/firmware/usbstack/usb_audio.c	2026-07-21 16:03:28.093215695 +0300
++++ b/firmware/usbstack/usb_audio.c	2026-07-21 16:03:28.039636567 +0300
+@@ -64,6 +64,196 @@
+ #define USB_AUDIO_FEEDBACK_EP_ALLOC_MAX_PACKET_SIZE -1
+ #endif
+ 
++#ifdef FIIO_X5_USB_AUDIO_UAC2
++/* Target-gated USB Audio Class 2.0 topology. Keep this independent from the
++ * generic UAC1 implementation: the descriptor and control models are not
++ * backwards compatible. */
++static struct usb_interface_assoc_descriptor ac2_iad =
++{
++    .bLength            = sizeof(struct usb_interface_assoc_descriptor),
++    .bDescriptorType    = USB_DT_INTERFACE_ASSOCIATION,
++    .bFirstInterface    = 0,
++    .bInterfaceCount    = 2,
++    .bFunctionClass     = USB_CLASS_AUDIO,
++    .bFunctionSubClass  = 0,
++    .bFunctionProtocol  = USB_AUDIO_PROTOCOL_V2,
++    .iFunction          = 0,
++};
++
++static struct usb_interface_descriptor ac_interface =
++{
++    .bLength            = sizeof(struct usb_interface_descriptor),
++    .bDescriptorType    = USB_DT_INTERFACE,
++    .bInterfaceNumber   = 0,
++    .bAlternateSetting  = 0,
++    .bNumEndpoints      = 0,
++    .bInterfaceClass    = USB_CLASS_AUDIO,
++    .bInterfaceSubClass = USB_SUBCLASS_AUDIO_CONTROL,
++    .bInterfaceProtocol = USB_AUDIO_PROTOCOL_V2,
++    .iInterface         = 0,
++};
++
++static struct usb_ac2_header ac_header =
++{
++    .bLength            = sizeof(struct usb_ac2_header),
++    .bDescriptorType    = USB_DT_CS_INTERFACE,
++    .bDescriptorSubType = USB_AC_HEADER,
++    .bcdADC             = 0x0200,
++    .bCategory          = USB_AC2_FUNCTION_CONVERTER,
++    .wTotalLength       = 0,
++    .bmControls         = 0,
++};
++
++enum
++{
++    AC_PLAYBACK_INPUT_TERMINAL_ID = 1,
++    AC_PLAYBACK_FEATURE_ID,
++    AC_PLAYBACK_OUTPUT_TERMINAL_ID,
++    AC_PLAYBACK_CLOCK_SOURCE_ID,
++};
++
++static struct usb_ac2_clock_source ac_playback_clock =
++{
++    .bLength            = sizeof(struct usb_ac2_clock_source),
++    .bDescriptorType    = USB_DT_CS_INTERFACE,
++    .bDescriptorSubType = USB_AC_CLOCK_SOURCE,
++    .bClockId           = AC_PLAYBACK_CLOCK_SOURCE_ID,
++    .bmAttributes       = USB_AC2_CLOCK_INTERNAL_PROGRAMMABLE,
++    .bmControls         = USB_AC2_CLOCK_FREQ_CONTROL_RW,
++    .bAssocTerminal     = 0,
++    .iClockSource       = 0,
++};
++
++static struct usb_ac2_input_terminal ac_playback_input =
++{
++    .bLength            = sizeof(struct usb_ac2_input_terminal),
++    .bDescriptorType    = USB_DT_CS_INTERFACE,
++    .bDescriptorSubType = USB_AC_INPUT_TERMINAL,
++    .bTerminalId        = AC_PLAYBACK_INPUT_TERMINAL_ID,
++    .wTerminalType      = USB_AC_TERMINAL_STREAMING,
++    .bAssocTerminal     = 0,
++    .bCSourceId         = AC_PLAYBACK_CLOCK_SOURCE_ID,
++    .bNrChannels        = 2,
++    .bmChannelConfig    = USB_AC_CHANNELS_LEFT_RIGHT_FRONT,
++    .iChannelNames      = 0,
++    .bmControls         = 0,
++    .iTerminal          = 0,
++};
++
++static struct usb_ac2_output_terminal ac_playback_output =
++{
++    .bLength            = sizeof(struct usb_ac2_output_terminal),
++    .bDescriptorType    = USB_DT_CS_INTERFACE,
++    .bDescriptorSubType = USB_AC_OUTPUT_TERMINAL,
++    .bTerminalId        = AC_PLAYBACK_OUTPUT_TERMINAL_ID,
++    .wTerminalType      = USB_AC_OUTPUT_TERMINAL_HEADPHONES,
++    .bAssocTerminal     = 0,
++    .bSourceId          = AC_PLAYBACK_INPUT_TERMINAL_ID,
++    .bCSourceId         = AC_PLAYBACK_CLOCK_SOURCE_ID,
++    .bmControls         = 0,
++    .iTerminal          = 0,
++};
++
++static struct usb_interface_descriptor as_interface_alt_idle_playback =
++{
++    .bLength            = sizeof(struct usb_interface_descriptor),
++    .bDescriptorType    = USB_DT_INTERFACE,
++    .bInterfaceNumber   = 0,
++    .bAlternateSetting  = 0,
++    .bNumEndpoints      = 0,
++    .bInterfaceClass    = USB_CLASS_AUDIO,
++    .bInterfaceSubClass = USB_SUBCLASS_AUDIO_STREAMING,
++    .bInterfaceProtocol = USB_AUDIO_PROTOCOL_V2,
++    .iInterface         = 0,
++};
++
++static struct usb_interface_descriptor as_interface_alt_playback =
++{
++    .bLength            = sizeof(struct usb_interface_descriptor),
++    .bDescriptorType    = USB_DT_INTERFACE,
++    .bInterfaceNumber   = 0,
++    .bAlternateSetting  = 1,
++    .bNumEndpoints      = 1,
++    .bInterfaceClass    = USB_CLASS_AUDIO,
++    .bInterfaceSubClass = USB_SUBCLASS_AUDIO_STREAMING,
++    .bInterfaceProtocol = USB_AUDIO_PROTOCOL_V2,
++    .iInterface         = 0,
++};
++
++static struct usb_as2_interface as_playback_cs_interface =
++{
++    .bLength            = sizeof(struct usb_as2_interface),
++    .bDescriptorType    = USB_DT_CS_INTERFACE,
++    .bDescriptorSubType = USB_AS_GENERAL,
++    .bTerminalLink      = AC_PLAYBACK_INPUT_TERMINAL_ID,
++    .bmControls         = 0,
++    .bFormatType        = USB_AS_FORMAT_TYPE_I,
++    .bmFormats          = USB_AC2_FORMAT_PCM,
++    .bNrChannels        = 2,
++    .bmChannelConfig    = USB_AC_CHANNELS_LEFT_RIGHT_FRONT,
++    .iChannelNames      = 0,
++};
++
++static struct usb_as2_format_type_i as_playback_format_type_i =
++{
++    .bLength            = sizeof(struct usb_as2_format_type_i),
++    .bDescriptorType    = USB_DT_CS_INTERFACE,
++    .bDescriptorSubType = USB_AS_FORMAT_TYPE,
++    .bFormatType        = USB_AS_FORMAT_TYPE_I,
++    .bSubslotSize       = 2,
++    .bBitResolution     = 16,
++};
++
++static struct usb_endpoint_descriptor as_iso_audio_out_ep =
++{
++    .bLength          = sizeof(struct usb_endpoint_descriptor),
++    .bDescriptorType  = USB_DT_ENDPOINT,
++    .bEndpointAddress = USB_DIR_OUT,
++    .bmAttributes     = USB_ENDPOINT_XFER_ISOC | USB_ENDPOINT_SYNC_ADAPTIVE |
++                        USB_ENDPOINT_USAGE_DATA,
++    .wMaxPacketSize   = 0,
++    .bInterval        = 0,
++};
++
++static struct usb_as2_iso_ctrldata_endpoint as_iso_ctrldata_samfreq =
++{
++    .bLength            = sizeof(struct usb_as2_iso_ctrldata_endpoint),
++    .bDescriptorType    = USB_DT_CS_ENDPOINT,
++    .bDescriptorSubType = USB_AS_EP_GENERAL,
++    .bmAttributes       = 0,
++    .bmControls         = 0,
++    .bLockDelayUnits    = 0,
++    .wLockDelay         = 0,
++};
++
++static const struct usb_descriptor_header* const ac_cs_descriptors_list[] =
++{
++    (struct usb_descriptor_header *)&ac_header,
++    (struct usb_descriptor_header *)&ac_playback_clock,
++    (struct usb_descriptor_header *)&ac_playback_input,
++    (struct usb_descriptor_header *)&ac_playback_output,
++};
++
++#define AC_CS_DESCRIPTORS_LIST_SIZE ARRAYLEN(ac_cs_descriptors_list)
++
++static const struct usb_descriptor_header* const usb_descriptors_list[] =
++{
++    (struct usb_descriptor_header *)&ac2_iad,
++    (struct usb_descriptor_header *)&ac_interface,
++    (struct usb_descriptor_header *)&ac_header,
++    (struct usb_descriptor_header *)&ac_playback_clock,
++    (struct usb_descriptor_header *)&ac_playback_input,
++    (struct usb_descriptor_header *)&ac_playback_output,
++    (struct usb_descriptor_header *)&as_interface_alt_idle_playback,
++    (struct usb_descriptor_header *)&as_interface_alt_playback,
++    (struct usb_descriptor_header *)&as_playback_cs_interface,
++    (struct usb_descriptor_header *)&as_playback_format_type_i,
++    (struct usb_descriptor_header *)&as_iso_audio_out_ep,
++    (struct usb_descriptor_header *)&as_iso_ctrldata_samfreq,
++};
++
++#define USB_DESCRIPTORS_LIST_SIZE ARRAYLEN(usb_descriptors_list)
++#else
+ /* Audio Control Interface */
+ static struct usb_interface_descriptor
+     ac_interface =
+@@ -328,6 +518,7 @@
+ };
+ 
+ #define USB_DESCRIPTORS_LIST_SIZE (sizeof(usb_descriptors_list)/sizeof(usb_descriptors_list[0]))
++#endif /* FIIO_X5_USB_AUDIO_UAC2 */
+ 
+ static int usb_interface; /* first interface */
+ static int usb_as_playback_intf_alt; /* playback streaming interface alternate setting */
+@@ -608,10 +799,24 @@
+  *   free again
+  */
+ 
+-/* USB Audio encodes frequencies with 3 bytes... */
++#ifdef FIIO_X5_USB_AUDIO_UAC2
++static void encode4(uint8_t arr[4], uint32_t value)
++{
++    arr[0] = value & 0xff;
++    arr[1] = (value >> 8) & 0xff;
++    arr[2] = (value >> 16) & 0xff;
++    arr[3] = (value >> 24) & 0xff;
++}
++
++static uint32_t decode4(const uint8_t arr[4])
++{
++    return arr[0] | ((uint32_t)arr[1] << 8) |
++           ((uint32_t)arr[2] << 16) | ((uint32_t)arr[3] << 24);
++}
++#else
++/* USB Audio 1.0 encodes frequencies with 3 bytes. */
+ static void encode3(uint8_t arr[3], unsigned long freq)
+ {
+-    /* ugly */
+     arr[0] = freq & 0xff;
+     arr[1] = (freq >> 8) & 0xff;
+     arr[2] = (freq >> 16) & 0xff;
+@@ -621,6 +826,7 @@
+ {
+     return arr[0] | (arr[1] << 8) | (arr[2] << 16);
+ }
++#endif
+ 
+ // size is samples per frame!
+ #ifndef USB_AUDIO_ADAPTIVE_MODE
+@@ -700,7 +906,9 @@
+     for(i = 0; i <= HW_FREQ_44; i++)
+     {
+         logf("usbaudio: %lu Hz", hw_freq_sampr[i]);
++#ifndef FIIO_X5_USB_AUDIO_UAC2
+         encode3(as_playback_format_type_i.tSamFreq[i], hw_freq_sampr[i]);
++#endif
+     }
+ }
+ 
+@@ -800,7 +1008,6 @@
+  */
+ static int usb_audio_get_config_descriptor(unsigned char *dest, int max_packet_size)
+ {
+-    (void)max_packet_size;
+     unsigned int i;
+     unsigned char *orig_dest = dest;
+ 
+@@ -809,7 +1016,11 @@
+     /** Configuration */
+ 
+     /* header */
++#ifdef FIIO_X5_USB_AUDIO_UAC2
++    ac2_iad.bFirstInterface = usb_interface;
++#else
+     ac_header.baInterfaceNr[0] = usb_interface + 1;
++#endif
+ 
+     /* audio control interface */
+     ac_interface.bInterfaceNumber = usb_interface;
+@@ -827,7 +1038,9 @@
+     as_iso_audio_out_ep.wMaxPacketSize = USB_AUDIO_MAX_PACKET_SIZE;
+     as_iso_audio_out_ep.bEndpointAddress = EP_ISO_OUT;
+ #ifdef USB_AUDIO_ADAPTIVE_MODE
++#ifndef FIIO_X5_USB_AUDIO_UAC2
+     as_iso_audio_out_ep.bSynchAddress = 0;
++#endif
+ #else
+     as_iso_audio_out_ep.bSynchAddress = EP_ISO_FEEDBACK_IN;
+     as_iso_synch_in_ep.bEndpointAddress = EP_ISO_FEEDBACK_IN;
+@@ -845,12 +1058,21 @@
+     /* In simpler language, This is intended to emulate full-speed's
+      * one-packet-per-frame rate on high-speed, where we have multiple microframes per millisecond.
+      */
++#ifdef FIIO_X5_USB_AUDIO_UAC2
++    bool descriptor_high_speed = max_packet_size == 512;
++    as_iso_audio_out_ep.bInterval = descriptor_high_speed ? 4 : 1;
++#ifndef USB_AUDIO_ADAPTIVE_MODE
++    as_iso_synch_in_ep.bInterval = descriptor_high_speed ? 4 : 1; // per spec
++#endif
++    logf("usbaudio: descriptor_speed=%s", descriptor_high_speed?"hs":"fs");
++#else
++    (void)max_packet_size;
+     as_iso_audio_out_ep.bInterval = usb_drv_port_speed() ? 4 : 1;
+ #ifndef USB_AUDIO_ADAPTIVE_MODE
+     as_iso_synch_in_ep.bInterval = usb_drv_port_speed() ? 4 : 1; // per spec
+ #endif
+-
+     logf("usbaudio: port_speed=%s", usb_drv_port_speed()?"hs":"fs");
++#endif
+ 
+     /** Packing */
+     for(i = 0; i < USB_DESCRIPTORS_LIST_SIZE; i++)
+@@ -1032,6 +1254,122 @@
+     return samples_received_report;
+ }
+ 
++#ifdef FIIO_X5_USB_AUDIO_UAC2
++#define UAC2_RATE_COUNT (HW_FREQ_44 + 1)
++#define UAC2_RATE_RANGE_SIZE (2 + UAC2_RATE_COUNT * 12)
++
++static bool usb_audio_uac2_clock_request(struct usb_ctrlrequest *req,
++                                         uint8_t *reqdata,
++                                         size_t reqdata_size)
++{
++    const bool input = (req->bRequestType & USB_DIR_IN) == USB_DIR_IN;
++
++    if (req->wValue != (USB_AC2_CLOCK_FREQ_CONTROL << 8))
++    {
++        logf("usbaudio2: invalid clock selector/channel");
++        return false;
++    }
++
++    if (req->bRequest == USB_AC2_REQUEST_CUR)
++    {
++        if (input)
++        {
++            if (req->wLength != 4 || reqdata_size < 4)
++            {
++                logf("usbaudio2: invalid GET_CUR length");
++                usb_core_control_response(USB_CONTROL_STALL, NULL, 0);
++                return true;
++            }
++            encode4(reqdata, usb_audio_get_playback_sampling_frequency());
++            usb_core_control_response(USB_CONTROL_ACK, reqdata, 4);
++            return true;
++        }
++
++        if (req->wLength != 4 || reqdata_size != 4)
++        {
++            logf("usbaudio2: invalid SET_CUR length");
++            return false;
++        }
++
++        if (usb_as_playback_intf_alt != 0)
++        {
++            logf("usbaudio2: rate change requires inactive AS interface");
++            return false;
++        }
++
++        uint32_t requested = decode4(reqdata);
++        bool advertised = false;
++        for (int i = 0; i < UAC2_RATE_COUNT; ++i)
++            if (requested == hw_freq_sampr[i])
++                advertised = true;
++        if (!advertised)
++        {
++            logf("usbaudio2: unadvertised sampling freq %lu",
++                 (unsigned long)requested);
++            return false;
++        }
++
++#ifdef FIIO_X5_USB_RECORDING
++        mutex_lock(&usb_record_rate_mutex);
++        if (requested != usb_audio_get_playback_sampling_frequency())
++            usb_audio_record_stop();
++#endif
++        set_playback_sampling_frequency(requested);
++#ifdef FIIO_X5_USB_RECORDING
++        mutex_unlock(&usb_record_rate_mutex);
++#endif
++        usb_core_control_response(USB_CONTROL_ACK, NULL, 0);
++        return true;
++    }
++
++    if (req->bRequest == USB_AC2_REQUEST_RANGE)
++    {
++        unsigned int response_size = MIN(req->wLength, UAC2_RATE_RANGE_SIZE);
++        static const uint32_t rates[UAC2_RATE_COUNT] = {
++            44100, 48000, 88200, 96000,
++        };
++        uint8_t range[UAC2_RATE_RANGE_SIZE];
++
++        if (!input || req->wLength == 0 || reqdata_size < response_size)
++        {
++            logf("usbaudio2: invalid RANGE direction/length");
++            if (input)
++            {
++                usb_core_control_response(USB_CONTROL_STALL, NULL, 0);
++                return true;
++            }
++            return false;
++        }
++
++        range[0] = UAC2_RATE_COUNT;
++        range[1] = 0;
++        for (int i = 0; i < UAC2_RATE_COUNT; ++i)
++        {
++            unsigned int offset = 2 + i * 12;
++            encode4(range + offset, rates[i]);
++            encode4(range + offset + 4, rates[i]);
++            encode4(range + offset + 8, 0);
++        }
++        memcpy(reqdata, range, response_size);
++        usb_core_control_response(USB_CONTROL_ACK, reqdata, response_size);
++        return true;
++    }
++
++    logf("usbaudio2: invalid clock request 0x%x", req->bRequest);
++    return false;
++}
++
++static bool usb_audio_endpoint_request(struct usb_ctrlrequest* req,
++                                       uint8_t* reqdata,
++                                       size_t reqdata_size)
++{
++    (void)req;
++    (void)reqdata;
++    (void)reqdata_size;
++    logf("usbaudio2: endpoint controls are not supported");
++    return false;
++}
++#else
+ static bool usb_audio_as_ctrldata_endpoint_request(struct usb_ctrlrequest* req, uint8_t* reqdata, size_t reqdata_size)
+ {
+     /* only support sampling frequency */
+@@ -1113,6 +1451,7 @@
+         return false;
+     }
+ }
++#endif /* FIIO_X5_USB_AUDIO_UAC2 */
+ 
+ #ifndef FIIO_X5_USB_FIXED_DAP_VOLUME
+ static bool feature_unit_set_mute(int value, uint8_t cmd)
+@@ -1378,7 +1717,15 @@
+ 
+ static bool usb_audio_ac_set_get_request(struct usb_ctrlrequest* req, uint8_t* reqdata, size_t reqdata_size)
+ {
+-#ifdef FIIO_X5_USB_FIXED_DAP_VOLUME
++#ifdef FIIO_X5_USB_AUDIO_UAC2
++    if ((req->wIndex >> 8) == AC_PLAYBACK_CLOCK_SOURCE_ID)
++        return usb_audio_uac2_clock_request(req, reqdata, reqdata_size);
++
++    /* The UAC2 fixed-gain topology has no Feature Unit or other controllable
++     * entity. Reject stale host requests rather than exposing DAP gain. */
++    logf("usbaudio2: rejects entity %d", req->wIndex >> 8);
++    return false;
++#elif defined(FIIO_X5_USB_FIXED_DAP_VOLUME)
+     /* This topology has no Feature Unit. Reject every stale/cached entity
+      * request so no USB control transfer can reach global_status or setvol. */
+     (void)req;
+@@ -1406,9 +1753,14 @@
+     {
+         switch(req->bRequest)
+         {
++#ifdef FIIO_X5_USB_AUDIO_UAC2
++            case USB_AC2_REQUEST_CUR:
++            case USB_AC2_REQUEST_RANGE:
++#else
+             case USB_AC_SET_CUR: case USB_AC_SET_MIN: case USB_AC_SET_MAX: case USB_AC_SET_RES:
+             case USB_AC_SET_MEM: case USB_AC_GET_CUR: case USB_AC_GET_MIN: case USB_AC_GET_MAX:
+             case USB_AC_GET_RES: case USB_AC_GET_MEM:
++#endif
+                 return usb_audio_ac_set_get_request(req, reqdata, reqdata_size);
+             default:
+                 logf("usbaudio: unhandled ac intf req 0x%x", req->bRequest);
+@@ -1430,6 +1782,9 @@
+  */
+ static bool usb_audio_control_request(struct usb_ctrlrequest* req, uint8_t* reqdata, size_t reqdata_size)
+ {
++    if ((req->bRequestType & USB_TYPE_MASK) != USB_TYPE_CLASS)
++        return false;
++
+     switch(req->bRequestType & USB_RECIP_MASK)
+     {
+         case USB_RECIP_ENDPOINT:
+diff -ruN a/firmware/usbstack/usb_audio_def.h b/firmware/usbstack/usb_audio_def.h
+--- a/firmware/usbstack/usb_audio_def.h	2026-07-21 16:03:28.113099376 +0300
++++ b/firmware/usbstack/usb_audio_def.h	2026-07-21 16:03:28.047863004 +0300
+@@ -266,4 +266,97 @@
+ 
+ #define USB_AS_SIZEOF_FORMAT_TYPE_I_DISCRETE(n) (8 + (n * 3))
+ 
++/* USB Audio Class 2.0 definitions used by target-gated implementations. UAC2
++ * is not descriptor-compatible with the UAC1 structures above. */
++#define USB_AUDIO_PROTOCOL_V2                 0x20
++#define USB_AC_CLOCK_SOURCE                   0x0a
++#define USB_AC2_FUNCTION_CONVERTER            0x06
++#define USB_AC2_CLOCK_INTERNAL_PROGRAMMABLE   0x03
++#define USB_AC2_CLOCK_FREQ_CONTROL_RW         0x03
++#define USB_AC2_REQUEST_CUR                    0x01
++#define USB_AC2_REQUEST_RANGE                  0x02
++#define USB_AC2_CLOCK_FREQ_CONTROL             0x01
++#define USB_AC2_FORMAT_PCM                     0x00000001u
++
++struct usb_ac2_header {
++    uint8_t  bLength;
++    uint8_t  bDescriptorType;
++    uint8_t  bDescriptorSubType;
++    uint16_t bcdADC;
++    uint8_t  bCategory;
++    uint16_t wTotalLength;
++    uint8_t  bmControls;
++} __attribute__ ((packed));
++
++struct usb_ac2_clock_source {
++    uint8_t bLength;
++    uint8_t bDescriptorType;
++    uint8_t bDescriptorSubType;
++    uint8_t bClockId;
++    uint8_t bmAttributes;
++    uint8_t bmControls;
++    uint8_t bAssocTerminal;
++    uint8_t iClockSource;
++} __attribute__ ((packed));
++
++struct usb_ac2_input_terminal {
++    uint8_t  bLength;
++    uint8_t  bDescriptorType;
++    uint8_t  bDescriptorSubType;
++    uint8_t  bTerminalId;
++    uint16_t wTerminalType;
++    uint8_t  bAssocTerminal;
++    uint8_t  bCSourceId;
++    uint8_t  bNrChannels;
++    uint32_t bmChannelConfig;
++    uint8_t  iChannelNames;
++    uint16_t bmControls;
++    uint8_t  iTerminal;
++} __attribute__ ((packed));
++
++struct usb_ac2_output_terminal {
++    uint8_t  bLength;
++    uint8_t  bDescriptorType;
++    uint8_t  bDescriptorSubType;
++    uint8_t  bTerminalId;
++    uint16_t wTerminalType;
++    uint8_t  bAssocTerminal;
++    uint8_t  bSourceId;
++    uint8_t  bCSourceId;
++    uint16_t bmControls;
++    uint8_t  iTerminal;
++} __attribute__ ((packed));
++
++struct usb_as2_interface {
++    uint8_t  bLength;
++    uint8_t  bDescriptorType;
++    uint8_t  bDescriptorSubType;
++    uint8_t  bTerminalLink;
++    uint8_t  bmControls;
++    uint8_t  bFormatType;
++    uint32_t bmFormats;
++    uint8_t  bNrChannels;
++    uint32_t bmChannelConfig;
++    uint8_t  iChannelNames;
++} __attribute__ ((packed));
++
++struct usb_as2_format_type_i {
++    uint8_t bLength;
++    uint8_t bDescriptorType;
++    uint8_t bDescriptorSubType;
++    uint8_t bFormatType;
++    uint8_t bSubslotSize;
++    uint8_t bBitResolution;
++} __attribute__ ((packed));
++
++struct usb_as2_iso_ctrldata_endpoint {
++    uint8_t  bLength;
++    uint8_t  bDescriptorType;
++    uint8_t  bDescriptorSubType;
++    uint8_t  bmAttributes;
++    uint8_t  bmControls;
++    uint8_t  bLockDelayUnits;
++    uint16_t wLockDelay;
++} __attribute__ ((packed));
++
+ #endif /* USB_AUDIO_DEF_H */
+diff -ruN a/firmware/usbstack/usb_core.c b/firmware/usbstack/usb_core.c
+--- a/firmware/usbstack/usb_core.c	2026-07-21 16:03:28.094653906 +0300
++++ b/firmware/usbstack/usb_core.c	2026-07-21 16:03:28.057083546 +0300
+@@ -130,8 +130,8 @@
+     .bMaxPower           = (USB_MAX_CURRENT + 1) / 2, /* In 2mA units */
+ };
+ 
+-static const struct usb_qualifier_descriptor __attribute__((aligned(2)))
+-                                             qualifier_descriptor =
++static struct usb_qualifier_descriptor __attribute__((aligned(2)))
++                                       qualifier_descriptor =
+ {
+     .bLength            = sizeof(struct usb_qualifier_descriptor),
+     .bDescriptorType    = USB_DT_DEVICE_QUALIFIER,
+@@ -143,6 +143,17 @@
+     .bNumConfigurations = NUM_CONFIGS
+ };
+ 
++void usb_core_set_device_class(uint8_t device_class, uint8_t device_subclass,
++                               uint8_t device_protocol)
++{
++    device_descriptor.bDeviceClass = device_class;
++    device_descriptor.bDeviceSubClass = device_subclass;
++    device_descriptor.bDeviceProtocol = device_protocol;
++    qualifier_descriptor.bDeviceClass = device_class;
++    qualifier_descriptor.bDeviceSubClass = device_subclass;
++    qualifier_descriptor.bDeviceProtocol = device_protocol;
++}
++
+ static const struct usb_string_descriptor usb_string_iManufacturer =
+ USB_STRING_INITIALIZER(u"Rockbox.org");
+ 
+diff -ruN a/x5-research/check-windows-usb-audio.ps1 b/x5-research/check-windows-usb-audio.ps1
+--- a/x5-research/check-windows-usb-audio.ps1	2026-07-21 16:03:28.113400997 +0300
++++ b/x5-research/check-windows-usb-audio.ps1	2026-07-21 16:03:28.071739155 +0300
+@@ -1,7 +1,7 @@
+ [CmdletBinding()]
+ param(
+-    [ValidateSet('Auto', 'Stock', 'Rockbox')]
+-    [string]$Profile = 'Rockbox'
++    [ValidateSet('Auto', 'Stock', 'Rockbox', 'RockboxUAC2')]
++    [string]$Profile = 'RockboxUAC2'
+ )
+ 
+ $profiles = [ordered]@{
+@@ -15,6 +15,11 @@
+         Services = '^usbaudio2?$'
+         Providers = '^Microsoft$'
+     }
++    RockboxUAC2 = [pscustomobject]@{
++        Pattern = 'VID_0525&PID_A4B2'
++        Services = '^usbaudio2$'
++        Providers = '^Microsoft$'
++    }
+ }
+ 
+ $selected = if ($Profile -eq 'Auto') { @($profiles.Keys) } else { @($Profile) }
+@@ -46,7 +51,7 @@
+             InstanceId = <USB_INSTANCE>
+             IsAudio = ($device.Class -eq 'MEDIA' -or
+                        $service -match $definition.Services)
+-            ExpectedDriver = ($service -match $definition.Services -or
++            ExpectedDriver = ($service -match $definition.Services -and
+                               $driver.DriverProviderName -match $definition.Providers)
+         }
+     }
+@@ -74,5 +79,21 @@
+     exit 4
+ }
+ 
++if (@($results | Where-Object Status -ne 'OK').Count -ne 0) {
++    Write-Error 'At least one matching X5 composite child is not healthy.'
++    exit 5
++}
++
++if ($selected -contains 'RockboxUAC2') {
++    if (@($results | Where-Object Class -eq 'HIDClass').Count -eq 0) {
++        Write-Error 'The v121 UAC2 identity has no healthy HID child.'
++        exit 6
++    }
++    if (@($results | Where-Object Class -eq 'USB').Count -eq 0) {
++        Write-Error 'The v121 UAC2 identity has no healthy USB composite parent.'
++        exit 7
++    }
++}
++
+ $activeProfiles = ($audio.Profile | Sort-Object -Unique) -join ', '
+ Write-Host "PASS: healthy X5 USB audio profile: $activeProfiles."
+diff -ruN a/x5-research/test_usb_audio_uac2_compiled.py b/x5-research/test_usb_audio_uac2_compiled.py
+--- a/x5-research/test_usb_audio_uac2_compiled.py	1970-01-01 02:00:00.000000000 +0200
++++ b/x5-research/test_usb_audio_uac2_compiled.py	2026-07-21 16:03:28.076681957 +0300
+@@ -0,0 +1,182 @@
++#!/usr/bin/env python3
++"""Validate the compiled v121 UAC2 descriptor objects without running hardware."""
++
++import argparse
++import shutil
++import struct
++import subprocess
++import tempfile
++from pathlib import Path
++
++
++def run(*args: str) -> str:
++    return subprocess.check_output(args, text=True)
++
++
++def symbols(nm: str, obj: Path) -> dict[str, tuple[int, int, str]]:
++    result: dict[str, tuple[int, int, str]] = {}
++    for line in run(nm, "-a", "-S", str(obj)).splitlines():
++        fields = line.split()
++        if len(fields) >= 4:
++            try:
++                address = int(fields[0], 16)
++                size = int(fields[1], 16)
++            except ValueError:
++                continue
++            result[fields[3]] = (address, size, fields[2])
++    return result
++
++
++def dump_section(objcopy: str, obj: Path, section: str) -> bytes:
++    with tempfile.TemporaryDirectory() as directory:
++        copied_object = Path(directory) / obj.name
++        output = Path(directory) / section.lstrip(".")
++        shutil.copy2(obj, copied_object)
++        subprocess.check_call(
++            [objcopy, f"--dump-section", f"{section}={output}",
++             str(copied_object)]
++        )
++        return output.read_bytes()
++
++
++def descriptor_bytes(data: bytes, table: dict[str, tuple[int, int, str]],
++                     name: str) -> bytes:
++    address, size, _ = table[name]
++    return data[address:address + size]
++
++
++def require(condition: bool, message: str) -> None:
++    if not condition:
++        raise RuntimeError(message)
++
++
++def main() -> int:
++    parser = argparse.ArgumentParser()
++    parser.add_argument("--build-dir", type=Path, required=True)
++    parser.add_argument("--source", type=Path, default=Path("."))
++    parser.add_argument("--tool-prefix", default="mipsel-elf-")
++    args = parser.parse_args()
++
++    build = args.build_dir.resolve()
++    source = args.source.resolve()
++    audio_obj = build / "firmware/usbstack/usb_audio.o"
++    hid_obj = build / "firmware/usbstack/usb_hid.o"
++    elf = build / "rockbox.elf"
++    for path in (audio_obj, hid_obj, elf):
++        require(path.is_file(), f"missing compiled artifact: {path}")
++
++    newest_audio_source = max(
++        (source / path).stat().st_mtime
++        for path in (
++            "firmware/usbstack/usb_audio.c",
++            "firmware/usbstack/usb_audio_def.h",
++            "firmware/export/config/fiiox5.h",
++        )
++    )
++    newest_link_source = max(
++        (source / path).stat().st_mtime
++        for path in (
++            "firmware/usbstack/usb_core.c",
++            "firmware/usb.c",
++            "firmware/target/mips/ingenic_jz47xx/usb-jz4760.c",
++        )
++    )
++    require(audio_obj.stat().st_mtime >= newest_audio_source,
++            "usb_audio.o is older than the reviewed UAC2 source")
++    require(elf.stat().st_mtime >= max(audio_obj.stat().st_mtime,
++                                       newest_link_source),
++            "rockbox.elf is older than reviewed USB source or usb_audio.o")
++
++    nm = args.tool_prefix + "nm"
++    objcopy = args.tool_prefix + "objcopy"
++    audio_symbols = symbols(nm, audio_obj)
++    hid_symbols = symbols(nm, hid_obj)
++    data = dump_section(objcopy, audio_obj, ".data")
++    rodata = dump_section(objcopy, audio_obj, ".rodata")
++
++    expected = {
++        "ac2_iad": bytes((8, 0x0b, 0, 2, 1, 0, 0x20, 0)),
++        "ac_interface": bytes((9, 4, 0, 0, 0, 1, 1, 0x20, 0)),
++        "ac_header": bytes((9, 0x24, 1, 0x00, 0x02, 0x06, 0, 0, 0)),
++        "ac_playback_clock": bytes((8, 0x24, 0x0a, 4, 3, 3, 0, 0)),
++        "ac_playback_input": bytes((
++            17, 0x24, 2, 1, 0x01, 0x01, 0, 4, 2,
++            3, 0, 0, 0, 0, 0, 0, 0,
++        )),
++        "ac_playback_output": bytes((
++            12, 0x24, 3, 3, 0x02, 0x03, 0, 1, 4, 0, 0, 0,
++        )),
++        "as_interface_alt_idle_playback": bytes((
++            9, 4, 0, 0, 0, 1, 2, 0x20, 0,
++        )),
++        "as_interface_alt_playback": bytes((
++            9, 4, 0, 1, 1, 1, 2, 0x20, 0,
++        )),
++        "as_playback_cs_interface": bytes((
++            16, 0x24, 1, 1, 0, 1, 1, 0, 0, 0, 2, 3, 0, 0, 0, 0,
++        )),
++        "as_playback_format_type_i": bytes((6, 0x24, 2, 1, 2, 16)),
++        "as_iso_audio_out_ep": bytes((7, 5, 0, 0x09, 0, 0, 0)),
++        "as_iso_ctrldata_samfreq": bytes((8, 0x25, 1, 0, 0, 0, 0, 0)),
++    }
++    order = tuple(expected)
++    require("ac_playback_feature" not in audio_symbols,
++            "compiled UAC2 object unexpectedly contains a Feature Unit")
++    for name, value in expected.items():
++        require(name in audio_symbols, f"compiled descriptor symbol missing: {name}")
++        actual = descriptor_bytes(data, audio_symbols, name)
++        require(actual == value,
++                f"compiled descriptor {name} mismatch: {actual.hex()} != {value.hex()}")
++
++    list_address, list_size, _ = audio_symbols["usb_descriptors_list"]
++    require(list_size == 4 * len(order), "compiled UAC2 descriptor list size mismatch")
++    pointer_addends = struct.unpack_from("<" + "I" * len(order), rodata,
++                                         list_address)
++    expected_addends = tuple(audio_symbols[name][0] for name in order)
++    require(pointer_addends == expected_addends,
++            "compiled UAC2 descriptor list order mismatch")
++
++    require(hid_symbols.get("interface_descriptor", (0, 0, ""))[1] == 9 and
++            hid_symbols.get("hid_descriptor", (0, 0, ""))[1] == 9 and
++            hid_symbols.get("endpoint_descriptor", (0, 0, ""))[1] == 7,
++            "compiled HID function is not the expected 25-byte interface")
++
++    for high_speed, interval in ((True, 4), (False, 1)):
++        runtime = {name: bytearray(value) for name, value in expected.items()}
++        runtime["ac2_iad"][2] = 1
++        runtime["ac_interface"][2] = 1
++        runtime["ac_header"][6:8] = struct.pack("<H", 46)
++        runtime["as_interface_alt_idle_playback"][2] = 2
++        runtime["as_interface_alt_playback"][2] = 2
++        runtime["as_iso_audio_out_ep"][2] = 1
++        runtime["as_iso_audio_out_ep"][4:6] = struct.pack("<H", 388)
++        runtime["as_iso_audio_out_ep"][6] = interval
++        blob = b"".join(runtime[name] for name in order)
++        require(len(blob) == 118, "runtime UAC2 Audio function is not 118 bytes")
++        offset = 0
++        lengths = []
++        while offset < len(blob):
++            length = blob[offset]
++            require(length >= 2 and offset + length <= len(blob),
++                    "runtime UAC2 descriptor walk is malformed")
++            lengths.append(length)
++            offset += length
++        require(offset == len(blob) and lengths == [8, 9, 9, 8, 17, 12,
++                                                     9, 9, 16, 6, 7, 8],
++                "runtime UAC2 descriptor lengths/order mismatch")
++        require(9 + 25 + len(blob) == 152,
++                "composite HID+UAC2 configuration total is not 152 bytes")
++        require(blob[2] == 1 and blob[23:25] == struct.pack("<H", 46),
++                "runtime IAD/AC total patch mismatch")
++        require(high_speed == (interval == 4), "speed/interval fixture mismatch")
++
++    print("UAC2_COMPILED_DESCRIPTOR_TESTS_OK")
++    return 0
++
++
++if __name__ == "__main__":
++    try:
++        raise SystemExit(main())
++    except (OSError, RuntimeError, subprocess.CalledProcessError) as exc:
++        print(f"FAIL: {exc}")
++        raise SystemExit(1)
+diff -ruN a/x5-research/verify-port.py b/x5-research/verify-port.py
+--- a/x5-research/verify-port.py	2026-07-21 16:03:28.095860392 +0300
++++ b/x5-research/verify-port.py	2026-07-21 16:03:28.081912820 +0300
+@@ -141,6 +141,8 @@
+     backlight_text = (source / "firmware/target/mips/ingenic_jz47xx/fiio_x5/backlight-fiio_x5.c").read_text()
+     timer_text = (source / "firmware/target/mips/ingenic_jz47xx/timer-jz4760.c").read_text()
+     core_text = (source / "firmware/usbstack/usb_core.c").read_text()
++    core_header_text = (source / "firmware/export/usb_core.h").read_text()
++    audio_def_text = (source / "firmware/usbstack/usb_audio_def.h").read_text()
+     usb_manager_text = (source / "firmware/usb.c").read_text()
+     build_config_text = (source / "firmware/export/config.h").read_text()
+     button_text = (source / "firmware/target/mips/ingenic_jz47xx/fiio_x5/button-fiio_x5.c").read_text()
+@@ -155,6 +157,7 @@
+     debug_monitor_text = (source / "firmware/target/mips/ingenic_jz47xx/fiio_x5/debug-fiio_x5.c").read_text()
+     sd_driver_text = (source / "firmware/target/mips/ingenic_jz47xx/ata-sd-jz4760.c").read_text()
+     control_host_text = (source / "x5-research/x5-control.py").read_text()
++    windows_audio_text = (source / "x5-research/check-windows-usb-audio.ps1").read_text()
+     usb_header_text = (source / "firmware/export/usb.h").read_text()
+     settings_list_text = (source / "apps/settings_list.c").read_text()
+     settings_menu_text = (source / "apps/menus/settings_menu.c").read_text()
+@@ -172,6 +175,7 @@
+     system_target_text = (source / "firmware/target/mips/ingenic_jz47xx/system-target.h").read_text()
+     selector_default = "#define FIIO_X5_USB_MODE_SELECTOR" in config_text
+     x5_hid_link = "#define FIIO_X5_USB_HID_LINK" in config_text
++    x5_uac2 = "#define FIIO_X5_USB_AUDIO_UAC2" in config_text
+     serial_diagnostics = (
+         (app / "firmware/usbstack/usb_serial.o").is_file()
+         and not (app / "firmware/usbstack/usb_audio.o").is_file()
+@@ -370,10 +374,12 @@
+             "target enables fixed read-only USB diagnostic requests")
+     packet_size = macro_int(config_text, "USB_AUDIO_MAX_PACKET_SIZE")
+     required_packet = (96000 * 2 * 2 + 999) // 1000
++    if x5_uac2:
++        required_packet += 2 * 2  # one additional stereo audio slot
+     require(packet_size == required_packet and packet_size <= 512 and
+             macro_int(config_text,
+                       "USB_AUDIO_EP_ALLOC_MAX_PACKET_SIZE") == packet_size,
+-            f"audio descriptor/allocation packet size {packet_size} exactly covers 96 kHz stereo within the 512-byte FIFO")
++            f"audio descriptor/allocation packet size {packet_size} safely covers 96 kHz stereo within the 512-byte FIFO")
+     require(macro_int(config_text, "USB_NUM_ENDPOINTS") == 3,
+             "endpoint budget is EP0 plus two bidirectional endpoint numbers")
+     if x5_hid_link:
+@@ -1074,14 +1080,114 @@
+                 "display_l - 4" in usb_ui_text and
+                 "fiiox5_usb_dac_screen();" in settings_menu_text,
+                 "selector links a live DAC dashboard and shows the current mode in root")
+-        require(macro_int(config_text, "FIIO_X5_USB_PID_DAC") == 0xa4b1 and
++        expected_dac_pid = 0xa4b2 if x5_uac2 else 0xa4b1
++        require(macro_int(config_text, "FIIO_X5_USB_PID_DAC") == expected_dac_pid and
+                 "FIIO_X5_USB_FIXED_DAP_VOLUME" in config_text and
+                 "#define USB_HAS_INTERRUPT" in config_text and
+                 "USB_DISABLE_HID" not in config_text,
+-                "double-rate DAC Link uses fresh PID 0525:a4b1 and interrupt HID")
++                f"DAC Link uses fresh PID 0525:{expected_dac_pid:04x} and interrupt HID")
+         selector_audio_symbols = run(
+             args.tool_prefix + "nm",
+             str(selector_build / "firmware/usbstack/usb_audio.o"))
++        if x5_uac2:
++            require(macro_int(config_text, "USB_AUDIO_MAX_PACKET_SIZE") == 388 and
++                    macro_int(config_text, "USB_AUDIO_EP_ALLOC_MAX_PACKET_SIZE") == 388 and
++                    "USB_DT_INTERFACE_ASSOCIATION" in audio_text and
++                    all(fragment in audio_def_text for fragment in (
++                        "USB_AUDIO_PROTOCOL_V2",
++                        "USB_SUBCLASS_AUDIO_STREAMING",
++                        "USB_AC_CLOCK_SOURCE",
++                        "USB_AC2_CLOCK_INTERNAL_PROGRAMMABLE",
++                        "USB_AC2_REQUEST_CUR",
++                        "USB_AC2_REQUEST_RANGE")),
++                    "UAC2 target reserves a 388-byte adaptive packet and defines the required wire constants")
++            require(all(fragment in audio_text for fragment in (
++                        ".bFunctionClass     = USB_CLASS_AUDIO",
++                        ".bFunctionProtocol  = USB_AUDIO_PROTOCOL_V2",
++                        ".bInterfaceProtocol = USB_AUDIO_PROTOCOL_V2",
++                        ".bcdADC             = 0x0200",
++                        ".bCategory          = USB_AC2_FUNCTION_CONVERTER",
++                        ".bDescriptorSubType = USB_AC_CLOCK_SOURCE",
++                        ".bmAttributes       = USB_AC2_CLOCK_INTERNAL_PROGRAMMABLE",
++                        ".bmControls         = USB_AC2_CLOCK_FREQ_CONTROL_RW",
++                        ".bCSourceId         = AC_PLAYBACK_CLOCK_SOURCE_ID",
++                        ".bFormatType        = USB_AS_FORMAT_TYPE_I",
++                        ".bSubslotSize       = 2",
++                        ".bBitResolution     = 16",
++                        ".bmAttributes       = 0",
++                        ".bLockDelayUnits    = 0",
++                        "descriptor_high_speed ? 4 : 1")) and
++                    audio_text.count(".bCSourceId         = AC_PLAYBACK_CLOCK_SOURCE_ID") == 2 and
++                    "USB_AUDIO_ADAPTIVE_MODE" in config_text and
++                    "USB_ENDPOINT_SYNC_ADAPTIVE" in audio_text,
++                    "UAC2 descriptors expose one adaptive stereo 16-bit stream with a programmable internal clock source")
++            uac2_request = function_body(audio_text,
++                                         "usb_audio_uac2_clock_request")
++            uac2_entity_request = function_body(
++                audio_text, "usb_audio_ac_set_get_request")
++            uac2_interface_request = function_body(
++                audio_text, "usb_audio_interface_request")
++            require(all(fragment in uac2_request for fragment in (
++                        "req->wValue != (USB_AC2_CLOCK_FREQ_CONTROL << 8)",
++                        "req->bRequest == USB_AC2_REQUEST_CUR",
++                        "req->bRequest == USB_AC2_REQUEST_RANGE",
++                        "(req->bRequestType & USB_DIR_IN) == USB_DIR_IN",
++                        "usb_as_playback_intf_alt != 0",
++                        "mutex_lock(&usb_record_rate_mutex)",
++                        "usb_audio_record_stop();",
++                        "set_playback_sampling_frequency(requested);",
++                        "response_size = MIN(req->wLength, UAC2_RATE_RANGE_SIZE)",
++                        "44100, 48000, 88200, 96000")) and
++                    uac2_request.find("usb_audio_record_stop();") <
++                        uac2_request.find("set_playback_sampling_frequency(requested);") and
++                    "(req->wIndex >> 8) == AC_PLAYBACK_CLOCK_SOURCE_ID" in
++                        uac2_entity_request and
++                    "usb_audio_uac2_clock_request(req, reqdata, reqdata_size)" in
++                        uac2_entity_request and
++                    "case USB_AC2_REQUEST_CUR:" in uac2_interface_request and
++                    "case USB_AC2_REQUEST_RANGE:" in uac2_interface_request,
++                    "UAC2 clock CUR/RANGE handling is entity-scoped, bounded, and changes rate only while streaming is inactive")
++            mode_set = function_body(usb_manager_text, "usb_set_mode")
++            mode_configure = function_body(usb_manager_text,
++                                           "usb_configure_drivers")
++            target_usb_init = function_body(usb_text, "usb_drv_init")
++            target_usb_attach = function_body(usb_text, "usb_attach")
++            require(all(fragment in usb_manager_text for fragment in (
++                        "usb_mode_apply_identity",
++                        "USB_CLASS_MISC, 0x02, 0x01",
++                        "USB_CLASS_PER_INTERFACE, 0, 0")) and
++                    "usb_mode_apply_identity" not in mode_set and
++                    mode_configure.find("usb_mode_apply_identity(usb_mode)") <
++                        mode_configure.find("usb_attach()") and
++                    mode_configure.find("usb_core_enable_driver(USB_DRIVER_AUDIO, dac)") <
++                        mode_configure.find("usb_attach()") and
++                    "#ifndef FIIO_X5_USB_MODE_SELECTOR\n    REG_USB_POWER |= USB_POWER_SOFTCONN;" in
++                        target_usb_init and
++                    target_usb_attach.find("usb_enable(true)") <
++                        target_usb_attach.find("REG_USB_POWER |= USB_POWER_SOFTCONN") and
++                    "#ifdef FIIO_X5_USB_MODE_SELECTOR" in target_usb_attach and
++                    "usb_core_set_device_class" in core_header_text and
++                    "qualifier_descriptor.bDeviceClass = device_class" in core_text and
++                    "static const struct usb_qualifier_descriptor" not in core_text,
++                    "X5 stays physically disconnected until the selected PID, class, and drivers are committed")
++            require("PID_DAC_LINK = 0xA4B2" in x5_link_host_text and
++                    "VID_0525&PID_A4B2" in windows_audio_text and
++                    "Services = '^usbaudio2$'" in windows_audio_text and
++                    "-and" in windows_audio_text and
++                    "Class -eq 'HIDClass'" in windows_audio_text and
++                    "Class -eq 'USB'" in windows_audio_text,
++                    "v121 host helpers require the fresh UAC2 PID, usbaudio2, HID, and composite parent")
++            require(all(symbol in selector_audio_symbols for symbol in (
++                        "ac2_iad", "ac_playback_clock", "ac_playback_input",
++                        "ac_playback_output", "usb_descriptors_list")) and
++                    "ac_playback_feature" not in selector_audio_symbols and
++                    "UAC2_COMPILED_DESCRIPTOR_TESTS_OK" in run(
++                        sys.executable,
++                        str(source / "x5-research/test_usb_audio_uac2_compiled.py"),
++                        "--source", str(source),
++                        "--build-dir", str(selector_build),
++                        "--tool-prefix", args.tool_prefix),
++                    "compiled UAC2 objects have the exact 118-byte Audio function and 152-byte HID composite topology")
+         require("feature_unit_set_volume" not in selector_audio_symbols and
+                 "feature_unit_set_mute" not in selector_audio_symbols and
+                 "#ifndef FIIO_X5_USB_FIXED_DAP_VOLUME" in audio_text and
+@@ -1120,7 +1226,8 @@
+                 "send_buffer_len[second]" in hid_text,
+                 "HID queues every media-key press/release pair atomically")
+         audio_set_rate = function_body(
+-            audio_text, "usb_audio_as_ctrldata_endpoint_request")
++            audio_text, "usb_audio_uac2_clock_request" if x5_uac2 else
++            "usb_audio_as_ctrldata_endpoint_request")
+         audio_record_start = function_body(audio_text,
+                                            "usb_audio_record_start")
+         recorder_thread = function_body(usb_ui_text,
+@@ -1162,7 +1269,7 @@
+                     "usb_hid_x5_link_get_metadata")) and
+                 "X5 Link: waiting for host" in usb_ui_text,
+                 "DAC screen maps physical source controls and renders committed metadata")
+-        require("PID_DAC_LINK = 0xA4B1" in x5_link_host_text and
++        require(f"PID_DAC_LINK = 0x{expected_dac_pid:04X}" in x5_link_host_text and
+                 "REPORT_SIZE = 64" in x5_link_host_text and
+                 "GlobalSystemMediaTransportControlsSessionManager" in
+                     x5_link_host_text and
+diff -ruN a/x5-research/x5-link.py b/x5-research/x5-link.py
+--- a/x5-research/x5-link.py	2026-07-21 16:03:28.097323031 +0300
++++ b/x5-research/x5-link.py	2026-07-21 16:03:28.087444706 +0300
+@@ -18,7 +18,7 @@
+ from typing import Iterable, Sequence
+ 
+ VID = 0x0525
+-PID_DAC_LINK = 0xA4B1
++PID_DAC_LINK = 0xA4B2
+ USAGE_PAGE_X5_LINK = 0xFF31
+ REPORT_ID = 4
+ REPORT_SIZE = 64
+@@ -286,7 +286,7 @@
+                 except Exception:
+                     pass
+         if not candidates:
+-            raise RuntimeError("X5 DAC Link 0525:a4b1 not found")
++            raise RuntimeError("X5 DAC Link 0525:a4b2 not found")
+         raise RuntimeError("X5 Link HID collection not usable: " + "; ".join(errors))
+ 
+     def close(self) -> None:

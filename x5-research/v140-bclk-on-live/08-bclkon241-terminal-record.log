@@ -1,0 +1,4 @@
+BCLKON241 TERMINAL valid=1 magic=42323431 version=1 seq=1 state=4 phase=42 inv=ffffffd5 err=00000000 sum=4067a339 words=80 livegen=3
+BCLKON241 ACCEPTANCE accepting=1 reason=strict BCLKON241 PASS; BCLK opened and re-stopped under OSS24
+saved <LOCAL_PATH> (320 bytes sha256=a50b656794ad174f94b7c45ef2ec51d1516b9e59b911cb0d1f4e871684b6e28c)
+strict-record-exit=0

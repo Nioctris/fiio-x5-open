@@ -1,0 +1,7 @@
+make: Entering directory '<LOCAL_PATH>'
+CC apps/fiiox5_usb_ui.c
+LD rockbox.elf
+OC rockbox.bin
+SCRAMBLE rockbox.x5
+Creating rockbox-info.txt
+make: Leaving directory '<LOCAL_PATH>'

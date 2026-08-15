@@ -1,0 +1,324 @@
+diff -ruN a/firmware/export/config/fiiox5.h b/firmware/export/config/fiiox5.h
+--- a/firmware/export/config/fiiox5.h	2026-07-21 17:53:39.348180992 +0300
++++ b/firmware/export/config/fiiox5.h	2026-07-21 17:53:39.284989485 +0300
+@@ -98,6 +98,7 @@
+ #define FIIO_X5_USB_FIXED_DAP_VOLUME
+ #define FIIO_X5_USB_AUDIO_UAC2
+ #define FIIO_X5_USB_AUDIO_HS_MICROFRAMES
++#define FIIO_X5_USB_AUDIO_PREBUFFER_POLICY
+ #define FIIO_X5_USB_HID_LINK
+ #define FIIO_X5_USB_RECORDING
+ #define FIIO_X5_FULL_FIRMWARE
+@@ -134,7 +135,7 @@
+ #define USB_AUDIO_FEEDBACK_EP_ALLOC_MAX_PACKET_SIZE 4
+ #define USB_VENDOR_ID  0x0525
+ /* Fresh PID prevents Windows from reusing the v118/v119 UAC1 descriptors. */
+-#define FIIO_X5_USB_PID_DAC      0xa4b3
++#define FIIO_X5_USB_PID_DAC      0xa4b4
+ #define FIIO_X5_USB_PID_DEV      0xa4aa
+ #define FIIO_X5_USB_PID_FILES    0xa4af
+ #define FIIO_X5_USB_PID_CHARGE   0xa4ae
+diff -ruN a/firmware/usbstack/usb_audio.c b/firmware/usbstack/usb_audio.c
+--- a/firmware/usbstack/usb_audio.c	2026-07-21 17:53:39.349311696 +0300
++++ b/firmware/usbstack/usb_audio.c	2026-07-21 17:53:39.295682057 +0300
+@@ -36,6 +36,10 @@
+ #ifdef FIIO_X5_USB_AUDIO_HS_MICROFRAMES
+ #include "usb_audio_microframe.h"
+ #endif
++#ifdef FIIO_X5_USB_AUDIO_PREBUFFER_POLICY
++#include "usb_audio_prebuffer.h"
++#include "pcm-internal.h"
++#endif
+ #include "pcm_sampr.h"
+ #include "audio.h"
+ #include "sound.h"
+@@ -1936,9 +1940,16 @@
+ /* determine if enough prebuffering has been done to restart audio */
+ bool prebuffering_done(void)
+ {
+-    /* restart audio if at least MINIMUM_BUFFERS_QUEUED buffers are filled */
+     int diff = (rx_usb_idx - rx_play_idx + NR_BUFFERS) % NR_BUFFERS;
++#ifdef FIIO_X5_USB_AUDIO_PREBUFFER_POLICY
++    /* JZ4760's 2,048-sample mixer consumes one frame per ordinary callback,
++     * but synchronously prepares two frames when the PCM engine is stopped.
++     * Do not start a channel with less data than that atomic demand. */
++    return usb_audio_prebuffer_ready(diff, pcm_is_playing());
++#else
++    /* restart audio if at least MINIMUM_BUFFERS_QUEUED buffers are filled */
+     return diff >= MINIMUM_BUFFERS_QUEUED;
++#endif
+ }
+ 
+ int usb_audio_get_prebuffering(void)
+diff -ruN a/firmware/usbstack/usb_audio_prebuffer.h b/firmware/usbstack/usb_audio_prebuffer.h
+--- a/firmware/usbstack/usb_audio_prebuffer.h	1970-01-01 02:00:00.000000000 +0200
++++ b/firmware/usbstack/usb_audio_prebuffer.h	2026-07-21 17:53:39.304850158 +0300
+@@ -0,0 +1,37 @@
++/***************************************************************************
++ * Bounded USB-audio prebuffer policy for coarse-frame PCM mixers.
++ *
++ * Copyright (C) 2026 by the Rockbox developers
++ *
++ * This program is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU General Public License
++ * as published by the Free Software Foundation; either version 2
++ * of the License, or (at your option) any later version.
++ *
++ ****************************************************************************/
++
++#ifndef USB_AUDIO_PREBUFFER_H
++#define USB_AUDIO_PREBUFFER_H
++
++#include <stdbool.h>
++
++/* JZ4760 mixes 2,048 samples atomically. If PCM is already running, the USB
++ * channel must cover one worst-case 44.1-kHz mixer frame (47 one-ms groups).
++ * Starting stopped PCM synchronously prepares two frames (94 groups). Keep
++ * one group of margin while remaining below the 127-entry usable ring. */
++#define USB_AUDIO_PREBUFFER_PCM_RUNNING 48u
++#define USB_AUDIO_PREBUFFER_PCM_STOPPED 96u
++
++static inline unsigned int usb_audio_prebuffer_threshold(bool pcm_running)
++{
++    return pcm_running ? USB_AUDIO_PREBUFFER_PCM_RUNNING :
++                         USB_AUDIO_PREBUFFER_PCM_STOPPED;
++}
++
++static inline bool usb_audio_prebuffer_ready(unsigned int groups_queued,
++                                             bool pcm_running)
++{
++    return groups_queued >= usb_audio_prebuffer_threshold(pcm_running);
++}
++
++#endif /* USB_AUDIO_PREBUFFER_H */
+diff -ruN a/x5-research/check-windows-usb-audio.ps1 b/x5-research/check-windows-usb-audio.ps1
+--- a/x5-research/check-windows-usb-audio.ps1	2026-07-21 17:53:39.352545755 +0300
++++ b/x5-research/check-windows-usb-audio.ps1	2026-07-21 17:53:39.314663815 +0300
+@@ -1,7 +1,7 @@
+ [CmdletBinding()]
+ param(
+-    [ValidateSet('Auto', 'Stock', 'Rockbox', 'RockboxUAC2', 'RockboxUAC2Microframe')]
+-    [string]$Profile = 'RockboxUAC2Microframe'
++    [ValidateSet('Auto', 'Stock', 'Rockbox', 'RockboxUAC2', 'RockboxUAC2Microframe', 'RockboxUAC2Prebuffer')]
++    [string]$Profile = 'RockboxUAC2Prebuffer'
+ )
+ 
+ $profiles = [ordered]@{
+@@ -25,6 +25,11 @@
+         Services = '^usbaudio2$'
+         Providers = '^Microsoft$'
+     }
++    RockboxUAC2Prebuffer = [pscustomobject]@{
++        Pattern = 'VID_0525&PID_A4B4'
++        Services = '^usbaudio2$'
++        Providers = '^Microsoft$'
++    }
+ }
+ 
+ $selected = if ($Profile -eq 'Auto') { @($profiles.Keys) } else { @($Profile) }
+@@ -90,13 +95,14 @@
+ }
+ 
+ if ($selected -contains 'RockboxUAC2' -or
+-    $selected -contains 'RockboxUAC2Microframe') {
++    $selected -contains 'RockboxUAC2Microframe' -or
++    $selected -contains 'RockboxUAC2Prebuffer') {
+     if (@($results | Where-Object Class -eq 'HIDClass').Count -eq 0) {
+-        Write-Error 'The v121 UAC2 identity has no healthy HID child.'
++        Write-Error 'The UAC2 identity has no healthy HID child.'
+         exit 6
+     }
+     if (@($results | Where-Object Class -eq 'USB').Count -eq 0) {
+-        Write-Error 'The v121 UAC2 identity has no healthy USB composite parent.'
++        Write-Error 'The UAC2 identity has no healthy USB composite parent.'
+         exit 7
+     }
+ }
+diff -ruN a/x5-research/read-x5-msc-diag.py b/x5-research/read-x5-msc-diag.py
+--- a/x5-research/read-x5-msc-diag.py	2026-07-21 17:53:39.353700089 +0300
++++ b/x5-research/read-x5-msc-diag.py	2026-07-21 17:53:39.323470800 +0300
+@@ -10,7 +10,7 @@
+ 
+ MAGIC = 0x324D3558
+ VERSION = 2
+-PIDS = (0xA4AF, 0xA4AA, 0xA4B3, 0xA4B2, 0xA4B1, 0xA4A9, 0xA4AE)
++PIDS = (0xA4AF, 0xA4AA, 0xA4B4, 0xA4B3, 0xA4B2, 0xA4B1, 0xA4A9, 0xA4AE)
+ LABELS = (
+     "usb_state", "usb_mode", "host_present", "exclusive_requested",
+     "exclusive_enabled", "acks_remaining", "broadcast_sequence",
+diff -ruN a/x5-research/test_usb_audio_prebuffer_policy.py b/x5-research/test_usb_audio_prebuffer_policy.py
+--- a/x5-research/test_usb_audio_prebuffer_policy.py	1970-01-01 02:00:00.000000000 +0200
++++ b/x5-research/test_usb_audio_prebuffer_policy.py	2026-07-21 17:53:39.331469565 +0300
+@@ -0,0 +1,82 @@
++#!/usr/bin/env python3
++"""Compile and execute the exact v123 USB-audio prebuffer policy."""
++
++import argparse
++from pathlib import Path
++import subprocess
++import tempfile
++
++
++def main() -> int:
++    parser = argparse.ArgumentParser()
++    parser.add_argument("--source", type=Path, default=Path("."))
++    args = parser.parse_args()
++    source = args.source.resolve()
++    include_dir = source / "firmware/usbstack"
++
++    program = r'''
++#include <assert.h>
++#include <stdbool.h>
++#include "usb_audio_prebuffer.h"
++
++#define RING_ENTRIES 128u
++#define OLD_THRESHOLD 16u
++#define MIX_FRAME_SAMPLES 2048u
++
++static unsigned int groups_for_samples(unsigned int samples,
++                                       unsigned int minimum_samples_per_group)
++{
++    return (samples + minimum_samples_per_group - 1u) /
++           minimum_samples_per_group;
++}
++
++int main(void)
++{
++    const unsigned int minimum_group_samples[] = {44u, 48u, 88u, 96u};
++    const unsigned int mixer_frame_multipliers[] = {1u, 1u, 2u, 2u};
++
++    assert(usb_audio_prebuffer_threshold(true) == 48u);
++    assert(usb_audio_prebuffer_threshold(false) == 96u);
++    assert(!usb_audio_prebuffer_ready(47u, true));
++    assert(usb_audio_prebuffer_ready(48u, true));
++    assert(!usb_audio_prebuffer_ready(95u, false));
++    assert(usb_audio_prebuffer_ready(96u, false));
++    assert(USB_AUDIO_PREBUFFER_PCM_RUNNING < RING_ENTRIES);
++    assert(USB_AUDIO_PREBUFFER_PCM_STOPPED < RING_ENTRIES);
++
++    for (unsigned int i = 0; i < 4u; ++i)
++    {
++        unsigned int mixer_frame_samples =
++            MIX_FRAME_SAMPLES * mixer_frame_multipliers[i];
++        unsigned int one_frame = groups_for_samples(
++            mixer_frame_samples, minimum_group_samples[i]);
++        unsigned int two_frames = groups_for_samples(
++            mixer_frame_samples * 2u, minimum_group_samples[i]);
++        assert(USB_AUDIO_PREBUFFER_PCM_RUNNING >= one_frame);
++        assert(USB_AUDIO_PREBUFFER_PCM_STOPPED >= two_frames);
++        assert(OLD_THRESHOLD < one_frame);
++        assert(OLD_THRESHOLD < two_frames);
++    }
++
++    return 0;
++}
++'''
++
++    with tempfile.TemporaryDirectory(prefix="x5-prebuffer-") as tmp:
++        tmpdir = Path(tmp)
++        c_file = tmpdir / "test.c"
++        exe_file = tmpdir / "test"
++        c_file.write_text(program, encoding="utf-8")
++        subprocess.run(
++            ["cc", "-std=c99", "-Wall", "-Wextra", "-Werror",
++             "-I", str(include_dir), str(c_file), "-o", str(exe_file)],
++            check=True,
++        )
++        subprocess.run([str(exe_file)], check=True)
++
++    print("USB_AUDIO_PREBUFFER_POLICY_TESTS_OK")
++    return 0
++
++
++if __name__ == "__main__":
++    raise SystemExit(main())
+diff -ruN a/x5-research/verify-port.py b/x5-research/verify-port.py
+--- a/x5-research/verify-port.py	2026-07-21 17:53:39.354938844 +0300
++++ b/x5-research/verify-port.py	2026-07-21 17:53:39.338764728 +0300
+@@ -180,6 +180,9 @@
+     x5_uac2_microframes = (
+         "#define FIIO_X5_USB_AUDIO_HS_MICROFRAMES" in config_text
+     )
++    x5_uac2_prebuffer = (
++        "#define FIIO_X5_USB_AUDIO_PREBUFFER_POLICY" in config_text
++    )
+     serial_diagnostics = (
+         (app / "firmware/usbstack/usb_serial.o").is_file()
+         and not (app / "firmware/usbstack/usb_audio.o").is_file()
+@@ -1084,7 +1087,8 @@
+                 "display_l - 4" in usb_ui_text and
+                 "fiiox5_usb_dac_screen();" in settings_menu_text,
+                 "selector links a live DAC dashboard and shows the current mode in root")
+-        expected_dac_pid = (0xa4b3 if x5_uac2_microframes else
++        expected_dac_pid = (0xa4b4 if x5_uac2_prebuffer else
++                            0xa4b3 if x5_uac2_microframes else
+                             0xa4b2 if x5_uac2 else 0xa4b1)
+         require(macro_int(config_text, "FIIO_X5_USB_PID_DAC") == expected_dac_pid and
+                 "FIIO_X5_USB_FIXED_DAP_VOLUME" in config_text and
+@@ -1122,7 +1126,7 @@
+                         "descriptor_high_speed ?\n        USB_AUDIO_HS_MAX_PACKET_SIZE : USB_AUDIO_FS_MAX_PACKET_SIZE" in
+                             audio_text and
+                         "as_iso_audio_out_ep.bInterval = 1" in audio_text,
+-                        "v122 emits HS 52-byte/125-us and FS 388-byte/1-ms endpoint contracts")
++                        "microframe target emits HS 52-byte/125-us and FS 388-byte/1-ms endpoint contracts")
+                 require(all(fragment in hs_microframe_complete for fragment in (
+                             "length <= USB_AUDIO_HS_MAX_PACKET_SIZE",
+                             "(length & 3) == 0",
+@@ -1148,7 +1152,7 @@
+                             sys.executable,
+                             str(source / "x5-research/test_usb_audio_microframe_state.py"),
+                             "--source", str(source)),
+-                        "v122 coalesces only valid eight-microframe groups back to v121's 1-ms ring and prebuffer timebase")
++                        "microframe target coalesces only valid eight-packet groups into the 1-ms ring timebase")
+                 require(audio_debug_reply.find("packets=%lu") >= 0 and
+                         all(field in audio_debug_reply for field in (
+                             "statuserr=%lu", "badpkt=%lu", "badgroup=%lu",
+@@ -1157,12 +1161,24 @@
+                             "packets_received", "packet_status_errors",
+                             "bad_packets", "bad_microframe_groups",
+                             "ring_drops", "underflow_events")),
+-                        "v122 exposes cumulative packet, group, ring, and underflow telemetry")
++                        "microframe target exposes cumulative packet, group, ring, and underflow telemetry")
+                 require(usb_text.count("USB_AUDIO_HS_MAX_PACKET_SIZE") >= 2 and
+                         usb_text.count("USB_AUDIO_FS_MAX_PACKET_SIZE") >= 2 and
+-                        "PIDS = (0xA4AF, 0xA4AA, 0xA4B3" in
++                        "PIDS = (0xA4AF, 0xA4AA, 0xA4B4, 0xA4B3" in
+                             msc_diag_host_text,
+-                        "JZ4760 programs speed-specific OUTMAXP and host diagnostics recognize a4b3")
++                        "JZ4760 programs speed-specific OUTMAXP and host diagnostics recognize current UAC2 PIDs")
++                if x5_uac2_prebuffer:
++                    prebuffering_done = function_body(
++                        audio_text, "prebuffering_done")
++                    require("usb_audio_prebuffer.h" in audio_text and
++                            "usb_audio_prebuffer_ready(diff, pcm_is_playing())" in
++                                prebuffering_done and
++                            "USB_AUDIO_PREBUFFER_POLICY_TESTS_OK" in run(
++                                sys.executable,
++                                str(source / "x5-research/test_usb_audio_prebuffer_policy.py"),
++                                "--source", str(source)) and
++                            "RockboxUAC2Prebuffer" in windows_audio_text,
++                            "v123 prebuffers one or two complete JZ4760 mixer demands before restart")
+             require(all(fragment in audio_text for fragment in (
+                         ".bFunctionClass     = USB_CLASS_AUDIO",
+                         ".bFunctionProtocol  = USB_AUDIO_PROTOCOL_V2",
+diff -ruN a/x5-research/x5-link.py b/x5-research/x5-link.py
+--- a/x5-research/x5-link.py	2026-07-21 17:53:39.356603035 +0300
++++ b/x5-research/x5-link.py	2026-07-21 17:53:39.345605825 +0300
+@@ -18,7 +18,7 @@
+ from typing import Iterable, Sequence
+ 
+ VID = 0x0525
+-PID_DAC_LINK = 0xA4B3
++PID_DAC_LINK = 0xA4B4
+ USAGE_PAGE_X5_LINK = 0xFF31
+ REPORT_ID = 4
+ REPORT_SIZE = 64
+@@ -286,7 +286,7 @@
+                 except Exception:
+                     pass
+         if not candidates:
+-            raise RuntimeError("X5 DAC Link 0525:a4b3 not found")
++            raise RuntimeError("X5 DAC Link 0525:a4b4 not found")
+         raise RuntimeError("X5 Link HID collection not usable: " + "; ".join(errors))
+ 
+     def close(self) -> None:

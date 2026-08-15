@@ -1,0 +1,31 @@
+OK  target advertises only verified 44.1/48 kHz clocks
+OK  audio packet size 192 covers 48 kHz stereo (192 bytes/ms)
+OK  endpoint budget is EP0 plus two bidirectional endpoint numbers
+OK  HID is disabled to reserve the feedback IN endpoint
+OK  JZ4760 releases an endpoint before invoking reentrant completion callbacks
+OK  PIO and DMA OUT completions use the reentrant-safe helper
+OK  audio data completion is matched by endpoint number and OUT direction
+OK  feedback completion is matched independently by IN direction
+OK  audio packets are not classified by a feedback-length heuristic
+OK  PCM1792A format matches Rockbox's 16-bit PCM output
+OK  JZ4760 AIC emits 16-bit I2S samples
+OK  PCM DMA reads stereo pairs and writes 16-bit FIFO samples
+OK  I2S divider produces a 64fs bit clock from 256fs MCLK
+OK  44100 Hz clock resolves to 44140.625 Hz (+921.2 ppm)
+OK  48000 Hz clock resolves to 47991.071 Hz (-186.0 ppm)
+OK  AXP192 target integration remains read-only
+OK  artifact exists: rockbox.elf
+OK  rockbox.elf has no undefined symbols
+OK  rockbox.elf exposes no NAND write/erase entry point
+OK  artifact exists: bootloader.elf
+OK  bootloader.elf has no undefined symbols
+OK  bootloader.elf exposes no NAND write/erase entry point
+OK  application uses the Rockbox soft-float ABI
+OK  USB Audio class driver is linked into the application build
+OK  USB HID class driver is absent from the application build
+OK  compiled PCM1792A object writes 0xc0 unmuted and 0xc1 muted
+OK  compiled PCM1792A object contains no stock 24-bit 0xd0/0xd1 format value
+OK  resource archive contains 226 entries
+OK  resource archive contains the expected codec set
+OK  embedded rockbox.x5 matches standalone image (511e543c9ac39cef8bfe8ff5cc289f6127a9bd80a7fbdbedf77e6b1018257243)
+PORT VERIFICATION PASSED

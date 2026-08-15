@@ -420,6 +420,10 @@ $releasenotes="/wiki/ReleaseNotes400";
         name => 'xDuoo X3',
         status => 3,
     },
+    'fiiox5' => {
+        name => 'FiiO X5',
+        status => 1,
+    },
     'xduoox3ii' => {
         name => 'xDuoo X3ii',
         manualok => 0,     # Remove when manual is written

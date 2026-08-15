@@ -1,0 +1,7 @@
+ba6ded1040e22ea033e6cd8633715600c7e859b3ec049d9ddf2efffa0221f86e  build/usb-mode-selector-v130-package/rockbox.elf
+34f1841e1bd03ccfdf7eb7d01d9ad605cbd65df2771788cbc6b9226e94fd22d0  build/usb-mode-selector-v130-package/rockbox.x5
+72692339009ef0f04e07eb13c56c0d467a7b73560a5d2d09389df378191e9bfa  build/usb-mode-selector-v130-package/rockbox.zip
+1385084 build/usb-mode-selector-v130-package/rockbox.elf
+1150024 build/usb-mode-selector-v130-package/rockbox.x5
+3063572 build/usb-mode-selector-v130-package/rockbox.zip
+5598680 total

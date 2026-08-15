@@ -12321,6 +12321,48 @@
   </voice>
 </phrase>
 <phrase>
+  id: LANG_USB_MODE_FILES
+  desc: FiiO X5 USB mode: SD card access
+  user: core
+  <source>
+    *: "Files"
+  </source>
+  <dest>
+    *: "Files"
+  </dest>
+  <voice>
+    *: "Files"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_USB_MODE_DAC
+  desc: FiiO X5 USB mode: audio output
+  user: core
+  <source>
+    *: "DAC"
+  </source>
+  <dest>
+    *: "DAC"
+  </dest>
+  <voice>
+    *: "DAC"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_USB_MODE_DEV
+  desc: FiiO X5 USB mode: development monitor
+  user: core
+  <source>
+    *: "Dev / Debug"
+  </source>
+  <dest>
+    *: "Dev / Debug"
+  </dest>
+  <voice>
+    *: "Dev Debug"
+  </voice>
+</phrase>
+<phrase>
   id: LANG_USB_MODE_ADB
   desc: in Settings -> General -> System -> USB Mode: Android Debug Bridge
   user: core

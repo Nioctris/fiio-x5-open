@@ -1,0 +1,125 @@
+
+build/usb-mode-selector-v137-mclk/rockbox.elf:     file format elf32-littlemips
+
+
+Disassembly of section .text:
+
+8008fa1c <pll172_state_matches>:
+8008fa1c:	3c02a1ff 	lui	v0,0xa1ff
+8008fa20:	3442f000 	ori	v0,v0,0xf000
+8008fa24:	8c470040 	lw	a3,64(v0)
+8008fa28:	54a00001 	bnezl	a1,8008fa30 <pll172_state_matches+0x14>
+8008fa2c:	34e71000 	ori	a3,a3,0x1000
+8008fa30:	3c03a1ff 	lui	v1,0xa1ff
+8008fa34:	3c06b000 	lui	a2,0xb000
+8008fa38:	3463f000 	ori	v1,v1,0xf000
+8008fa3c:	8cc50030 	lw	a1,48(a2)
+8008fa40:	8c620038 	lw	v0,56(v1)
+8008fa44:	00a22826 	xor	a1,a1,v0
+8008fa48:	2402ffb8 	li	v0,-72
+8008fa4c:	00a22824 	and	a1,a1,v0
+8008fa50:	14a00064 	bnez	a1,8008fbe4 <pll172_state_matches+0x1c8>
+8008fa54:	00001025 	move	v0,zero
+8008fa58:	8cc50030 	lw	a1,48(a2)
+8008fa5c:	240800c0 	li	t0,192
+8008fa60:	30a500c0 	andi	a1,a1,0xc0
+8008fa64:	14a8005f 	bne	a1,t0,8008fbe4 <pll172_state_matches+0x1c8>
+8008fa68:	00000000 	nop
+8008fa6c:	8cc50000 	lw	a1,0(a2)
+8008fa70:	8c680034 	lw	t0,52(v1)
+8008fa74:	00a82826 	xor	a1,a1,t0
+8008fa78:	3c08ffbf 	lui	t0,0xffbf
+8008fa7c:	3508ffff 	ori	t0,t0,0xffff
+8008fa80:	00a82824 	and	a1,a1,t0
+8008fa84:	14a00057 	bnez	a1,8008fbe4 <pll172_state_matches+0x1c8>
+8008fa88:	00000000 	nop
+8008fa8c:	8cc60060 	lw	a2,96(a2)
+8008fa90:	8c65003c 	lw	a1,60(v1)
+8008fa94:	14c50053 	bne	a2,a1,8008fbe4 <pll172_state_matches+0x1c8>
+8008fa98:	3c05b002 	lui	a1,0xb002
+8008fa9c:	8ca60010 	lw	a2,16(a1)
+8008faa0:	14c70050 	bne	a2,a3,8008fbe4 <pll172_state_matches+0x1c8>
+8008faa4:	00000000 	nop
+8008faa8:	8ca70000 	lw	a3,0(a1)
+8008faac:	8c660044 	lw	a2,68(v1)
+8008fab0:	14e6004c 	bne	a3,a2,8008fbe4 <pll172_state_matches+0x1c8>
+8008fab4:	00000000 	nop
+8008fab8:	8ca70004 	lw	a3,4(a1)
+8008fabc:	8c660048 	lw	a2,72(v1)
+8008fac0:	14e60048 	bne	a3,a2,8008fbe4 <pll172_state_matches+0x1c8>
+8008fac4:	00000000 	nop
+8008fac8:	8ca70030 	lw	a3,48(a1)
+8008facc:	8c66004c 	lw	a2,76(v1)
+8008fad0:	14e60044 	bne	a3,a2,8008fbe4 <pll172_state_matches+0x1c8>
+8008fad4:	00000000 	nop
+8008fad8:	8ca70014 	lw	a3,20(a1)
+8008fadc:	8c660050 	lw	a2,80(v1)
+8008fae0:	14e60040 	bne	a3,a2,8008fbe4 <pll172_state_matches+0x1c8>
+8008fae4:	00000000 	nop
+8008fae8:	8ca5001c 	lw	a1,28(a1)
+8008faec:	8c630054 	lw	v1,84(v1)
+8008faf0:	14a3003c 	bne	a1,v1,8008fbe4 <pll172_state_matches+0x1c8>
+8008faf4:	3c03a1ff 	lui	v1,0xa1ff
+8008faf8:	3c05b342 	lui	a1,0xb342
+8008fafc:	3463f000 	ori	v1,v1,0xf000
+8008fb00:	8ca70010 	lw	a3,16(a1)
+8008fb04:	8c660058 	lw	a2,88(v1)
+8008fb08:	14e60036 	bne	a3,a2,8008fbe4 <pll172_state_matches+0x1c8>
+8008fb0c:	00000000 	nop
+8008fb10:	8ca70000 	lw	a3,0(a1)
+8008fb14:	8c66005c 	lw	a2,92(v1)
+8008fb18:	14e60032 	bne	a3,a2,8008fbe4 <pll172_state_matches+0x1c8>
+8008fb1c:	00000000 	nop
+8008fb20:	8ca70004 	lw	a3,4(a1)
+8008fb24:	8c660060 	lw	a2,96(v1)
+8008fb28:	14e6002e 	bne	a3,a2,8008fbe4 <pll172_state_matches+0x1c8>
+8008fb2c:	00000000 	nop
+8008fb30:	8ca70008 	lw	a3,8(a1)
+8008fb34:	8c660064 	lw	a2,100(v1)
+8008fb38:	14e6002a 	bne	a3,a2,8008fbe4 <pll172_state_matches+0x1c8>
+8008fb3c:	00000000 	nop
+8008fb40:	8ca7000c 	lw	a3,12(a1)
+8008fb44:	8c660068 	lw	a2,104(v1)
+8008fb48:	14e60026 	bne	a3,a2,8008fbe4 <pll172_state_matches+0x1c8>
+8008fb4c:	00000000 	nop
+8008fb50:	8ca70014 	lw	a3,20(a1)
+8008fb54:	8c66006c 	lw	a2,108(v1)
+8008fb58:	14e60022 	bne	a3,a2,8008fbe4 <pll172_state_matches+0x1c8>
+8008fb5c:	00000000 	nop
+8008fb60:	8ca70300 	lw	a3,768(a1)
+8008fb64:	8c660070 	lw	a2,112(v1)
+8008fb68:	14e6001e 	bne	a3,a2,8008fbe4 <pll172_state_matches+0x1c8>
+8008fb6c:	00000000 	nop
+8008fb70:	8ca60304 	lw	a2,772(a1)
+8008fb74:	8c670074 	lw	a3,116(v1)
+8008fb78:	30c60001 	andi	a2,a2,0x1
+8008fb7c:	14c70019 	bne	a2,a3,8008fbe4 <pll172_state_matches+0x1c8>
+8008fb80:	00000000 	nop
+8008fb84:	8ca50310 	lw	a1,784(a1)
+8008fb88:	8c660078 	lw	a2,120(v1)
+8008fb8c:	30a50001 	andi	a1,a1,0x1
+8008fb90:	14a60014 	bne	a1,a2,8008fbe4 <pll172_state_matches+0x1c8>
+8008fb94:	3c05b000 	lui	a1,0xb000
+8008fb98:	8ca51024 	lw	a1,4132(a1)
+8008fb9c:	8c66007c 	lw	a2,124(v1)
+8008fba0:	30a34000 	andi	v1,a1,0x4000
+8008fba4:	1466000f 	bne	v1,a2,8008fbe4 <pll172_state_matches+0x1c8>
+8008fba8:	00000000 	nop
+8008fbac:	1080000d 	beqz	a0,8008fbe4 <pll172_state_matches+0x1c8>
+8008fbb0:	24020001 	li	v0,1
+8008fbb4:	27bdffe8 	addiu	sp,sp,-24
+8008fbb8:	afbf0014 	sw	ra,20(sp)
+8008fbbc:	0c023e3b 	jal	8008f8ec <pll172_gpio_state>
+8008fbc0:	00000000 	nop
+8008fbc4:	3c03a1ff 	lui	v1,0xa1ff
+8008fbc8:	3463f000 	ori	v1,v1,0xf000
+8008fbcc:	8c630080 	lw	v1,128(v1)
+8008fbd0:	8fbf0014 	lw	ra,20(sp)
+8008fbd4:	00431026 	xor	v0,v0,v1
+8008fbd8:	2c420001 	sltiu	v0,v0,1
+8008fbdc:	03e00008 	jr	ra
+8008fbe0:	27bd0018 	addiu	sp,sp,24
+8008fbe4:	03e00008 	jr	ra
+8008fbe8:	00000000 	nop
+
+Disassembly of section .iram:

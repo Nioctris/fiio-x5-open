@@ -1,0 +1,12 @@
+v139 -> v140 normal object comparison
+
+Compared: build/usb-mode-selector-v139-oss24/ vs
+build/usb-mode-selector-v140-bclk-on/.
+
+Common object paths: identical except:
+
+firmware/target/mips/ingenic_jz47xx/fiio_x5/debug-fiio_x5.o
+firmware/target/mips/ingenic_jz47xx/fiio_x5/pll172-diag-fiio-x5.o
+
+No object path was added or removed. The intended diagnostic monitor and worker
+are the only normal-build object deltas.

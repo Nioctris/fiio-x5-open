@@ -72,6 +72,10 @@
 #include "language.h"
 #include "plugin.h"
 #include "disk.h"
+#ifdef FIIO_X5_USB_MODE_SELECTOR
+#include "fiiox5_usb_ui.h"
+#include "usb.h"
+#endif
 
 struct root_items {
     int (*function)(void* param);
@@ -464,6 +468,9 @@ extern struct menu_item_ex
         playlist_options,
         info_menu,
         system_menu;
+#ifdef FIIO_X5_USB_MODE_SELECTOR
+extern int fiiox5_usb_mode_menu(void);
+#endif
 static const struct root_items items[] = {
     [GO_TO_FILEBROWSER] =   { browser, (void*)GO_TO_FILEBROWSER, &file_menu},
 #ifdef HAVE_TAGCACHE
@@ -528,6 +535,21 @@ MENUITEM_RETURNVALUE(fm, ID2P(LANG_FM_RADIO), GO_TO_FM,
 #endif
 MENUITEM_RETURNVALUE(menu_, ID2P(LANG_SETTINGS), GO_TO_MAINMENU,
                         NULL, Icon_Submenu_Entered);
+#ifdef FIIO_X5_USB_MODE_SELECTOR
+static char *get_fiiox5_usb_mode_name(int selected_item, void *data,
+                                      char *buffer, size_t buffer_len)
+{
+    (void)selected_item;
+    (void)data;
+    snprintf(buffer, buffer_len, "USB Mode: %s",
+             fiiox5_usb_mode_name(usb_get_mode()));
+    return buffer;
+}
+MENUITEM_FUNCTION_DYNTEXT(fiiox5_usb_mode_item, 0,
+                          fiiox5_usb_mode_menu,
+                          get_fiiox5_usb_mode_name, NULL, NULL,
+                          NULL, Icon_Menu_setting);
+#endif
 MENUITEM_RETURNVALUE(bookmarks, ID2P(LANG_BOOKMARK_MENU_RECENT_BOOKMARKS),
                         GO_TO_RECENTBMARKS,  item_callback,
                         Icon_Bookmark);
@@ -549,6 +571,9 @@ static struct menu_table menu_table[] = {
 #endif
     { "wps", &wps_item },
     { "settings", &menu_ },
+#ifdef FIIO_X5_USB_MODE_SELECTOR
+    { "usb_mode", &fiiox5_usb_mode_item },
+#endif
 #ifdef HAVE_RECORDING
     { "recording", &rec },
 #endif
@@ -575,6 +600,9 @@ void root_menu_load_from_cfg(void* setting, char *value)
     char *next = value, *start, *end;
     unsigned int menu_item_count = 0, i;
     bool main_menu_added = false;
+#ifdef FIIO_X5_USB_MODE_SELECTOR
+    bool usb_mode_added = false;
+#endif
 
     if (*value == '-')
     {
@@ -604,12 +632,23 @@ void root_menu_load_from_cfg(void* setting, char *value)
                 root_menu__[menu_item_count++] = (struct menu_item_ex *)menu_table[i].item;
                 if (menu_table[i].item == &menu_)
                     main_menu_added = true;
+#ifdef FIIO_X5_USB_MODE_SELECTOR
+                if (menu_table[i].item == &fiiox5_usb_mode_item)
+                    usb_mode_added = true;
+#endif
                 break;
             }
         }
     }
     if (!main_menu_added)
         root_menu__[menu_item_count++] = (struct menu_item_ex *)&menu_;
+#ifdef FIIO_X5_USB_MODE_SELECTOR
+    /* Existing SD settings predate this port-specific item. Keep the USB
+     * recovery selector reachable even when an old custom root menu is loaded. */
+    if (!usb_mode_added && menu_item_count < MAX_MENU_ITEMS)
+        root_menu__[menu_item_count++] =
+            (struct menu_item_ex *)&fiiox5_usb_mode_item;
+#endif
     root_menu_.flags |= MENU_ITEM_COUNT(menu_item_count);
     *(bool*)setting = true;
 }

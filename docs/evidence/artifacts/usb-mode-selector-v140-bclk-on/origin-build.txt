@@ -1,0 +1,10 @@
+normal build: build/usb-mode-selector-v140-bclk-on
+bootloader build: build/usb-mode-selector-v140-bclk-on-bootloader
+normal configure: tools/configure --target=fiiox5 --type=normal
+bootloader configure: tools/configure --target=fiiox5 --type=b
+payload freshness at staging:
+  normal make -q rockbox.elf rockbox.bin rockbox.x5 rockbox.zip: exit 0
+  boot make -q bootloader.elf bootloader.bin: exit 0
+  broad default make -q: exit 1 at CC tools/scramble; this is recorded as a
+  top-level tool freshness caveat and is not represented as a clean default build.
+status at staging: offline build/test evidence only; unlaunched and not hardware-authorized

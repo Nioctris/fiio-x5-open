@@ -1,0 +1,18 @@
+Host/build dependencies for reproducing v130 from WSL
+
+- Ubuntu 24.04 WSL environment used by this repository.
+- Rockbox MIPS toolchain at /opt/rockbox-toolchain/bin; prepend it to PATH.
+- Python 3 with pyusb for x5-research/x5-control.py.
+- Linux usbfs/libusb access via sudo for hwstub/CDC commands.
+- Windows usbipd-win callable as:
+  <USBIPD_PATH>
+- Existing validated boot verifier input: build/boot-v60/bootloader.elf.
+- Physical-ROM -> validated DDR -> hwstub 4.3 chain documented in
+  x5-research/LIVE_BRINGUP.md and orchestrated by x5-research/x5_session.py.
+- Audited recovery stub: 12,692 bytes, SHA-256
+  e302fe3e3a6313b4cb38f8344c12276804388eed8046956bc666a403840b09d5.
+- Full-byte payload verification is mandatory before every call/jump.
+
+No Windows UAC/bind change, card operation, NAND operation, DAC driver, audio
+file or signal generator is needed for the one-shot v130 diagnostic. Hardware
+execution remains prohibited until the packaged-artifact review returns GO.

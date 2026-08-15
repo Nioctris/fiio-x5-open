@@ -1,0 +1,9 @@
+v112 exact single change from v111:
+Add hpfpt: a fixed 37 Hz, 700 ms, amplitude-64 mixer beep around the existing restored GPIO0-2 ADC transaction.
+Reject if audio playback is active; stop beep immediately after the ADC transaction.
+No volume, gain, frequency-clock, mute, rail, GPIO3, ADC range/rate, storage, or NAND change.
+
+63aeacfe9e0d525948291e7043480f7d05bf57495c0aeaeed2b3b906537c0e64  firmware/target/mips/ingenic_jz47xx/fiio_x5/power-fiio_x5.c
+0e338a7b40902bd1aa20c7f42fc78ec242963d37c8afaea578082cad879768c7  firmware/target/mips/ingenic_jz47xx/fiio_x5/debug-fiio_x5.c
+bdf858909302f506aa3472a5a7098b52bcaf7ec6722228640ca2ee5118d888b2  x5-research/x5-control.py
+24967e40a2c00a27c989e8ebb0d3911f0380299a94b5fcadde062e0a9ca59968  x5-research/verify-port.py

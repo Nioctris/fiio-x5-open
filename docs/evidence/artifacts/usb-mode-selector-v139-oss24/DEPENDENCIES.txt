@@ -1,0 +1,18 @@
+v139 offline package dependencies
+===============================
+
+Immutable accepted baselines (not relaunchable):
+- artifacts/usb-mode-selector-v137-mclk/ — MCLK /7 transition/restoration only
+- artifacts/usb-mode-selector-v138-bclk/ — stopped-BCLK I2SDIV /4→/2→/4 only
+
+v139 inherits the v138 muted/external-clock/STPBK staging and changes only
+AIC_CR.OSS 16→24→16 under that containment.
+
+Build inputs:
+- current source tree at packaging time
+- /opt/rockbox-toolchain/bin/{mipsel-elf-gcc,ld,readelf,nm,objdump,strings}
+- build/usb-mode-selector-v139-oss24/
+- build/usb-mode-selector-v139-oss24-bootloader/
+
+No NAND image, stock firmware mutation, TF card operation, player USB action,
+or live result is a dependency of this offline package.

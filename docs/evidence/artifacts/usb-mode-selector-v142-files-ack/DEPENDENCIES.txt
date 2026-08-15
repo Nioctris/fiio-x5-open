@@ -1,0 +1,29 @@
+v142-files-ack dependency/provenance map
+
+Behavior baseline:
+- artifacts/usb-mode-selector-v125/rockbox.elf
+- artifacts/usb-mode-selector-v125/rockbox.x5
+- artifacts/usb-mode-selector-v125/source-current/
+- artifacts/usb-mode-selector-v124/source-current/x5-research/test_x5_link.py
+- artifacts/usb-mode-selector-v122/source-current/firmware/target/mips/ingenic_jz47xx/fiio_x5/debug-fiio_x5.c
+- artifacts/usb-mode-selector-v119/source-current/apps/fiiox5_usb_ui.c
+
+Protected RAM recovery dependency (not embedded in this selector package):
+- artifacts/hwstub-v43-jz4760b/hwstub.bin
+- size 12,692 bytes
+- SHA-256 e302fe3e3a6313b4cb38f8344c12276804388eed8046956bc666a403840b09d5
+- recovery destination 0x82000000; application entry 0x80004000
+
+Final clean build origins:
+- build/usb-mode-selector-v142-files-ack-final/
+- build/fiiox5-bootloader-v142-files-ack-final/
+
+Analysis/reviews:
+- x5-research/v142-files-ack-analysis/
+- x5-research/files-regression-2026-07-24/
+
+Toolchain:
+- /opt/rockbox-toolchain/bin
+- mipsel-elf GCC/binutils, Rockbox soft-float target
+
+The package contains no factory loader and no NAND-installable image.

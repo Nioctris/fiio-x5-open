@@ -32,6 +32,10 @@
 #include "usb.h"
 #include "led.h"
 #include "screen_access.h"
+#ifdef FIIO_X5_SYSTEM_METERS
+#include "core_alloc.h"
+#include "system.h"
+#endif
 
 #include "status.h" /* needed for battery_state global var */
 #include "action.h" /* for keys_locked */
@@ -129,6 +133,12 @@
 #endif
 #define STATUSBAR_TIME_X_END(statusbar_width)   statusbar_width - 1 - \
                                                 STATUSBAR_DISK_WIDTH
+#ifdef FIIO_X5_SYSTEM_METERS
+#define STATUSBAR_CPU_X_POS                     252
+#define STATUSBAR_RAM_X_POS                     310
+#define STATUSBAR_METER_ICON_WIDTH              7
+#define STATUSBAR_METER_TEXT_OFFSET             9
+#endif
 struct gui_syncstatusbar statusbars;
 
 /* Prototypes */
@@ -151,6 +161,11 @@ static void gui_statusbar_icon_recording_info(struct screen * display);
 #if CONFIG_RTC
 static void gui_statusbar_time(struct screen * display, struct tm *time);
 #endif
+#ifdef FIIO_X5_SYSTEM_METERS
+static void gui_statusbar_system_meters(struct screen *display,
+                                        unsigned int cpu,
+                                        unsigned int ram);
+#endif
 
 /* End prototypes */
 
@@ -164,6 +179,9 @@ static void gui_statusbar_init(struct screen * display, struct gui_statusbar * b
     bar->display = display;
     bar->redraw_volume = true;
     bar->volume_icon_switch_tick = bar->battery_icon_switch_tick = current_tick;
+#ifdef FIIO_X5_SYSTEM_METERS
+    bar->meter_update_tick = 0;
+#endif
     memset((void*)&(bar->lastinfo), 0, sizeof(struct status_info));
 #if CONFIG_RTC
     bar->last_tm_min = 0;
@@ -240,6 +258,19 @@ static struct screen * sb_fill_bar_info(struct gui_statusbar * bar)
 #endif
     bar->info.repeat = global_settings.repeat_mode;
     bar->info.playmode = current_playmode();
+#ifdef FIIO_X5_SYSTEM_METERS
+    if (bar->meter_update_tick == 0 ||
+        !TIME_BEFORE(current_tick, bar->meter_update_tick))
+    {
+        const uint64_t total = (uint64_t)MEMORYSIZE * 1024 * 1024;
+        const uint64_t available = MIN((uint64_t)core_available(), total);
+        const uint64_t used = total - available;
+
+        bar->info.cpu_usage = MIN(fiiox5_cpu_usage(), 100u);
+        bar->info.ram_usage = (used * 100 + total / 2) / total;
+        bar->meter_update_tick = current_tick + MAX(1, HZ / 2);
+    }
+#endif
 #if CONFIG_RTC
     bar->time = get_time();
 #endif /* CONFIG_RTC */
@@ -323,6 +354,10 @@ void gui_statusbar_draw(struct gui_statusbar * bar, bool force_redraw, struct vi
         gui_statusbar_time(display, bar->time);
         bar->last_tm_min = bar->time->tm_min;
 #endif /* CONFIG_RTC */
+#ifdef FIIO_X5_SYSTEM_METERS
+        gui_statusbar_system_meters(display, bar->info.cpu_usage,
+                                    bar->info.ram_usage);
+#endif
 #if (CONFIG_LED == LED_VIRTUAL) || defined(HAVE_REMOTE_LCD)
         if(!display->has_disk_led && bar->info.led)
         {
@@ -334,6 +369,29 @@ void gui_statusbar_draw(struct gui_statusbar * bar, bool force_redraw, struct vi
         bar->lastinfo = bar->info;
     }
 }
+
+#ifdef FIIO_X5_SYSTEM_METERS
+static void gui_statusbar_system_meters(struct screen *display,
+                                        unsigned int cpu,
+                                        unsigned int ram)
+{
+    char text[5];
+
+    display->mono_bitmap(bitmap_icons_7x8[Icon_CPU], STATUSBAR_CPU_X_POS,
+                         STATUSBAR_Y_POS, STATUSBAR_METER_ICON_WIDTH,
+                         SB_ICON_HEIGHT);
+    snprintf(text, sizeof(text), "%u%%", cpu);
+    display->putsxy(STATUSBAR_CPU_X_POS + STATUSBAR_METER_TEXT_OFFSET,
+                    STATUSBAR_Y_POS, text);
+
+    display->mono_bitmap(bitmap_icons_7x8[Icon_RAM], STATUSBAR_RAM_X_POS,
+                         STATUSBAR_Y_POS, STATUSBAR_METER_ICON_WIDTH,
+                         SB_ICON_HEIGHT);
+    snprintf(text, sizeof(text), "%u%%", ram);
+    display->putsxy(STATUSBAR_RAM_X_POS + STATUSBAR_METER_TEXT_OFFSET,
+                    STATUSBAR_Y_POS, text);
+}
+#endif
 
 /* from icon.c */
 /*

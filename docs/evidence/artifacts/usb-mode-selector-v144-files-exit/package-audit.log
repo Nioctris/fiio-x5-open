@@ -1,0 +1,52 @@
+v144 package audit (corrected provenance stage)
+2026-07-25T11:53:40Z
+== binary hashes ==
+305efb19883eeca09b79fdafcc8bf69bd12e990eeb87ee11b50e32d681c0578a  <TEMP_PATH>
+18d76c83cf3ad2a8d89e99542b740440afddf97ee495598aed0ce1b6e71f7b18  <TEMP_PATH>
+87636779758973f1346abc3ea4039565868cd05ed01e528c6e5ebb87b6303029  <TEMP_PATH>
+54310eb8aa7c6349d5a8c6c8c2c63d81f94ea6ffe06938d317215f9076f1259d  <TEMP_PATH>
+cd74e4cc3c028527b2669d40ac539007c17fb117c6f3796b9f047909b0c360d0  <TEMP_PATH>
+== binary sizes ==
+1380324 <TEMP_PATH>
+1145396 <TEMP_PATH>
+3061204 <TEMP_PATH>
+ 160668 <TEMP_PATH>
+ 130120 <TEMP_PATH>
+5877712 total
+== exact build-origin equality ==
+PASS package binaries equal verified origins
+== procedural copy provenance ==
++ cp build/usb-mode-selector-v144-files-exit/rockbox.elf <TEMP_PATH>
++ cp build/usb-mode-selector-v144-files-exit/rockbox.x5 <TEMP_PATH>
++ cp build/usb-mode-selector-v144-files-exit/rockbox.zip <TEMP_PATH>
++ cp build/fiiox5-bootloader-v144-files-exit-b/bootloader.elf <TEMP_PATH>
++ cp build/fiiox5-bootloader-v144-files-exit-b/bootloader.bin <TEMP_PATH>
++ echo 'COPY SOURCE TRANSCRIPT PASSED: only canonical normal and --type=b origins named above were copied'
+COPY SOURCE TRANSCRIPT PASSED: only canonical normal and --type=b origins named above were copied
+PASS only canonical normal and --type=b copy origins named
+== source snapshot equality ==
+PASS relevant source snapshots equal current source of truth
+== ZIP embedded image ==
+18d76c83cf3ad2a8d89e99542b740440afddf97ee495598aed0ce1b6e71f7b18  <TEMP_PATH>
+PASS ZIP image equality and 39-codec count
+== verifier/tests/reviews ==
+  --selector-build build/usb-mode-selector-v144-files-exit \
+  --boot-build build/fiiox5-bootloader-v144-files-exit-b \
+PORT VERIFICATION PASSED
+V144_FILES_EXIT_OK
+v142 Files ACK source/model checks passed
+Verdict: **SHIP before build.** The three prior test blockers are closed. This verdict authorizes the planned clean normal/bootloader build and later offline gates only; it does not authorize packaging or hardware execution.
+Verdict: **GO for offline packaging only.** This does not authorize hardware,
+changed_common=1
+CHANGED apps/gui/usb_screen.o 43eede42143a559689f6ec0cec42e45badbaa3bb627894c0a4feb005401829a5 4ddb30f47bae72bf54bc92441d5573b8d16a0a6b6fa4bf1111abafa8a18ea9a8
+changed_common=0
+PASS verifier, focused tests, reviews and object scope
+== exclusions ==
+  <LOCAL_PATH>
+  <LOCAL_PATH>
+PASS no factory, pycache, pyc or wrong-build payload
+PACKAGE STAGE AUDIT PASSED
+== corrected independent package review ==
+Verdict: **GO for immutable copy only.** The prior provenance blocker is closed. This verdict does not authorize hardware execution, TF1/card writes, a factory bundle, or any live/working claim.
+Verdict: **GO for immutable copy only.** The prior provenance blocker is closed. This verdict does not authorize hardware execution, TF1/card writes, a factory bundle, or any live/working claim.
+FINAL PACKAGE STAGE AUDIT PASSED

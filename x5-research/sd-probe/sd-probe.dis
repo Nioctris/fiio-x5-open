@@ -1,0 +1,465 @@
+
+sd-probe.elf:     file format elf32-littlemips
+
+
+Disassembly of section .text:
+
+f4003800 <main>:
+f4003800:	27bdffe0 	addiu	sp,sp,-32
+f4003804:	3c02a3f0 	lui	v0,0xa3f0
+f4003808:	24432000 	addiu	v1,v0,8192
+f400380c:	afbf001c 	sw	ra,28(sp)
+f4003810:	afb10018 	sw	s1,24(sp)
+f4003814:	afb00014 	sw	s0,20(sp)
+f4003818:	244220c4 	addiu	v0,v0,8388
+f400381c:	ac600000 	sw	zero,0(v1)
+f4003820:	24630004 	addiu	v1,v1,4
+f4003824:	1462fffd 	bne	v1,v0,f400381c <main+0x1c>
+f4003828:	3c11a3f0 	lui	s1,0xa3f0
+f400382c:	3c025344 	lui	v0,0x5344
+f4003830:	24425031 	addiu	v0,v0,20529
+f4003834:	ae222000 	sw	v0,8192(s1)
+f4003838:	24020001 	li	v0,1
+f400383c:	ae222004 	sw	v0,8196(s1)
+f4003840:	3c03b001 	lui	v1,0xb001
+f4003844:	8c640100 	lw	a0,256(v1)
+f4003848:	3c055044 	lui	a1,0x5044
+f400384c:	ae242008 	sw	a0,8200(s1)
+f4003850:	8c630500 	lw	v1,1280(v1)
+f4003854:	3c04f400 	lui	a0,0xf400
+f4003858:	ae23200c 	sw	v1,8204(s1)
+f400385c:	3c03b002 	lui	v1,0xb002
+f4003860:	a4621000 	sh	v0,4096(v1)
+f4003864:	26262010 	addiu	a2,s1,8208
+f4003868:	a4622000 	sh	v0,8192(v1)
+f400386c:	24a50001 	addiu	a1,a1,1
+f4003870:	0d000eaa 	jal	f4003aa8 <probe_bus>
+f4003874:	24843edc 	addiu	a0,a0,16092
+f4003878:	3c04f400 	lui	a0,0xf400
+f400387c:	26262068 	addiu	a2,s1,8296
+f4003880:	3c055045 	lui	a1,0x5045
+f4003884:	0d000eaa 	jal	f4003aa8 <probe_bus>
+f4003888:	24843ec8 	addiu	a0,a0,16072
+f400388c:	3c02444f 	lui	v0,0x444f
+f4003890:	24424e45 	addiu	v0,v0,20037
+f4003894:	ae2220c0 	sw	v0,8384(s1)
+f4003898:	0000000f 	sync
+f400389c:	8fbf001c 	lw	ra,28(sp)
+f40038a0:	8fb10018 	lw	s1,24(sp)
+f40038a4:	8fb00014 	lw	s0,20(sp)
+f40038a8:	00001025 	move	v0,zero
+f40038ac:	03e00008 	jr	ra
+f40038b0:	27bd0020 	addiu	sp,sp,32
+
+f40038b4 <delay_half_clock>:
+f40038b4:	27bdfff8 	addiu	sp,sp,-8
+f40038b8:	24020384 	li	v0,900
+f40038bc:	afa20000 	sw	v0,0(sp)
+f40038c0:	8fa20000 	lw	v0,0(sp)
+f40038c4:	2443ffff 	addiu	v1,v0,-1
+f40038c8:	14400003 	bnez	v0,f40038d8 <delay_half_clock+0x24>
+f40038cc:	afa30000 	sw	v1,0(sp)
+f40038d0:	03e00008 	jr	ra
+f40038d4:	27bd0008 	addiu	sp,sp,8
+f40038d8:	1000fff9 	b	f40038c0 <delay_half_clock+0xc>
+f40038dc:	00000000 	nop
+
+f40038e0 <set_bits>:
+f40038e0:	3c0200b0 	lui	v0,0xb0
+f40038e4:	8fa30010 	lw	v1,16(sp)
+f40038e8:	24420100 	addiu	v0,v0,256
+f40038ec:	00822021 	addu	a0,a0,v0
+f40038f0:	00042200 	sll	a0,a0,0x8
+f40038f4:	00e31024 	and	v0,a3,v1
+f40038f8:	00073827 	nor	a3,zero,a3
+f40038fc:	00852821 	addu	a1,a0,a1
+f4003900:	00e33824 	and	a3,a3,v1
+f4003904:	00862021 	addu	a0,a0,a2
+f4003908:	aca20000 	sw	v0,0(a1)
+f400390c:	ac870000 	sw	a3,0(a0)
+f4003910:	03e00008 	jr	ra
+f4003914:	00000000 	nop
+
+f4003918 <clock>:
+f4003918:	27bdffe8 	addiu	sp,sp,-24
+f400391c:	afbf0014 	sw	ra,20(sp)
+f4003920:	0d000e2d 	jal	f40038b4 <delay_half_clock>
+f4003924:	00000000 	nop
+f4003928:	8c830000 	lw	v1,0(a0)
+f400392c:	3c0200b0 	lui	v0,0xb0
+f4003930:	24450100 	addiu	a1,v0,256
+f4003934:	00651821 	addu	v1,v1,a1
+f4003938:	8c820008 	lw	v0,8(a0)
+f400393c:	00031a00 	sll	v1,v1,0x8
+f4003940:	ac620014 	sw	v0,20(v1)
+f4003944:	0d000e2d 	jal	f40038b4 <delay_half_clock>
+f4003948:	00000000 	nop
+f400394c:	8c820000 	lw	v0,0(a0)
+f4003950:	8fbf0014 	lw	ra,20(sp)
+f4003954:	8c830008 	lw	v1,8(a0)
+f4003958:	00451021 	addu	v0,v0,a1
+f400395c:	00021200 	sll	v0,v0,0x8
+f4003960:	ac430018 	sw	v1,24(v0)
+f4003964:	03e00008 	jr	ra
+f4003968:	27bd0018 	addiu	sp,sp,24
+
+f400396c <gpio_output.isra.0>:
+f400396c:	8c830000 	lw	v1,0(a0)
+f4003970:	3c0200b0 	lui	v0,0xb0
+f4003974:	24420100 	addiu	v0,v0,256
+f4003978:	00621821 	addu	v1,v1,v0
+f400397c:	00031a00 	sll	v1,v1,0x8
+f4003980:	ac650048 	sw	a1,72(v1)
+f4003984:	8c830000 	lw	v1,0(a0)
+f4003988:	00621821 	addu	v1,v1,v0
+f400398c:	00031a00 	sll	v1,v1,0x8
+f4003990:	ac650058 	sw	a1,88(v1)
+f4003994:	8c830000 	lw	v1,0(a0)
+f4003998:	00621821 	addu	v1,v1,v0
+f400399c:	00031a00 	sll	v1,v1,0x8
+f40039a0:	ac650064 	sw	a1,100(v1)
+f40039a4:	8c830000 	lw	v1,0(a0)
+f40039a8:	00621021 	addu	v0,v1,v0
+f40039ac:	00021200 	sll	v0,v0,0x8
+f40039b0:	ac450034 	sw	a1,52(v0)
+f40039b4:	03e00008 	jr	ra
+f40039b8:	00000000 	nop
+
+f40039bc <send_packet>:
+f40039bc:	00a03025 	move	a2,a1
+f40039c0:	8c85000c 	lw	a1,12(a0)
+f40039c4:	27bdffe8 	addiu	sp,sp,-24
+f40039c8:	afbf0014 	sw	ra,20(sp)
+f40039cc:	0d000e5b 	jal	f400396c <gpio_output.isra.0>
+f40039d0:	00803825 	move	a3,a0
+f40039d4:	3c0a00b0 	lui	t2,0xb0
+f40039d8:	24cb0006 	addiu	t3,a2,6
+f40039dc:	254a0100 	addiu	t2,t2,256
+f40039e0:	24090008 	li	t1,8
+f40039e4:	24080080 	li	t0,128
+f40039e8:	8ce20000 	lw	v0,0(a3)
+f40039ec:	90c30000 	lbu	v1,0(a2)
+f40039f0:	004a1021 	addu	v0,v0,t2
+f40039f4:	00681824 	and	v1,v1,t0
+f40039f8:	8ce4000c 	lw	a0,12(a3)
+f40039fc:	10600013 	beqz	v1,f4003a4c <send_packet+0x90>
+f4003a00:	00021200 	sll	v0,v0,0x8
+f4003a04:	ac440014 	sw	a0,20(v0)
+f4003a08:	0d000e46 	jal	f4003918 <clock>
+f4003a0c:	00e02025 	move	a0,a3
+f4003a10:	2529ffff 	addiu	t1,t1,-1
+f4003a14:	1520fff4 	bnez	t1,f40039e8 <send_packet+0x2c>
+f4003a18:	00084042 	srl	t0,t0,0x1
+f4003a1c:	24c60001 	addiu	a2,a2,1
+f4003a20:	1566ffef 	bne	t3,a2,f40039e0 <send_packet+0x24>
+f4003a24:	3c0300b0 	lui	v1,0xb0
+f4003a28:	8ce20000 	lw	v0,0(a3)
+f4003a2c:	24630100 	addiu	v1,v1,256
+f4003a30:	8fbf0014 	lw	ra,20(sp)
+f4003a34:	00431021 	addu	v0,v0,v1
+f4003a38:	8ce3000c 	lw	v1,12(a3)
+f4003a3c:	00021200 	sll	v0,v0,0x8
+f4003a40:	ac430014 	sw	v1,20(v0)
+f4003a44:	03e00008 	jr	ra
+f4003a48:	27bd0018 	addiu	sp,sp,24
+f4003a4c:	ac440018 	sw	a0,24(v0)
+f4003a50:	1000ffed 	b	f4003a08 <send_packet+0x4c>
+f4003a54:	00000000 	nop
+
+f4003a58 <gpio_input_pull.isra.0>:
+f4003a58:	8c830000 	lw	v1,0(a0)
+f4003a5c:	3c0200b0 	lui	v0,0xb0
+f4003a60:	24420100 	addiu	v0,v0,256
+f4003a64:	00621821 	addu	v1,v1,v0
+f4003a68:	00031a00 	sll	v1,v1,0x8
+f4003a6c:	ac650048 	sw	a1,72(v1)
+f4003a70:	8c830000 	lw	v1,0(a0)
+f4003a74:	00621821 	addu	v1,v1,v0
+f4003a78:	00031a00 	sll	v1,v1,0x8
+f4003a7c:	ac650058 	sw	a1,88(v1)
+f4003a80:	8c830000 	lw	v1,0(a0)
+f4003a84:	00621821 	addu	v1,v1,v0
+f4003a88:	00031a00 	sll	v1,v1,0x8
+f4003a8c:	ac650068 	sw	a1,104(v1)
+f4003a90:	8c830000 	lw	v1,0(a0)
+f4003a94:	00621021 	addu	v0,v1,v0
+f4003a98:	00021200 	sll	v0,v0,0x8
+f4003a9c:	ac450038 	sw	a1,56(v0)
+f4003aa0:	03e00008 	jr	ra
+f4003aa4:	00000000 	nop
+
+f4003aa8 <probe_bus>:
+f4003aa8:	27bdffc8 	addiu	sp,sp,-56
+f4003aac:	00c06825 	move	t5,a2
+f4003ab0:	8c820000 	lw	v0,0(a0)
+f4003ab4:	afbf0034 	sw	ra,52(sp)
+f4003ab8:	afb30028 	sw	s3,40(sp)
+f4003abc:	afb20024 	sw	s2,36(sp)
+f4003ac0:	afb10020 	sw	s1,32(sp)
+f4003ac4:	afb0001c 	sw	s0,28(sp)
+f4003ac8:	afb50030 	sw	s5,48(sp)
+f4003acc:	afb4002c 	sw	s4,44(sp)
+f4003ad0:	acc50000 	sw	a1,0(a2)
+f4003ad4:	3c0600b0 	lui	a2,0xb0
+f4003ad8:	24c60100 	addiu	a2,a2,256
+f4003adc:	00461021 	addu	v0,v0,a2
+f4003ae0:	00021200 	sll	v0,v0,0x8
+f4003ae4:	8c420000 	lw	v0,0(v0)
+f4003ae8:	8c830010 	lw	v1,16(a0)
+f4003aec:	8c85000c 	lw	a1,12(a0)
+f4003af0:	00431024 	and	v0,v0,v1
+f4003af4:	ada20004 	sw	v0,4(t5)
+f4003af8:	8c820000 	lw	v0,0(a0)
+f4003afc:	00806025 	move	t4,a0
+f4003b00:	00461021 	addu	v0,v0,a2
+f4003b04:	00021200 	sll	v0,v0,0x8
+f4003b08:	8c520010 	lw	s2,16(v0)
+f4003b0c:	8c510030 	lw	s1,48(v0)
+f4003b10:	8c500040 	lw	s0,64(v0)
+f4003b14:	8c590050 	lw	t9,80(v0)
+f4003b18:	8c580060 	lw	t8,96(v0)
+f4003b1c:	8c4f0070 	lw	t7,112(v0)
+f4003b20:	8c5300c0 	lw	s3,192(v0)
+f4003b24:	0d000e96 	jal	f4003a58 <gpio_input_pull.isra.0>
+f4003b28:	00000000 	nop
+f4003b2c:	0d000e96 	jal	f4003a58 <gpio_input_pull.isra.0>
+f4003b30:	8c850004 	lw	a1,4(a0)
+f4003b34:	8c820000 	lw	v0,0(a0)
+f4003b38:	8c83000c 	lw	v1,12(a0)
+f4003b3c:	8c840004 	lw	a0,4(a0)
+f4003b40:	00461021 	addu	v0,v0,a2
+f4003b44:	00641825 	or	v1,v1,a0
+f4003b48:	00021200 	sll	v0,v0,0x8
+f4003b4c:	ac430034 	sw	v1,52(v0)
+f4003b50:	8d820000 	lw	v0,0(t4)
+f4003b54:	8d830010 	lw	v1,16(t4)
+f4003b58:	00461021 	addu	v0,v0,a2
+f4003b5c:	00021200 	sll	v0,v0,0x8
+f4003b60:	8c420000 	lw	v0,0(v0)
+f4003b64:	8d850008 	lw	a1,8(t4)
+f4003b68:	00431024 	and	v0,v0,v1
+f4003b6c:	ada20008 	sw	v0,8(t5)
+f4003b70:	0d000e5b 	jal	f400396c <gpio_output.isra.0>
+f4003b74:	01802025 	move	a0,t4
+f4003b78:	0d000e5b 	jal	f400396c <gpio_output.isra.0>
+f4003b7c:	8d85000c 	lw	a1,12(t4)
+f4003b80:	0d000e96 	jal	f4003a58 <gpio_input_pull.isra.0>
+f4003b84:	8d850004 	lw	a1,4(t4)
+f4003b88:	8d820000 	lw	v0,0(t4)
+f4003b8c:	8d830008 	lw	v1,8(t4)
+f4003b90:	00461021 	addu	v0,v0,a2
+f4003b94:	00021200 	sll	v0,v0,0x8
+f4003b98:	ac430018 	sw	v1,24(v0)
+f4003b9c:	8d820000 	lw	v0,0(t4)
+f4003ba0:	8d83000c 	lw	v1,12(t4)
+f4003ba4:	00461021 	addu	v0,v0,a2
+f4003ba8:	00021200 	sll	v0,v0,0x8
+f4003bac:	ac430014 	sw	v1,20(v0)
+f4003bb0:	8d820000 	lw	v0,0(t4)
+f4003bb4:	8d840004 	lw	a0,4(t4)
+f4003bb8:	00461021 	addu	v0,v0,a2
+f4003bbc:	00021200 	sll	v0,v0,0x8
+f4003bc0:	00641825 	or	v1,v1,a0
+f4003bc4:	ac430038 	sw	v1,56(v0)
+f4003bc8:	8d820000 	lw	v0,0(t4)
+f4003bcc:	8d830010 	lw	v1,16(t4)
+f4003bd0:	00463021 	addu	a2,v0,a2
+f4003bd4:	00063200 	sll	a2,a2,0x8
+f4003bd8:	8cc20000 	lw	v0,0(a2)
+f4003bdc:	24060050 	li	a2,80
+f4003be0:	00431024 	and	v0,v0,v1
+f4003be4:	ada2000c 	sw	v0,12(t5)
+f4003be8:	0d000e46 	jal	f4003918 <clock>
+f4003bec:	01802025 	move	a0,t4
+f4003bf0:	24c6ffff 	addiu	a2,a2,-1
+f4003bf4:	14c0fffc 	bnez	a2,f4003be8 <probe_bus+0x140>
+f4003bf8:	3c0200b0 	lui	v0,0xb0
+f4003bfc:	8d830000 	lw	v1,0(t4)
+f4003c00:	244e0100 	addiu	t6,v0,256
+f4003c04:	006e1821 	addu	v1,v1,t6
+f4003c08:	00031a00 	sll	v1,v1,0x8
+f4003c0c:	8c620000 	lw	v0,0(v1)
+f4003c10:	8d830010 	lw	v1,16(t4)
+f4003c14:	3c05f400 	lui	a1,0xf400
+f4003c18:	00431024 	and	v0,v0,v1
+f4003c1c:	ada20010 	sw	v0,16(t5)
+f4003c20:	0d000e6f 	jal	f40039bc <send_packet>
+f4003c24:	24a53ec0 	addiu	a1,a1,16064
+f4003c28:	8d820000 	lw	v0,0(t4)
+f4003c2c:	8d830010 	lw	v1,16(t4)
+f4003c30:	004e1021 	addu	v0,v0,t6
+f4003c34:	00021200 	sll	v0,v0,0x8
+f4003c38:	8c420000 	lw	v0,0(v0)
+f4003c3c:	240e0010 	li	t6,16
+f4003c40:	00431024 	and	v0,v0,v1
+f4003c44:	ada20014 	sw	v0,20(t5)
+f4003c48:	0d000e46 	jal	f4003918 <clock>
+f4003c4c:	01802025 	move	a0,t4
+f4003c50:	25ceffff 	addiu	t6,t6,-1
+f4003c54:	15c0fffc 	bnez	t6,f4003c48 <probe_bus+0x1a0>
+f4003c58:	3c05f400 	lui	a1,0xf400
+f4003c5c:	0d000e6f 	jal	f40039bc <send_packet>
+f4003c60:	24a53eb8 	addiu	a1,a1,16056
+f4003c64:	8d820000 	lw	v0,0(t4)
+f4003c68:	3c0400b0 	lui	a0,0xb0
+f4003c6c:	24890100 	addiu	t1,a0,256
+f4003c70:	00491021 	addu	v0,v0,t1
+f4003c74:	00021200 	sll	v0,v0,0x8
+f4003c78:	8d830010 	lw	v1,16(t4)
+f4003c7c:	8c420000 	lw	v0,0(v0)
+f4003c80:	8d85000c 	lw	a1,12(t4)
+f4003c84:	00431024 	and	v0,v0,v1
+f4003c88:	ada20018 	sw	v0,24(t5)
+f4003c8c:	0d000e96 	jal	f4003a58 <gpio_input_pull.isra.0>
+f4003c90:	01802025 	move	a0,t4
+f4003c94:	8d820000 	lw	v0,0(t4)
+f4003c98:	8d830010 	lw	v1,16(t4)
+f4003c9c:	00491021 	addu	v0,v0,t1
+f4003ca0:	00021200 	sll	v0,v0,0x8
+f4003ca4:	8c420000 	lw	v0,0(v0)
+f4003ca8:	01202025 	move	a0,t1
+f4003cac:	00431024 	and	v0,v0,v1
+f4003cb0:	ada2001c 	sw	v0,28(t5)
+f4003cb4:	00002825 	move	a1,zero
+f4003cb8:	00003825 	move	a3,zero
+f4003cbc:	00003025 	move	a2,zero
+f4003cc0:	24080001 	li	t0,1
+f4003cc4:	240a0100 	li	t2,256
+f4003cc8:	24090030 	li	t1,48
+f4003ccc:	0d000e2d 	jal	f40038b4 <delay_half_clock>
+f4003cd0:	00000000 	nop
+f4003cd4:	8d820000 	lw	v0,0(t4)
+f4003cd8:	8d830008 	lw	v1,8(t4)
+f4003cdc:	00441021 	addu	v0,v0,a0
+f4003ce0:	00021200 	sll	v0,v0,0x8
+f4003ce4:	ac430014 	sw	v1,20(v0)
+f4003ce8:	0d000e2d 	jal	f40038b4 <delay_half_clock>
+f4003cec:	00000000 	nop
+f4003cf0:	8d820000 	lw	v0,0(t4)
+f4003cf4:	8d8b0008 	lw	t3,8(t4)
+f4003cf8:	00441021 	addu	v0,v0,a0
+f4003cfc:	00021200 	sll	v0,v0,0x8
+f4003d00:	8c430000 	lw	v1,0(v0)
+f4003d04:	ac4b0018 	sw	t3,24(v0)
+f4003d08:	8d9f000c 	lw	ra,12(t4)
+f4003d0c:	2cc20080 	sltiu	v0,a2,128
+f4003d10:	007ff824 	and	ra,v1,ra
+f4003d14:	0100a025 	move	s4,t0
+f4003d18:	1040000f 	beqz	v0,f4003d58 <probe_bus+0x2b0>
+f4003d1c:	001f402b 	sltu	t0,zero,ra
+f4003d20:	00061142 	srl	v0,a2,0x5
+f4003d24:	00021080 	sll	v0,v0,0x2
+f4003d28:	01a21021 	addu	v0,t5,v0
+f4003d2c:	8c4b0038 	lw	t3,56(v0)
+f4003d30:	8d950004 	lw	s5,4(t4)
+f4003d34:	000b5840 	sll	t3,t3,0x1
+f4003d38:	01685825 	or	t3,t3,t0
+f4003d3c:	ac4b0038 	sw	t3,56(v0)
+f4003d40:	8c4b0048 	lw	t3,72(v0)
+f4003d44:	00751824 	and	v1,v1,s5
+f4003d48:	0003182b 	sltu	v1,zero,v1
+f4003d4c:	000b5840 	sll	t3,t3,0x1
+f4003d50:	006b1825 	or	v1,v1,t3
+f4003d54:	ac430048 	sw	v1,72(v0)
+f4003d58:	12880004 	beq	s4,t0,f4003d6c <probe_bus+0x2c4>
+f4003d5c:	00000000 	nop
+f4003d60:	8da2002c 	lw	v0,44(t5)
+f4003d64:	24420001 	addiu	v0,v0,1
+f4003d68:	ada2002c 	sw	v0,44(t5)
+f4003d6c:	14e00003 	bnez	a3,f4003d7c <probe_bus+0x2d4>
+f4003d70:	000517c2 	srl	v0,a1,0x1f
+f4003d74:	17e00006 	bnez	ra,f4003d90 <probe_bus+0x2e8>
+f4003d78:	00000000 	nop
+f4003d7c:	000e7040 	sll	t6,t6,0x1
+f4003d80:	00052840 	sll	a1,a1,0x1
+f4003d84:	004e7025 	or	t6,v0,t6
+f4003d88:	01052825 	or	a1,t0,a1
+f4003d8c:	24e70001 	addiu	a3,a3,1
+f4003d90:	24c60001 	addiu	a2,a2,1
+f4003d94:	10ca0003 	beq	a2,t2,f4003da4 <probe_bus+0x2fc>
+f4003d98:	00000000 	nop
+f4003d9c:	14e9ffcb 	bne	a3,t1,f4003ccc <probe_bus+0x224>
+f4003da0:	00000000 	nop
+f4003da4:	8d840000 	lw	a0,0(t4)
+f4003da8:	3c0200b0 	lui	v0,0xb0
+f4003dac:	24420100 	addiu	v0,v0,256
+f4003db0:	00821021 	addu	v0,a0,v0
+f4003db4:	ada70024 	sw	a3,36(t5)
+f4003db8:	00021200 	sll	v0,v0,0x8
+f4003dbc:	ada60028 	sw	a2,40(t5)
+f4003dc0:	adae0030 	sw	t6,48(t5)
+f4003dc4:	ada50034 	sw	a1,52(t5)
+f4003dc8:	8d830010 	lw	v1,16(t4)
+f4003dcc:	8c420000 	lw	v0,0(v0)
+f4003dd0:	02403825 	move	a3,s2
+f4003dd4:	00431024 	and	v0,v0,v1
+f4003dd8:	ada20020 	sw	v0,32(t5)
+f4003ddc:	afa30010 	sw	v1,16(sp)
+f4003de0:	24060018 	li	a2,24
+f4003de4:	0d000e38 	jal	f40038e0 <set_bits>
+f4003de8:	24050014 	li	a1,20
+f4003dec:	8d820010 	lw	v0,16(t4)
+f4003df0:	8d840000 	lw	a0,0(t4)
+f4003df4:	afa20010 	sw	v0,16(sp)
+f4003df8:	02203825 	move	a3,s1
+f4003dfc:	24060038 	li	a2,56
+f4003e00:	0d000e38 	jal	f40038e0 <set_bits>
+f4003e04:	24050034 	li	a1,52
+f4003e08:	8d820010 	lw	v0,16(t4)
+f4003e0c:	8d840000 	lw	a0,0(t4)
+f4003e10:	afa20010 	sw	v0,16(sp)
+f4003e14:	02003825 	move	a3,s0
+f4003e18:	24060048 	li	a2,72
+f4003e1c:	0d000e38 	jal	f40038e0 <set_bits>
+f4003e20:	24050044 	li	a1,68
+f4003e24:	8d820010 	lw	v0,16(t4)
+f4003e28:	8d840000 	lw	a0,0(t4)
+f4003e2c:	03203825 	move	a3,t9
+f4003e30:	afa20010 	sw	v0,16(sp)
+f4003e34:	24060058 	li	a2,88
+f4003e38:	0d000e38 	jal	f40038e0 <set_bits>
+f4003e3c:	24050054 	li	a1,84
+f4003e40:	8d820010 	lw	v0,16(t4)
+f4003e44:	8d840000 	lw	a0,0(t4)
+f4003e48:	03003825 	move	a3,t8
+f4003e4c:	afa20010 	sw	v0,16(sp)
+f4003e50:	24060068 	li	a2,104
+f4003e54:	0d000e38 	jal	f40038e0 <set_bits>
+f4003e58:	24050064 	li	a1,100
+f4003e5c:	8d820010 	lw	v0,16(t4)
+f4003e60:	8d840000 	lw	a0,0(t4)
+f4003e64:	afa20010 	sw	v0,16(sp)
+f4003e68:	01e03825 	move	a3,t7
+f4003e6c:	24060078 	li	a2,120
+f4003e70:	0d000e38 	jal	f40038e0 <set_bits>
+f4003e74:	24050074 	li	a1,116
+f4003e78:	8d820010 	lw	v0,16(t4)
+f4003e7c:	8d840000 	lw	a0,0(t4)
+f4003e80:	afa20010 	sw	v0,16(sp)
+f4003e84:	02603825 	move	a3,s3
+f4003e88:	240600c8 	li	a2,200
+f4003e8c:	0d000e38 	jal	f40038e0 <set_bits>
+f4003e90:	240500c4 	li	a1,196
+f4003e94:	8fbf0034 	lw	ra,52(sp)
+f4003e98:	8fb50030 	lw	s5,48(sp)
+f4003e9c:	8fb4002c 	lw	s4,44(sp)
+f4003ea0:	8fb30028 	lw	s3,40(sp)
+f4003ea4:	8fb20024 	lw	s2,36(sp)
+f4003ea8:	8fb10020 	lw	s1,32(sp)
+f4003eac:	8fb0001c 	lw	s0,28(sp)
+f4003eb0:	03e00008 	jr	ra
+f4003eb4:	27bd0038 	addiu	sp,sp,56
+
+f4003eb8 <cmd8.1044>:
+f4003eb8:	01000048 000087aa                       H.......
+
+f4003ec0 <cmd0.1043>:
+f4003ec0:	00000040 00009500                       @.......
+
+f4003ec8 <pe.1057>:
+f4003ec8:	00000004 00100000 10000000 20000000     ............... 
+f4003ed8:	30f00000                                ...0
+
+f4003edc <pd.1056>:
+f4003edc:	00000003 00100000 01000000 02000000     ................
+f4003eec:	03f00000                                ....

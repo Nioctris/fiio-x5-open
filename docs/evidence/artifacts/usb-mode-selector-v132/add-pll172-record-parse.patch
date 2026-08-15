@@ -1,0 +1,50 @@
+--- /dev/null	2026-07-20 19:04:05.696938800 +0300
++++ firmware/target/mips/ingenic_jz47xx/fiio_x5/pll172-record-parse.h	2026-07-22 12:17:42.571708267 +0300
+@@ -0,0 +1,47 @@
++/***************************************************************************
++ * Strict decimal parser for the bounded PLL172 retained-record command.
++ ****************************************************************************/
++#ifndef PLL172_RECORD_PARSE_H
++#define PLL172_RECORD_PARSE_H
++
++#include <stdbool.h>
++#include <limits.h>
++
++static inline bool fiiox5_pll172_parse_record_args(const char *text,
++                                                    unsigned int *offset,
++                                                    unsigned int *count)
++{
++    unsigned int values[2] = { 0, 0 };
++
++    for (unsigned int field = 0; field < 2; ++field)
++    {
++        if (*text < '0' || *text > '9')
++            return false;
++        do
++        {
++            unsigned int digit = (unsigned int)(*text - '0');
++            if (values[field] > (UINT_MAX - digit) / 10u)
++                return false;
++            values[field] = values[field] * 10u + digit;
++            text++;
++        }
++        while (*text >= '0' && *text <= '9');
++
++        if (field == 0)
++        {
++            if (*text != ' ')
++                return false;
++            do
++                text++;
++            while (*text == ' ');
++        }
++    }
++
++    if (*text != '\0')
++        return false;
++    *offset = values[0];
++    *count = values[1];
++    return true;
++}
++
++#endif

@@ -1,0 +1,29 @@
+=== payload hashes ===
+cc4e730ca529692ee73ef5031523efe03f836593cfcee0a9d6c213e5b29e992c  <TEMP_PATH>
+07b45809436505ec7cc6f3a77b15ac686b11f4bd48f0fa62c59a5dadd7063d8d  <TEMP_PATH>
+07b45809436505ec7cc6f3a77b15ac686b11f4bd48f0fa62c59a5dadd7063d8d  <TEMP_PATH>
+1e13da8767ae9e6ca64d5c78680399af19b0dada050184f167531a9550f2a581  <TEMP_PATH>
+6f3f5cdf01176194d67e8d734dd29c947c11c8e670c283264e0baf4d0c52f64b  <TEMP_PATH>
+406411cee3f859729917ec2b89675349dbced472a7b8e928286477a82bf5a131  <TEMP_PATH>
+=== source patch reconstruction ===
+SOURCE_SNAPSHOT_PATCH_RECONSTRUCTS_EXACTLY
+=== embedded payload ===
+07b45809436505ec7cc6f3a77b15ac686b11f4bd48f0fa62c59a5dadd7063d8d  -
+zip-member-cmp=0
+=== expected tools/tests ===
+<TEMP_PATH>
+<TEMP_PATH>
+<TEMP_PATH>
+<TEMP_PATH>
+<TEMP_PATH>
+<TEMP_PATH>
+<TEMP_PATH> VERIFICATION PASSED
+=== no destructive NAND symbols ===
+none
+=== normal ELF entry ===
+  Entry point address:               0x80004000
+=== ABI ===
+  Tag_GNU_MIPS_ABI_FP: Soft float
+=== terminal contract consistency ===
+- A terminal PASS must be phase 34, error zero, checksum-valid, and carry exact
+OSS24172_TERMINAL_PHASE = 34

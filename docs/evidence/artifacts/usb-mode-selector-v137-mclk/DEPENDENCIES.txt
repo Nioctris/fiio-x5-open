@@ -1,0 +1,19 @@
+v137 fail-silent PLL172 MCLK-only offline candidate dependencies
+
+- Rockbox bare-metal MIPS toolchain: /opt/rockbox-toolchain/bin
+- Python 3, PyUSB, host C compiler, unzip and SHA-256 tools
+- Normal build: build/usb-mode-selector-v137-mclk/
+- Matching stage-2 verifier build: build/usb-mode-selector-v137-mclk-bootloader/
+- Historical decoder fixture included under source-current:
+  x5-research/v130-pll172-live/pll172-record-post-recovery.bin
+  252 bytes, SHA-256
+  4038f3ab4d29f7e9e59806f802a3a55ea410781eaf940828031a5572d8fced94
+- Audited parked recovery hwstub: x5-research/build/hwstub.bin
+  12,692 bytes, SHA-256
+  e302fe3e3a6313b4cb38f8344c12276804388eed8046956bc666a403840b09d5
+
+Any later separately approved run also needs DDR-stage SHA-256
+bf37699aa81b9b40df5610cc2dd1818908213f5970a461595d6793e99bc0e372,
+physical user-operated ROM/power reset, and usbipd/WSL root access. Both SD
+slots must be empty and analog outputs disconnected. This package does not
+authorize that run.

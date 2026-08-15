@@ -17,6 +17,14 @@ INPUT(target/mips/system-mips.o)
 /* End of the audio buffer, where the codec buffer starts */
 #define ENDAUDIOADDR  (DRAMORIG + DRAMSIZE - PLUGIN_BUFFER_SIZE - CODEC_SIZE)
 
+/* The X5 recovery hwstub is parked at 0x82000000. Keep the single-region
+ * buflib allocator below a guard page so playback cannot overwrite it. */
+#ifdef FIIO_X5
+#define AUDIOBUFEND    0x81fff000
+#else
+#define AUDIOBUFEND    ENDAUDIOADDR
+#endif
+
 /* Where the codec buffer ends, and the plugin buffer starts */
 #define ENDCODECADDR  (ENDAUDIOADDR + CODEC_SIZE)
 
@@ -125,9 +133,14 @@ SECTIONS
         audiobuffer = .;
     } > DRAM
 
-    audiobufend = ENDAUDIOADDR;
+    audiobufend = AUDIOBUFEND;
     codecbuf = ENDAUDIOADDR;
     pluginbuf = ENDCODECADDR;
+
+#ifdef FIIO_X5
+    ASSERT(_end <= AUDIOBUFEND,
+           "FiiO X5 image overlaps protected recovery memory")
+#endif
 
     /DISCARD/ :
     {

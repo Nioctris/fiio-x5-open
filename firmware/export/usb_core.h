@@ -61,6 +61,9 @@ void usb_core_transfer_complete(int endpoint,int dir,int status,int length);
 void usb_core_bus_reset(void);
 void usb_core_enable_driver(int driver,bool enabled);
 bool usb_core_driver_enabled(int driver);
+void usb_core_set_product_id(uint16_t product_id);
+void usb_core_set_device_class(uint8_t device_class, uint8_t device_subclass,
+                               uint8_t device_protocol);
 #ifdef HAVE_USBSTACK
 void usb_core_handle_transfer_completion(
         struct usb_transfer_completion_event_data* event);

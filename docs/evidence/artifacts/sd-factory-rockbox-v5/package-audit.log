@@ -1,0 +1,97 @@
+SD FACTORY ROCKBOX V5 STAGE AUDIT
+2026-07-24T18:52:38Z
+
+ORIGIN OUTPUT CMP
+factory.x5 exact
+factory-bundle.dec.bin exact
+factory-loader.bin exact
+factory-loader.elf exact
+factory-loader.dis exact
+factory-loader.map exact
+build.log exact
+host-sha-test.log exact
+offline-verification.log exact
+input-refusal-test.log exact
+elf-audit.txt exact
+postbuild-audit.log exact
+source-v4-to-v5.patch exact
+disassembly-v4-to-v5.diff exact
+
+SOURCE CMP
+factory-loader.c exact
+build_bundle.py exact
+verify_bundle.py exact
+linker.ld exact
+Makefile exact
+
+INDEPENDENT LAYOUT/ROUNDTRIP
+ROUNDTRIP_OK
+LOADER_OK size=2108 sha=1870fa20cff3c397d1fc8835c6cefaa9c485bde13c388e409a27db56b68883a7
+ROCKBOX_OK range=0x80004000..0x8011bb74 gap_to_recovery=1164 sha=23c201c5cd89f5fa5586521e5f67b039f8e445f4b8cc3dcfba09a02ad2ea6bb1
+RECOVERY_OK source=0x8011c000 end=0x8011f194 destination=0x82000000 sha=e302fe3e3a6313b4cb38f8344c12276804388eed8046956bc666a403840b09d5
+DECODED_OK size=1171860 sha=51a5b2f9e8d8e95bd098dc8bb33e5b53e48595db72506c3cecae22fa218eb9af
+FACTORY_OK size=1171860 sha=ff443bdaa621d0bfc00dd7ccecc244eb11ef49ab7250a3c9540ac1cc509f41fc
+
+BINARY HASHES/SIZES
+84ea0765acce58a3eff75a7d697c4c1d613d8e0deb7e4ed6a67b8521138525ae  <TEMP_PATH>
+1870fa20cff3c397d1fc8835c6cefaa9c485bde13c388e409a27db56b68883a7  <TEMP_PATH>
+51a5b2f9e8d8e95bd098dc8bb33e5b53e48595db72506c3cecae22fa218eb9af  <TEMP_PATH>
+ff443bdaa621d0bfc00dd7ccecc244eb11ef49ab7250a3c9540ac1cc509f41fc  <TEMP_PATH>
+<TEMP_PATH> 6952
+<TEMP_PATH> 2108
+<TEMP_PATH> 1171860
+<TEMP_PATH> 1171860
+
+ELF
+  Entry point address:               0x80001000
+  Tag_GNU_MIPS_ABI_FP: Soft float
+
+There are no relocations in this file.
+undefined none
+NAND mutation symbols none
+
+COMPILED DELTA
+--- v4/factory-loader.dis
++++ v5/factory-loader.dis
+@@ -26,7 +26,7 @@
+ 80001048:	3c050011 	lui	a1,0x11
+ 8000104c:	3c048000 	lui	a0,0x8000
+ 80001050:	24c6171c 	addiu	a2,a2,5916
+-80001054:	24a570d4 	addiu	a1,a1,28884
++80001054:	24a57b74 	addiu	a1,a1,31604
+ 80001058:	0c000513 	jal	8000144c <verify_sha256>
+ 8000105c:	24844000 	addiu	a0,a0,16384
+ 80001060:	14400019 	bnez	v0,800010c8 <main+0xc8>
+one intended instruction hunk
+
+STALE COMMENT/BYTECODE CHECK
+clean
+
+FILES BEFORE MANIFEST
+DEPENDENCIES.txt
+README.md
+build.log
+disassembly-v4-to-v5.diff
+elf-audit.txt
+factory-bundle.dec.bin
+factory-loader.bin
+factory-loader.dis
+factory-loader.elf
+factory-loader.map
+factory.x5
+host-sha-test.log
+input-refusal-test.log
+offline-verification.log
+origin-build.txt
+package-audit.log
+postbuild-audit.log
+reviews/oracle.md
+reviews/source-review.md
+snapshot-scope.md
+source-v4-to-v5.patch
+source/Makefile
+source/build_bundle.py
+source/factory-loader.c
+source/linker.ld
+source/verify_bundle.py
+count 26

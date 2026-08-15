@@ -1,0 +1,24 @@
+v145 immutable artifact copy audit
+Date: 2026-07-25
+
+source=<TEMP_PATH>
+destination=artifacts/usb-mode-selector-v145-power-presence
+recursive_copy_equal=1 files=58 distinct_inodes=1
+FILES.txt entries=58
+SHA256SUMS entries=57
+actual regular files=58
+manifest set difference=empty
+all SHA256SUMS entries=OK
+all artifact files/directories writable bits=absent
+symlinks=absent
+artifact mode=dr-xr-xr-x
+
+5821b06f0f605e7444a9c01af2f40eb895bac2f615cff36ebcf85ac436f83a2b  rockbox.elf
+a7589f62d2b855d4f44027fa9420001ab4f88a982bba59d45a8ef410e078dc30  rockbox.x5
+8ec9e3036a4ffcbeeeb3801c05d051dded34534b4fa3b7373e223324d97a42cf  rockbox.zip
+54310eb8aa7c6349d5a8c6c8c2c63d81f94ea6ffe06938d317215f9076f1259d  bootloader.elf
+cd74e4cc3c028527b2669d40ac539007c17fb117c6f3796b9f047909b0c360d0  bootloader.bin
+c25ee9bbb65ae7cc9b5c0476b2c6bc7551854f83d46a94784b0f141006cafd02  FILES.txt
+1236f21b3862230db2a674f58fc727e7ac8b8db5d3b1667524041855725e36bc  SHA256SUMS
+
+No hardware, storage, factory or NAND operation occurred.

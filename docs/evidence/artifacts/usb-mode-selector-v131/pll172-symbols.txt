@@ -1,0 +1,12 @@
+ffffffff8008f8ec T fiiox5_pll172_diag_active
+ffffffff8008f8c8 T fiiox5_pll172_diag_arm
+ffffffff8008f8dc T fiiox5_pll172_diag_go
+ffffffff8008f94c T fiiox5_pll172_diag_record
+ffffffff8008f7bc T fiiox5_pll172_diag_record_selftest
+ffffffff8008f93c T fiiox5_pll172_diag_reserved
+ffffffff8008fa18 T fiiox5_pll172_diag_status
+ffffffff8008f7b4 T fiiox5_pll172_diag_usb_reset
+ffffffff8008f710 t pll172_checksum
+ffffffff80203f20 b pll172_sequence
+ffffffff80203f24 b pll172_state
+ffffffff8008f748 t pll172_terminal

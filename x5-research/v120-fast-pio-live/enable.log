@@ -1,0 +1,14 @@
+usbipd: info: Selecting a specific distribution is no longer required. Please file an issue if you believe that the default selection mechanism is not working for you.
+usbipd: info: Using WSL distribution 'Ubuntu-24.04' to attach; the device will be available in all WSL 2 distributions.
+usbipd: info: Detected networking mode 'nat'.
+usbipd: info: Using IP address <IP> to reach the host.
+Bus <USB_BUS> Device <USB_DEVICE>: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus <USB_BUS> Device <USB_DEVICE>: ID 0525:a4aa Netchip Technology, Inc. Linux-USB CDC Composite Gadge (Ethernet and ACM)
+Bus <USB_BUS> Device <USB_DEVICE>: ID 1d6b:0003 Linux Foundation 3.0 root hub
+PONG tick=41814
+LCD tick=41824 ready=1 fast=0 updates=514 fast_updates=0 failures=0 phase=00000202 req_s=0 pres_s=0 flush_s=0 kpix_s=0 same_s=0 failed_s=0 cfg=00000000 ctrl=00000000 state=00000000 slcd_cfg=00000000 slcd_ctrl=00 slcd_state=00 pc_pin=ffffcd03 pc_fun=00000000 pc_sel=00000000 pc_dir=100c32fc
+x5-control: USB text response timed out
+x5-control: USB text response timed out
+x5-control: [Errno 110] Operation timed out
+x5-control: [Errno 110] Operation timed out
+x5-control: [Errno 110] Operation timed out

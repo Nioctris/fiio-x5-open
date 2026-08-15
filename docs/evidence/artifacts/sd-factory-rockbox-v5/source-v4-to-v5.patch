@@ -1,0 +1,58 @@
+--- a/factory-loader.c
++++ b/factory-loader.c
+@@ -4,7 +4,7 @@
+ typedef unsigned long uintptr_t;
+ 
+ #define ROCKBOX_ADDRESS 0x80004000u
+-#define ROCKBOX_SIZE 0x001170d4u
++#define ROCKBOX_SIZE 0x00117b74u
+ #define RECOVERY_SOURCE 0x8011c000u
+ #define RECOVERY_ADDRESS 0x82000000u
+ #define RECOVERY_SIZE 0x00003194u
+@@ -55,10 +55,10 @@
+ };
+ 
+ static const uint8_t rockbox_sha256[32] = {
+-    0x69, 0xd1, 0x73, 0xc8, 0x1a, 0xc4, 0x9d, 0x29,
+-    0x46, 0x99, 0x9a, 0xd3, 0xd7, 0x37, 0x18, 0xb8,
+-    0x3f, 0x5e, 0x24, 0xc9, 0x02, 0xf6, 0xbf, 0xad,
+-    0x87, 0x7f, 0x27, 0xfb, 0xbb, 0x60, 0x17, 0x03,
++    0x23, 0xc2, 0x01, 0xc5, 0xcd, 0x89, 0xf5, 0xfa,
++    0x55, 0x86, 0x52, 0x1e, 0x5f, 0x67, 0xb0, 0x39,
++    0xf8, 0xe4, 0x45, 0xf4, 0xb8, 0xcc, 0x3d, 0xcf,
++    0xba, 0x09, 0xa0, 0x2a, 0xd2, 0xea, 0x6b, 0xb1,
+ };
+ 
+ static const uint8_t recovery_sha256[32] = {
+@@ -280,7 +280,7 @@
+     disable_interrupts();
+ 
+     /* Stop only the externally visible MSC1 card clock. Do not touch the CPM
+-     * gate or reset/controller state; unchanged v116 owns later reinit. */
++     * gate or reset/controller state; the embedded Rockbox payload owns reinit. */
+     if ((*(volatile uint32_t *)CPM_CLKGR0 & CPM_CLKGR0_MSC1) == 0) {
+         *(volatile uint16_t *)MSC1_STRPCL = MSC_STRPCL_STOP;
+         clock_stopped = 0;
+@@ -312,7 +312,7 @@
+                        recovery_sha256))
+         fail_stop();
+ 
+-    /* Restore only the shared rail. v116 remuxes PD20..PD25 and resets MSC1. */
++    /* Restore only the shared rail; Rockbox remuxes PD20..PD25 and resets MSC1. */
+     *(volatile uint32_t *)GPIOF_PXDATS = TF_POWER_MASK;
+     __asm__ volatile("sync" : : : "memory");
+ 
+--- a/build_bundle.py
++++ b/build_bundle.py
+@@ -13,9 +13,9 @@
+ PREFIX_SIZE = ROCKBOX_ADDRESS - LOAD_ADDRESS
+ RECOVERY_OFFSET = RECOVERY_SOURCE - LOAD_ADDRESS
+ KEY_LENGTH = 172
+-EXPECTED_ROCKBOX_SIZE = 0x1170D4
++EXPECTED_ROCKBOX_SIZE = 0x117B74
+ EXPECTED_RECOVERY_SIZE = 0x3194
+-EXPECTED_ROCKBOX_SHA256 = "69d173c81ac49d2946999ad3d73718b83f5e24c902f6bfad877f27fbbb601703"
++EXPECTED_ROCKBOX_SHA256 = "23c201c5cd89f5fa5586521e5f67b039f8e445f4b8cc3dcfba09a02ad2ea6bb1"
+ EXPECTED_RECOVERY_SHA256 = "e302fe3e3a6313b4cb38f8344c12276804388eed8046956bc666a403840b09d5"
+ 
+ 

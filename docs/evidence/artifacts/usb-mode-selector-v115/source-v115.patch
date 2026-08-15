@@ -1,0 +1,8 @@
+v115 exact single firmware change from v114:
+For FIIO_X5 only, cap audiobufend at 0x81fff000 and assert _end fits below it.
+Preserve codecbuf=0x83e00000, pluginbuf=0x83f00000, and recovery stub address=0x82000000.
+This prevents buflib/playback from allocating across the parked hwstub and leaves a 4 KiB lower guard.
+No audio lifecycle, PMIC, GPIO, USB, storage, classifier, stimulus, or NAND change.
+
+e8418e176a50954a4855222a79ad87883735e3d31f92489e292f4747a614122b  firmware/target/mips/ingenic_jz47xx/app.lds
+53e48aef7b292eb03ac729f0f99a89c5d610492b283ca3a1fbe696f1d5a2f568  x5-research/verify-port.py

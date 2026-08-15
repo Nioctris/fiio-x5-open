@@ -1,0 +1,20 @@
+Final application origin:
+  <LOCAL_PATH>
+Configure:
+  ../../tools/configure --target=fiiox5 --type=normal
+Build:
+  PATH=/opt/rockbox-toolchain/bin:$PATH make -j$(nproc)
+  PATH=/opt/rockbox-toolchain/bin:$PATH make zip
+
+Final checked bootloader origin:
+  <LOCAL_PATH>
+Configure:
+  ../../tools/configure --target=fiiox5 --type=b
+Build:
+  PATH=/opt/rockbox-toolchain/bin:$PATH make -j$(nproc)
+
+Baseline reconstruction:
+  <TEMP_PATH>
+  config/USB-audio/monitor/system sources restored from immutable v119/v122/v124/v125 provenance before the v142 production edit
+
+An earlier directory named build/fiiox5-bootloader-v142-files-ack used the noncanonical --type=bootloader spelling and produced an application, not a bootloader. It is deliberately excluded. Only the `-final` origins above supply package binaries.

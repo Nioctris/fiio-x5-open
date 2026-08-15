@@ -1,0 +1,11 @@
+2026-07-25 — direct human report
+
+After the exact first-cold v5 recovery comparison passed, hwstub was detached.
+The user was instructed to remove TF1, unplug USB, fully power off, and boot
+normally without any card and without holding a button.
+
+User's exact report: "stock pornit"
+
+Interpretation: stock firmware reached its normal running UI after the v5 cold
+factory run and card removal. This is a direct human-observed result; no USB or
+host-side stock diagnostic was claimed.

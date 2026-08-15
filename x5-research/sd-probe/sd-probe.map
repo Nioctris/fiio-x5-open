@@ -1,0 +1,50 @@
+
+Discarded input sections
+
+ .reginfo       0x0000000000000000       0x18 sd-probe.o
+ .MIPS.abiflags
+                0x0000000000000000       0x18 sd-probe.o
+ .pdr           0x0000000000000000      0x100 sd-probe.o
+ .comment       0x0000000000000000       0x12 sd-probe.o
+ .gnu.attributes
+                0x0000000000000000       0x10 sd-probe.o
+
+Memory Configuration
+
+Name             Origin             Length             Attributes
+*default*        0x0000000000000000 0xffffffffffffffff
+
+Linker script and memory map
+
+                0x00000000f4003800                . = 0xf4003800
+
+.text           0x00000000f4003800      0x6f0
+ *(.text.start)
+ .text.start    0x00000000f4003800       0xb4 sd-probe.o
+                0x00000000f4003800                main
+ *(.text*)
+ .text          0x00000000f40038b4      0x604 sd-probe.o
+ *(.rodata*)
+ .rodata        0x00000000f4003eb8       0x38 sd-probe.o
+
+.data           0x00000000f4003ef0        0x0
+ *(.data*)
+ .data          0x00000000f4003ef0        0x0 sd-probe.o
+
+.bss            0x00000000f4003ef0        0x0
+ *(.bss*)
+ .bss           0x00000000f4003ef0        0x0 sd-probe.o
+ *(COMMON)
+
+/DISCARD/
+ *(.comment*)
+ *(.note*)
+ *(.reginfo*)
+ *(.MIPS*)
+ *(.pdr*)
+ *(.gnu.attributes*)
+LOAD sd-probe.o
+OUTPUT(sd-probe.elf elf32-littlemips)
+
+.mdebug.abi32   0x0000000000000000        0x0
+ .mdebug.abi32  0x0000000000000000        0x0 sd-probe.o

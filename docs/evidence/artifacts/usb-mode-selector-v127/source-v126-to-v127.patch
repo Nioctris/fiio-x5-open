@@ -1,0 +1,1260 @@
+diff -ruN a/apps/fiiox5_usb_ui.c b/apps/fiiox5_usb_ui.c
+--- a/apps/fiiox5_usb_ui.c	2026-07-21 22:27:05.687371083 +0300
++++ b/apps/fiiox5_usb_ui.c	2026-07-21 22:27:05.567958070 +0300
+@@ -545,8 +545,13 @@
+     char line[48];
+     clear_status_rect(20, 248, LCD_WIDTH - 40, 26);
+     lcd_set_foreground(DASH_TEXT);
++#ifdef FIIO_X5_USB_AUDIO_DIRECT_24
++    snprintf(line, sizeof(line), "%lu.%lu kHz   24-bit   Stereo",
++             frequency / 1000, (frequency % 1000) / 100);
++#else
+     snprintf(line, sizeof(line), "%lu.%lu kHz   16-bit   Stereo",
+              frequency / 1000, (frequency % 1000) / 100);
++#endif
+     lcd_putsxy(24, 254, (const unsigned char *)line);
+     lcd_update_rect(20, 248, LCD_WIDTH - 40, 26);
+ }
+diff -ruN a/firmware/export/config/fiiox5.h b/firmware/export/config/fiiox5.h
+--- a/firmware/export/config/fiiox5.h	2026-07-21 22:27:05.663906724 +0300
++++ b/firmware/export/config/fiiox5.h	2026-07-21 22:27:05.579650995 +0300
+@@ -101,8 +101,8 @@
+ #define FIIO_X5_USB_AUDIO_PREBUFFER_POLICY
+ #define FIIO_X5_USB_AUDIO_LIVE_DIAGNOSTICS
+ #define FIIO_X5_USB_AUDIO_DMA_DIAGNOSTICS
++#define FIIO_X5_USB_AUDIO_DIRECT_24
+ #define FIIO_X5_USB_HID_LINK
+-#define FIIO_X5_USB_RECORDING
+ #define FIIO_X5_FULL_FIRMWARE
+ #define FIIO_X5_HOLD_DIAGNOSTIC_SCREEN
+ #define FIIO_X5_HWSTUB_RECOVERY
+@@ -130,14 +130,21 @@
+ #define USB_AUDIO_ADAPTIVE_MODE
+ /* UAC2 adaptive OUT reserves one additional stereo audio slot. High speed
+  * services every 125 us; full speed and endpoint allocation retain 1 ms. */
++#ifdef FIIO_X5_USB_AUDIO_DIRECT_24
++#define USB_AUDIO_HS_MAX_PACKET_SIZE 42
++#define USB_AUDIO_FS_MAX_PACKET_SIZE 294
++#define USB_AUDIO_MAX_PACKET_SIZE 294
++#define USB_AUDIO_EP_ALLOC_MAX_PACKET_SIZE 294
++#else
+ #define USB_AUDIO_HS_MAX_PACKET_SIZE 52
+ #define USB_AUDIO_FS_MAX_PACKET_SIZE 388
+ #define USB_AUDIO_MAX_PACKET_SIZE 388
+ #define USB_AUDIO_EP_ALLOC_MAX_PACKET_SIZE 388
++#endif
+ #define USB_AUDIO_FEEDBACK_EP_ALLOC_MAX_PACKET_SIZE 4
+ #define USB_VENDOR_ID  0x0525
+ /* Fresh PID prevents Windows from reusing the v118/v119 UAC1 descriptors. */
+-#define FIIO_X5_USB_PID_DAC      0xa4b7
++#define FIIO_X5_USB_PID_DAC      0xa4b8
+ #define FIIO_X5_USB_PID_DEV      0xa4aa
+ #define FIIO_X5_USB_PID_FILES    0xa4af
+ #define FIIO_X5_USB_PID_CHARGE   0xa4ae
+diff -ruN a/firmware/target/mips/ingenic_jz47xx/fiio_x5/pcm-fiio-x5-direct.h b/firmware/target/mips/ingenic_jz47xx/fiio_x5/pcm-fiio-x5-direct.h
+--- a/firmware/target/mips/ingenic_jz47xx/fiio_x5/pcm-fiio-x5-direct.h	1970-01-01 02:00:00.000000000 +0200
++++ b/firmware/target/mips/ingenic_jz47xx/fiio_x5/pcm-fiio-x5-direct.h	2026-07-21 22:27:05.595562818 +0300
+@@ -0,0 +1,22 @@
++/***************************************************************************
++ * Target-gated direct USB S24_LE playback ownership for the FiiO X5.
++ ****************************************************************************/
++#ifndef PCM_FIIO_X5_DIRECT_H
++#define PCM_FIIO_X5_DIRECT_H
++
++#include <stdbool.h>
++#include <stddef.h>
++
++#ifdef FIIO_X5_USB_AUDIO_DIRECT_24
++void fiiox5_pcm24_claim(void);
++void fiiox5_pcm24_start(const void *addr, size_t size);
++void fiiox5_pcm24_stop(void);
++void fiiox5_pcm24_release(void);
++bool fiiox5_pcm24_active(void);
++bool fiiox5_pcm24_owned(void);
++
++/* Implemented by usb_audio.c and called only from the AIC DMA IRQ. */
++bool fiiox5_usb_pcm24_get_more(const void **addr, size_t *size);
++#endif
++
++#endif
+diff -ruN a/firmware/target/mips/ingenic_jz47xx/pcm-jz4760.c b/firmware/target/mips/ingenic_jz47xx/pcm-jz4760.c
+--- a/firmware/target/mips/ingenic_jz47xx/pcm-jz4760.c	2026-07-21 22:27:05.673674172 +0300
++++ b/firmware/target/mips/ingenic_jz47xx/pcm-jz4760.c	2026-07-21 22:27:05.588533674 +0300
+@@ -27,6 +27,9 @@
+ #include "pcm-internal.h"
+ #include "pcm_sink.h"
+ #include "cpu.h"
++#ifdef FIIO_X5_USB_AUDIO_DIRECT_24
++#include "fiio_x5/pcm-fiio-x5-direct.h"
++#endif
+ 
+ /****************************************************************************
+  ** Playback DMA transfer
+@@ -48,12 +51,39 @@
+     audiohw_init();
+ }
+ 
++#ifdef FIIO_X5_USB_AUDIO_DIRECT_24
++static bool pcm24_direct_owned;
++static bool pcm24_direct_active;
++#endif
++
+ static void sink_set_freq(uint16_t freq)
+ {
++#ifdef FIIO_X5_USB_AUDIO_DIRECT_24
++    if (pcm24_direct_owned)
++        return;
++#endif
+     audiohw_set_frequency(freq);
+ }
+ 
+ static const void* playback_address;
++#ifdef FIIO_X5_USB_AUDIO_DIRECT_24
++static void set_dma24(const void *addr, size_t size)
++{
++    commit_discard_dcache_range(addr, size);
++    REG_DMAC_DCCSR(DMA_AIC_TX_CHANNEL) = 0;
++    REG_DMAC_DSAR(DMA_AIC_TX_CHANNEL) =
++        PHYSADDR((unsigned long)addr);
++    REG_DMAC_DTAR(DMA_AIC_TX_CHANNEL) = PHYSADDR(AIC_DR);
++    REG_DMAC_DTCR(DMA_AIC_TX_CHANNEL) = size / sizeof(uint32_t);
++    REG_DMAC_DRSR(DMA_AIC_TX_CHANNEL) = DMAC_DRSR_RS_AICOUT;
++    REG_DMAC_DCMD(DMA_AIC_TX_CHANNEL) =
++        DMAC_DCMD_SAI | DMAC_DCMD_SWDH_32 | DMAC_DCMD_DS_32BIT |
++        DMAC_DCMD_DWDH_32 | DMAC_DCMD_TIE;
++    REG_DMAC_DCCSR(DMA_AIC_TX_CHANNEL) =
++        DMAC_DCCSR_NDES | DMAC_DCCSR_EN;
++}
++#endif
++
+ static inline void set_dma(const void *addr, size_t size)
+ {
+     int burst_size;
+@@ -122,12 +152,26 @@
+     if (REG_DMAC_DCCSR(DMA_AIC_TX_CHANNEL) & DMAC_DCCSR_TT)
+     {
+         REG_DMAC_DCCSR(DMA_AIC_TX_CHANNEL) &= ~DMAC_DCCSR_TT;
++#ifdef FIIO_X5_USB_AUDIO_DIRECT_24
++        if (pcm24_direct_active)
++        {
++            const void *start;
++            size_t size;
++            if (fiiox5_usb_pcm24_get_more(&start, &size))
++                set_dma24(start, size);
++            return;
++        }
++#endif
+         play_dma_callback();
+     }
+ }
+ 
+ static void sink_dma_stop(void)
+ {
++#ifdef FIIO_X5_USB_AUDIO_DIRECT_24
++    if (pcm24_direct_owned)
++        return;
++#endif
+     int flags = disable_irq_save();
+ 
+     REG_DMAC_DCCSR(DMA_AIC_TX_CHANNEL) = (REG_DMAC_DCCSR(DMA_AIC_TX_CHANNEL) | DMAC_DCCSR_HLT) & ~DMAC_DCCSR_EN;
+@@ -141,6 +185,10 @@
+ 
+ static void sink_dma_start(const void *addr, size_t size)
+ {
++#ifdef FIIO_X5_USB_AUDIO_DIRECT_24
++    if (pcm24_direct_owned)
++        return;
++#endif
+     sink_dma_stop();
+ 
+     __dmac_channel_enable_clk(DMA_AIC_TX_CHANNEL);
+@@ -152,12 +200,91 @@
+     __dmac_channel_enable_irq(DMA_AIC_TX_CHANNEL);
+ }
+ 
++#ifdef FIIO_X5_USB_AUDIO_DIRECT_24
++void fiiox5_pcm24_claim(void)
++{
++    int flags = disable_irq_save();
++    pcm24_direct_owned = true;
++    restore_irq(flags);
++}
++
++void fiiox5_pcm24_start(const void *addr, size_t size)
++{
++    if (!pcm24_direct_owned || addr == NULL || size == 0 ||
++        ((uintptr_t)addr & (sizeof(uint32_t) - 1)) != 0 ||
++        (size & (sizeof(uint32_t) - 1)) != 0)
++        return;
++    int flags = disable_irq_save();
++    REG_DMAC_DCCSR(DMA_AIC_TX_CHANNEL) = 0;
++    __dmac_channel_enable_clk(DMA_AIC_TX_CHANNEL);
++    __aic_enable_unpack16();
++    __i2s_set_oss_sample_size(24);
++    __aic_flush_tfifo();
++    __aic_unflush_tfifo();
++    pcm24_direct_active = true;
++    set_dma24(addr, size);
++    __aic_enable_replay();
++    __dmac_channel_enable_irq(DMA_AIC_TX_CHANNEL);
++    restore_irq(flags);
++}
++
++void fiiox5_pcm24_stop(void)
++{
++    int flags = disable_irq_save();
++    if (pcm24_direct_active)
++    {
++        __dmac_channel_disable_irq(DMA_AIC_TX_CHANNEL);
++        REG_DMAC_DCCSR(DMA_AIC_TX_CHANNEL) =
++            (REG_DMAC_DCCSR(DMA_AIC_TX_CHANNEL) | DMAC_DCCSR_HLT) &
++            ~DMAC_DCCSR_EN;
++        unsigned int timeout = 100000;
++        while (__aic_get_transmit_resident() != 0 && --timeout != 0) { }
++        __aic_disable_replay();
++        __aic_flush_tfifo();
++        __aic_unflush_tfifo();
++        __i2s_set_oss_sample_size(16);
++        __aic_enable_unpack16();
++        /* Clear stale channel and controller completion/error state while IRQ
++         * dispatch is masked. */
++        __dmac_channel_clear_transmit_end(DMA_AIC_TX_CHANNEL);
++        __dmac_channel_clear_count_terminated(DMA_AIC_TX_CHANNEL);
++        __dmac_channel_clear_address_error(DMA_AIC_TX_CHANNEL);
++        __dmac_channel_clear_transmit_halt(DMA_AIC_TX_CHANNEL);
++        REG_DMAC_DCCSR(DMA_AIC_TX_CHANNEL) = 0;
++        __dmac_channel_disable_clk(DMA_AIC_TX_CHANNEL);
++        pcm24_direct_active = false;
++    }
++    restore_irq(flags);
++}
++
++void fiiox5_pcm24_release(void)
++{
++    int flags = disable_irq_save();
++    pcm24_direct_owned = false;
++    restore_irq(flags);
++}
++
++bool fiiox5_pcm24_active(void)
++{
++    return pcm24_direct_active;
++}
++
++bool fiiox5_pcm24_owned(void)
++{
++    return pcm24_direct_owned;
++}
++#endif
++
+ static unsigned int play_lock = 0;
+ static void sink_lock(void)
+ {
+     int flags = disable_irq_save();
+ 
+-    if (++play_lock == 1)
++    if (++play_lock == 1
++#ifdef FIIO_X5_USB_AUDIO_DIRECT_24
++        && !pcm24_direct_owned
++#endif
++       )
+         __dmac_channel_disable_irq(DMA_AIC_TX_CHANNEL);
+ 
+     restore_irq(flags);
+@@ -167,7 +294,11 @@
+ {
+     int flags = disable_irq_save();
+ 
+-    if (--play_lock == 0)
++    if (--play_lock == 0
++#ifdef FIIO_X5_USB_AUDIO_DIRECT_24
++        && !pcm24_direct_owned
++#endif
++       )
+         __dmac_channel_enable_irq(DMA_AIC_TX_CHANNEL);
+ 
+     restore_irq(flags);
+diff -ruN a/firmware/usbstack/usb_audio.c b/firmware/usbstack/usb_audio.c
+--- a/firmware/usbstack/usb_audio.c	2026-07-21 22:27:05.665053385 +0300
++++ b/firmware/usbstack/usb_audio.c	2026-07-21 22:27:05.602671940 +0300
+@@ -50,6 +50,12 @@
+ #include "core_alloc.h"
+ #include "pcm_mixer.h"
+ #include "dsp_core.h"
++#ifdef FIIO_X5_USB_AUDIO_DIRECT_24
++#include "usb_audio_s24.h"
++#include "audiohw.h"
++#include "pcm.h"
++#include "pcm-fiio-x5-direct.h"
++#endif
+ 
+ #define LOGF_ENABLE
+ #include "logf.h"
+@@ -213,8 +219,13 @@
+     .bDescriptorType    = USB_DT_CS_INTERFACE,
+     .bDescriptorSubType = USB_AS_FORMAT_TYPE,
+     .bFormatType        = USB_AS_FORMAT_TYPE_I,
++#ifdef FIIO_X5_USB_AUDIO_DIRECT_24
++    .bSubslotSize       = 3,
++    .bBitResolution     = 24,
++#else
+     .bSubslotSize       = 2,
+     .bBitResolution     = 16,
++#endif
+ };
+ 
+ static struct usb_endpoint_descriptor as_iso_audio_out_ep =
+@@ -626,6 +637,12 @@
+ #define REAL_DSP_BUF_SIZE   ALIGN_UP(DSP_BUF_SIZE, 32)
+ static uint16_t *dsp_buf;
+ int dsp_buf_handle;
++#ifdef FIIO_X5_USB_AUDIO_DIRECT_24
++#define USB_AUDIO_DIRECT24_PREBUFFER 48
++#define USB_AUDIO_DIRECT24_SILENCE_WORDS 112
++static uint32_t direct24_silence[USB_AUDIO_DIRECT24_SILENCE_WORDS]
++    USB_DEVBSS_ATTR __attribute__((aligned(32)));
++#endif
+ static int dsp_buf_size[NR_BUFFERS];
+ struct dsp_config *dsp = NULL;
+ 
+@@ -1185,6 +1202,35 @@
+     restore_irq(oldlevel);
+ }
+ 
++#ifdef FIIO_X5_USB_AUDIO_DIRECT_24
++bool fiiox5_usb_pcm24_get_more(const void **start, size_t *size)
++{
++    int diff = (rx_usb_idx - rx_play_idx + NR_BUFFERS) % NR_BUFFERS;
++    if (!usb_audio_playing)
++        return false;
++
++    if (diff == 0 ||
++        (playback_audio_underflow && diff < USB_AUDIO_DIRECT24_PREBUFFER))
++    {
++        if (!playback_audio_underflow)
++        {
++            underflow_events++;
++            playback_audio_underflow = true;
++        }
++        *start = direct24_silence;
++        *size = 96 * sizeof(uint32_t); /* exactly 1 ms at stereo 48 kHz */
++        return true;
++    }
++
++    playback_audio_underflow = false;
++    *start = dsp_buf +
++        (rx_play_idx * REAL_DSP_BUF_SIZE / sizeof(*dsp_buf));
++    *size = dsp_buf_size[rx_play_idx];
++    rx_play_idx = (rx_play_idx + 1) % NR_BUFFERS;
++    return true;
++}
++#endif
++
+ static void usb_audio_start_playback(void)
+ {
+     debug_session++;
+@@ -1228,8 +1274,14 @@
+     audio_set_output_source(AUDIO_SRC_PLAYBACK);
+ #endif
+     logf("usbaudio: start playback at %lu Hz", hw_freq_sampr[as_playback_freq_idx]);
++#ifdef FIIO_X5_USB_AUDIO_DIRECT_24
++    pcm_play_stop();
++    fiiox5_pcm24_claim();
++    audiohw_set_frequency(as_playback_freq_idx);
++#else
+     mixer_set_frequency(hw_freq_sampr[as_playback_freq_idx]);
+     mixer_channel_set_amplitude(PCM_MIXER_CHAN_USBAUDIO, MIX_AMP_UNITY);
++#endif
+ 
+     usb_drv_recv_nonblocking(EP_ISO_OUT, rx_buffer, BUFFER_SIZE);
+ }
+@@ -1240,7 +1292,15 @@
+     if(usb_audio_playing)
+     {
+         usb_audio_capture_debug_snapshot();
++#ifdef FIIO_X5_USB_AUDIO_DIRECT_24
++        fiiox5_pcm24_stop();
++        fiiox5_pcm24_release();
++        /* Clear any PCM-core play request suppressed while direct ownership
++         * was active before ordinary 16-bit playback is allowed again. */
++        pcm_play_stop();
++#else
+         mixer_channel_stop(PCM_MIXER_CHAN_USBAUDIO);
++#endif
+         usb_audio_playing = false;
+     }
+     send_fb = false;
+@@ -1271,12 +1331,16 @@
+             logf("usbaudio: playback interface has no alternate %d", alt);
+             return -1;
+         }
++        if (alt == usb_as_playback_intf_alt)
++        {
++            logf("usbaudio: playback alternate %d unchanged", alt);
++            return 0;
++        }
++        if (usb_as_playback_intf_alt == 1)
++            usb_audio_stop_playback();
+         usb_as_playback_intf_alt = alt;
+-
+-        if(usb_as_playback_intf_alt == 1)
++        if (alt == 1)
+             usb_audio_start_playback();
+-        else
+-            usb_audio_stop_playback();
+         logf("usbaudio: use playback alternate %d", alt);
+ 
+         return 0;
+@@ -1334,7 +1398,15 @@
+ }
+ 
+ #ifdef FIIO_X5_USB_AUDIO_UAC2
++#ifdef FIIO_X5_USB_AUDIO_DIRECT_24
++#define UAC2_RATE_COUNT 1
++static const uint32_t uac2_rates[UAC2_RATE_COUNT] = { 48000 };
++#else
+ #define UAC2_RATE_COUNT (HW_FREQ_44 + 1)
++static const uint32_t uac2_rates[UAC2_RATE_COUNT] = {
++    44100, 48000, 88200, 96000,
++};
++#endif
+ #define UAC2_RATE_RANGE_SIZE (2 + UAC2_RATE_COUNT * 12)
+ 
+ static bool usb_audio_uac2_clock_request(struct usb_ctrlrequest *req,
+@@ -1379,7 +1451,7 @@
+         uint32_t requested = decode4(reqdata);
+         bool advertised = false;
+         for (int i = 0; i < UAC2_RATE_COUNT; ++i)
+-            if (requested == hw_freq_sampr[i])
++            if (requested == uac2_rates[i])
+                 advertised = true;
+         if (!advertised)
+         {
+@@ -1404,9 +1476,6 @@
+     if (req->bRequest == USB_AC2_REQUEST_RANGE)
+     {
+         unsigned int response_size = MIN(req->wLength, UAC2_RATE_RANGE_SIZE);
+-        static const uint32_t rates[UAC2_RATE_COUNT] = {
+-            44100, 48000, 88200, 96000,
+-        };
+         uint8_t range[UAC2_RATE_RANGE_SIZE];
+ 
+         if (!input || req->wLength == 0 || reqdata_size < response_size)
+@@ -1425,8 +1494,8 @@
+         for (int i = 0; i < UAC2_RATE_COUNT; ++i)
+         {
+             unsigned int offset = 2 + i * 12;
+-            encode4(range + offset, rates[i]);
+-            encode4(range + offset + 4, rates[i]);
++            encode4(range + offset, uac2_rates[i]);
++            encode4(range + offset + 4, uac2_rates[i]);
+             encode4(range + offset + 8, 0);
+         }
+         memcpy(reqdata, range, response_size);
+@@ -1890,6 +1959,7 @@
+         return -1;
+ 
+     usbaudio_active = true;
++#ifndef FIIO_X5_USB_AUDIO_DIRECT_24
+     dsp = dsp_get_config(CODEC_IDX_AUDIO);
+     dsp_configure(dsp, DSP_RESET, 0);
+     dsp_configure(dsp, DSP_SET_STEREO_MODE, STEREO_INTERLEAVED);
+@@ -1898,12 +1968,17 @@
+     sound_set_pitch(PITCH_SPEED_100);
+     dsp_set_timestretch(PITCH_SPEED_100);
+ #endif
++#endif
+ 
+     usb_as_playback_intf_alt = 0;
+ #ifdef USB_AUDIO_ADAPTIVE_MODE
+     /* Keep the initial hardware rate aligned with the first advertised
+      * discrete format. Windows does not always issue SET_CUR for that rate. */
++#ifdef FIIO_X5_USB_AUDIO_DIRECT_24
++    set_playback_sampling_frequency(48000);
++#else
+     set_playback_sampling_frequency(hw_freq_sampr[0]);
++#endif
+ #else
+     set_playback_sampling_frequency(HW_SAMPR_DEFAULT);
+ #endif
+@@ -1962,7 +2037,9 @@
+ bool prebuffering_done(void)
+ {
+     int diff = (rx_usb_idx - rx_play_idx + NR_BUFFERS) % NR_BUFFERS;
+-#ifdef FIIO_X5_USB_AUDIO_PREBUFFER_POLICY
++#ifdef FIIO_X5_USB_AUDIO_DIRECT_24
++    return diff >= USB_AUDIO_DIRECT24_PREBUFFER;
++#elif defined(FIIO_X5_USB_AUDIO_PREBUFFER_POLICY)
+     /* JZ4760's 2,048-sample mixer consumes one frame per ordinary callback,
+      * but synchronously prepares two frames when the PCM engine is stopped.
+      * Do not start a channel with less data than that atomic demand. */
+@@ -2036,6 +2113,39 @@
+     if (group_size == 0)
+         return;
+ 
++#ifdef FIIO_X5_USB_AUDIO_DIRECT_24
++    if ((group_size % 6) != 0)
++    {
++        bad_microframe_groups++;
++        frames_dropped++;
++        return;
++    }
++
++    uint32_t *out = (uint32_t *)(dsp_buf +
++        (rx_usb_idx * REAL_DSP_BUF_SIZE / sizeof(*dsp_buf)));
++    unsigned int samples = usb_audio_s24le_expand(
++        hs_group_buffer, group_size, out);
++    rx_buf_size[rx_usb_idx] = group_size;
++    dsp_buf_size[rx_usb_idx] = samples * sizeof(uint32_t);
++    rx_usb_idx = (rx_usb_idx + 1) % NR_BUFFERS;
++
++    int oldlevel = disable_irq_save();
++    if (rx_usb_idx == rx_play_idx)
++    {
++        rx_play_idx = (rx_play_idx + 1) % NR_BUFFERS;
++        frames_dropped++;
++        ring_drops++;
++    }
++    if (!fiiox5_pcm24_active() && prebuffering_done())
++    {
++        const void *start;
++        size_t size;
++        playback_audio_underflow = false;
++        if (fiiox5_usb_pcm24_get_more(&start, &size))
++            fiiox5_pcm24_start(start, size);
++    }
++    restore_irq(oldlevel);
++#else
+     struct dsp_buffer src;
+     src.remcount = group_size / 4;
+     src.pin[0] = hs_group_buffer;
+@@ -2072,6 +2182,7 @@
+         mixer_channel_play_data(PCM_MIXER_CHAN_USBAUDIO, &cbs, NULL, 0);
+     }
+     restore_irq(oldlevel);
++#endif
+ }
+ 
+ static bool usb_audio_hs_microframe_complete(int status, int length)
+@@ -2086,7 +2197,11 @@
+ 
+     packets_received++;
+     bool valid = length >= 0 && length <= USB_AUDIO_HS_MAX_PACKET_SIZE &&
++#ifdef FIIO_X5_USB_AUDIO_DIRECT_24
++                 (length % 6) == 0;
++#else
+                  (length & 3) == 0;
++#endif
+     unsigned int offset = hs_group_state.bytes;
+     bool accepted = usb_audio_microframe_note_packet(
+         &hs_group_state, valid ? (unsigned int)length : 0,
+@@ -2096,6 +2211,7 @@
+     {
+         samples_received += length;
+ 
++#ifndef FIIO_X5_USB_AUDIO_DIRECT_24
+         const int16_t *pcm = (const int16_t *)rx_buffer;
+         int sample_count = length / sizeof(*pcm);
+         uint16_t peak_l = usb_peak_left;
+@@ -2113,6 +2229,7 @@
+         }
+         usb_peak_left = peak_l;
+         usb_peak_right = peak_r;
++#endif
+ 
+ #ifdef FIIO_X5_USB_RECORDING
+         usb_audio_record_capture(rx_buffer, length);
+@@ -2157,6 +2274,26 @@
+         if (usb_drv_port_speed())
+             return usb_audio_hs_microframe_complete(status, length);
+ #endif
++#ifdef FIIO_X5_USB_AUDIO_DIRECT_24
++        if (status != 0)
++        {
++            packet_status_errors++;
++            return true;
++        }
++        if (length < 0 || length > USB_AUDIO_FS_MAX_PACKET_SIZE ||
++            (length % 6) != 0)
++        {
++            bad_packets++;
++            usb_drv_recv_nonblocking(EP_ISO_OUT, rx_buffer, BUFFER_SIZE);
++            return true;
++        }
++        packets_received++;
++        samples_received += length;
++        memcpy(hs_group_buffer, rx_buffer, length);
++        usb_audio_commit_hs_group(length);
++        usb_drv_recv_nonblocking(EP_ISO_OUT, rx_buffer, BUFFER_SIZE);
++        return true;
++#endif
+         if (status != 0)
+         {
+             packet_status_errors++;
+diff -ruN a/firmware/usbstack/usb_audio_s24.h b/firmware/usbstack/usb_audio_s24.h
+--- a/firmware/usbstack/usb_audio_s24.h	1970-01-01 02:00:00.000000000 +0200
++++ b/firmware/usbstack/usb_audio_s24.h	2026-07-21 22:27:05.609168674 +0300
+@@ -0,0 +1,23 @@
++/***************************************************************************
++ * Pure packed S24_LE to JZ AIC 24-in-32 expansion.
++ ****************************************************************************/
++#ifndef USB_AUDIO_S24_H
++#define USB_AUDIO_S24_H
++
++#include <stddef.h>
++#include <stdint.h>
++
++static inline size_t usb_audio_s24le_expand(const unsigned char *src,
++                                            size_t bytes,
++                                            uint32_t *dst)
++{
++    size_t samples = bytes / 3;
++    for (size_t i = 0; i < samples; ++i)
++    {
++        dst[i] = src[i * 3] | ((uint32_t)src[i * 3 + 1] << 8) |
++                 ((uint32_t)src[i * 3 + 2] << 16);
++    }
++    return samples;
++}
++
++#endif
+diff -ruN a/x5-research/check-windows-usb-audio.ps1 b/x5-research/check-windows-usb-audio.ps1
+--- a/x5-research/check-windows-usb-audio.ps1	2026-07-21 22:27:05.666194361 +0300
++++ b/x5-research/check-windows-usb-audio.ps1	2026-07-21 22:27:05.616279365 +0300
+@@ -1,7 +1,7 @@
+ [CmdletBinding()]
+ param(
+-    [ValidateSet('Auto', 'Stock', 'Rockbox', 'RockboxUAC2', 'RockboxUAC2Microframe', 'RockboxUAC2Prebuffer', 'RockboxUAC2ClockDiag', 'RockboxUAC2Sequential', 'RockboxUAC2DmaDiag')]
+-    [string]$Profile = 'RockboxUAC2DmaDiag'
++    [ValidateSet('Auto', 'Stock', 'Rockbox', 'RockboxUAC2', 'RockboxUAC2Microframe', 'RockboxUAC2Prebuffer', 'RockboxUAC2ClockDiag', 'RockboxUAC2Sequential', 'RockboxUAC2DmaDiag', 'RockboxUAC2S24Direct')]
++    [string]$Profile = 'RockboxUAC2S24Direct'
+ )
+ 
+ $profiles = [ordered]@{
+@@ -45,6 +45,11 @@
+         Services = '^usbaudio2$'
+         Providers = '^Microsoft$'
+     }
++    RockboxUAC2S24Direct = [pscustomobject]@{
++        Pattern = 'VID_0525&PID_A4B8'
++        Services = '^usbaudio2$'
++        Providers = '^Microsoft$'
++    }
+ }
+ 
+ $selected = if ($Profile -eq 'Auto') { @($profiles.Keys) } else { @($Profile) }
+@@ -114,7 +119,8 @@
+     $selected -contains 'RockboxUAC2Prebuffer' -or
+     $selected -contains 'RockboxUAC2ClockDiag' -or
+     $selected -contains 'RockboxUAC2Sequential' -or
+-    $selected -contains 'RockboxUAC2DmaDiag') {
++    $selected -contains 'RockboxUAC2DmaDiag' -or
++    $selected -contains 'RockboxUAC2S24Direct') {
+     if (@($results | Where-Object Class -eq 'HIDClass').Count -eq 0) {
+         Write-Error 'The UAC2 identity has no healthy HID child.'
+         exit 6
+diff -ruN a/x5-research/read-x5-msc-diag.py b/x5-research/read-x5-msc-diag.py
+--- a/x5-research/read-x5-msc-diag.py	2026-07-21 22:27:05.667228797 +0300
++++ b/x5-research/read-x5-msc-diag.py	2026-07-21 22:27:05.622584384 +0300
+@@ -10,7 +10,7 @@
+ 
+ MAGIC = 0x324D3558
+ VERSION = 2
+-PIDS = (0xA4AF, 0xA4AA, 0xA4B7, 0xA4B6, 0xA4B5, 0xA4B4, 0xA4B3, 0xA4B2, 0xA4B1, 0xA4A9, 0xA4AE)
++PIDS = (0xA4AF, 0xA4AA, 0xA4B8, 0xA4B7, 0xA4B6, 0xA4B5, 0xA4B4, 0xA4B3, 0xA4B2, 0xA4B1, 0xA4A9, 0xA4AE)
+ LABELS = (
+     "usb_state", "usb_mode", "host_present", "exclusive_requested",
+     "exclusive_enabled", "acks_remaining", "broadcast_sequence",
+diff -ruN a/x5-research/test_usb_audio_direct24_lifecycle.py b/x5-research/test_usb_audio_direct24_lifecycle.py
+--- a/x5-research/test_usb_audio_direct24_lifecycle.py	1970-01-01 02:00:00.000000000 +0200
++++ b/x5-research/test_usb_audio_direct24_lifecycle.py	2026-07-21 22:27:05.629211476 +0300
+@@ -0,0 +1,112 @@
++#!/usr/bin/env python3
++"""Structural lifecycle contract test for exclusive direct-24 PCM ownership."""
++
++import argparse
++from pathlib import Path
++
++
++def body(text: str, name: str) -> str:
++    marker = name + "("
++    start = text.index(marker)
++    opening = text.index("{", start)
++    depth = 0
++    for pos in range(opening, len(text)):
++        if text[pos] == "{":
++            depth += 1
++        elif text[pos] == "}":
++            depth -= 1
++            if depth == 0:
++                return text[opening:pos + 1]
++    raise RuntimeError(f"unterminated function {name}")
++
++
++def require(value: bool, message: str) -> None:
++    if not value:
++        raise RuntimeError(message)
++
++
++def main() -> int:
++    parser = argparse.ArgumentParser()
++    parser.add_argument("--source", type=Path, default=Path("."))
++    args = parser.parse_args()
++    source = args.source.resolve()
++    pcm = (source / "firmware/target/mips/ingenic_jz47xx/pcm-jz4760.c").read_text()
++    usb = (source / "firmware/usbstack/usb_audio.c").read_text()
++
++    for function in ("sink_set_freq", "sink_dma_start", "sink_dma_stop"):
++        require("pcm24_direct_owned" in body(pcm, function),
++                f"ordinary PCM operation is not blocked while owned: {function}")
++    for function in ("sink_lock", "sink_unlock"):
++        lock_body = body(pcm, function)
++        require("pcm24_direct_owned" in lock_body and
++                "return;" not in lock_body,
++                f"PCM lock pairing is not balanced while owned: {function}")
++
++    claim = body(pcm, "fiiox5_pcm24_claim")
++    release = body(pcm, "fiiox5_pcm24_release")
++    require("disable_irq_save" in claim and
++            "pcm24_direct_owned = true" in claim,
++            "claim is not atomic")
++    require("disable_irq_save" in release and
++            "pcm24_direct_owned = false" in release,
++            "release is not atomic")
++
++    start = body(usb, "usb_audio_start_playback")
++    stop = body(usb, "usb_audio_stop_playback")
++    require(start.index("pcm_play_stop();") <
++            start.index("fiiox5_pcm24_claim();") <
++            start.index("audiohw_set_frequency(as_playback_freq_idx);"),
++            "alt1 does not stop PCM before claiming and setting the direct clock")
++    require(stop.index("fiiox5_pcm24_stop();") <
++            stop.index("fiiox5_pcm24_release();") <
++            stop.index("pcm_play_stop();"),
++            "alt0 does not stop, release, and clear suppressed PCM in order")
++
++    direct_start = body(pcm, "fiiox5_pcm24_start")
++    require("!pcm24_direct_owned" in direct_start and
++            "size == 0" in direct_start and "(uintptr_t)addr" in direct_start and
++            "sizeof(uint32_t)" in direct_start,
++            "direct DMA start does not reject unowned or malformed buffers")
++
++    direct_stop = body(pcm, "fiiox5_pcm24_stop")
++    require(direct_stop.index("__dmac_channel_disable_irq") <
++            direct_stop.index("DMAC_DCCSR_HLT") <
++            direct_stop.index("__aic_get_transmit_resident()") <
++            direct_stop.index("__dmac_channel_clear_transmit_end") <
++            direct_stop.index("__dmac_channel_clear_count_terminated") <
++            direct_stop.index("__dmac_channel_clear_address_error") <
++            direct_stop.index("__dmac_channel_clear_transmit_halt") <
++            direct_stop.index("REG_DMAC_DCCSR(DMA_AIC_TX_CHANNEL) = 0") <
++            direct_stop.index("pcm24_direct_active = false"),
++            "direct stop does not mask IRQ, drain, clear stale state, then retire")
++
++    set_interface = body(usb, "usb_audio_set_interface")
++    require("alt == usb_as_playback_intf_alt" in set_interface and
++            set_interface.index("alt == usb_as_playback_intf_alt") <
++            set_interface.index("usb_audio_stop_playback();") <
++            set_interface.index("usb_as_playback_intf_alt = alt"),
++            "SET_INTERFACE is not idempotent or does not stop before transition")
++
++    fast = body(usb, "usb_audio_fast_transfer_complete")
++    require("(length % 6) != 0" in fast and
++            "memcpy(hs_group_buffer, rx_buffer, length);" in fast and
++            "usb_audio_commit_hs_group(length);" in fast,
++            "full-speed direct path does not validate and commit packed S24")
++
++    irq = body(pcm, "DMA_CALLBACK")
++    require("if (pcm24_direct_active)" in irq and
++            "fiiox5_usb_pcm24_get_more" in irq and
++            irq.index("if (pcm24_direct_active)") <
++            irq.index("play_dma_callback();"),
++            "DMA IRQ does not route direct ownership before ordinary PCM")
++
++    print("USB_AUDIO_DIRECT24_LIFECYCLE_TESTS_OK")
++    return 0
++
++
++if __name__ == "__main__":
++    try:
++        raise SystemExit(main())
++    except (OSError, ValueError, RuntimeError) as exc:
++        print(f"FAIL: {exc}")
++        raise SystemExit(1)
+diff -ruN a/x5-research/test_usb_audio_microframe_state.py b/x5-research/test_usb_audio_microframe_state.py
+--- a/x5-research/test_usb_audio_microframe_state.py	2026-07-21 22:27:05.672163194 +0300
++++ b/x5-research/test_usb_audio_microframe_state.py	2026-07-21 22:27:05.635861111 +0300
+@@ -85,6 +85,28 @@
+         assert(e == USB_AUDIO_MICROFRAME_COMMIT && bytes == 384);
+     }
+ 
++    /* v127 packed S24_LE: ordinary 36-byte packets total 288 bytes/ms. */
++    usb_audio_microframe_reset(&s);
++    for (unsigned i = 0; i < 7; ++i)
++        assert(packet(&s, 36, 336, true, &bytes) ==
++               USB_AUDIO_MICROFRAME_NONE);
++    e = packet(&s, 36, 336, true, &bytes);
++    assert(e == USB_AUDIO_MICROFRAME_COMMIT && bytes == 288);
++
++    /* One-frame tolerance: eight legal 42-byte packets exactly fill 336. */
++    for (unsigned i = 0; i < 7; ++i)
++        assert(packet(&s, 42, 336, true, &bytes) ==
++               USB_AUDIO_MICROFRAME_NONE);
++    e = packet(&s, 42, 336, true, &bytes);
++    assert(e == USB_AUDIO_MICROFRAME_COMMIT && bytes == 336);
++
++    /* Legal 30/36-byte variation remains bounded and sample-aligned. */
++    for (unsigned i = 0; i < 7; ++i)
++        assert(packet(&s, 30, 336, true, &bytes) ==
++               USB_AUDIO_MICROFRAME_NONE);
++    e = packet(&s, 36, 336, true, &bytes);
++    assert(e == USB_AUDIO_MICROFRAME_COMMIT && bytes == 246);
++
+     puts("USB_AUDIO_MICROFRAME_STATE_TESTS_OK");
+     return 0;
+ }
+diff -ruN a/x5-research/test_usb_audio_s24.py b/x5-research/test_usb_audio_s24.py
+--- a/x5-research/test_usb_audio_s24.py	1970-01-01 02:00:00.000000000 +0200
++++ b/x5-research/test_usb_audio_s24.py	2026-07-21 22:27:05.641741535 +0300
+@@ -0,0 +1,63 @@
++#!/usr/bin/env python3
++"""Compile and execute the exact packed S24_LE expansion used by firmware."""
++
++import argparse
++import subprocess
++import tempfile
++from pathlib import Path
++
++
++def main() -> int:
++    parser = argparse.ArgumentParser()
++    parser.add_argument("--source", type=Path, default=Path("."))
++    parser.add_argument("--cc", default="cc")
++    args = parser.parse_args()
++    include = args.source.resolve() / "firmware/usbstack"
++    program = r'''
++#include <assert.h>
++#include <stdint.h>
++#include <stdio.h>
++#include "usb_audio_s24.h"
++
++int main(void)
++{
++    static const unsigned char input[] = {
++        0x00,0x00,0x00, 0x01,0x00,0x00,
++        0xff,0xff,0x7f, 0x00,0x00,0x80,
++        0xff,0xff,0xff, 0x23,0x01,0x00,
++        0xdc,0xfe,0xff,
++    };
++    static const uint32_t expected[] = {
++        0x000000, 0x000001, 0x7fffff, 0x800000,
++        0xffffff, 0x000123, 0xfffedc,
++    };
++    uint32_t output[7] = {0};
++    assert(usb_audio_s24le_expand(input, sizeof(input), output) == 7);
++    for (unsigned i = 0; i < 7; ++i)
++        assert(output[i] == expected[i]);
++    puts("USB_AUDIO_S24_TESTS_OK");
++    return 0;
++}
++'''
++    with tempfile.TemporaryDirectory() as directory:
++        directory = Path(directory)
++        c_file = directory / "test.c"
++        binary = directory / "test"
++        c_file.write_text(program)
++        subprocess.check_call([
++            args.cc, "-std=c99", "-Wall", "-Wextra", "-Werror",
++            "-I", str(include), str(c_file), "-o", str(binary),
++        ])
++        output = subprocess.check_output([str(binary)], text=True)
++    if output.strip() != "USB_AUDIO_S24_TESTS_OK":
++        raise RuntimeError(f"unexpected test output: {output!r}")
++    print(output, end="")
++    return 0
++
++
++if __name__ == "__main__":
++    try:
++        raise SystemExit(main())
++    except (OSError, RuntimeError, subprocess.CalledProcessError) as exc:
++        print(f"FAIL: {exc}")
++        raise SystemExit(1)
+diff -ruN a/x5-research/test_usb_audio_uac2_compiled.py b/x5-research/test_usb_audio_uac2_compiled.py
+--- a/x5-research/test_usb_audio_uac2_compiled.py	2026-07-21 22:27:05.673674172 +0300
++++ b/x5-research/test_usb_audio_uac2_compiled.py	2026-07-21 22:27:05.648331088 +0300
+@@ -61,6 +61,7 @@
+     source = args.source.resolve()
+     config_text = (source / "firmware/export/config/fiiox5.h").read_text()
+     microframes = "#define FIIO_X5_USB_AUDIO_HS_MICROFRAMES" in config_text
++    direct24 = "#define FIIO_X5_USB_AUDIO_DIRECT_24" in config_text
+     audio_obj = build / "firmware/usbstack/usb_audio.o"
+     hid_obj = build / "firmware/usbstack/usb_hid.o"
+     elf = build / "rockbox.elf"
+@@ -73,6 +74,7 @@
+             "firmware/usbstack/usb_audio.c",
+             "firmware/usbstack/usb_audio_def.h",
+             "firmware/usbstack/usb_audio_microframe.h",
++            "firmware/usbstack/usb_audio_s24.h",
+             "firmware/export/config/fiiox5.h",
+         )
+     )
+@@ -118,7 +120,10 @@
+         "as_playback_cs_interface": bytes((
+             16, 0x24, 1, 1, 0, 1, 1, 0, 0, 0, 2, 3, 0, 0, 0, 0,
+         )),
+-        "as_playback_format_type_i": bytes((6, 0x24, 2, 1, 2, 16)),
++        "as_playback_format_type_i": bytes((
++            (6, 0x24, 2, 1, 3, 24) if direct24 else
++            (6, 0x24, 2, 1, 2, 16)
++        )),
+         "as_iso_audio_out_ep": bytes((7, 5, 0, 0x09, 0, 0, 0)),
+         "as_iso_ctrldata_samfreq": bytes((8, 0x25, 1, 0, 0, 0, 0, 0)),
+     }
+@@ -126,8 +131,10 @@
+     require("ac_playback_feature" not in audio_symbols,
+             "compiled UAC2 object unexpectedly contains a Feature Unit")
+     if microframes:
+-        require(audio_symbols.get("hs_group_buffer", (0, 0, ""))[1] == 416,
+-                "compiled microframe coalescer is not exactly 8 x 52 bytes")
++        expected_group_size = 336 if direct24 else 416
++        require(audio_symbols.get("hs_group_buffer", (0, 0, ""))[1] ==
++                expected_group_size,
++                "compiled microframe coalescer has the wrong 8-packet capacity")
+     for name, value in expected.items():
+         require(name in audio_symbols, f"compiled descriptor symbol missing: {name}")
+         actual = descriptor_bytes(data, audio_symbols, name)
+@@ -147,7 +154,8 @@
+             hid_symbols.get("endpoint_descriptor", (0, 0, ""))[1] == 7,
+             "compiled HID function is not the expected 25-byte interface")
+ 
+-    fixtures = ((True, 52, 1), (False, 388, 1)) if microframes else \
++    fixtures = (((True, 42, 1), (False, 294, 1)) if direct24 else
++                ((True, 52, 1), (False, 388, 1))) if microframes else \
+                ((True, 388, 4), (False, 388, 1))
+     for high_speed, packet_size, interval in fixtures:
+         runtime = {name: bytearray(value) for name, value in expected.items()}
+@@ -177,7 +185,9 @@
+         require(blob[2] == 1 and blob[23:25] == struct.pack("<H", 46),
+                 "runtime IAD/AC total patch mismatch")
+         if microframes:
+-            require(interval == 1 and packet_size == (52 if high_speed else 388),
++            expected_packet = ((42 if high_speed else 294) if direct24 else
++                               (52 if high_speed else 388))
++            require(interval == 1 and packet_size == expected_packet,
+                     "microframe speed/MPS fixture mismatch")
+         else:
+             require((interval, packet_size) == ((4, 388) if high_speed else
+diff -ruN a/x5-research/verify-port.py b/x5-research/verify-port.py
+--- a/x5-research/verify-port.py	2026-07-21 22:27:05.668241277 +0300
++++ b/x5-research/verify-port.py	2026-07-21 22:27:05.655427469 +0300
+@@ -192,6 +192,7 @@
+     x5_dma_diagnostics = (
+         "#define FIIO_X5_USB_AUDIO_DMA_DIAGNOSTICS" in config_text
+     )
++    x5_direct24 = "#define FIIO_X5_USB_AUDIO_DIRECT_24" in config_text
+     serial_diagnostics = (
+         (app / "firmware/usbstack/usb_serial.o").is_file()
+         and not (app / "firmware/usbstack/usb_audio.o").is_file()
+@@ -389,13 +390,16 @@
+     require("#define HAVE_USB_DEVICE_VENDOR_REQUEST" in config_text,
+             "target enables fixed read-only USB diagnostic requests")
+     packet_size = macro_int(config_text, "USB_AUDIO_MAX_PACKET_SIZE")
+-    required_packet = (96000 * 2 * 2 + 999) // 1000
+-    if x5_uac2:
+-        required_packet += 2 * 2  # one additional stereo audio slot
++    if x5_direct24:
++        required_packet = (48000 * 2 * 3 + 999) // 1000 + 2 * 3
++    else:
++        required_packet = (96000 * 2 * 2 + 999) // 1000
++        if x5_uac2:
++            required_packet += 2 * 2  # one additional stereo audio slot
+     require(packet_size == required_packet and packet_size <= 512 and
+             macro_int(config_text,
+                       "USB_AUDIO_EP_ALLOC_MAX_PACKET_SIZE") == packet_size,
+-            f"audio descriptor/allocation packet size {packet_size} safely covers 96 kHz stereo within the 512-byte FIFO")
++            f"audio descriptor/allocation packet size {packet_size} safely covers the target stereo format within the 512-byte FIFO")
+     require(macro_int(config_text, "USB_NUM_ENDPOINTS") == 3,
+             "endpoint budget is EP0 plus two bidirectional endpoint numbers")
+     if x5_hid_link:
+@@ -426,35 +430,36 @@
+     record_thread = function_body(usb_ui_text, "usb_recorder_thread")
+     record_drain = function_body(usb_ui_text, "usb_recorder_drain")
+     record_finalize = function_body(usb_ui_text, "usb_recorder_finalize")
+-    require("#define FIIO_X5_USB_RECORDING" in config_text and
+-            macro_int(audio_text, "USB_RECORD_RING_SIZE") == 1024 * 1024 and
+-            "usb_audio_record_capture(rx_buffer, length);" in fast and
+-            fast.find("usb_audio_record_capture(rx_buffer, length);") <
+-                fast.find("dsp_process(dsp, &src, &dst, false);") and
+-            "memcpy" in record_capture and
+-            not re.search(r"\b(?:open|write|fsync|mkdir)\s*\(", record_capture),
+-            "DAC recorder taps PCM into a 1 MiB lock-free ring before DSP")
+-    require("queue_wait_w_tmo" in record_thread and
+-            "usb_audio_record_read" in record_drain and
+-            "usb_recorder_drain" in record_thread and
+-            'open(filename, O_CREAT | O_TRUNC | O_WRONLY' in record_thread and
+-            "usb_recorder_finalize" in record_thread and
+-            "lseek(fd, 0, SEEK_SET)" in record_finalize and
+-            "fsync(fd)" in record_finalize and
+-            'memcpy(&header[0], "RIFF", 4)' in usb_ui_text and
+-            'USB_REC_FOLDER          "Recordings"' in usb_ui_text and
+-            "volume_ismounted(volume)" in usb_ui_text and
+-            "make_volume_root(volume, volume_root)" in usb_ui_text and
+-            "disk_mount_all();" in usb_ui_text,
+-            "background recorder writes and finalizes standard WAV files on SD")
+-    dac_screen = function_body(usb_ui_text, "fiiox5_usb_dac_screen")
+-    require("case ACTION_WPS_PLAY:" in dac_screen and
+-            "ARMED   waiting for audio" in usb_ui_text and
+-            "REC  %02lu:%02lu" in usb_ui_text and
+-            "SAVED  %02lu:%02lu" in usb_ui_text and
+-            "recording.frequency != snapshot.frequency" in dac_screen and
+-            "usb_recorder_stop_and_wait();" in dac_screen,
+-            "DAC dashboard arms, reports, splits, and safely stops recordings")
++    if not x5_direct24:
++        require("#define FIIO_X5_USB_RECORDING" in config_text and
++                macro_int(audio_text, "USB_RECORD_RING_SIZE") == 1024 * 1024 and
++                "usb_audio_record_capture(rx_buffer, length);" in fast and
++                fast.find("usb_audio_record_capture(rx_buffer, length);") <
++                    fast.find("dsp_process(dsp, &src, &dst, false);") and
++                "memcpy" in record_capture and
++                not re.search(r"\b(?:open|write|fsync|mkdir)\s*\(", record_capture),
++                "DAC recorder taps PCM into a 1 MiB lock-free ring before DSP")
++        require("queue_wait_w_tmo" in record_thread and
++                "usb_audio_record_read" in record_drain and
++                "usb_recorder_drain" in record_thread and
++                'open(filename, O_CREAT | O_TRUNC | O_WRONLY' in record_thread and
++                "usb_recorder_finalize" in record_thread and
++                "lseek(fd, 0, SEEK_SET)" in record_finalize and
++                "fsync(fd)" in record_finalize and
++                'memcpy(&header[0], "RIFF", 4)' in usb_ui_text and
++                'USB_REC_FOLDER          "Recordings"' in usb_ui_text and
++                "volume_ismounted(volume)" in usb_ui_text and
++                "make_volume_root(volume, volume_root)" in usb_ui_text and
++                "disk_mount_all();" in usb_ui_text,
++                "background recorder writes and finalizes standard WAV files on SD")
++        dac_screen = function_body(usb_ui_text, "fiiox5_usb_dac_screen")
++        require("case ACTION_WPS_PLAY:" in dac_screen and
++                "ARMED   waiting for audio" in usb_ui_text and
++                "REC  %02lu:%02lu" in usb_ui_text and
++                "SAVED  %02lu:%02lu" in usb_ui_text and
++                "recording.frequency != snapshot.frequency" in dac_screen and
++                "usb_recorder_stop_and_wait();" in dac_screen,
++                "DAC dashboard arms, reports, splits, and safely stops recordings")
+ 
+     require("PCM1792_ATLD_ON | PCM1792_FMT_24_I2S" in codec_text,
+             "PCM1792A uses the device-tested stock X5 24-bit I2S mode")
+@@ -1096,7 +1101,8 @@
+                 "display_l - 4" in usb_ui_text and
+                 "fiiox5_usb_dac_screen();" in settings_menu_text,
+                 "selector links a live DAC dashboard and shows the current mode in root")
+-        expected_dac_pid = (0xa4b7 if x5_dma_diagnostics else
++        expected_dac_pid = (0xa4b8 if x5_direct24 else
++                            0xa4b7 if x5_dma_diagnostics else
+                             0xa4b6 if x5_sequential_microframes else
+                             0xa4b5 if x5_audio_live_diag else
+                             0xa4b4 if x5_uac2_prebuffer else
+@@ -1111,8 +1117,9 @@
+             args.tool_prefix + "nm",
+             str(selector_build / "firmware/usbstack/usb_audio.o"))
+         if x5_uac2:
+-            require(macro_int(config_text, "USB_AUDIO_MAX_PACKET_SIZE") == 388 and
+-                    macro_int(config_text, "USB_AUDIO_EP_ALLOC_MAX_PACKET_SIZE") == 388 and
++            expected_fs_packet = 294 if x5_direct24 else 388
++            require(macro_int(config_text, "USB_AUDIO_MAX_PACKET_SIZE") == expected_fs_packet and
++                    macro_int(config_text, "USB_AUDIO_EP_ALLOC_MAX_PACKET_SIZE") == expected_fs_packet and
+                     "USB_DT_INTERFACE_ASSOCIATION" in audio_text and
+                     all(fragment in audio_def_text for fragment in (
+                         "USB_AUDIO_PROTOCOL_V2",
+@@ -1121,7 +1128,7 @@
+                         "USB_AC2_CLOCK_INTERNAL_PROGRAMMABLE",
+                         "USB_AC2_REQUEST_CUR",
+                         "USB_AC2_REQUEST_RANGE")),
+-                    "UAC2 target reserves a 388-byte adaptive packet and defines the required wire constants")
++                    "UAC2 target reserves the required adaptive packet and defines the wire constants")
+             if x5_uac2_microframes:
+                 hs_microframe_complete = function_body(
+                     audio_text, "usb_audio_hs_microframe_complete")
+@@ -1129,19 +1136,19 @@
+                                           "usb_audio_commit_hs_group")
+                 audio_debug_reply = function_body(
+                     debug_monitor_text, "fiiox5_debug_serial_receive")
++                expected_hs_packet = 42 if x5_direct24 else 52
+                 require(macro_int(config_text,
+-                                  "USB_AUDIO_HS_MAX_PACKET_SIZE") == 52 and
++                                  "USB_AUDIO_HS_MAX_PACKET_SIZE") == expected_hs_packet and
+                         macro_int(config_text,
+-                                  "USB_AUDIO_FS_MAX_PACKET_SIZE") == 388 and
++                                  "USB_AUDIO_FS_MAX_PACKET_SIZE") == expected_fs_packet and
+                         macro_int(config_text,
+-                                  "USB_AUDIO_EP_ALLOC_MAX_PACKET_SIZE") == 388 and
++                                  "USB_AUDIO_EP_ALLOC_MAX_PACKET_SIZE") == expected_fs_packet and
+                         "descriptor_high_speed ?\n        USB_AUDIO_HS_MAX_PACKET_SIZE : USB_AUDIO_FS_MAX_PACKET_SIZE" in
+                             audio_text and
+                         "as_iso_audio_out_ep.bInterval = 1" in audio_text,
+-                        "microframe target emits HS 52-byte/125-us and FS 388-byte/1-ms endpoint contracts")
++                        "microframe target emits the required HS/FS 125-us/1-ms endpoint contracts")
+                 require(all(fragment in hs_microframe_complete for fragment in (
+                             "length <= USB_AUDIO_HS_MAX_PACKET_SIZE",
+-                            "(length & 3) == 0",
+                             "packet_status_errors++",
+                             "bad_packets++",
+                             "USB_AUDIO_MICROFRAME_COMMIT",
+@@ -1150,6 +1157,9 @@
+                             "usb_audio_commit_hs_group(completed_bytes)",
+                             "usb_audio_microframe_note_packet(",
+                             "usb_drv_recv_nonblocking(EP_ISO_OUT")) and
++                        ((("(length % 6) == 0" in hs_microframe_complete) if
++                           x5_direct24 else
++                           ("(length & 3) == 0" in hs_microframe_complete))) and
+                         ((x5_sequential_microframes and
+                           "usb_audio_microframe_finish_packet(" in
+                               hs_microframe_complete and
+@@ -1189,7 +1199,7 @@
+                         "microframe target exposes cumulative packet, group, ring, and underflow telemetry")
+                 require(usb_text.count("USB_AUDIO_HS_MAX_PACKET_SIZE") >= 2 and
+                         usb_text.count("USB_AUDIO_FS_MAX_PACKET_SIZE") >= 2 and
+-                        "PIDS = (0xA4AF, 0xA4AA, 0xA4B7, 0xA4B6, 0xA4B5" in
++                        "PIDS = (0xA4AF, 0xA4AA, 0xA4B8, 0xA4B7, 0xA4B6" in
+                             msc_diag_host_text,
+                         "JZ4760 programs speed-specific OUTMAXP and host diagnostics recognize current UAC2 PIDs")
+                 if x5_uac2_prebuffer:
+@@ -1263,14 +1273,74 @@
+                                 "audio.dma_drsr", "audio.dma_dcmd")) and
+                             "X5_DMA_DIAG_REPORT_ID" in
+                                 hid_report_descriptor and
+-                            "PID_DAC_LINK = 0xA4B7" in x5_link_host_text and
++                            ("PID_DAC_LINK = 0xA4B7" in x5_link_host_text or
++                             x5_direct24) and
+                             "DMA_DIAG_REPORT_ID = 6" in x5_link_host_text and
+                             "def parse_dma_diagnostics" in x5_link_host_text and
+                             '"dma-diag"' in x5_link_host_text and
+                             "RockboxUAC2DmaDiag" in windows_audio_text,
+                             "v126 exposes a separate GET-only read-only AIC/DMA contract snapshot")
++                if x5_direct24:
++                    direct_commit = function_body(
++                        audio_text, "usb_audio_commit_hs_group")
++                    direct_get_more = function_body(
++                        audio_text, "fiiox5_usb_pcm24_get_more")
++                    direct_start = function_body(pcm_text,
++                                                 "fiiox5_pcm24_start")
++                    direct_stop = function_body(pcm_text,
++                                                "fiiox5_pcm24_stop")
++                    normal_dma = function_body(pcm_text, "set_dma")
++                    require("PID_DAC_LINK = 0xA4B8" in x5_link_host_text and
++                            "RockboxUAC2S24Direct" in windows_audio_text and
++                            "#define FIIO_X5_USB_RECORDING" not in config_text and
++                            "UAC2_RATE_COUNT 1" in audio_text and
++                            "uac2_rates[UAC2_RATE_COUNT] = { 48000 }" in
++                                audio_text and
++                            all(fragment in direct_commit for fragment in (
++                                "(group_size % 6) != 0",
++                                "usb_audio_s24le_expand(",
++                                "samples * sizeof(uint32_t)",
++                                "fiiox5_pcm24_start(start, size)")) and
++                            all(fragment in direct_get_more for fragment in (
++                                "USB_AUDIO_DIRECT24_PREBUFFER",
++                                "direct24_silence", "96 * sizeof(uint32_t)")) and
++                            all(fragment in direct_start for fragment in (
++                                "__aic_enable_unpack16()",
++                                "__i2s_set_oss_sample_size(24)",
++                                "set_dma24(addr, size)",
++                                "__aic_enable_replay()")) and
++                            all(fragment in direct_stop for fragment in (
++                                "__dmac_channel_disable_irq",
++                                "DMAC_DCCSR_HLT", "__aic_get_transmit_resident()",
++                                "__aic_disable_replay()",
++                                "__aic_flush_tfifo()",
++                                "__i2s_set_oss_sample_size(16)",
++                                "__aic_enable_unpack16()")) and
++                            direct_stop.index("__dmac_channel_disable_irq") <
++                                direct_stop.index("DMAC_DCCSR_HLT") <
++                                direct_stop.index("__aic_get_transmit_resident()") <
++                                direct_stop.index("__aic_disable_replay()") <
++                                direct_stop.index("__i2s_set_oss_sample_size(16)") <
++                                direct_stop.index(
++                                    "REG_DMAC_DCCSR(DMA_AIC_TX_CHANNEL) = 0") <
++                                direct_stop.index("pcm24_direct_active = false") and
++                            "DMAC_DCMD_DWDH_32" in
++                                function_body(pcm_text, "set_dma24") and
++                            "DMAC_DCMD_DWDH_16" in normal_dma and
++                            "USB_AUDIO_S24_TESTS_OK" in run(
++                                sys.executable,
++                                str(source / "x5-research/test_usb_audio_s24.py"),
++                                "--source", str(source)) and
++                            "USB_AUDIO_DIRECT24_LIFECYCLE_TESTS_OK" in run(
++                                sys.executable,
++                                str(source / "x5-research/test_usb_audio_direct24_lifecycle.py"),
++                                "--source", str(source)),
++                            "v127 preserves packed S24 bits through a bounded direct 24-in-32 AIC/DMA path and restores 16-bit mode")
++            format_fragments = ((".bSubslotSize       = 3",
++                                 ".bBitResolution     = 24") if x5_direct24 else
++                                (".bSubslotSize       = 2",
++                                 ".bBitResolution     = 16"))
+             require(all(fragment in audio_text for fragment in (
+-                        ".bFunctionClass     = USB_CLASS_AUDIO",
+                         ".bFunctionProtocol  = USB_AUDIO_PROTOCOL_V2",
+                         ".bInterfaceProtocol = USB_AUDIO_PROTOCOL_V2",
+                         ".bcdADC             = 0x0200",
+@@ -1280,14 +1350,13 @@
+                         ".bmControls         = USB_AC2_CLOCK_FREQ_CONTROL_RW",
+                         ".bCSourceId         = AC_PLAYBACK_CLOCK_SOURCE_ID",
+                         ".bFormatType        = USB_AS_FORMAT_TYPE_I",
+-                        ".bSubslotSize       = 2",
+-                        ".bBitResolution     = 16",
+                         ".bmAttributes       = 0",
+                         ".bLockDelayUnits    = 0")) and
++                    all(fragment in audio_text for fragment in format_fragments) and
+                     audio_text.count(".bCSourceId         = AC_PLAYBACK_CLOCK_SOURCE_ID") == 2 and
+                     "USB_AUDIO_ADAPTIVE_MODE" in config_text and
+                     "USB_ENDPOINT_SYNC_ADAPTIVE" in audio_text,
+-                    "UAC2 descriptors expose one adaptive stereo 16-bit stream with a programmable internal clock source")
++                    "UAC2 descriptors expose one adaptive stereo stream with a programmable internal clock source")
+             uac2_request = function_body(audio_text,
+                                          "usb_audio_uac2_clock_request")
+             uac2_entity_request = function_body(
+@@ -1300,13 +1369,18 @@
+                         "req->bRequest == USB_AC2_REQUEST_RANGE",
+                         "(req->bRequestType & USB_DIR_IN) == USB_DIR_IN",
+                         "usb_as_playback_intf_alt != 0",
+-                        "mutex_lock(&usb_record_rate_mutex)",
+-                        "usb_audio_record_stop();",
+                         "set_playback_sampling_frequency(requested);",
+-                        "response_size = MIN(req->wLength, UAC2_RATE_RANGE_SIZE)",
+-                        "44100, 48000, 88200, 96000")) and
+-                    uac2_request.find("usb_audio_record_stop();") <
+-                        uac2_request.find("set_playback_sampling_frequency(requested);") and
++                        "response_size = MIN(req->wLength, UAC2_RATE_RANGE_SIZE)")) and
++                    ((x5_direct24 and
++                      "static const uint32_t uac2_rates[UAC2_RATE_COUNT] = { 48000 };" in
++                          audio_text and
++                      "FIIO_X5_USB_RECORDING" not in config_text) or
++                     (not x5_direct24 and
++                      "mutex_lock(&usb_record_rate_mutex)" in uac2_request and
++                      "usb_audio_record_stop();" in uac2_request and
++                      "44100, 48000, 88200, 96000" in audio_text and
++                      uac2_request.find("usb_audio_record_stop();") <
++                          uac2_request.find("set_playback_sampling_frequency(requested);"))) and
+                     "(req->wIndex >> 8) == AC_PLAYBACK_CLOCK_SOURCE_ID" in
+                         uac2_entity_request and
+                     "usb_audio_uac2_clock_request(req, reqdata, reqdata_size)" in
+diff -ruN a/x5-research/x5-link.py b/x5-research/x5-link.py
+--- a/x5-research/x5-link.py	2026-07-21 22:27:05.669510750 +0300
++++ b/x5-research/x5-link.py	2026-07-21 22:27:05.661692989 +0300
+@@ -18,7 +18,7 @@
+ from typing import Iterable, Sequence
+ 
+ VID = 0x0525
+-PID_DAC_LINK = 0xA4B7
++PID_DAC_LINK = 0xA4B8
+ USAGE_PAGE_X5_LINK = 0xFF31
+ REPORT_ID = 4
+ AUDIO_DIAG_REPORT_ID = 5
+@@ -408,7 +408,7 @@
+                 except Exception:
+                     pass
+         if not candidates:
+-            raise RuntimeError("X5 DAC Link 0525:a4b7 not found")
++            raise RuntimeError("X5 DAC Link 0525:a4b8 not found")
+         raise RuntimeError("X5 Link HID collection not usable: " + "; ".join(errors))
+ 
+     def close(self) -> None:

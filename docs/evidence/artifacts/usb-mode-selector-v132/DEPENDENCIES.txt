@@ -1,0 +1,11 @@
+v132 strict-evidence diagnostic dependencies
+
+- Rockbox MIPS toolchain: /opt/rockbox-toolchain/bin
+- Python 3, pyusb, host C compiler
+- usbipd-win and sudo/libusb access from WSL
+- validated build/boot-v60/bootloader.elf verifier input
+- audited 12,692-byte x5-research/build/hwstub.bin, SHA-256
+  e302fe3e3a6313b4cb38f8344c12276804388eed8046956bc666a403840b09d5
+
+Both SD slots and all analog outputs must remain empty/disconnected. The run is
+one ARM, one GO, one strict record retrieval and immediate exact recovery only.

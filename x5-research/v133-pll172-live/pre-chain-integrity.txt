@@ -1,0 +1,5 @@
+timestamp_utc=2026-07-22T12:10:04Z
+bf37699aa81b9b40df5610cc2dd1818908213f5970a461595d6793e99bc0e372  x5-research/nand-dumps/ddr-hwstub-stage1-v4.bin
+e302fe3e3a6313b4cb38f8344c12276804388eed8046956bc666a403840b09d5  x5-research/build/hwstub.bin
+110e16bf141e33ab47c7764b30c1592621f20c5af6568b85f14c68df82dabbcc  artifacts/usb-mode-selector-v133/rockbox.x5
+ARTIFACT_MANIFEST_OK

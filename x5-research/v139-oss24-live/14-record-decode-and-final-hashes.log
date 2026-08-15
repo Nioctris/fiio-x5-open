@@ -1,0 +1,20 @@
+=== retained OSS24172 record decode ===
+magic=4f323431 version=1 sequence=1
+state=4:PASS phase=34:TERMINAL token=<TOKEN> error=00000000
+before_thread=0000010b before_cp0_status=10000401 before_cpccr=03633310 before_cppcr1=480900c5 before_i2scdr=c000000e before_i2scr=00000010 before_aic_fr=07180057 before_aic_cr=010c4000 before_aic_i2sdiv=00000003 before_aic_sr=02000008 before_aic_i2ssr=00000024 before_dma_dccsr=00000000 before_dma_dsar=00000000 before_dma_dtar=00000000 before_dma_dtcr=00000000 before_dma_drsr=00000000 before_dma_dcmd=00000000 before_dma_dmacr=80000001 before_dma_ipr=00000000 before_dma_cke=00000000 before_dma_irq_mask=00000000 before_gpio_state=00000202
+target_cppcr1=560e0084 target_polls=000025da target_qualification=00000003
+bclk_target_i2sdiv=00000001 bclk_qualification=00003f3f bclk_restore_i2sdiv=00000003
+oss24_target_aic_cr=01240000 oss24_qualification=3f3f3f3f oss24_restore_aic_cr=010c0000
+rollback_cppcr1=48090084 rollback_polls=0000266a rollback_qualification=00000003
+after_usb_reset_generation=00000003 after_cpccr=03633310 after_cppcr1=480900c5 after_i2scdr=c000000e after_i2scr=00000010 after_aic_fr=07180057 after_aic_cr=010c4000 after_aic_i2sdiv=00000003 after_aic_sr=02000008 after_aic_i2ssr=00000024 after_dma_dccsr=00000000 after_dma_dsar=00000000 after_dma_dtar=00000000 after_dma_dtcr=00000000 after_dma_drsr=00000000 after_dma_dcmd=00000000 after_dma_dmacr=80000001 after_dma_ipr=00000000 after_dma_cke=00000000 after_dma_irq_mask=00000000 after_gpio_state=00000202
+phase_inverse=OK checksum=a8eabc12 calculated=a8eabc12 OK
+=== strict host acceptance replay (offline) ===
+OSS24172_OFFLINE_ACCEPTANCE accepting=1 reason=strict OSS24172 PASS; OSS24 was stopped and restored OSS16
+=== final retained evidence hashes ===
+226cb589305f93693e4370f2d77dbd31d09bcac7e26d2026bf9f4b7870457d1d  x5-research/v139-oss24-live/oss24172-record.bin
+e302fe3e3a6313b4cb38f8344c12276804388eed8046956bc666a403840b09d5  x5-research/v139-oss24-live/pre-hwstub.bin
+e302fe3e3a6313b4cb38f8344c12276804388eed8046956bc666a403840b09d5  x5-research/v139-oss24-live/post-hwstub.bin
+07b45809436505ec7cc6f3a77b15ac686b11f4bd48f0fa62c59a5dadd7063d8d  artifacts/usb-mode-selector-v139-oss24/rockbox.x5
+e302fe3e3a6313b4cb38f8344c12276804388eed8046956bc666a403840b09d5  x5-research/build/hwstub.bin
+pre-post-recovery-cmp=OK
+post-audited-recovery-cmp=OK

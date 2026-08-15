@@ -1,0 +1,10 @@
+Authoritative v133 build directory:
+  build/usb-mode-selector-v133-preflight/
+
+Explicitly rejected stale sibling:
+  build/usb-mode-selector-v133/
+  That directory's ELF/X5 are byte-identical to v132 and omit pll172-preflight.
+
+The copied target image was made from the authoritative directory. `rockbox.x5`
+is 1,150,312 bytes and SHA-256
+110e16bf141e33ab47c7764b30c1592621f20c5af6568b85f14c68df82dabbcc.

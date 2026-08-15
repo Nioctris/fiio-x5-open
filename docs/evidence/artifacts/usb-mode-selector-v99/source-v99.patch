@@ -1,0 +1,23 @@
+diff --git a/firmware/target/mips/ingenic_jz47xx/fiio_x5/debug-fiio_x5.c b/firmware/target/mips/ingenic_jz47xx/fiio_x5/debug-fiio_x5.c
+--- a/firmware/target/mips/ingenic_jz47xx/fiio_x5/debug-fiio_x5.c
++++ b/firmware/target/mips/ingenic_jz47xx/fiio_x5/debug-fiio_x5.c
+@@
+-#include "pathfuncs.h"
++#include "pathfuncs.h"
++#include "rbpaths.h"
+@@
+-            char volume_root[VOL_MAX_LEN + 2];
+-            make_volume_root(volume, volume_root);
+-            strlcpy(root, volume_root, root_size);
++            if (volume == path_strip_volume(RB_ROOT_CONTENTS_DIR, NULL, false))
++                strlcpy(root, "/", root_size);
++            else
++            {
++                char volume_root[VOL_MAX_LEN + 2];
++                make_volume_root(volume, volume_root);
++                strlcpy(root, volume_root, root_size);
++            }
+@@
+-    int used = snprintf(path, path_size, "%s/%s", root, relative);
++    int used = snprintf(path, path_size, "%s%s%s", root,
++                        root[strlen(root) - 1] == '/' ? "" : "/", relative);

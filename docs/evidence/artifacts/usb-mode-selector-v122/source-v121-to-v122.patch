@@ -1,0 +1,868 @@
+diff -ruN a/firmware/export/config/fiiox5.h b/firmware/export/config/fiiox5.h
+--- a/firmware/export/config/fiiox5.h	2026-07-21 17:12:37.374761047 +0300
++++ b/firmware/export/config/fiiox5.h	2026-07-21 17:12:37.307910602 +0300
+@@ -97,6 +97,7 @@
+  * write the player gain; the X5 volume keys remain the only DAC gain control. */
+ #define FIIO_X5_USB_FIXED_DAP_VOLUME
+ #define FIIO_X5_USB_AUDIO_UAC2
++#define FIIO_X5_USB_AUDIO_HS_MICROFRAMES
+ #define FIIO_X5_USB_HID_LINK
+ #define FIIO_X5_USB_RECORDING
+ #define FIIO_X5_FULL_FIRMWARE
+@@ -124,14 +125,16 @@
+ #define USB_HAS_INTERRUPT
+ #define TARGET_USB_AUDIO_DEFAULT 1
+ #define USB_AUDIO_ADAPTIVE_MODE
+-/* UAC2 adaptive OUT reserves one additional stereo audio slot for the
+- * Windows packet-size tolerance: (96 + 1) frames x 4 bytes = 388 bytes/ms. */
++/* UAC2 adaptive OUT reserves one additional stereo audio slot. High speed
++ * services every 125 us; full speed and endpoint allocation retain 1 ms. */
++#define USB_AUDIO_HS_MAX_PACKET_SIZE 52
++#define USB_AUDIO_FS_MAX_PACKET_SIZE 388
+ #define USB_AUDIO_MAX_PACKET_SIZE 388
+ #define USB_AUDIO_EP_ALLOC_MAX_PACKET_SIZE 388
+ #define USB_AUDIO_FEEDBACK_EP_ALLOC_MAX_PACKET_SIZE 4
+ #define USB_VENDOR_ID  0x0525
+ /* Fresh PID prevents Windows from reusing the v118/v119 UAC1 descriptors. */
+-#define FIIO_X5_USB_PID_DAC      0xa4b2
++#define FIIO_X5_USB_PID_DAC      0xa4b3
+ #define FIIO_X5_USB_PID_DEV      0xa4aa
+ #define FIIO_X5_USB_PID_FILES    0xa4af
+ #define FIIO_X5_USB_PID_CHARGE   0xa4ae
+diff -ruN a/firmware/target/mips/ingenic_jz47xx/fiio_x5/debug-fiio_x5.c b/firmware/target/mips/ingenic_jz47xx/fiio_x5/debug-fiio_x5.c
+--- a/firmware/target/mips/ingenic_jz47xx/fiio_x5/debug-fiio_x5.c	2026-07-21 17:12:37.397953933 +0300
++++ b/firmware/target/mips/ingenic_jz47xx/fiio_x5/debug-fiio_x5.c	2026-07-21 17:12:37.340322556 +0300
+@@ -1185,14 +1185,21 @@
+         usb_audio_get_debug_snapshot(&audio);
+         snprintf(reply, sizeof(reply),
+                  "AUDIO session=%lu active=%lu playing=%lu alt=%lu freq=%lu "
+-                 "bytes=%lu queued=%lu dropped=%lu underflow=%lu overflow=%lu "
+-                 "volume=%ld alloc_failed=%lu\r\n",
++                 "bytes=%lu queued=%lu dropped=%lu packets=%lu statuserr=%lu "
++                 "badpkt=%lu badgroup=%lu ringdrop=%lu underevents=%lu "
++                 "underflow=%lu overflow=%lu volume=%ld alloc_failed=%lu\r\n",
+                  (unsigned long)audio.session, (unsigned long)audio.active,
+                  (unsigned long)audio.playing, (unsigned long)audio.alternate,
+                  (unsigned long)audio.frequency,
+                  (unsigned long)audio.bytes_received,
+                  (unsigned long)audio.prebuffered,
+                  (unsigned long)audio.frames_dropped,
++                 (unsigned long)audio.packets_received,
++                 (unsigned long)audio.packet_status_errors,
++                 (unsigned long)audio.bad_packets,
++                 (unsigned long)audio.bad_microframe_groups,
++                 (unsigned long)audio.ring_drops,
++                 (unsigned long)audio.underflow_events,
+                  (unsigned long)audio.underflow,
+                  (unsigned long)audio.overflow, (long)audio.volume,
+                  (unsigned long)audio.alloc_failed);
+diff -ruN a/firmware/target/mips/ingenic_jz47xx/usb-jz4760.c b/firmware/target/mips/ingenic_jz47xx/usb-jz4760.c
+--- a/firmware/target/mips/ingenic_jz47xx/usb-jz4760.c	2026-07-21 17:12:37.378937975 +0300
++++ b/firmware/target/mips/ingenic_jz47xx/usb-jz4760.c	2026-07-21 17:12:37.334170534 +0300
+@@ -1146,7 +1146,13 @@
+         else if (ep->type == ep_isochronous)
+             csrh |= USB_OUTCSRH_ISO;
+ 
+-        REG_USB_OUTMAXP   = ep->fifo_size;
++#ifdef FIIO_X5_USB_AUDIO_HS_MICROFRAMES
++        if (ep->type == ep_isochronous)
++            REG_USB_OUTMAXP = usb_drv_port_speed() ?
++                USB_AUDIO_HS_MAX_PACKET_SIZE : USB_AUDIO_FS_MAX_PACKET_SIZE;
++        else
++#endif
++            REG_USB_OUTMAXP = ep->fifo_size;
+         REG_USB_OUTCSR    = csr;
+         REG_USB_OUTCSRH   = csrh;
+ 
+@@ -1688,8 +1694,13 @@
+ #ifdef FIIO_X5_USB_AUDIO_BRINGUP
+     if (ep->type == ep_isochronous) {
+         select_endpoint(endpoint);
++#ifdef FIIO_X5_USB_AUDIO_HS_MICROFRAMES
++        REG_USB_OUTMAXP = usb_drv_port_speed() ?
++            USB_AUDIO_HS_MAX_PACKET_SIZE : USB_AUDIO_FS_MAX_PACKET_SIZE;
++#else
+         ep->fifo_size = USB_AUDIO_EP_ALLOC_MAX_PACKET_SIZE;
+         REG_USB_OUTMAXP = ep->fifo_size;
++#endif
+         REG_USB_OUTCSRH |= USB_OUTCSRH_ISO;
+     }
+ #endif
+diff -ruN a/firmware/usbstack/usb_audio.c b/firmware/usbstack/usb_audio.c
+--- a/firmware/usbstack/usb_audio.c	2026-07-21 17:12:37.376722326 +0300
++++ b/firmware/usbstack/usb_audio.c	2026-07-21 17:12:37.312242152 +0300
+@@ -33,6 +33,9 @@
+ #include "usb_class_driver.h"
+ #include "usb_audio.h"
+ #include "usb_audio_def.h"
++#ifdef FIIO_X5_USB_AUDIO_HS_MICROFRAMES
++#include "usb_audio_microframe.h"
++#endif
+ #include "pcm_sampr.h"
+ #include "audio.h"
+ #include "sound.h"
+@@ -59,6 +62,12 @@
+ #ifndef USB_AUDIO_EP_ALLOC_MAX_PACKET_SIZE
+ #define USB_AUDIO_EP_ALLOC_MAX_PACKET_SIZE -1
+ #endif
++#ifndef USB_AUDIO_HS_MAX_PACKET_SIZE
++#define USB_AUDIO_HS_MAX_PACKET_SIZE USB_AUDIO_MAX_PACKET_SIZE
++#endif
++#ifndef USB_AUDIO_FS_MAX_PACKET_SIZE
++#define USB_AUDIO_FS_MAX_PACKET_SIZE USB_AUDIO_MAX_PACKET_SIZE
++#endif
+ 
+ #ifndef USB_AUDIO_FEEDBACK_EP_ALLOC_MAX_PACKET_SIZE
+ #define USB_AUDIO_FEEDBACK_EP_ALLOC_MAX_PACKET_SIZE -1
+@@ -657,6 +666,19 @@
+ /* frame drop recording variables */
+ static int last_frame = 0;
+ static int frames_dropped = 0;
++static uint32_t packets_received;
++static uint32_t packet_status_errors;
++static uint32_t bad_packets;
++static uint32_t bad_microframe_groups;
++static uint32_t ring_drops;
++static uint32_t underflow_events;
++#ifdef FIIO_X5_USB_AUDIO_HS_MICROFRAMES
++#define USB_AUDIO_HS_GROUP_BUFFER_SIZE \
++    (USB_AUDIO_HS_MAX_PACKET_SIZE * USB_AUDIO_MICROFRAMES_PER_FRAME)
++static unsigned char hs_group_buffer[USB_AUDIO_HS_GROUP_BUFFER_SIZE]
++    USB_DEVBSS_ATTR;
++static struct usb_audio_microframe_state hs_group_state;
++#endif
+ 
+ /* for blocking normal playback */
+ static bool usbaudio_active = false;
+@@ -769,6 +791,12 @@
+     last_debug_snapshot.prebuffered =
+         (rx_usb_idx - rx_play_idx + NR_BUFFERS) % NR_BUFFERS;
+     last_debug_snapshot.frames_dropped = frames_dropped;
++    last_debug_snapshot.packets_received = packets_received;
++    last_debug_snapshot.packet_status_errors = packet_status_errors;
++    last_debug_snapshot.bad_packets = bad_packets;
++    last_debug_snapshot.bad_microframe_groups = bad_microframe_groups;
++    last_debug_snapshot.ring_drops = ring_drops;
++    last_debug_snapshot.underflow_events = underflow_events;
+     last_debug_snapshot.underflow = playback_audio_underflow;
+     last_debug_snapshot.overflow = usb_rx_overflow;
+     last_debug_snapshot.volume = sound_current(SOUND_VOLUME);
+@@ -1035,7 +1063,17 @@
+     as_interface_alt_playback.bInterfaceNumber = usb_interface + 1;
+ 
+     /* endpoints */
++#ifdef FIIO_X5_USB_AUDIO_UAC2
++    bool descriptor_high_speed = max_packet_size == 512;
++#ifdef FIIO_X5_USB_AUDIO_HS_MICROFRAMES
++    as_iso_audio_out_ep.wMaxPacketSize = descriptor_high_speed ?
++        USB_AUDIO_HS_MAX_PACKET_SIZE : USB_AUDIO_FS_MAX_PACKET_SIZE;
++#else
+     as_iso_audio_out_ep.wMaxPacketSize = USB_AUDIO_MAX_PACKET_SIZE;
++#endif
++#else
++    as_iso_audio_out_ep.wMaxPacketSize = USB_AUDIO_MAX_PACKET_SIZE;
++#endif
+     as_iso_audio_out_ep.bEndpointAddress = EP_ISO_OUT;
+ #ifdef USB_AUDIO_ADAPTIVE_MODE
+ #ifndef FIIO_X5_USB_AUDIO_UAC2
+@@ -1059,12 +1097,18 @@
+      * one-packet-per-frame rate on high-speed, where we have multiple microframes per millisecond.
+      */
+ #ifdef FIIO_X5_USB_AUDIO_UAC2
+-    bool descriptor_high_speed = max_packet_size == 512;
++#ifdef FIIO_X5_USB_AUDIO_HS_MICROFRAMES
++    as_iso_audio_out_ep.bInterval = 1;
++#else
+     as_iso_audio_out_ep.bInterval = descriptor_high_speed ? 4 : 1;
++#endif
+ #ifndef USB_AUDIO_ADAPTIVE_MODE
+     as_iso_synch_in_ep.bInterval = descriptor_high_speed ? 4 : 1; // per spec
+ #endif
+-    logf("usbaudio: descriptor_speed=%s", descriptor_high_speed?"hs":"fs");
++    logf("usbaudio: descriptor_speed=%s mps=%u interval=%u",
++         descriptor_high_speed?"hs":"fs",
++         as_iso_audio_out_ep.wMaxPacketSize,
++         as_iso_audio_out_ep.bInterval);
+ #else
+     (void)max_packet_size;
+     as_iso_audio_out_ep.bInterval = usb_drv_port_speed() ? 4 : 1;
+@@ -1090,6 +1134,7 @@
+     if(rx_play_idx == rx_usb_idx)
+     {
+         logf("usbaudio: playback underflow");
++        underflow_events++;
+         playback_audio_underflow = true;
+         *start = NULL;
+         *size = 0;
+@@ -1129,9 +1174,18 @@
+     samples_fb = 0;
+     samples_received_report = 0;
+ 
+-    // debug screen info - frame drop counter
++    // debug screen transport counters
+     frames_dropped = 0;
++    packets_received = 0;
++    packet_status_errors = 0;
++    bad_packets = 0;
++    bad_microframe_groups = 0;
++    ring_drops = 0;
++    underflow_events = 0;
+     last_frame = -1;
++#ifdef FIIO_X5_USB_AUDIO_HS_MICROFRAMES
++    usb_audio_microframe_reset(&hs_group_state);
++#endif
+     buffers_filled_min = -1;
+     buffers_filled_min_last = -1;
+     buffers_filled_max = -1;
+@@ -1944,6 +1998,120 @@
+     (void) length;
+ }
+ 
++#ifdef FIIO_X5_USB_AUDIO_HS_MICROFRAMES
++static void usb_audio_commit_hs_group(unsigned int group_size)
++{
++    if (group_size == 0)
++        return;
++
++    struct dsp_buffer src;
++    src.remcount = group_size / 4;
++    src.pin[0] = hs_group_buffer;
++    src.proc_mask = 0;
++
++    struct dsp_buffer dst;
++    dst.remcount = 0;
++    dst.bufcount = DSP_BUF_SIZE / 4;
++    dst.p16out = dsp_buf +
++        (rx_usb_idx * REAL_DSP_BUF_SIZE / sizeof(*dsp_buf));
++
++    dsp_process(dsp, &src, &dst, false);
++    rx_buf_size[rx_usb_idx] = group_size;
++    dsp_buf_size[rx_usb_idx] = dst.remcount * 2 * sizeof(*dsp_buf);
++    rx_usb_idx = (rx_usb_idx + 1) % NR_BUFFERS;
++
++    int oldlevel = disable_irq_save();
++    if (rx_usb_idx == rx_play_idx)
++    {
++        /* Preserve the real-time sink if the mixer misses a complete 1-ms
++         * group. This retains v121's packet-ring timebase. */
++        rx_play_idx = (rx_play_idx + 1) % NR_BUFFERS;
++        frames_dropped++;
++        ring_drops++;
++    }
++    if (playback_audio_underflow && prebuffering_done())
++    {
++        logf("usbaudio: microframe prebuffering done");
++        playback_audio_underflow = false;
++        usb_rx_overflow = false;
++        static const struct mixer_play_cbs cbs = {
++            .get_more = playback_audio_get_more,
++        };
++        mixer_channel_play_data(PCM_MIXER_CHAN_USBAUDIO, &cbs, NULL, 0);
++    }
++    restore_irq(oldlevel);
++}
++
++static bool usb_audio_hs_microframe_complete(int status, int length)
++{
++    if (status != 0)
++    {
++        /* A nonzero status includes deliberate endpoint cancellation. Do not
++         * defeat teardown by rearming a cancelled transfer. */
++        packet_status_errors++;
++        return true;
++    }
++
++    int frame = usb_drv_get_frame_number();
++    unsigned int completed_bytes;
++    bool frame_gap;
++    enum usb_audio_microframe_event event = usb_audio_microframe_advance(
++        &hs_group_state, frame, &completed_bytes, &frame_gap);
++
++    if (frame_gap)
++        frames_dropped++;
++    if (event == USB_AUDIO_MICROFRAME_COMMIT)
++        usb_audio_commit_hs_group(completed_bytes);
++    else if (event == USB_AUDIO_MICROFRAME_DROP_INVALID)
++    {
++        bad_microframe_groups++;
++        frames_dropped++;
++    }
++
++    packets_received++;
++    bool valid = length >= 0 && length <= USB_AUDIO_HS_MAX_PACKET_SIZE &&
++                 (length & 3) == 0;
++    unsigned int offset = hs_group_state.bytes;
++    bool accepted = usb_audio_microframe_note_packet(
++        &hs_group_state, valid ? (unsigned int)length : 0,
++        sizeof(hs_group_buffer), valid);
++    if (!accepted)
++    {
++        bad_packets++;
++        usb_drv_recv_nonblocking(EP_ISO_OUT, rx_buffer, BUFFER_SIZE);
++        return true;
++    }
++
++    samples_received += length;
++
++    const int16_t *pcm = (const int16_t *)rx_buffer;
++    int sample_count = length / sizeof(*pcm);
++    uint16_t peak_l = usb_peak_left;
++    uint16_t peak_r = usb_peak_right;
++    for (int i = 0; i + 1 < sample_count; i += 2)
++    {
++        int l = pcm[i];
++        int r = pcm[i + 1];
++        uint16_t abs_l = l < 0 ? (uint16_t)(-(l + 1) + 1) : (uint16_t)l;
++        uint16_t abs_r = r < 0 ? (uint16_t)(-(r + 1) + 1) : (uint16_t)r;
++        if (abs_l > peak_l)
++            peak_l = abs_l;
++        if (abs_r > peak_r)
++            peak_r = abs_r;
++    }
++    usb_peak_left = peak_l;
++    usb_peak_right = peak_r;
++
++#ifdef FIIO_X5_USB_RECORDING
++    usb_audio_record_capture(rx_buffer, length);
++#endif
++
++    memcpy(hs_group_buffer + offset, rx_buffer, length);
++    usb_drv_recv_nonblocking(EP_ISO_OUT, rx_buffer, BUFFER_SIZE);
++    return true;
++}
++#endif
++
+ /*
+  * Called by usb_core_transfer_complete().
+  * The normal transfer complete handler system is too slow to deal with
+@@ -1958,6 +2126,24 @@
+     if(ep == EP_NUM(EP_ISO_OUT) && dir == USB_DIR_OUT &&
+        usb_as_playback_intf_alt == 1)
+     {
++#ifdef FIIO_X5_USB_AUDIO_HS_MICROFRAMES
++        if (usb_drv_port_speed())
++            return usb_audio_hs_microframe_complete(status, length);
++#endif
++        if (status != 0)
++        {
++            packet_status_errors++;
++            return true;
++        }
++        if (length < 0 || length > USB_AUDIO_FS_MAX_PACKET_SIZE ||
++            (length & 3) != 0)
++        {
++            bad_packets++;
++            usb_drv_recv_nonblocking(EP_ISO_OUT, rx_buffer, BUFFER_SIZE);
++            return true;
++        }
++        packets_received++;
++
+         // check for dropped frames
+         if (last_frame != usb_drv_get_frame_number())
+         {
+@@ -1969,8 +2155,6 @@
+         }
+ 
+         logf("usbaudio: frame: %d bytes: %d", usb_drv_get_frame_number(), length);
+-        if(status != 0)
+-            return true; /* FIXME how to handle error here ? */
+ 
+         /* store length, queue buffer */
+         rx_buf_size[rx_usb_idx] = length;
+@@ -2028,6 +2212,7 @@
+              * than pausing USB and rearming it recursively from the PCM IRQ. */
+             rx_play_idx = (rx_play_idx + 1) % NR_BUFFERS;
+             frames_dropped++;
++            ring_drops++;
+         }
+         usb_drv_recv_nonblocking(EP_ISO_OUT, rx_buffer, BUFFER_SIZE);
+ #else
+diff -ruN a/firmware/usbstack/usb_audio.h b/firmware/usbstack/usb_audio.h
+--- a/firmware/usbstack/usb_audio.h	2026-07-21 17:12:37.377870815 +0300
++++ b/firmware/usbstack/usb_audio.h	2026-07-21 17:12:37.321082310 +0300
+@@ -174,6 +174,12 @@
+     uint32_t bytes_received;
+     uint32_t prebuffered;
+     uint32_t frames_dropped;
++    uint32_t packets_received;
++    uint32_t packet_status_errors;
++    uint32_t bad_packets;
++    uint32_t bad_microframe_groups;
++    uint32_t ring_drops;
++    uint32_t underflow_events;
+     uint32_t underflow;
+     uint32_t overflow;
+     int32_t volume;
+diff -ruN a/firmware/usbstack/usb_audio_microframe.h b/firmware/usbstack/usb_audio_microframe.h
+--- a/firmware/usbstack/usb_audio_microframe.h	1970-01-01 02:00:00.000000000 +0200
++++ b/firmware/usbstack/usb_audio_microframe.h	2026-07-21 17:12:37.327441572 +0300
+@@ -0,0 +1,97 @@
++/***************************************************************************
++ * Pure USB Audio high-speed microframe grouping state.
++ *
++ * Kept independent from the USB and mixer implementations so the exact state
++ * machine used by firmware can also be executed by the offline host test.
++ ****************************************************************************/
++#ifndef USB_AUDIO_MICROFRAME_H
++#define USB_AUDIO_MICROFRAME_H
++
++#include <stdbool.h>
++#include <stdint.h>
++
++#define USB_AUDIO_MICROFRAMES_PER_FRAME 8u
++#define USB_AUDIO_FRAME_NUMBER_MASK 0x7ff
++
++enum usb_audio_microframe_event
++{
++    USB_AUDIO_MICROFRAME_NONE = 0,
++    USB_AUDIO_MICROFRAME_DROP_INITIAL,
++    USB_AUDIO_MICROFRAME_COMMIT,
++    USB_AUDIO_MICROFRAME_DROP_INVALID,
++};
++
++struct usb_audio_microframe_state
++{
++    int frame;
++    unsigned int bytes;
++    unsigned int packets;
++    bool synchronized;
++    bool invalid;
++};
++
++static inline void usb_audio_microframe_reset(
++    struct usb_audio_microframe_state *state)
++{
++    state->frame = -1;
++    state->bytes = 0;
++    state->packets = 0;
++    state->synchronized = false;
++    state->invalid = false;
++}
++
++static inline enum usb_audio_microframe_event usb_audio_microframe_advance(
++    struct usb_audio_microframe_state *state, int frame,
++    unsigned int *completed_bytes, bool *frame_gap)
++{
++    *completed_bytes = 0;
++    *frame_gap = false;
++
++    if (state->frame == -1)
++    {
++        state->frame = frame;
++        return USB_AUDIO_MICROFRAME_NONE;
++    }
++    if (frame == state->frame)
++        return USB_AUDIO_MICROFRAME_NONE;
++
++    unsigned int delta = (frame - state->frame) & USB_AUDIO_FRAME_NUMBER_MASK;
++    *frame_gap = delta != 1;
++    *completed_bytes = state->bytes;
++
++    enum usb_audio_microframe_event event;
++    if (!state->synchronized)
++    {
++        /* SET_INTERFACE can take effect partway through a 1-ms USB frame. */
++        state->synchronized = true;
++        event = USB_AUDIO_MICROFRAME_DROP_INITIAL;
++    }
++    else if (!state->invalid &&
++             state->packets == USB_AUDIO_MICROFRAMES_PER_FRAME)
++        event = USB_AUDIO_MICROFRAME_COMMIT;
++    else
++        event = USB_AUDIO_MICROFRAME_DROP_INVALID;
++
++    state->frame = frame;
++    state->bytes = 0;
++    state->packets = 0;
++    state->invalid = false;
++    return event;
++}
++
++static inline bool usb_audio_microframe_note_packet(
++    struct usb_audio_microframe_state *state, unsigned int length,
++    unsigned int capacity, bool valid)
++{
++    state->packets++;
++    if (!valid || length > capacity - state->bytes)
++    {
++        state->invalid = true;
++        return false;
++    }
++
++    state->bytes += length;
++    return true;
++}
++
++#endif /* USB_AUDIO_MICROFRAME_H */
+diff -ruN a/x5-research/check-windows-usb-audio.ps1 b/x5-research/check-windows-usb-audio.ps1
+--- a/x5-research/check-windows-usb-audio.ps1	2026-07-21 17:12:37.380175043 +0300
++++ b/x5-research/check-windows-usb-audio.ps1	2026-07-21 17:12:37.346104880 +0300
+@@ -1,7 +1,7 @@
+ [CmdletBinding()]
+ param(
+-    [ValidateSet('Auto', 'Stock', 'Rockbox', 'RockboxUAC2')]
+-    [string]$Profile = 'RockboxUAC2'
++    [ValidateSet('Auto', 'Stock', 'Rockbox', 'RockboxUAC2', 'RockboxUAC2Microframe')]
++    [string]$Profile = 'RockboxUAC2Microframe'
+ )
+ 
+ $profiles = [ordered]@{
+@@ -20,6 +20,11 @@
+         Services = '^usbaudio2$'
+         Providers = '^Microsoft$'
+     }
++    RockboxUAC2Microframe = [pscustomobject]@{
++        Pattern = 'VID_0525&PID_A4B3'
++        Services = '^usbaudio2$'
++        Providers = '^Microsoft$'
++    }
+ }
+ 
+ $selected = if ($Profile -eq 'Auto') { @($profiles.Keys) } else { @($Profile) }
+@@ -84,7 +89,8 @@
+     exit 5
+ }
+ 
+-if ($selected -contains 'RockboxUAC2') {
++if ($selected -contains 'RockboxUAC2' -or
++    $selected -contains 'RockboxUAC2Microframe') {
+     if (@($results | Where-Object Class -eq 'HIDClass').Count -eq 0) {
+         Write-Error 'The v121 UAC2 identity has no healthy HID child.'
+         exit 6
+diff -ruN a/x5-research/read-x5-msc-diag.py b/x5-research/read-x5-msc-diag.py
+--- a/x5-research/read-x5-msc-diag.py	2026-07-21 17:12:37.398066812 +0300
++++ b/x5-research/read-x5-msc-diag.py	2026-07-21 17:12:37.351340346 +0300
+@@ -10,7 +10,7 @@
+ 
+ MAGIC = 0x324D3558
+ VERSION = 2
+-PIDS = (0xA4AF, 0xA4AA, 0xA4A9, 0xA4AE)
++PIDS = (0xA4AF, 0xA4AA, 0xA4B3, 0xA4B2, 0xA4B1, 0xA4A9, 0xA4AE)
+ LABELS = (
+     "usb_state", "usb_mode", "host_present", "exclusive_requested",
+     "exclusive_enabled", "acks_remaining", "broadcast_sequence",
+diff -ruN a/x5-research/test_usb_audio_microframe_state.py b/x5-research/test_usb_audio_microframe_state.py
+--- a/x5-research/test_usb_audio_microframe_state.py	1970-01-01 02:00:00.000000000 +0200
++++ b/x5-research/test_usb_audio_microframe_state.py	2026-07-21 17:12:37.356742485 +0300
+@@ -0,0 +1,112 @@
++#!/usr/bin/env python3
++"""Compile and execute the exact pure microframe state machine used by v122."""
++
++import argparse
++import subprocess
++import tempfile
++from pathlib import Path
++
++
++def main() -> int:
++    parser = argparse.ArgumentParser()
++    parser.add_argument("--source", type=Path, default=Path("."))
++    parser.add_argument("--cc", default="cc")
++    args = parser.parse_args()
++    include = (args.source.resolve() / "firmware/usbstack")
++
++    program = r'''
++#include <assert.h>
++#include <stdbool.h>
++#include <stdio.h>
++#include "usb_audio_microframe.h"
++
++static void packets(struct usb_audio_microframe_state *s, unsigned n,
++                    unsigned length, unsigned capacity)
++{
++    for (unsigned i = 0; i < n; ++i)
++        assert(usb_audio_microframe_note_packet(s, length, capacity, true));
++}
++
++int main(void)
++{
++    struct usb_audio_microframe_state s;
++    unsigned bytes;
++    bool gap;
++    enum usb_audio_microframe_event e;
++
++    usb_audio_microframe_reset(&s);
++    assert(s.frame == -1 && !s.synchronized && !s.invalid);
++
++    e = usb_audio_microframe_advance(&s, 100, &bytes, &gap);
++    assert(e == USB_AUDIO_MICROFRAME_NONE && !gap);
++    packets(&s, 3, 48, 416);
++    e = usb_audio_microframe_advance(&s, 101, &bytes, &gap);
++    assert(e == USB_AUDIO_MICROFRAME_DROP_INITIAL && bytes == 144 && !gap);
++
++    packets(&s, 8, 48, 416);
++    e = usb_audio_microframe_advance(&s, 102, &bytes, &gap);
++    assert(e == USB_AUDIO_MICROFRAME_COMMIT && bytes == 384 && !gap);
++
++    packets(&s, 7, 48, 416);
++    e = usb_audio_microframe_advance(&s, 103, &bytes, &gap);
++    assert(e == USB_AUDIO_MICROFRAME_DROP_INVALID && bytes == 336 && !gap);
++
++    packets(&s, 8, 48, 416);
++    assert(!usb_audio_microframe_note_packet(&s, 48, 416, true));
++    assert(s.invalid && s.packets == 9 && s.bytes == 384);
++    e = usb_audio_microframe_advance(&s, 104, &bytes, &gap);
++    assert(e == USB_AUDIO_MICROFRAME_DROP_INVALID && bytes == 384 && !gap);
++
++    /* Packet-count validation is independent of capacity overflow. */
++    packets(&s, 9, 32, 416);
++    assert(!s.invalid && s.packets == 9 && s.bytes == 288);
++    e = usb_audio_microframe_advance(&s, 105, &bytes, &gap);
++    assert(e == USB_AUDIO_MICROFRAME_DROP_INVALID && bytes == 288 && !gap);
++
++    packets(&s, 7, 52, 416);
++    assert(!usb_audio_microframe_note_packet(&s, 0, 416, false));
++    e = usb_audio_microframe_advance(&s, 106, &bytes, &gap);
++    assert(e == USB_AUDIO_MICROFRAME_DROP_INVALID && bytes == 364 && !gap);
++
++    usb_audio_microframe_reset(&s);
++    assert(usb_audio_microframe_advance(&s, 2046, &bytes, &gap) ==
++           USB_AUDIO_MICROFRAME_NONE);
++    packets(&s, 1, 48, 416);
++    assert(usb_audio_microframe_advance(&s, 2047, &bytes, &gap) ==
++           USB_AUDIO_MICROFRAME_DROP_INITIAL);
++    packets(&s, 8, 48, 416);
++    e = usb_audio_microframe_advance(&s, 0, &bytes, &gap);
++    assert(e == USB_AUDIO_MICROFRAME_COMMIT && bytes == 384 && !gap);
++
++    packets(&s, 8, 48, 416);
++    e = usb_audio_microframe_advance(&s, 2, &bytes, &gap);
++    assert(e == USB_AUDIO_MICROFRAME_COMMIT && bytes == 384 && gap);
++
++    puts("USB_AUDIO_MICROFRAME_STATE_TESTS_OK");
++    return 0;
++}
++'''
++
++    with tempfile.TemporaryDirectory() as directory:
++        directory = Path(directory)
++        c_file = directory / "test.c"
++        binary = directory / "test"
++        c_file.write_text(program)
++        subprocess.check_call([
++            args.cc, "-std=c99", "-Wall", "-Wextra", "-Werror",
++            "-I", str(include), str(c_file), "-o", str(binary),
++        ])
++        output = subprocess.check_output([str(binary)], text=True)
++
++    if output.strip() != "USB_AUDIO_MICROFRAME_STATE_TESTS_OK":
++        raise RuntimeError(f"unexpected test output: {output!r}")
++    print(output, end="")
++    return 0
++
++
++if __name__ == "__main__":
++    try:
++        raise SystemExit(main())
++    except (OSError, RuntimeError, subprocess.CalledProcessError) as exc:
++        print(f"FAIL: {exc}")
++        raise SystemExit(1)
+diff -ruN a/x5-research/test_usb_audio_uac2_compiled.py b/x5-research/test_usb_audio_uac2_compiled.py
+--- a/x5-research/test_usb_audio_uac2_compiled.py	2026-07-21 17:12:37.381128246 +0300
++++ b/x5-research/test_usb_audio_uac2_compiled.py	2026-07-21 17:12:37.362060748 +0300
+@@ -59,6 +59,8 @@
+ 
+     build = args.build_dir.resolve()
+     source = args.source.resolve()
++    config_text = (source / "firmware/export/config/fiiox5.h").read_text()
++    microframes = "#define FIIO_X5_USB_AUDIO_HS_MICROFRAMES" in config_text
+     audio_obj = build / "firmware/usbstack/usb_audio.o"
+     hid_obj = build / "firmware/usbstack/usb_hid.o"
+     elf = build / "rockbox.elf"
+@@ -70,6 +72,7 @@
+         for path in (
+             "firmware/usbstack/usb_audio.c",
+             "firmware/usbstack/usb_audio_def.h",
++            "firmware/usbstack/usb_audio_microframe.h",
+             "firmware/export/config/fiiox5.h",
+         )
+     )
+@@ -122,6 +125,9 @@
+     order = tuple(expected)
+     require("ac_playback_feature" not in audio_symbols,
+             "compiled UAC2 object unexpectedly contains a Feature Unit")
++    if microframes:
++        require(audio_symbols.get("hs_group_buffer", (0, 0, ""))[1] == 416,
++                "compiled microframe coalescer is not exactly 8 x 52 bytes")
+     for name, value in expected.items():
+         require(name in audio_symbols, f"compiled descriptor symbol missing: {name}")
+         actual = descriptor_bytes(data, audio_symbols, name)
+@@ -141,7 +147,9 @@
+             hid_symbols.get("endpoint_descriptor", (0, 0, ""))[1] == 7,
+             "compiled HID function is not the expected 25-byte interface")
+ 
+-    for high_speed, interval in ((True, 4), (False, 1)):
++    fixtures = ((True, 52, 1), (False, 388, 1)) if microframes else \
++               ((True, 388, 4), (False, 388, 1))
++    for high_speed, packet_size, interval in fixtures:
+         runtime = {name: bytearray(value) for name, value in expected.items()}
+         runtime["ac2_iad"][2] = 1
+         runtime["ac_interface"][2] = 1
+@@ -149,7 +157,7 @@
+         runtime["as_interface_alt_idle_playback"][2] = 2
+         runtime["as_interface_alt_playback"][2] = 2
+         runtime["as_iso_audio_out_ep"][2] = 1
+-        runtime["as_iso_audio_out_ep"][4:6] = struct.pack("<H", 388)
++        runtime["as_iso_audio_out_ep"][4:6] = struct.pack("<H", packet_size)
+         runtime["as_iso_audio_out_ep"][6] = interval
+         blob = b"".join(runtime[name] for name in order)
+         require(len(blob) == 118, "runtime UAC2 Audio function is not 118 bytes")
+@@ -168,7 +176,13 @@
+                 "composite HID+UAC2 configuration total is not 152 bytes")
+         require(blob[2] == 1 and blob[23:25] == struct.pack("<H", 46),
+                 "runtime IAD/AC total patch mismatch")
+-        require(high_speed == (interval == 4), "speed/interval fixture mismatch")
++        if microframes:
++            require(interval == 1 and packet_size == (52 if high_speed else 388),
++                    "microframe speed/MPS fixture mismatch")
++        else:
++            require((interval, packet_size) == ((4, 388) if high_speed else
++                                                (1, 388)),
++                    "v121 speed/interval fixture mismatch")
+ 
+     print("UAC2_COMPILED_DESCRIPTOR_TESTS_OK")
+     return 0
+diff -ruN a/x5-research/verify-port.py b/x5-research/verify-port.py
+--- a/x5-research/verify-port.py	2026-07-21 17:12:37.382105064 +0300
++++ b/x5-research/verify-port.py	2026-07-21 17:12:37.367146492 +0300
+@@ -157,6 +157,7 @@
+     debug_monitor_text = (source / "firmware/target/mips/ingenic_jz47xx/fiio_x5/debug-fiio_x5.c").read_text()
+     sd_driver_text = (source / "firmware/target/mips/ingenic_jz47xx/ata-sd-jz4760.c").read_text()
+     control_host_text = (source / "x5-research/x5-control.py").read_text()
++    msc_diag_host_text = (source / "x5-research/read-x5-msc-diag.py").read_text()
+     windows_audio_text = (source / "x5-research/check-windows-usb-audio.ps1").read_text()
+     usb_header_text = (source / "firmware/export/usb.h").read_text()
+     settings_list_text = (source / "apps/settings_list.c").read_text()
+@@ -176,6 +177,9 @@
+     selector_default = "#define FIIO_X5_USB_MODE_SELECTOR" in config_text
+     x5_hid_link = "#define FIIO_X5_USB_HID_LINK" in config_text
+     x5_uac2 = "#define FIIO_X5_USB_AUDIO_UAC2" in config_text
++    x5_uac2_microframes = (
++        "#define FIIO_X5_USB_AUDIO_HS_MICROFRAMES" in config_text
++    )
+     serial_diagnostics = (
+         (app / "firmware/usbstack/usb_serial.o").is_file()
+         and not (app / "firmware/usbstack/usb_audio.o").is_file()
+@@ -1080,7 +1084,8 @@
+                 "display_l - 4" in usb_ui_text and
+                 "fiiox5_usb_dac_screen();" in settings_menu_text,
+                 "selector links a live DAC dashboard and shows the current mode in root")
+-        expected_dac_pid = 0xa4b2 if x5_uac2 else 0xa4b1
++        expected_dac_pid = (0xa4b3 if x5_uac2_microframes else
++                            0xa4b2 if x5_uac2 else 0xa4b1)
+         require(macro_int(config_text, "FIIO_X5_USB_PID_DAC") == expected_dac_pid and
+                 "FIIO_X5_USB_FIXED_DAP_VOLUME" in config_text and
+                 "#define USB_HAS_INTERRUPT" in config_text and
+@@ -1101,6 +1106,63 @@
+                         "USB_AC2_REQUEST_CUR",
+                         "USB_AC2_REQUEST_RANGE")),
+                     "UAC2 target reserves a 388-byte adaptive packet and defines the required wire constants")
++            if x5_uac2_microframes:
++                hs_microframe_complete = function_body(
++                    audio_text, "usb_audio_hs_microframe_complete")
++                hs_commit = function_body(audio_text,
++                                          "usb_audio_commit_hs_group")
++                audio_debug_reply = function_body(
++                    debug_monitor_text, "fiiox5_debug_serial_receive")
++                require(macro_int(config_text,
++                                  "USB_AUDIO_HS_MAX_PACKET_SIZE") == 52 and
++                        macro_int(config_text,
++                                  "USB_AUDIO_FS_MAX_PACKET_SIZE") == 388 and
++                        macro_int(config_text,
++                                  "USB_AUDIO_EP_ALLOC_MAX_PACKET_SIZE") == 388 and
++                        "descriptor_high_speed ?\n        USB_AUDIO_HS_MAX_PACKET_SIZE : USB_AUDIO_FS_MAX_PACKET_SIZE" in
++                            audio_text and
++                        "as_iso_audio_out_ep.bInterval = 1" in audio_text,
++                        "v122 emits HS 52-byte/125-us and FS 388-byte/1-ms endpoint contracts")
++                require(all(fragment in hs_microframe_complete for fragment in (
++                            "length <= USB_AUDIO_HS_MAX_PACKET_SIZE",
++                            "(length & 3) == 0",
++                            "packet_status_errors++",
++                            "bad_packets++",
++                            "usb_audio_microframe_advance(",
++                            "USB_AUDIO_MICROFRAME_COMMIT",
++                            "USB_AUDIO_MICROFRAME_DROP_INVALID",
++                            "bad_microframe_groups++",
++                            "usb_audio_commit_hs_group(completed_bytes)",
++                            "usb_audio_microframe_note_packet(",
++                            "usb_drv_recv_nonblocking(EP_ISO_OUT")) and
++                        "packet_status_errors++;\n        return true;" in
++                            hs_microframe_complete and
++                        all(fragment in hs_commit for fragment in (
++                            "dsp_process(dsp, &src, &dst, false)",
++                            "rx_usb_idx = (rx_usb_idx + 1) % NR_BUFFERS",
++                            "ring_drops++",
++                            "prebuffering_done()")) and
++                        "#define NR_BUFFERS      128" in audio_text and
++                        "#define MINIMUM_BUFFERS_QUEUED 16" in audio_text and
++                        "USB_AUDIO_MICROFRAME_STATE_TESTS_OK" in run(
++                            sys.executable,
++                            str(source / "x5-research/test_usb_audio_microframe_state.py"),
++                            "--source", str(source)),
++                        "v122 coalesces only valid eight-microframe groups back to v121's 1-ms ring and prebuffer timebase")
++                require(audio_debug_reply.find("packets=%lu") >= 0 and
++                        all(field in audio_debug_reply for field in (
++                            "statuserr=%lu", "badpkt=%lu", "badgroup=%lu",
++                            "ringdrop=%lu", "underevents=%lu")) and
++                        all(field in audio_text for field in (
++                            "packets_received", "packet_status_errors",
++                            "bad_packets", "bad_microframe_groups",
++                            "ring_drops", "underflow_events")),
++                        "v122 exposes cumulative packet, group, ring, and underflow telemetry")
++                require(usb_text.count("USB_AUDIO_HS_MAX_PACKET_SIZE") >= 2 and
++                        usb_text.count("USB_AUDIO_FS_MAX_PACKET_SIZE") >= 2 and
++                        "PIDS = (0xA4AF, 0xA4AA, 0xA4B3" in
++                            msc_diag_host_text,
++                        "JZ4760 programs speed-specific OUTMAXP and host diagnostics recognize a4b3")
+             require(all(fragment in audio_text for fragment in (
+                         ".bFunctionClass     = USB_CLASS_AUDIO",
+                         ".bFunctionProtocol  = USB_AUDIO_PROTOCOL_V2",
+@@ -1115,8 +1177,7 @@
+                         ".bSubslotSize       = 2",
+                         ".bBitResolution     = 16",
+                         ".bmAttributes       = 0",
+-                        ".bLockDelayUnits    = 0",
+-                        "descriptor_high_speed ? 4 : 1")) and
++                        ".bLockDelayUnits    = 0")) and
+                     audio_text.count(".bCSourceId         = AC_PLAYBACK_CLOCK_SOURCE_ID") == 2 and
+                     "USB_AUDIO_ADAPTIVE_MODE" in config_text and
+                     "USB_ENDPOINT_SYNC_ADAPTIVE" in audio_text,
+@@ -1170,13 +1231,14 @@
+                     "qualifier_descriptor.bDeviceClass = device_class" in core_text and
+                     "static const struct usb_qualifier_descriptor" not in core_text,
+                     "X5 stays physically disconnected until the selected PID, class, and drivers are committed")
+-            require("PID_DAC_LINK = 0xA4B2" in x5_link_host_text and
+-                    "VID_0525&PID_A4B2" in windows_audio_text and
++            expected_pid_text = f"0x{expected_dac_pid:04X}"
++            require(f"PID_DAC_LINK = {expected_pid_text}" in x5_link_host_text and
++                    f"VID_0525&PID_{expected_dac_pid:04X}" in windows_audio_text and
+                     "Services = '^usbaudio2$'" in windows_audio_text and
+                     "-and" in windows_audio_text and
+                     "Class -eq 'HIDClass'" in windows_audio_text and
+                     "Class -eq 'USB'" in windows_audio_text,
+-                    "v121 host helpers require the fresh UAC2 PID, usbaudio2, HID, and composite parent")
++                    "UAC2 host helpers require the fresh PID, usbaudio2, HID, and composite parent")
+             require(all(symbol in selector_audio_symbols for symbol in (
+                         "ac2_iad", "ac_playback_clock", "ac_playback_input",
+                         "ac_playback_output", "usb_descriptors_list")) and
+diff -ruN a/x5-research/x5-link.py b/x5-research/x5-link.py
+--- a/x5-research/x5-link.py	2026-07-21 17:12:37.383138420 +0300
++++ b/x5-research/x5-link.py	2026-07-21 17:12:37.372511201 +0300
+@@ -18,7 +18,7 @@
+ from typing import Iterable, Sequence
+ 
+ VID = 0x0525
+-PID_DAC_LINK = 0xA4B2
++PID_DAC_LINK = 0xA4B3
+ USAGE_PAGE_X5_LINK = 0xFF31
+ REPORT_ID = 4
+ REPORT_SIZE = 64
+@@ -286,7 +286,7 @@
+                 except Exception:
+                     pass
+         if not candidates:
+-            raise RuntimeError("X5 DAC Link 0525:a4b2 not found")
++            raise RuntimeError("X5 DAC Link 0525:a4b3 not found")
+         raise RuntimeError("X5 Link HID collection not usable: " + "; ".join(errors))
+ 
+     def close(self) -> None:

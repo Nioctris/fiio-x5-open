@@ -1,0 +1,9 @@
+timestamp_utc=2026-07-22T12:20:29Z
+5c113a8b9a7eb8dd22c92c43533091263fa5368307732d53d20a2a5cffe1f4d5  artifacts/usb-mode-selector-v133/source-current/x5-research/__pycache__/x5-control.cpython-312.pyc
+bytes=41606 mtime_utc=2026-07-22 14:44:08.780293763 +0300 path=artifacts/usb-mode-selector-v133/source-current/x5-research/__pycache__/x5-control.cpython-312.pyc
+declared_manifest_entries=66
+actual_nonmanifest_files=67
+DECLARED_MANIFEST_STILL_OK
+110e16bf141e33ab47c7764b30c1592621f20c5af6568b85f14c68df82dabbcc  artifacts/usb-mode-selector-v133/rockbox.x5
+b37e5358a18e9561b1b92e71d590b80a1e064bed4c5e3b94fa2ae772a3e15648  x5-research/v133-pll172-live/pll172-record.bin
+e302fe3e3a6313b4cb38f8344c12276804388eed8046956bc666a403840b09d5  x5-research/v133-pll172-live/recovery-post.bin

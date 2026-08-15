@@ -1,0 +1,22 @@
+[v95 A/B 1/4] return v97 Dev to parked hwstub
+hwstub jump requested
+hwstub protocol: 4.3.0
+target: JZ4760(B)
+JZ chip: 4760 revision=B
+layout: code=0xf4000000+0x3250 stack=0xf4003250+0x300 buffer=0xf4003550+0xab0
+[v95 A/B 2/4] verify immutable v95 hashes
+artifacts/usb-mode-selector-v95/rockbox.elf: OK
+artifacts/usb-mode-selector-v95/rockbox.x5: OK
+artifacts/usb-mode-selector-v95/rockbox.zip: OK
+[v95 A/B 3/4] prime trace
+primed TCSM trace at 0xf4003fe0 with marker 0x5052454a
+[v95 A/B 4/4] upload, verify, launch v95 from RAM
+uploaded 131072/1127884 bytes
+uploaded 262144/1127884 bytes
+uploaded 393216/1127884 bytes
+uploaded 524288/1127884 bytes
+uploaded 655360/1127884 bytes
+uploaded 786432/1127884 bytes
+uploaded 917504/1127884 bytes
+uploaded 1048576/1127884 bytes
+uploaded and verified 1127884 bytes at 0x80004000; jumped to 0x80004000 (RAM only)

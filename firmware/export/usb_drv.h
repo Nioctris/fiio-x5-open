@@ -112,6 +112,11 @@ int usb_drv_port_speed(void);
 void usb_drv_cancel_all_transfers(void);
 void usb_drv_set_test_mode(int mode);
 bool usb_drv_connected(void);
+#ifdef HAVE_USB_DEVICE_VENDOR_REQUEST
+int usb_drv_device_vendor_request(const struct usb_ctrlrequest *req,
+                                  uint8_t *response,
+                                  size_t response_capacity);
+#endif
 #ifdef USB_HAS_ISOCHRONOUS
 /* returns the last received frame number (the 11-bit number contained in the last SOF):
  * - full-speed: the host sends one SOF every 1ms (so 1000 SOF/s)

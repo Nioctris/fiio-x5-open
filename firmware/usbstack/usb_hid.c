@@ -25,6 +25,9 @@
 #include "powermgmt.h"
 #include "usb_hid.h"
 #include "usb_hid_def.h"
+#ifdef FIIO_X5_USB_AUDIO_LIVE_DIAGNOSTICS
+#include "usb_audio.h"
+#endif
 #include "usb_class_driver.h"
 /*#define LOGF_ENABLE*/
 #include "logf.h"
@@ -35,6 +38,57 @@
 #define HID_NUM_BUFFERS         5
 #define SET_REPORT_BUF_LEN      2
 #define GET_REPORT_BUF_LEN      2
+
+#ifdef FIIO_X5_USB_HID_LINK
+#define X5_LINK_REPORT_ID       (REPORT_ID_BACKGROUND + 1)
+#define X5_LINK_REPORT_SIZE     64
+#define X5_LINK_PAYLOAD_OFFSET  10
+#define X5_LINK_PAYLOAD_SIZE    (X5_LINK_REPORT_SIZE - X5_LINK_PAYLOAD_OFFSET)
+#define X5_LINK_MAGIC           0x58
+#define X5_LINK_VERSION         1
+#ifdef FIIO_X5_USB_AUDIO_LIVE_DIAGNOSTICS
+#define X5_AUDIO_DIAG_REPORT_ID (X5_LINK_REPORT_ID + 1)
+#define X5_AUDIO_DIAG_REPORT_SIZE 64
+#define X5_AUDIO_DIAG_MAGIC     0x41
+#define X5_AUDIO_DIAG_VERSION   1
+#ifdef FIIO_X5_USB_AUDIO_DMA_DIAGNOSTICS
+#define X5_DMA_DIAG_REPORT_ID   (X5_AUDIO_DIAG_REPORT_ID + 1)
+#define X5_DMA_DIAG_REPORT_SIZE 64
+#define X5_DMA_DIAG_MAGIC       0x44
+#define X5_DMA_DIAG_VERSION     1
+#endif
+#endif
+
+enum x5_link_opcode
+{
+    X5_LINK_OP_RESET = 1,
+    X5_LINK_OP_TEXT = 2,
+    X5_LINK_OP_STATE = 3,
+    X5_LINK_OP_COMMIT = 4,
+};
+
+enum x5_link_field
+{
+    X5_LINK_FIELD_TITLE = 1,
+    X5_LINK_FIELD_ARTIST = 2,
+    X5_LINK_FIELD_ALBUM = 3,
+    X5_LINK_FIELD_FILENAME = 4,
+    X5_LINK_FIELD_SOURCE = 5,
+};
+
+enum x5_link_status
+{
+    X5_LINK_STATUS_OK = 0,
+    X5_LINK_STATUS_BAD_REPORT = 1,
+    X5_LINK_STATUS_BAD_VERSION = 2,
+    X5_LINK_STATUS_BAD_OPCODE = 3,
+    X5_LINK_STATUS_BAD_SEQUENCE = 4,
+    X5_LINK_STATUS_BAD_FIELD = 5,
+    X5_LINK_STATUS_BAD_OFFSET = 6,
+    X5_LINK_STATUS_TOO_LONG = 7,
+    X5_LINK_STATUS_BAD_TEXT = 8,
+};
+#endif
 
 #ifdef LOGF_ENABLE
 #define BUF_DUMP_BUF_LEN       HID_BUF_SIZE_REPORT
@@ -69,8 +123,14 @@ static struct usb_interface_descriptor __attribute__((aligned(2)))
     .bAlternateSetting  = 0,
     .bNumEndpoints      = 1,
     .bInterfaceClass    = USB_CLASS_HID,
+#ifdef FIIO_X5_USB_HID_LINK
+    /* Media/vendor reports are not a boot keyboard. */
+    .bInterfaceSubClass = 0,
+    .bInterfaceProtocol = 0,
+#else
     .bInterfaceSubClass = USB_HID_SUBCLASS_BOOT_INTERFACE,
     .bInterfaceProtocol = USB_HID_PROTOCOL_CODE_KEYBOARD,
+#endif
     .iInterface         = 0
 };
 
@@ -119,6 +179,244 @@ static int cur_buf_send;
 static bool active = false;
 static bool currently_sending = false;
 static int usb_interface;
+
+#ifdef FIIO_X5_USB_HID_LINK
+static struct mutex x5_link_mutex;
+static struct x5_link_metadata x5_link_staging;
+static struct x5_link_metadata x5_link_published;
+static uint32_t x5_link_generation;
+static uint8_t x5_link_transaction_sequence;
+static uint8_t x5_link_published_sequence;
+static uint8_t x5_link_last_status;
+static bool x5_link_transaction_open;
+static bool x5_link_transaction_poisoned;
+
+static uint16_t x5_link_get_le16(const uint8_t *data)
+{
+    return data[0] | ((uint16_t)data[1] << 8);
+}
+
+static uint32_t x5_link_get_le32(const uint8_t *data)
+{
+    return data[0] | ((uint32_t)data[1] << 8) |
+           ((uint32_t)data[2] << 16) | ((uint32_t)data[3] << 24);
+}
+
+static void x5_link_put_le32(uint8_t *data, uint32_t value)
+{
+    data[0] = value;
+    data[1] = value >> 8;
+    data[2] = value >> 16;
+    data[3] = value >> 24;
+}
+
+static void x5_link_clear_locked(void)
+{
+    memset(&x5_link_staging, 0, sizeof(x5_link_staging));
+    memset(&x5_link_published, 0, sizeof(x5_link_published));
+    x5_link_transaction_sequence = 0;
+    x5_link_published_sequence = 0;
+    x5_link_last_status = X5_LINK_STATUS_OK;
+    x5_link_transaction_open = false;
+    x5_link_transaction_poisoned = false;
+}
+
+static bool x5_link_field_buffer(uint8_t field, char **buffer, size_t *size)
+{
+    switch (field)
+    {
+    case X5_LINK_FIELD_TITLE:
+        *buffer = x5_link_staging.title;
+        *size = sizeof(x5_link_staging.title);
+        return true;
+    case X5_LINK_FIELD_ARTIST:
+        *buffer = x5_link_staging.artist;
+        *size = sizeof(x5_link_staging.artist);
+        return true;
+    case X5_LINK_FIELD_ALBUM:
+        *buffer = x5_link_staging.album;
+        *size = sizeof(x5_link_staging.album);
+        return true;
+    case X5_LINK_FIELD_FILENAME:
+        *buffer = x5_link_staging.filename;
+        *size = sizeof(x5_link_staging.filename);
+        return true;
+    case X5_LINK_FIELD_SOURCE:
+        *buffer = x5_link_staging.source;
+        *size = sizeof(x5_link_staging.source);
+        return true;
+    default:
+        return false;
+    }
+}
+
+static bool x5_link_valid_utf8(const char *text)
+{
+    const uint8_t *p = (const uint8_t *)text;
+
+    while (*p)
+    {
+        uint32_t cp;
+        unsigned int continuation;
+
+        if (*p < 0x80)
+        {
+            ++p;
+            continue;
+        }
+        if (*p >= 0xc2 && *p <= 0xdf)
+        {
+            cp = *p & 0x1f;
+            continuation = 1;
+        }
+        else if (*p >= 0xe0 && *p <= 0xef)
+        {
+            cp = *p & 0x0f;
+            continuation = 2;
+        }
+        else if (*p >= 0xf0 && *p <= 0xf4)
+        {
+            cp = *p & 0x07;
+            continuation = 3;
+        }
+        else
+            return false;
+        ++p;
+        for (unsigned int i = 0; i < continuation; ++i, ++p)
+        {
+            if ((*p & 0xc0) != 0x80)
+                return false;
+            cp = (cp << 6) | (*p & 0x3f);
+        }
+        if ((continuation == 1 && cp < 0x80) ||
+            (continuation == 2 && cp < 0x800) ||
+            (continuation == 3 && cp < 0x10000) || cp > 0x10ffff ||
+            (cp >= 0xd800 && cp <= 0xdfff) ||
+            (cp >= 0xfdd0 && cp <= 0xfdef) ||
+            (cp & 0xfffe) == 0xfffe)
+            return false;
+    }
+    return true;
+}
+
+static bool x5_link_staging_valid_utf8(void)
+{
+    return x5_link_valid_utf8(x5_link_staging.title) &&
+           x5_link_valid_utf8(x5_link_staging.artist) &&
+           x5_link_valid_utf8(x5_link_staging.album) &&
+           x5_link_valid_utf8(x5_link_staging.filename) &&
+           x5_link_valid_utf8(x5_link_staging.source);
+}
+
+static uint8_t x5_link_apply_report_inner(const uint8_t *report)
+{
+    uint8_t opcode = report[3];
+    uint8_t sequence = report[4];
+    uint8_t length = report[8];
+    const uint8_t *payload = &report[X5_LINK_PAYLOAD_OFFSET];
+
+    if (report[0] != X5_LINK_REPORT_ID || report[1] != X5_LINK_MAGIC)
+        return X5_LINK_STATUS_BAD_REPORT;
+    if (report[2] != X5_LINK_VERSION)
+        return X5_LINK_STATUS_BAD_VERSION;
+    if (length > X5_LINK_PAYLOAD_SIZE)
+        return X5_LINK_STATUS_TOO_LONG;
+
+    if (opcode == X5_LINK_OP_RESET)
+    {
+        if (length != 0)
+            return X5_LINK_STATUS_BAD_REPORT;
+        memset(&x5_link_staging, 0, sizeof(x5_link_staging));
+        x5_link_transaction_sequence = sequence;
+        x5_link_transaction_open = true;
+        x5_link_transaction_poisoned = false;
+        return X5_LINK_STATUS_OK;
+    }
+
+    if (!x5_link_transaction_open ||
+        sequence != x5_link_transaction_sequence ||
+        x5_link_transaction_poisoned)
+        return X5_LINK_STATUS_BAD_SEQUENCE;
+
+    if (opcode == X5_LINK_OP_TEXT)
+    {
+        char *buffer;
+        size_t capacity;
+        uint16_t offset = x5_link_get_le16(&report[6]);
+
+        if (!x5_link_field_buffer(report[5], &buffer, &capacity))
+            return X5_LINK_STATUS_BAD_FIELD;
+        if (offset != strlen(buffer))
+            return X5_LINK_STATUS_BAD_OFFSET;
+        if ((size_t)offset + length >= capacity)
+            return X5_LINK_STATUS_TOO_LONG;
+        for (uint8_t i = 0; i < length; ++i)
+            if (payload[i] == 0 || payload[i] < 0x20)
+                return X5_LINK_STATUS_BAD_TEXT;
+        memcpy(buffer + offset, payload, length);
+        buffer[offset + length] = '\0';
+        return X5_LINK_STATUS_OK;
+    }
+
+    if (opcode == X5_LINK_OP_STATE)
+    {
+        if (length != 12)
+            return X5_LINK_STATUS_BAD_REPORT;
+        x5_link_staging.duration_ms = x5_link_get_le32(&payload[0]);
+        x5_link_staging.position_ms = x5_link_get_le32(&payload[4]);
+        x5_link_staging.track_number = x5_link_get_le16(&payload[8]);
+        x5_link_staging.disc_number = x5_link_get_le16(&payload[10]);
+        x5_link_staging.state = report[9];
+        if (x5_link_staging.state != X5_LINK_STATE_PLAYING &&
+            x5_link_staging.state != X5_LINK_STATE_PAUSED &&
+            x5_link_staging.state != X5_LINK_STATE_STOPPED)
+            return X5_LINK_STATUS_BAD_REPORT;
+        if (x5_link_staging.duration_ms != 0 &&
+            x5_link_staging.position_ms > x5_link_staging.duration_ms)
+            x5_link_staging.position_ms = x5_link_staging.duration_ms;
+        return X5_LINK_STATUS_OK;
+    }
+
+    if (opcode == X5_LINK_OP_COMMIT)
+    {
+        if (length != 0)
+            return X5_LINK_STATUS_BAD_REPORT;
+        if (!x5_link_staging_valid_utf8())
+            return X5_LINK_STATUS_BAD_TEXT;
+        if (++x5_link_generation == 0)
+            ++x5_link_generation;
+        x5_link_staging.generation = x5_link_generation;
+        x5_link_published = x5_link_staging;
+        x5_link_published_sequence = sequence;
+        x5_link_transaction_open = false;
+        return X5_LINK_STATUS_OK;
+    }
+
+    return X5_LINK_STATUS_BAD_OPCODE;
+}
+
+static uint8_t x5_link_apply_report(const uint8_t *report)
+{
+    uint8_t status = x5_link_apply_report_inner(report);
+
+    if (status != X5_LINK_STATUS_OK && x5_link_transaction_open)
+        x5_link_transaction_poisoned = true;
+    return status;
+}
+
+bool usb_hid_x5_link_get_metadata(struct x5_link_metadata *metadata)
+{
+    bool valid;
+
+    if (metadata == NULL)
+        return false;
+    mutex_lock(&x5_link_mutex);
+    *metadata = x5_link_published;
+    valid = metadata->generation != 0;
+    mutex_unlock(&x5_link_mutex);
+    return valid;
+}
+#endif
 
 static struct usb_class_driver_ep_allocation ep_allocs[1] = {
     {.type = USB_ENDPOINT_XFER_INT, .dir = DIR_IN, .optional = false, .mps = -1},
@@ -211,6 +509,7 @@ void buf_dump(unsigned char *buf, size_t size, char *msg)
 #define buf_dump(...)
 #endif
 
+#ifndef FIIO_X5_USB_HID_LINK
 #define BUF_LEN_KEYBOARD 7
 static uint8_t buf_set_keyboard(unsigned char *buf, int id)
 {
@@ -231,7 +530,25 @@ static uint8_t buf_set_keyboard(unsigned char *buf, int id)
 
     return BUF_LEN_KEYBOARD;
 }
+#endif
 
+#ifdef FIIO_X5_USB_HID_LINK
+#define BUF_LEN_CONSUMER 1
+static uint8_t buf_set_consumer(unsigned char *buf, int id)
+{
+    switch (id)
+    {
+    case HID_CONSUMER_USAGE_PLAY_PAUSE:          buf[0] = 0x01; break;
+    case HID_CONSUMER_USAGE_SCAN_NEXT_TRACK:     buf[0] = 0x02; break;
+    case HID_CONSUMER_USAGE_SCAN_PREVIOUS_TRACK: buf[0] = 0x04; break;
+    case HID_CONSUMER_USAGE_STOP:                buf[0] = 0x08; break;
+    case HID_CONSUMER_USAGE_FAST_FORWARD:        buf[0] = 0x10; break;
+    case HID_CONSUMER_USAGE_REWIND:              buf[0] = 0x20; break;
+    default: return 0;
+    }
+    return BUF_LEN_CONSUMER;
+}
+#else
 #define BUF_LEN_CONSUMER 4
 static uint8_t buf_set_consumer(unsigned char *buf, int id)
 {
@@ -240,6 +557,7 @@ static uint8_t buf_set_consumer(unsigned char *buf, int id)
 
     return BUF_LEN_CONSUMER;
 }
+#endif
 
 #ifdef HAVE_USB_HID_MOUSE
 #define MOUSE_WHEEL_STEP       1
@@ -388,6 +706,7 @@ static size_t descriptor_report_get(unsigned char *dest)
     unsigned char *report = dest;
     usb_hid_report_t *usb_hid_report;
 
+#ifndef FIIO_X5_USB_HID_LINK
     /* Keyboard control */
     usb_hid_report = &usb_hid_reports[REPORT_ID_KEYBOARD];
     usb_hid_report->usage_page = HID_USAGE_PAGE_KEYBOARD_KEYPAD;
@@ -425,6 +744,7 @@ static size_t descriptor_report_get(unsigned char *dest)
     pack_parameter(&report, 0, 1, USB_HID_USAGE_MAXIMUM, HID_KEYBOARD_EX_SEL);
     pack_parameter(&report, 0, 1, USB_HID_INPUT, 0);
     PACK_VAL(report, USB_HID_END_COLLECTION);
+#endif
 
     /* Consumer usage controls - play/pause, stop, etc. */
     usb_hid_report = &usb_hid_reports[REPORT_ID_CONSUMER];
@@ -437,6 +757,30 @@ static size_t descriptor_report_get(unsigned char *dest)
             HID_CONSUMER_USAGE_CONSUMER_CONTROL);
     pack_parameter(&report, 0, 1, USB_HID_COLLECTION, USB_HID_COLLECTION_APPLICATION);
     pack_parameter(&report, 0, 1, USB_HID_REPORT_ID, REPORT_ID_CONSUMER);
+#ifdef FIIO_X5_USB_HID_LINK
+    /* Six explicit one-shot controls. Deliberately omit every host volume and
+     * mute usage so X5 gain remains local. */
+    pack_parameter(&report, 1, 1, USB_HID_LOGICAL_MINIMUM, 0);
+    pack_parameter(&report, 1, 1, USB_HID_LOGICAL_MAXIMUM, 1);
+    pack_parameter(&report, 0, 0, USB_HID_CONSUMER_USAGE,
+            HID_CONSUMER_USAGE_PLAY_PAUSE);
+    pack_parameter(&report, 0, 0, USB_HID_CONSUMER_USAGE,
+            HID_CONSUMER_USAGE_SCAN_NEXT_TRACK);
+    pack_parameter(&report, 0, 0, USB_HID_CONSUMER_USAGE,
+            HID_CONSUMER_USAGE_SCAN_PREVIOUS_TRACK);
+    pack_parameter(&report, 0, 0, USB_HID_CONSUMER_USAGE,
+            HID_CONSUMER_USAGE_STOP);
+    pack_parameter(&report, 0, 0, USB_HID_CONSUMER_USAGE,
+            HID_CONSUMER_USAGE_FAST_FORWARD);
+    pack_parameter(&report, 0, 0, USB_HID_CONSUMER_USAGE,
+            HID_CONSUMER_USAGE_REWIND);
+    pack_parameter(&report, 0, 1, USB_HID_REPORT_SIZE, 1);
+    pack_parameter(&report, 0, 1, USB_HID_REPORT_COUNT, 6);
+    pack_parameter(&report, 0, 1, USB_HID_INPUT, USB_HID_MAIN_ITEM_VARIABLE);
+    pack_parameter(&report, 0, 1, USB_HID_REPORT_SIZE, 1);
+    pack_parameter(&report, 0, 1, USB_HID_REPORT_COUNT, 2);
+    pack_parameter(&report, 0, 1, USB_HID_INPUT, USB_HID_MAIN_ITEM_CONSTANT);
+#else
     pack_parameter(&report, 0, 1, USB_HID_REPORT_SIZE, 16);
     pack_parameter(&report, 0, 1, USB_HID_REPORT_COUNT, 2);
     pack_parameter(&report, 1, 1, USB_HID_LOGICAL_MINIMUM, 1);
@@ -446,6 +790,7 @@ static size_t descriptor_report_get(unsigned char *dest)
     pack_parameter(&report, 0, 1, USB_HID_USAGE_MAXIMUM, HID_CONSUMER_USAGE_AC_SEND);
     pack_parameter(&report, 0, 1, USB_HID_INPUT, USB_HID_MAIN_ITEM_NO_PREFERRED |
             USB_HID_MAIN_ITEM_NULL_STATE);
+#endif
     PACK_VAL(report, USB_HID_END_COLLECTION);
 
 #ifdef HAVE_USB_HID_MOUSE
@@ -484,6 +829,7 @@ static size_t descriptor_report_get(unsigned char *dest)
     PACK_VAL(report, USB_HID_END_COLLECTION);
 #endif /* HAVE_USB_HID_MOUSE */
 
+#ifndef FIIO_X5_USB_HID_LINK
     /* Background reports */
     pack_parameter(&report, 0, 1, USB_HID_USAGE_PAGE, HID_USAGE_PAGE_GENERIC_DEVICE_CONTROLS);
     pack_parameter(&report, 0, 0, USB_HID_CONSUMER_USAGE, HID_GENERIC_DEVICE_BACKGROUND_CONTROLS);
@@ -504,6 +850,45 @@ static size_t descriptor_report_get(unsigned char *dest)
     pack_parameter(&report, 0, 1, USB_HID_REPORT_COUNT, 1);
     pack_parameter(&report, 0, 1, USB_HID_FEATURE, USB_HID_MAIN_ITEM_VARIABLE);
     PACK_VAL(report, USB_HID_END_COLLECTION);
+#else
+    /* Driverless host-to-DAP metadata transport. The 63-byte feature payload
+     * plus report ID is one exact 64-byte EP0 SET_REPORT transaction. */
+    pack_parameter(&report, 0, 1, USB_HID_USAGE_PAGE, 0xff31);
+    pack_parameter(&report, 0, 0, USB_HID_CONSUMER_USAGE, 1);
+    pack_parameter(&report, 0, 1, USB_HID_COLLECTION,
+            USB_HID_COLLECTION_APPLICATION);
+    pack_parameter(&report, 0, 1, USB_HID_REPORT_ID, X5_LINK_REPORT_ID);
+    pack_parameter(&report, 0, 0, USB_HID_CONSUMER_USAGE, 2);
+    pack_parameter(&report, 1, 1, USB_HID_LOGICAL_MINIMUM, 0);
+    pack_parameter(&report, 1, 1, USB_HID_LOGICAL_MAXIMUM, 255);
+    pack_parameter(&report, 0, 1, USB_HID_REPORT_SIZE, 8);
+    pack_parameter(&report, 0, 1, USB_HID_REPORT_COUNT,
+            X5_LINK_REPORT_SIZE - 1);
+    pack_parameter(&report, 0, 1, USB_HID_FEATURE,
+            USB_HID_MAIN_ITEM_VARIABLE);
+#ifdef FIIO_X5_USB_AUDIO_LIVE_DIAGNOSTICS
+    /* Read-only live audio/clock diagnostics on a separate Feature report.
+     * SET_REPORT for this ID is intentionally unsupported. */
+    pack_parameter(&report, 0, 1, USB_HID_REPORT_ID,
+            X5_AUDIO_DIAG_REPORT_ID);
+    pack_parameter(&report, 0, 0, USB_HID_CONSUMER_USAGE, 3);
+    pack_parameter(&report, 0, 1, USB_HID_REPORT_COUNT,
+            X5_AUDIO_DIAG_REPORT_SIZE - 1);
+    pack_parameter(&report, 0, 1, USB_HID_FEATURE,
+            USB_HID_MAIN_ITEM_VARIABLE);
+#ifdef FIIO_X5_USB_AUDIO_DMA_DIAGNOSTICS
+    /* Read-only AIC/DMA contract snapshot; SET_REPORT remains unsupported. */
+    pack_parameter(&report, 0, 1, USB_HID_REPORT_ID,
+            X5_DMA_DIAG_REPORT_ID);
+    pack_parameter(&report, 0, 0, USB_HID_CONSUMER_USAGE, 4);
+    pack_parameter(&report, 0, 1, USB_HID_REPORT_COUNT,
+            X5_DMA_DIAG_REPORT_SIZE - 1);
+    pack_parameter(&report, 0, 1, USB_HID_FEATURE,
+            USB_HID_MAIN_ITEM_VARIABLE);
+#endif
+#endif
+    PACK_VAL(report, USB_HID_END_COLLECTION);
+#endif
 
     return (size_t)(report - dest);
 }
@@ -547,6 +932,11 @@ static int usb_hid_init_connection(void)
     logf("hid: init connection");
     active = true;
     currently_sending = false;
+#ifdef FIIO_X5_USB_HID_LINK
+    mutex_lock(&x5_link_mutex);
+    x5_link_clear_locked();
+    mutex_unlock(&x5_link_mutex);
+#endif
     return 0;
 }
 
@@ -560,27 +950,49 @@ static void usb_hid_init(void)
 
     cur_buf_prepare = 0;
     cur_buf_send = 0;
+#ifdef FIIO_X5_USB_HID_LINK
+    mutex_init(&x5_link_mutex);
+    mutex_lock(&x5_link_mutex);
+    x5_link_clear_locked();
+    mutex_unlock(&x5_link_mutex);
+#endif
 
-    active = true;
+    active = false;
     currently_sending = false;
 }
 
 static void usb_hid_disconnect(void)
 {
+    int flags;
+
     logf("hid: disconnect");
+    flags = disable_irq_save();
     active = false;
     currently_sending = false;
+    for (int i = 0; i < HID_NUM_BUFFERS; ++i)
+        send_buffer_len[i] = 0;
+    cur_buf_prepare = 0;
+    cur_buf_send = 0;
+    restore_irq(flags);
+#ifdef FIIO_X5_USB_HID_LINK
+    mutex_lock(&x5_link_mutex);
+    x5_link_clear_locked();
+    mutex_unlock(&x5_link_mutex);
+#endif
 }
 
 /* called by usb_core_transfer_complete() */
 static void usb_hid_transfer_complete(int ep, int dir, int status, int length)
 {
     (void)ep;
+    (void)status;
     (void)length;
 
     logf("HID: transfer complete: %d %d %d %d",ep,dir,status,length);
-    if (dir == USB_DIR_IN && !status)
+    if (dir == USB_DIR_IN)
     {
+        /* Retire failed reports too; otherwise one endpoint error permanently
+         * wedges media control. A press/release pair is queued atomically. */
         send_buffer_len[cur_buf_send] = 0;
         HID_BUF_INC(cur_buf_send);
         currently_sending = false;
@@ -595,8 +1007,24 @@ static void usb_hid_transfer_complete(int ep, int dir, int status, int length)
  * to the DAP using the host's custom driver */
 static int usb_hid_set_report(struct usb_ctrlrequest *req, uint8_t* reqdata, size_t reqdata_size)
 {
-    (void)reqdata;
-    (void)reqdata_size;
+#ifdef FIIO_X5_USB_HID_LINK
+    if ((req->wValue >> 8) == USB_HID_REPORT_TYPE_FEATURE &&
+        (req->wValue & 0xff) == X5_LINK_REPORT_ID)
+    {
+        if (req->wIndex != (uint16_t)usb_interface ||
+            req->wLength != X5_LINK_REPORT_SIZE ||
+            reqdata_size < X5_LINK_REPORT_SIZE)
+            return 1;
+
+        mutex_lock(&x5_link_mutex);
+        x5_link_last_status = x5_link_apply_report(reqdata);
+        mutex_unlock(&x5_link_mutex);
+        /* Semantic errors are reported by GET_REPORT. The USB transaction is
+         * syntactically valid and is always acknowledged deterministically. */
+        usb_core_control_response(USB_CONTROL_ACK, NULL, 0);
+        return 0;
+    }
+#endif
 
     int length;
 
@@ -616,7 +1044,7 @@ static int usb_hid_set_report(struct usb_ctrlrequest *req, uint8_t* reqdata, siz
         return 3;
     }
     length = req->wLength;
-    if (length != SET_REPORT_BUF_LEN)
+    if (length != SET_REPORT_BUF_LEN || reqdata_size < SET_REPORT_BUF_LEN)
     {
         logf("Wrong length");
         return 4;
@@ -635,8 +1063,6 @@ static int usb_hid_set_report(struct usb_ctrlrequest *req, uint8_t* reqdata, siz
         logf("Kana enabled");
 #endif
 
-    /* Defining other LEDs and setting them from the USB host (OS) can be used
-     * to send messages to the DAP */
     usb_core_control_response(USB_CONTROL_ACK, NULL, 0);
     return 0;
 }
@@ -648,6 +1074,116 @@ static int usb_hid_get_report(struct usb_ctrlrequest *req, unsigned char* dest)
         logf("Unsupported report type");
         return 1;
     }
+
+#ifdef FIIO_X5_USB_HID_LINK
+#ifdef FIIO_X5_USB_AUDIO_LIVE_DIAGNOSTICS
+#ifdef FIIO_X5_USB_AUDIO_DMA_DIAGNOSTICS
+    if ((req->wValue & 0xff) == X5_DMA_DIAG_REPORT_ID)
+    {
+        if (req->wIndex != (uint16_t)usb_interface ||
+            req->wLength < X5_DMA_DIAG_REPORT_SIZE)
+            return 2;
+
+        struct usb_audio_debug_snapshot audio;
+        usb_audio_get_debug_snapshot(&audio);
+        memset(dest, 0, X5_DMA_DIAG_REPORT_SIZE);
+        dest[0] = X5_DMA_DIAG_REPORT_ID;
+        dest[1] = X5_DMA_DIAG_MAGIC;
+        dest[2] = X5_DMA_DIAG_VERSION;
+        dest[3] = (audio.active ? 0x01 : 0) |
+                  (audio.playing ? 0x02 : 0) |
+                  (audio.underflow ? 0x04 : 0) |
+                  (audio.overflow ? 0x08 : 0);
+        dest[4] = audio.alternate;
+        dest[5] = audio.prebuffered & 0xff;
+        x5_link_put_le32(&dest[8], audio.frequency);
+        x5_link_put_le32(&dest[12], audio.aic_fr);
+        x5_link_put_le32(&dest[16], audio.aic_cr);
+        x5_link_put_le32(&dest[20], audio.aic_sr);
+        x5_link_put_le32(&dest[24], audio.aic_i2ssr);
+        x5_link_put_le32(&dest[28], audio.aic_i2sdiv);
+        x5_link_put_le32(&dest[32], audio.cppcr1);
+        x5_link_put_le32(&dest[36], audio.i2scdr);
+        x5_link_put_le32(&dest[40], audio.dma_dccsr);
+        x5_link_put_le32(&dest[44], audio.dma_dsar);
+        x5_link_put_le32(&dest[48], audio.dma_dtar);
+        x5_link_put_le32(&dest[52], audio.dma_dtcr);
+        x5_link_put_le32(&dest[56], audio.dma_drsr);
+        x5_link_put_le32(&dest[60], audio.dma_dcmd);
+        usb_core_control_response(USB_CONTROL_ACK, dest,
+                                  X5_DMA_DIAG_REPORT_SIZE);
+        return 0;
+    }
+#endif
+    if ((req->wValue & 0xff) == X5_AUDIO_DIAG_REPORT_ID)
+    {
+        if (req->wIndex != (uint16_t)usb_interface ||
+            req->wLength < X5_AUDIO_DIAG_REPORT_SIZE)
+            return 2;
+
+        struct usb_audio_debug_snapshot audio;
+        usb_audio_get_debug_snapshot(&audio);
+        memset(dest, 0, X5_AUDIO_DIAG_REPORT_SIZE);
+        dest[0] = X5_AUDIO_DIAG_REPORT_ID;
+        dest[1] = X5_AUDIO_DIAG_MAGIC;
+        dest[2] = X5_AUDIO_DIAG_VERSION;
+        dest[3] = (audio.active ? 0x01 : 0) |
+                  (audio.playing ? 0x02 : 0) |
+                  (audio.underflow ? 0x04 : 0) |
+                  (audio.overflow ? 0x08 : 0) |
+                  (audio.alloc_failed ? 0x10 : 0);
+        dest[4] = audio.alternate;
+        dest[5] = audio.aic_i2sdiv & 0xff;
+        dest[6] = audio.prebuffered & 0xff;
+        x5_link_put_le32(&dest[8], audio.frequency);
+        x5_link_put_le32(&dest[12], audio.bytes_received);
+        x5_link_put_le32(&dest[16], audio.packets_received);
+        x5_link_put_le32(&dest[20], audio.packet_status_errors);
+        x5_link_put_le32(&dest[24], audio.bad_packets);
+        x5_link_put_le32(&dest[28], audio.bad_microframe_groups);
+        x5_link_put_le32(&dest[32], audio.ring_drops);
+        x5_link_put_le32(&dest[36], audio.underflow_events);
+        x5_link_put_le32(&dest[40], audio.frames_dropped);
+        x5_link_put_le32(&dest[44], audio.cppcr1);
+        x5_link_put_le32(&dest[48], audio.i2scdr);
+        x5_link_put_le32(&dest[52], audio.aic_sr);
+        x5_link_put_le32(&dest[56], audio.aic_i2ssr);
+        x5_link_put_le32(&dest[60], audio.session);
+        usb_core_control_response(USB_CONTROL_ACK, dest,
+                                  X5_AUDIO_DIAG_REPORT_SIZE);
+        return 0;
+    }
+#endif
+    if ((req->wValue & 0xff) == X5_LINK_REPORT_ID)
+    {
+        if (req->wIndex != (uint16_t)usb_interface ||
+            req->wLength < X5_LINK_REPORT_SIZE)
+            return 2;
+
+        memset(dest, 0, X5_LINK_REPORT_SIZE);
+        mutex_lock(&x5_link_mutex);
+        dest[0] = X5_LINK_REPORT_ID;
+        dest[1] = X5_LINK_MAGIC;
+        dest[2] = X5_LINK_VERSION;
+        dest[3] = x5_link_last_status;
+        dest[4] = x5_link_published_sequence;
+        dest[5] = x5_link_transaction_open &&
+                  !x5_link_transaction_poisoned;
+        dest[6] = x5_link_transaction_sequence;
+        dest[7] = X5_LINK_PAYLOAD_SIZE;
+        x5_link_put_le32(&dest[8], x5_link_generation);
+        dest[12] = x5_link_published.state;
+        dest[13] = X5_LINK_TITLE_SIZE - 1;
+        dest[14] = X5_LINK_ARTIST_SIZE - 1;
+        dest[15] = X5_LINK_ALBUM_SIZE - 1;
+        dest[16] = X5_LINK_FILENAME_SIZE - 1;
+        dest[17] = X5_LINK_SOURCE_SIZE - 1;
+        mutex_unlock(&x5_link_mutex);
+        usb_core_control_response(USB_CONTROL_ACK, dest,
+                                  X5_LINK_REPORT_SIZE);
+        return 0;
+    }
+#endif
 
     if ((req->wValue & 0xff) != REPORT_ID_BACKGROUND)
     {
@@ -743,47 +1279,80 @@ static bool usb_hid_control_request(struct usb_ctrlrequest *req, uint8_t* reqdat
 
 static void usb_hid_try_send_drv(void)
 {
+    int flags;
     int rc;
-    int length = send_buffer_len[cur_buf_send];
+    int length;
+    bool retry = false;
 
-    if (!length)
-        return;
-
-    if (currently_sending)
+    /* Serialize lifecycle checks, busy reservation, and endpoint submission
+     * with disconnect and with both USB/UI callers. */
+    flags = disable_irq_save();
+    length = send_buffer_len[cur_buf_send];
+    if (!active || EP_IN == 0 || !length || currently_sending)
     {
-        logf("HID: Already sending");
+        restore_irq(flags);
         return;
     }
 
     logf("HID: Sending %d bytes",length);
-    rc = usb_drv_send_nonblocking(EP_IN, send_buffer[cur_buf_send], length);
     currently_sending = true;
+    rc = usb_drv_send_nonblocking(EP_IN, send_buffer[cur_buf_send], length);
     if (rc)
+    {
+        currently_sending = false;
         send_buffer_len[cur_buf_send] = 0;
+        HID_BUF_INC(cur_buf_send);
+        retry = true;
+    }
+    restore_irq(flags);
+    if (retry)
+        usb_hid_try_send_drv();
 }
 
-static void usb_hid_queue(unsigned char *data, int length)
+static bool usb_hid_queue_reports(const unsigned char *press, int length,
+                                  const unsigned char *release)
 {
-    if (!active || length <= 0)
-        return;
+    int flags;
+    int first;
+    int second;
 
-    /* Buffer overflow - item still in use */
-    if (send_buffer_len[cur_buf_prepare])
-        return;
+    if (length <= 0 || length > HID_BUF_SIZE_MSG)
+        return false;
 
-    /* Prepare buffer for sending */
-    if (length > HID_BUF_SIZE_MSG)
-        length = HID_BUF_SIZE_MSG;
-    memcpy(send_buffer[cur_buf_prepare], data, length);
-    send_buffer_len[cur_buf_prepare] = length;
+    flags = disable_irq_save();
+    if (!active || EP_IN == 0)
+    {
+        restore_irq(flags);
+        return false;
+    }
+    first = cur_buf_prepare;
+    second = (first + 1) % HID_NUM_BUFFERS;
+    if (send_buffer_len[first] || (release != NULL && send_buffer_len[second]))
+    {
+        restore_irq(flags);
+        return false;
+    }
 
+    memcpy(send_buffer[first], press, length);
+    send_buffer_len[first] = length;
     HID_BUF_INC(cur_buf_prepare);
+    if (release != NULL)
+    {
+        memcpy(send_buffer[second], release, length);
+        send_buffer_len[second] = length;
+        HID_BUF_INC(cur_buf_prepare);
+    }
+    restore_irq(flags);
+    return true;
 }
 
 void usb_hid_send(usage_page_t usage_page, int id)
 {
+    uint8_t payload_length;
     uint8_t length;
-    static unsigned char buf[HID_BUF_SIZE_CMD] USB_DEVBSS_ATTR
+    static unsigned char press[HID_BUF_SIZE_CMD] USB_DEVBSS_ATTR
+        __attribute__((aligned(32)));
+    static unsigned char release[HID_BUF_SIZE_CMD] USB_DEVBSS_ATTR
         __attribute__((aligned(32)));
     usb_hid_report_t *report = NULL;
 
@@ -791,7 +1360,7 @@ void usb_hid_send(usage_page_t usage_page, int id)
         if (usb_hid_reports[report_id].usage_page == usage_page)
         {
             report = &usb_hid_reports[report_id];
-            buf[0] = report_id;
+            press[0] = report_id;
             break;
         }
 
@@ -802,24 +1371,23 @@ void usb_hid_send(usage_page_t usage_page, int id)
     }
 
     logf("Sending cmd 0x%x", id);
-    length = report->buf_set(&buf[1], id) + 1;
-    logf("length %u", length);
-
-    if (!length)
+    payload_length = report->buf_set(&press[1], id);
+    if (payload_length == 0)
         return;
-
-    /* Key pressed */
-    buf_dump(buf, length, "key press");
-    usb_hid_queue(buf, length);
+    length = payload_length + 1;
+    logf("length %u", length);
 
     if (report->is_key_released)
     {
-        /* Key released */
-        memset(&buf[1], 0, length-1);
-
-        buf_dump(buf, length, "key release");
-        usb_hid_queue(buf, length);
+        memcpy(release, press, length);
+        memset(&release[1], 0, length - 1);
+        buf_dump(press, length, "key press");
+        buf_dump(release, length, "key release");
+        if (!usb_hid_queue_reports(press, length, release))
+            return;
     }
+    else if (!usb_hid_queue_reports(press, length, NULL))
+        return;
 
     usb_hid_try_send_drv();
 }

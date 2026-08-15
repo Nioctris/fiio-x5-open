@@ -1,0 +1,2 @@
+v137 live evidence manifest; generated after terminal record, immediate recovery, and documentation update.
+No hardware commands are represented by this manifest generation.

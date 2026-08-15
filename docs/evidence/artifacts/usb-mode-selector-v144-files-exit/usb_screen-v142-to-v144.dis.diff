@@ -1,0 +1,383 @@
+--- build/usb-mode-selector-v144-files-exit/usb_screen-v142-control.dis	2026-07-25 14:36:53.500707849 +0300
++++ build/usb-mode-selector-v144-files-exit/usb_screen-v144.dis	2026-07-25 14:36:53.507244950 +0300
+@@ -1,59 +1,7 @@
+ 
+-<TEMP_PATH>     file format elf32-littlemips
++build/usb-mode-selector-v144-files-exit/apps/gui/usb_screen.o:     file format elf32-littlemips
+ 
+ 
+-Disassembly of section .text.draw_usb_keypad_mode:
+-
+-00000000 <draw_usb_keypad_mode>:
+-   0:	27bdffe0 	addiu	sp,sp,-32
+-   4:	afb00010 	sw	s0,16(sp)
+-   8:	3c100000 	lui	s0,0x0
+-			8: R_MIPS_HI16	screens
+-   c:	26100000 	addiu	s0,s0,0
+-			c: R_MIPS_LO16	screens
+-  10:	8e02002c 	lw	v0,44(s0)
+-  14:	afbf001c 	sw	ra,28(sp)
+-  18:	afb20018 	sw	s2,24(sp)
+-  1c:	afb10014 	sw	s1,20(sp)
+-  20:	0040f809 	jalr	v0
+-  24:	00808825 	move	s1,a0
+-  28:	00409025 	move	s2,v0
+-  2c:	8e0200d8 	lw	v0,216(s0)
+-  30:	0040f809 	jalr	v0
+-  34:	00000000 	nop
+-  38:	8e220010 	lw	v0,16(s1)
+-  3c:	34420002 	ori	v0,v0,0x2
+-  40:	ae220010 	sw	v0,16(s1)
+-  44:	8e220008 	lw	v0,8(s1)
+-  48:	28420002 	slti	v0,v0,2
+-  4c:	1440000e 	bnez	v0,88 <draw_usb_keypad_mode+0x88>
+-  50:	8fbf001c 	lw	ra,28(sp)
+-  54:	3c020000 	lui	v0,0x0
+-			54: R_MIPS_HI16	usb_keypad_mode
+-  58:	8c440000 	lw	a0,0(v0)
+-			58: R_MIPS_LO16	usb_keypad_mode
+-  5c:	0c000000 	jal	0 <draw_usb_keypad_mode>
+-			5c: R_MIPS_26	keypad_mode_name_get
+-  60:	8e1100c4 	lw	s1,196(s0)
+-  64:	00021880 	sll	v1,v0,0x2
+-  68:	3c020000 	lui	v0,0x0
+-			68: R_MIPS_HI16	language_strings
+-  6c:	24420000 	addiu	v0,v0,0
+-			6c: R_MIPS_LO16	language_strings
+-  70:	00621821 	addu	v1,v1,v0
+-  74:	8c660000 	lw	a2,0(v1)
+-  78:	00002825 	move	a1,zero
+-  7c:	0220f809 	jalr	s1
+-  80:	00002025 	move	a0,zero
+-  84:	8fbf001c 	lw	ra,28(sp)
+-  88:	8fb10014 	lw	s1,20(sp)
+-  8c:	8e19002c 	lw	t9,44(s0)
+-  90:	02402025 	move	a0,s2
+-  94:	8fb00010 	lw	s0,16(sp)
+-  98:	8fb20018 	lw	s2,24(sp)
+-  9c:	03200008 	jr	t9
+-  a0:	27bd0020 	addiu	sp,sp,32
+-
+ Disassembly of section .text.gui_usb_screen_run:
+ 
+ 00000000 <gui_usb_screen_run>:
+@@ -61,30 +9,30 @@
+    4:	afb10094 	sw	s1,148(sp)
+    8:	3c110000 	lui	s1,0x0
+ 			8: R_MIPS_HI16	global_settings
+-   c:	afb3009c 	sw	s3,156(sp)
++   c:	afb400a0 	sw	s4,160(sp)
+   10:	26310000 	addiu	s1,s1,0
+ 			10: R_MIPS_LO16	global_settings
+-  14:	00809825 	move	s3,a0
++  14:	0080a025 	move	s4,a0
+   18:	24040015 	li	a0,21
+   1c:	afbf00b4 	sw	ra,180(sp)
+   20:	afbe00b0 	sw	s8,176(sp)
+   24:	afb700ac 	sw	s7,172(sp)
+   28:	afb600a8 	sw	s6,168(sp)
+   2c:	afb500a4 	sw	s5,164(sp)
+-  30:	afb400a0 	sw	s4,160(sp)
++  30:	afb3009c 	sw	s3,156(sp)
+   34:	00a0a825 	move	s5,a1
+   38:	afb20098 	sw	s2,152(sp)
+   3c:	afb00090 	sw	s0,144(sp)
+   40:	0c000000 	jal	0 <gui_usb_screen_run>
+ 			40: R_MIPS_26	push_current_activity
+-  44:	3c120000 	lui	s2,0x0
++  44:	3c130000 	lui	s3,0x0
+ 			44: R_MIPS_HI16	screens
+   48:	8e220580 	lw	v0,1408(s1)
+-  4c:	26500000 	addiu	s0,s2,0
++  4c:	26700000 	addiu	s0,s3,0
+ 			4c: R_MIPS_LO16	screens
+-  50:	3c140000 	lui	s4,0x0
++  50:	3c120000 	lui	s2,0x0
+ 			50: R_MIPS_HI16	usb_keypad_mode
+-  54:	ae820000 	sw	v0,0(s4)
++  54:	ae420000 	sw	v0,0(s2)
+ 			54: R_MIPS_LO16	usb_keypad_mode
+   58:	8e02002c 	lw	v0,44(s0)
+   5c:	0040f809 	jalr	v0
+@@ -92,7 +40,7 @@
+   64:	8e0200dc 	lw	v0,220(s0)
+   68:	0040f809 	jalr	v0
+   6c:	00000000 	nop
+-  70:	8e440000 	lw	a0,0(s2)
++  70:	8e640000 	lw	a0,0(s3)
+ 			70: R_MIPS_LO16	screens
+   74:	27a60010 	addiu	a2,sp,16
+   78:	0c000000 	jal	0 <gui_usb_screen_run>
+@@ -172,7 +120,7 @@
+  180:	02c02025 	move	a0,s6
+  184:	0441fff6 	bgez	v0,160 <gui_usb_screen_run+0x160>
+  188:	26d60001 	addiu	s6,s6,1
+- 18c:	56600004 	bnezl	s3,1a0 <gui_usb_screen_run+0x1a0>
++ 18c:	56800004 	bnezl	s4,1a0 <gui_usb_screen_run+0x1a0>
+  190:	3c049000 	lui	a0,0x9000
+  194:	0c000000 	jal	0 <gui_usb_screen_run>
+ 			194: R_MIPS_26	font_disable_all
+@@ -192,9 +140,9 @@
+  1c8:	8e0200f0 	lw	v0,240(s0)
+  1cc:	0040f809 	jalr	v0
+  1d0:	00000000 	nop
+- 1d4:	8e420000 	lw	v0,0(s2)
++ 1d4:	8e620000 	lw	v0,0(s3)
+ 			1d4: R_MIPS_LO16	screens
+- 1d8:	54400035 	bnezl	v0,2b0 <gui_usb_screen_run+0x2b0>
++ 1d8:	54400073 	bnezl	v0,3a8 <gui_usb_screen_run+0x3a8>
+  1dc:	8e02002c 	lw	v0,44(s0)
+  1e0:	8fa20020 	lw	v0,32(sp)
+  1e4:	34420002 	ori	v0,v0,0x2
+@@ -231,121 +179,138 @@
+  248:	0040f809 	jalr	v0
+  24c:	02a02025 	move	a0,s5
+  250:	9222057f 	lbu	v0,1407(s1)
+- 254:	10400004 	beqz	v0,268 <gui_usb_screen_run+0x268>
+- 258:	3c179000 	lui	s7,0x9000
+- 25c:	0c000000 	jal	0 <gui_usb_screen_run>
+-			25c: R_MIPS_26	.text.draw_usb_keypad_mode
+- 260:	27a40060 	addiu	a0,sp,96
+- 264:	3c179000 	lui	s7,0x9000
+- 268:	3c150200 	lui	s5,0x200
+- 26c:	0000b025 	move	s6,zero
+- 270:	26f70002 	addiu	s7,s7,2
+- 274:	26b50002 	addiu	s5,s5,2
+- 278:	9222057f 	lbu	v0,1407(s1)
+- 27c:	10400014 	beqz	v0,2d0 <gui_usb_screen_run+0x2d0>
+- 280:	00002825 	move	a1,zero
+- 284:	0c000000 	jal	0 <gui_usb_screen_run>
+-			284: R_MIPS_26	get_hid_usb_action
+- 288:	00000000 	nop
+- 28c:	00409025 	move	s2,v0
+- 290:	2442ff8e 	addiu	v0,v0,-114
+- 294:	2c420002 	sltiu	v0,v0,2
+- 298:	10400012 	beqz	v0,2e4 <gui_usb_screen_run+0x2e4>
+- 29c:	00000000 	nop
+- 2a0:	0c000000 	jal	0 <gui_usb_screen_run>
+-			2a0: R_MIPS_26	.text.draw_usb_keypad_mode
+- 2a4:	27a40060 	addiu	a0,sp,96
+- 2a8:	1000fff4 	b	27c <gui_usb_screen_run+0x27c>
+- 2ac:	9222057f 	lbu	v0,1407(s1)
+- 2b0:	0040f809 	jalr	v0
+- 2b4:	27a40038 	addiu	a0,sp,56
+- 2b8:	3c040000 	lui	a0,0x0
+-			2b8: R_MIPS_HI16	bm_usblogo
+- 2bc:	8e020070 	lw	v0,112(s0)
+- 2c0:	00003025 	move	a2,zero
+- 2c4:	00002825 	move	a1,zero
+- 2c8:	1000ffdc 	b	23c <gui_usb_screen_run+0x23c>
+- 2cc:	24840000 	addiu	a0,a0,0
+-			2cc: R_MIPS_LO16	bm_usblogo
+- 2d0:	0c000000 	jal	0 <gui_usb_screen_run>
+-			2d0: R_MIPS_26	send_event
+- 2d4:	24040802 	li	a0,2050
+- 2d8:	0c000000 	jal	0 <gui_usb_screen_run>
+-			2d8: R_MIPS_26	button_get_w_tmo
+- 2dc:	24040032 	li	a0,50
+- 2e0:	00409025 	move	s2,v0
+- 2e4:	1657002a 	bne	s2,s7,390 <gui_usb_screen_run+0x390>
+- 2e8:	02551024 	and	v0,s2,s5
+- 2ec:	9222057f 	lbu	v0,1407(s1)
+- 2f0:	54400038 	bnezl	v0,3d4 <gui_usb_screen_run+0x3d4>
+- 2f4:	8e0200e0 	lw	v0,224(s0)
+- 2f8:	8e820000 	lw	v0,0(s4)
+-			2f8: R_MIPS_LO16	usb_keypad_mode
+- 2fc:	8e230580 	lw	v1,1408(s1)
+- 300:	10620003 	beq	v1,v0,310 <gui_usb_screen_run+0x310>
+- 304:	00000000 	nop
+- 308:	0c000000 	jal	0 <gui_usb_screen_run>
+-			308: R_MIPS_26	settings_save
+- 30c:	ae220580 	sw	v0,1408(s1)
+- 310:	16600007 	bnez	s3,330 <gui_usb_screen_run+0x330>
+- 314:	00000000 	nop
+- 318:	0c000000 	jal	0 <gui_usb_screen_run>
+-			318: R_MIPS_26	font_enable_all
++ 254:	1040001e 	beqz	v0,2d0 <gui_usb_screen_run+0x2d0>
++ 258:	3c139000 	lui	s3,0x9000
++ 25c:	8e02002c 	lw	v0,44(s0)
++ 260:	0040f809 	jalr	v0
++ 264:	27a40060 	addiu	a0,sp,96
++ 268:	00409825 	move	s3,v0
++ 26c:	8e0200d8 	lw	v0,216(s0)
++ 270:	0040f809 	jalr	v0
++ 274:	00000000 	nop
++ 278:	8fa20070 	lw	v0,112(sp)
++ 27c:	34420002 	ori	v0,v0,0x2
++ 280:	afa20070 	sw	v0,112(sp)
++ 284:	8fa20068 	lw	v0,104(sp)
++ 288:	28420002 	slti	v0,v0,2
++ 28c:	5440000d 	bnezl	v0,2c4 <gui_usb_screen_run+0x2c4>
++ 290:	8e02002c 	lw	v0,44(s0)
++ 294:	8e440000 	lw	a0,0(s2)
++			294: R_MIPS_LO16	usb_keypad_mode
++ 298:	0c000000 	jal	0 <gui_usb_screen_run>
++			298: R_MIPS_26	keypad_mode_name_get
++ 29c:	8e1500c4 	lw	s5,196(s0)
++ 2a0:	00021880 	sll	v1,v0,0x2
++ 2a4:	3c020000 	lui	v0,0x0
++			2a4: R_MIPS_HI16	language_strings
++ 2a8:	24420000 	addiu	v0,v0,0
++			2a8: R_MIPS_LO16	language_strings
++ 2ac:	00621821 	addu	v1,v1,v0
++ 2b0:	8c660000 	lw	a2,0(v1)
++ 2b4:	00002825 	move	a1,zero
++ 2b8:	02a0f809 	jalr	s5
++ 2bc:	00002025 	move	a0,zero
++ 2c0:	8e02002c 	lw	v0,44(s0)
++ 2c4:	0040f809 	jalr	v0
++ 2c8:	02602025 	move	a0,s3
++ 2cc:	3c139000 	lui	s3,0x9000
++ 2d0:	3c170200 	lui	s7,0x200
++ 2d4:	3c15a000 	lui	s5,0xa000
++ 2d8:	0000b025 	move	s6,zero
++ 2dc:	26730002 	addiu	s3,s3,2
++ 2e0:	26fe0008 	addiu	s8,s7,8
++ 2e4:	26b50002 	addiu	s5,s5,2
++ 2e8:	24040802 	li	a0,2050
++ 2ec:	0c000000 	jal	0 <gui_usb_screen_run>
++			2ec: R_MIPS_26	send_event
++ 2f0:	00002825 	move	a1,zero
++ 2f4:	0c000000 	jal	0 <gui_usb_screen_run>
++			2f4: R_MIPS_26	button_get_w_tmo
++ 2f8:	24040032 	li	a0,50
++ 2fc:	14530032 	bne	v0,s3,3c8 <gui_usb_screen_run+0x3c8>
++ 300:	00000000 	nop
++ 304:	9222057f 	lbu	v0,1407(s1)
++ 308:	54400042 	bnezl	v0,414 <gui_usb_screen_run+0x414>
++ 30c:	8e0200e0 	lw	v0,224(s0)
++ 310:	8e420000 	lw	v0,0(s2)
++			310: R_MIPS_LO16	usb_keypad_mode
++ 314:	8e230580 	lw	v1,1408(s1)
++ 318:	10620003 	beq	v1,v0,328 <gui_usb_screen_run+0x328>
+  31c:	00000000 	nop
+  320:	0c000000 	jal	0 <gui_usb_screen_run>
+-			320: R_MIPS_26	settings_apply
+- 324:	24040001 	li	a0,1
+- 328:	0c000000 	jal	0 <gui_usb_screen_run>
+-			328: R_MIPS_26	playlist_resume
++			320: R_MIPS_26	settings_save
++ 324:	ae220580 	sw	v0,1408(s1)
++ 328:	16800007 	bnez	s4,348 <gui_usb_screen_run+0x348>
+  32c:	00000000 	nop
+- 330:	52c00004 	beqzl	s6,344 <gui_usb_screen_run+0x344>
+- 334:	8e0200f0 	lw	v0,240(s0)
++ 330:	0c000000 	jal	0 <gui_usb_screen_run>
++			330: R_MIPS_26	font_enable_all
++ 334:	00000000 	nop
+  338:	0c000000 	jal	0 <gui_usb_screen_run>
+-			338: R_MIPS_26	settings_save
+- 33c:	00000000 	nop
+- 340:	8e0200f0 	lw	v0,240(s0)
+- 344:	0040f809 	jalr	v0
+- 348:	00000000 	nop
+- 34c:	00002825 	move	a1,zero
++			338: R_MIPS_26	settings_apply
++ 33c:	24040001 	li	a0,1
++ 340:	0c000000 	jal	0 <gui_usb_screen_run>
++			340: R_MIPS_26	playlist_resume
++ 344:	00000000 	nop
++ 348:	52c00004 	beqzl	s6,35c <gui_usb_screen_run+0x35c>
++ 34c:	8e0200f0 	lw	v0,240(s0)
+  350:	0c000000 	jal	0 <gui_usb_screen_run>
+-			350: R_MIPS_26	viewportmanager_theme_undo
+- 354:	00002025 	move	a0,zero
+- 358:	0c000000 	jal	0 <gui_usb_screen_run>
+-			358: R_MIPS_26	pop_current_activity
+- 35c:	00000000 	nop
+- 360:	8fbf00b4 	lw	ra,180(sp)
+- 364:	8fbe00b0 	lw	s8,176(sp)
+- 368:	8fb700ac 	lw	s7,172(sp)
+- 36c:	8fb600a8 	lw	s6,168(sp)
+- 370:	8fb500a4 	lw	s5,164(sp)
+- 374:	8fb400a0 	lw	s4,160(sp)
+- 378:	8fb3009c 	lw	s3,156(sp)
+- 37c:	8fb20098 	lw	s2,152(sp)
+- 380:	8fb10094 	lw	s1,148(sp)
+- 384:	8fb00090 	lw	s0,144(sp)
+- 388:	03e00008 	jr	ra
+- 38c:	27bd00b8 	addiu	sp,sp,184
+- 390:	14550009 	bne	v0,s5,3b8 <gui_usb_screen_run+0x3b8>
+- 394:	3c02a000 	lui	v0,0xa000
+- 398:	16c00008 	bnez	s6,3bc <gui_usb_screen_run+0x3bc>
+- 39c:	24420002 	addiu	v0,v0,2
+- 3a0:	24020001 	li	v0,1
+- 3a4:	24040001 	li	a0,1
+- 3a8:	ae220684 	sw	v0,1668(s1)
+- 3ac:	0c000000 	jal	0 <gui_usb_screen_run>
+-			3ac: R_MIPS_26	usb_set_mode
+- 3b0:	24160001 	li	s6,1
+- 3b4:	3c02a000 	lui	v0,0xa000
+- 3b8:	24420002 	addiu	v0,v0,2
+- 3bc:	5642ffaf 	bnel	s2,v0,27c <gui_usb_screen_run+0x27c>
+- 3c0:	9222057f 	lbu	v0,1407(s1)
+- 3c4:	0c000000 	jal	0 <gui_usb_screen_run>
+-			3c4: R_MIPS_26	reset_runtime
+- 3c8:	00000000 	nop
+- 3cc:	1000ffab 	b	27c <gui_usb_screen_run+0x27c>
+- 3d0:	9222057f 	lbu	v0,1407(s1)
+- 3d4:	0040f809 	jalr	v0
+- 3d8:	27a40060 	addiu	a0,sp,96
+- 3dc:	1000ffc7 	b	2fc <gui_usb_screen_run+0x2fc>
+- 3e0:	8e820000 	lw	v0,0(s4)
+-			3e0: R_MIPS_LO16	usb_keypad_mode
++			350: R_MIPS_26	settings_save
++ 354:	00000000 	nop
++ 358:	8e0200f0 	lw	v0,240(s0)
++ 35c:	0040f809 	jalr	v0
++ 360:	00000000 	nop
++ 364:	00002825 	move	a1,zero
++ 368:	0c000000 	jal	0 <gui_usb_screen_run>
++			368: R_MIPS_26	viewportmanager_theme_undo
++ 36c:	00002025 	move	a0,zero
++ 370:	0c000000 	jal	0 <gui_usb_screen_run>
++			370: R_MIPS_26	pop_current_activity
++ 374:	00000000 	nop
++ 378:	8fbf00b4 	lw	ra,180(sp)
++ 37c:	8fbe00b0 	lw	s8,176(sp)
++ 380:	8fb700ac 	lw	s7,172(sp)
++ 384:	8fb600a8 	lw	s6,168(sp)
++ 388:	8fb500a4 	lw	s5,164(sp)
++ 38c:	8fb400a0 	lw	s4,160(sp)
++ 390:	8fb3009c 	lw	s3,156(sp)
++ 394:	8fb20098 	lw	s2,152(sp)
++ 398:	8fb10094 	lw	s1,148(sp)
++ 39c:	8fb00090 	lw	s0,144(sp)
++ 3a0:	03e00008 	jr	ra
++ 3a4:	27bd00b8 	addiu	sp,sp,184
++ 3a8:	0040f809 	jalr	v0
++ 3ac:	27a40038 	addiu	a0,sp,56
++ 3b0:	3c040000 	lui	a0,0x0
++			3b0: R_MIPS_HI16	bm_usblogo
++ 3b4:	8e020070 	lw	v0,112(s0)
++ 3b8:	00003025 	move	a2,zero
++ 3bc:	00002825 	move	a1,zero
++ 3c0:	1000ff9e 	b	23c <gui_usb_screen_run+0x23c>
++ 3c4:	24840000 	addiu	a0,a0,0
++			3c4: R_MIPS_LO16	bm_usblogo
++ 3c8:	105e0003 	beq	v0,s8,3d8 <gui_usb_screen_run+0x3d8>
++ 3cc:	26e30002 	addiu	v1,s7,2
++ 3d0:	1443000a 	bne	v0,v1,3fc <gui_usb_screen_run+0x3fc>
++ 3d4:	00000000 	nop
++ 3d8:	16c0ffc4 	bnez	s6,2ec <gui_usb_screen_run+0x2ec>
++ 3dc:	24040802 	li	a0,2050
++ 3e0:	24030001 	li	v1,1
++ 3e4:	24040001 	li	a0,1
++ 3e8:	afa20088 	sw	v0,136(sp)
++ 3ec:	0c000000 	jal	0 <gui_usb_screen_run>
++			3ec: R_MIPS_26	usb_set_mode
++ 3f0:	ae230684 	sw	v1,1668(s1)
++ 3f4:	8fa20088 	lw	v0,136(sp)
++ 3f8:	24160001 	li	s6,1
++ 3fc:	5455ffbb 	bnel	v0,s5,2ec <gui_usb_screen_run+0x2ec>
++ 400:	24040802 	li	a0,2050
++ 404:	0c000000 	jal	0 <gui_usb_screen_run>
++			404: R_MIPS_26	reset_runtime
++ 408:	00000000 	nop
++ 40c:	1000ffb7 	b	2ec <gui_usb_screen_run+0x2ec>
++ 410:	24040802 	li	a0,2050
++ 414:	0040f809 	jalr	v0
++ 418:	27a40060 	addiu	a0,sp,96
++ 41c:	1000ffbd 	b	314 <gui_usb_screen_run+0x314>
++ 420:	8e420000 	lw	v0,0(s2)
++			420: R_MIPS_LO16	usb_keypad_mode

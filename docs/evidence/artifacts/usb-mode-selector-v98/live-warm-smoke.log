@@ -1,0 +1,23 @@
+[v98 warm smoke 1/4] verify artifact
+rockbox.elf: OK
+rockbox.x5: OK
+rockbox.zip: OK
+[v98 warm smoke 2/4] return v97 Dev to parked hwstub
+hwstub jump requested
+hwstub protocol: 4.3.0
+target: JZ4760(B)
+JZ chip: 4760 revision=B
+layout: code=0xf4000000+0x3250 stack=0xf4003250+0x300 buffer=0xf4003550+0xab0
+[v98 warm smoke 3/4] prime trace
+primed TCSM trace at 0xf4003fe0 with marker 0x5052454a
+[v98 warm smoke 4/4] upload, verify, launch v98
+uploaded 131072/1127308 bytes
+uploaded 262144/1127308 bytes
+uploaded 393216/1127308 bytes
+uploaded 524288/1127308 bytes
+uploaded 655360/1127308 bytes
+uploaded 786432/1127308 bytes
+uploaded 917504/1127308 bytes
+uploaded 1048576/1127308 bytes
+uploaded and verified 1127308 bytes at 0x80004000; jumped to 0x80004000 (RAM only)
+timeout waiting for USB 0525:a4aa

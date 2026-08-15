@@ -1,0 +1,1 @@
+LCD tick=56469 ready=1 fast=0 updates=40 fast_updates=0 failures=0 phase=00000202 req_s=0 pres_s=0 flush_s=0 kpix_s=0 same_s=0 failed_s=0 cfg=00000000 ctrl=00000000 state=00000000 slcd_cfg=00000000 slcd_ctrl=00 slcd_state=00 pc_pin=ffffcd03 pc_fun=00000000 pc_sel=00000000 pc_dir=100c32fc

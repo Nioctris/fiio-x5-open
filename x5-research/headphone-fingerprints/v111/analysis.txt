@@ -1,0 +1,22 @@
+EMPTY: boots=boot1,boot2
+  gpio0: n=208 range=2802..2808 mean=2804.36 sd=1.13
+  gpio1: n=208 range=2797..2804 mean=2799.20 sd=1.37
+  gpio2: n=208 range=3591..3598 mean=3594.46 sd=1.33
+PAIR_1: boots=boot1,boot2
+  gpio0: n=208 range=2802..2808 mean=2804.27 sd=1.05
+  gpio1: n=208 range=2798..2804 mean=2799.46 sd=1.34
+  gpio2: n=208 range=1798..1804 mean=1800.35 sd=1.35
+PAIR_2: boots=boot1,boot2
+  gpio0: n=208 range=2802..2809 mean=2804.22 sd=1.24
+  gpio1: n=208 range=2798..2804 mean=2799.21 sd=1.26
+  gpio2: n=208 range=1798..1804 mean=1800.15 sd=1.19
+pair separation gaps:
+  gpio0: 0
+  gpio1: 0
+  gpio2: 0
+empty/connected separation gaps:
+  gpio0: 0
+  gpio1: 0
+  gpio2: 1787
+PAIR VERDICT: UNKNOWN (PAIR_1 and PAIR_2 overlap on every channel)
+PRESENCE VERDICT: separable in this dataset

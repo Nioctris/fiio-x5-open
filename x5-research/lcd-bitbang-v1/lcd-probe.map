@@ -1,0 +1,50 @@
+
+Discarded input sections
+
+ .reginfo       0x0000000000000000       0x18 lcd-probe.o
+ .MIPS.abiflags
+                0x0000000000000000       0x18 lcd-probe.o
+ .pdr           0x0000000000000000       0xc0 lcd-probe.o
+ .comment       0x0000000000000000       0x12 lcd-probe.o
+ .gnu.attributes
+                0x0000000000000000       0x10 lcd-probe.o
+
+Memory Configuration
+
+Name             Origin             Length             Attributes
+*default*        0x0000000000000000 0xffffffffffffffff
+
+Linker script and memory map
+
+                0x00000000f4003800                . = 0xf4003800
+
+.text           0x00000000f4003800      0x4f4
+ *(.text.start)
+ .text.start    0x00000000f4003800      0x1c0 lcd-probe.o
+                0x00000000f4003800                main
+ *(.text*)
+ .text          0x00000000f40039c0      0x13c lcd-probe.o
+ *(.rodata*)
+ .rodata        0x00000000f4003afc      0x1f8 lcd-probe.o
+
+.data           0x00000000f4003cf4        0x0
+ *(.data*)
+ .data          0x00000000f4003cf4        0x0 lcd-probe.o
+
+.bss            0x00000000f4003cf4        0x0
+ *(.bss*)
+ .bss           0x00000000f4003cf4        0x0 lcd-probe.o
+ *(COMMON)
+
+/DISCARD/
+ *(.comment*)
+ *(.note*)
+ *(.reginfo*)
+ *(.MIPS*)
+ *(.pdr*)
+ *(.gnu.attributes*)
+LOAD lcd-probe.o
+OUTPUT(lcd-probe.elf elf32-littlemips)
+
+.mdebug.abi32   0x0000000000000000        0x0
+ .mdebug.abi32  0x0000000000000000        0x0 lcd-probe.o

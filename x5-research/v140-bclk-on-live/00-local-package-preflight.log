@@ -1,0 +1,123 @@
+=== v140 one-shot local package preflight ===
+Operator confirmed: physical ROM reset; both cards removed; headphones/line-out disconnected.
+Authorization: one RAM-only BCLKON241 ARM/token-matched GO; no retry.
+=== immutable v140 manifest ===
+DEPENDENCIES.txt: OK
+FILES.txt: OK
+README.md: OK
+analysis-README.md: OK
+artifact-provenance.md: OK
+bclkon241-contract.md: OK
+bclkon241-symbols.txt: OK
+boot-build.log: OK
+boot-configure.log: OK
+bootloader.bin: OK
+bootloader.elf: OK
+build.log: OK
+configure.log: OK
+debug-fiio-x5.dis: OK
+debug-fiio-x5.strings: OK
+default-make-q-boot.log: OK
+default-make-q-normal.log: OK
+default-make-q-summary.txt: OK
+final-publish-audit.log: OK
+git-diff-check.log: OK
+nand-mutation-symbols.txt: OK
+origin-build.txt: OK
+pll172-diag-object.dis: OK
+readelf-audit.txt: OK
+reviews/package-reproducibility-review.md: OK
+reviews/source-protocol-review.md: OK
+rockbox-info.txt: OK
+rockbox.bin: OK
+rockbox.elf: OK
+rockbox.map: OK
+rockbox.x5: OK
+rockbox.zip: OK
+snapshot-scope.md: OK
+source-current/AGENTS.md: OK
+source-current/SUMAR.md: OK
+source-current/X5_PROJECT.md: OK
+source-current/firmware/SOURCES: OK
+source-current/firmware/export/config/fiiox5.h: OK
+source-current/firmware/export/jz4760b.h: OK
+source-current/firmware/target/mips/ingenic_jz47xx/fiio_x5/audiohw-fiio_x5.c: OK
+source-current/firmware/target/mips/ingenic_jz47xx/fiio_x5/debug-fiio_x5.c: OK
+source-current/firmware/target/mips/ingenic_jz47xx/fiio_x5/pll172-diag-fiio-x5.c: OK
+source-current/firmware/target/mips/ingenic_jz47xx/fiio_x5/pll172-diag-fiio-x5.h: OK
+source-current/firmware/target/mips/ingenic_jz47xx/fiio_x5/pll172-record-parse.h: OK
+source-current/firmware/target/mips/ingenic_jz47xx/pcm-jz4760.c: OK
+source-current/firmware/target/mips/ingenic_jz47xx/usb-jz4760.c: OK
+source-current/firmware/usb.c: OK
+source-current/x5-research/BUILD_STATUS.md: OK
+source-current/x5-research/decode-pll172-record.py: OK
+source-current/x5-research/jzboot.py: OK
+source-current/x5-research/test_bclk172_diag.py: OK
+source-current/x5-research/test_bclk172_diag_model.py: OK
+source-current/x5-research/test_bclk172_preflight.py: OK
+source-current/x5-research/test_bclk172_record_decoder.py: OK
+source-current/x5-research/test_bclkon241_diag.py: OK
+source-current/x5-research/test_bclkon241_diag_model.py: OK
+source-current/x5-research/test_bclkon241_preflight.py: OK
+source-current/x5-research/test_bclkon241_record_decoder.py: OK
+source-current/x5-research/test_mclk172_diag.py: OK
+source-current/x5-research/test_mclk172_diag_model.py: OK
+source-current/x5-research/test_mclk172_preflight.py: OK
+source-current/x5-research/test_mclk172_record_decoder.py: OK
+source-current/x5-research/test_oss24172_diag.py: OK
+source-current/x5-research/test_oss24172_diag_model.py: OK
+source-current/x5-research/test_oss24172_preflight.py: OK
+source-current/x5-research/test_oss24172_record_decoder.py: OK
+source-current/x5-research/test_pll172_diag.py: OK
+source-current/x5-research/test_pll172_preflight.py: OK
+source-current/x5-research/test_pll172_record_parser.py: OK
+source-current/x5-research/test_v134_mclk_compiled.py: OK
+source-current/x5-research/test_v138_bclk_compiled.py: OK
+source-current/x5-research/test_v139_oss24_compiled.py: OK
+source-current/x5-research/test_v140_bclk_on_compiled.py: OK
+source-current/x5-research/v130-pll172-live/pll172-record-post-recovery.bin: OK
+source-current/x5-research/v137-mclk-analysis/README.md: OK
+source-current/x5-research/v137-mclk-analysis/source-review.md: OK
+source-current/x5-research/v138-bclk-analysis/README.md: OK
+source-current/x5-research/v138-bclk-analysis/source-review.md: OK
+source-current/x5-research/v138-bclk-live/README.md: OK
+source-current/x5-research/v139-oss24-analysis/README.md: OK
+source-current/x5-research/v139-oss24-analysis/source-review.md: OK
+source-current/x5-research/v139-oss24-live/README.md: OK
+source-current/x5-research/v140-bclk-on-analysis/PLAN.md: OK
+source-current/x5-research/v140-bclk-on-analysis/README.md: OK
+source-current/x5-research/verify-port.py: OK
+source-current/x5-research/x5-control.py: OK
+source-current/x5-research/x5_session.py: OK
+source-patch-apply.log: OK
+source-snapshot-compare.diff: OK
+source-snapshot-verify.txt: OK
+source-v139-to-v140.patch: OK
+stage-audit.log: OK
+target-make-q.log: OK
+test-bclkon241-decoder.log: OK
+test-bclkon241-diag.log: OK
+test-bclkon241-model.log: OK
+test-bclkon241-preflight.log: OK
+test-compiled.log: OK
+test-record-parser.log: OK
+undefined-symbols-app.txt: OK
+undefined-symbols-boot.txt: OK
+unzip-test.log: OK
+v139-oss24172-record.bin: OK
+v139-v140-object-equivalence.log: OK
+verify-port-help.txt: OK
+verify-port.log: OK
+zip-build.log: OK
+zip-member-audit.txt: OK
+=== exact inputs ===
+b13b35e60c2755206985fa1bb4bd9740c9b12800004be7e6fb665281c8407964  artifacts/usb-mode-selector-v140-bclk-on/rockbox.x5
+bf37699aa81b9b40df5610cc2dd1818908213f5970a461595d6793e99bc0e372  x5-research/nand-dumps/ddr-hwstub-stage1-v4.bin
+e302fe3e3a6313b4cb38f8344c12276804388eed8046956bc666a403840b09d5  utils/hwstub/stub/jz4760b/build/hwstub.bin
+size 1154344 artifacts/usb-mode-selector-v140-bclk-on/rockbox.x5
+size 16384 x5-research/nand-dumps/ddr-hwstub-stage1-v4.bin
+size 12692 utils/hwstub/stub/jz4760b/build/hwstub.bin
+=== ZIP payload equality ===
+b13b35e60c2755206985fa1bb4bd9740c9b12800004be7e6fb665281c8407964  <TEMP_PATH>
+zip-member-cmp=OK
+=== no hardware operation in this log ===

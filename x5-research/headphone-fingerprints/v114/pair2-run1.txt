@@ -1,0 +1,9 @@
+label=PAIR_2
+run=1
+artifact=artifacts/usb-mode-selector-v114/rockbox.x5
+artifact_sha256=6ab5195bdbbc9b6f9dad9df702baa1ee032cf2a98c728fe88615d5341a22424f
+command=hpfps
+response=HPFPS tick=1150 rc=00000000/00000000/00000000 held=0 orig=80/07/07/07/00 range=00 active=8e/04/04/04/00 final=80/07/07/07/00 adc=af5/af2/714/000,af6/af2/70e/000,af8/af2/702/000,af8/af2/707/000,af6/af2/70f/000,af8/af2/715/000,af9/af2/70e/000,af6/af4/705/000
+post_baseline=HPFP tick=1156 rc=0/0/0 adc=0000000000000000 enable=cf80b2 control=07a0070700000000 g=0/0/0/0
+recovery=fee1:dead; silence after cutoff confirmed
+subjective=no tone perceived; Pair 2 is generally quieter; this is not an error and amplitude will not be increased for audibility

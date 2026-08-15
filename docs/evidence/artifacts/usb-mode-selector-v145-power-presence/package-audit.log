@@ -1,0 +1,74 @@
+v145 corrected stage audit
+2026-07-25T13:38:19Z
+
+== canonical output equality ==
+rockbox.elf cmp=PASS
+rockbox.x5 cmp=PASS
+rockbox.zip cmp=PASS
+bootloader.elf cmp=PASS
+bootloader.bin cmp=PASS
+5821b06f0f605e7444a9c01af2f40eb895bac2f615cff36ebcf85ac436f83a2b  <TEMP_PATH>
+a7589f62d2b855d4f44027fa9420001ab4f88a982bba59d45a8ef410e078dc30  <TEMP_PATH>
+8ec9e3036a4ffcbeeeb3801c05d051dded34534b4fa3b7373e223324d97a42cf  <TEMP_PATH>
+54310eb8aa7c6349d5a8c6c8c2c63d81f94ea6ffe06938d317215f9076f1259d  <TEMP_PATH>
+cd74e4cc3c028527b2669d40ac539007c17fb117c6f3796b9f047909b0c360d0  <TEMP_PATH>
+
+== source snapshot equality ==
+apps/fiiox5_usb_ui.c cmp=PASS
+apps/gui/fiiox5_usb_exit.h cmp=PASS
+apps/gui/usb_screen.c cmp=PASS
+firmware/export/button.h cmp=PASS
+firmware/kernel/include/queue.h cmp=PASS
+firmware/target/mips/ingenic_jz47xx/fiio_x5/button-target.h cmp=PASS
+firmware/target/mips/ingenic_jz47xx/fiio_x5/debug-fiio_x5.c cmp=PASS
+firmware/target/mips/ingenic_jz47xx/fiio_x5/power-fiio_x5.c cmp=PASS
+firmware/target/mips/ingenic_jz47xx/fiio_x5/power-presence-fiio-x5.h cmp=PASS
+firmware/target/mips/ingenic_jz47xx/i2c-jz4760.c cmp=PASS
+firmware/target/mips/ingenic_jz47xx/usb-jz4760.c cmp=PASS
+x5-research/test_v142_files_ack.py cmp=PASS
+x5-research/test_v144_files_exit.py cmp=PASS
+x5-research/test_v145_power_presence.py cmp=PASS
+x5-research/verify-port.py cmp=PASS
+x5-research/x5-control.py cmp=PASS
+
+== inherited v144 Files source equality ==
+apps/fiiox5_usb_ui.c v144_cmp=PASS
+apps/gui/fiiox5_usb_exit.h v144_cmp=PASS
+apps/gui/usb_screen.c v144_cmp=PASS
+
+== focused/full markers ==
+V145_POWER_PRESENCE_OK
+V144_FILES_EXIT_OK
+v142 Files ACK source/model checks passed
+V145_POWER_PRESENCE_OK
+V144_FILES_EXIT_OK
+v142 Files ACK source/model checks passed
+PORT VERIFICATION PASSED
+No errors detected in compressed data of build/usb-mode-selector-v145-power-presence/rockbox.zip.
+
+== object scope ==
+v144 -> v145 normal object comparison (SHA-256 by relative path)
+baseline_objects=615 candidate_objects=615 common=615
+only_baseline=[]
+only_candidate=[]
+changed_count=2
+CHANGED firmware/target/mips/ingenic_jz47xx/fiio_x5/debug-fiio_x5.o a45b53acf3ab0fe10c43776ab12e0355fcdba37ef9077458a571a0f56ad2e8c9 -> ba53ce1fbc705dc91ab5d24e932b4debc78f9c2df11f13cd01ae3dd9498df3c2
+CHANGED firmware/target/mips/ingenic_jz47xx/fiio_x5/power-fiio_x5.o 5299a3bf21ae1e923b1777a8000913428189d92e6161993940f14b7f0e76fd1f -> 7c9f5efb1158a6ccc84f6b4a042d3d74a8abae4210d288562c86dbf2cb094aba
+v144 -> v145 checked bootloader object comparison (SHA-256 by relative path)
+baseline_objects=126 candidate_objects=126 common=126
+only_baseline=[]
+only_candidate=[]
+changed_count=0
+changed_count=2
+changed_count=0
+
+== package hygiene ==
+__pycache__=absent
+pyc=absent
+symlink=absent
+special_file=absent
+empty_file=absent
+factory.x5=absent
+hardware/live evidence=absent by scope
+
+CORRECTED STAGE AUDIT PASS

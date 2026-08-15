@@ -1,0 +1,23 @@
+# v140 final publication audit
+
+Pre-seal stage: <TEMP_PATH>
+Required final artifact path absent before seal: artifacts/usb-mode-selector-v140-bclk-on
+
+PASS: exact payload target freshness only (no build invoked)
+  make -C build/usb-mode-selector-v140-bclk-on -q rockbox.elf rockbox.bin rockbox.x5 rockbox.zip
+  make -C build/usb-mode-selector-v140-bclk-on-bootloader -q bootloader.elf bootloader.bin
+
+CAVEAT (not masked): broad default make -q returned 1 in both builds at
+CC tools/scramble. See default-make-q-normal.log and default-make-q-boot.log;
+this audit does not claim the broad default target is clean.
+
+PASS: git diff --check
+PASS: BCLKON241 preflight, record decoder, fault model, structural,
+compiled Serial-only and shared parser tests
+PASS: ZIP .rockbox/rockbox.x5 cmp/hash equals standalone x5
+ZIP member SHA-256: b13b35e60c2755206985fa1bb4bd9740c9b12800004be7e6fb665281c8407964
+PASS: no Python bytecode in stage; source-current retained unchanged
+
+FILES.txt and SHA256SUMS were regenerated after this audit. The final manifest
+was checked before copy and will be checked again in the temporary artifact
+sibling immediately before atomic publication.

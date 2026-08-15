@@ -1,0 +1,10 @@
+Offline host tools:
+- Python 3 (packet generation/tests/verifier)
+- Rockbox GCC 9.5.0 / binutils 2.38 MIPS soft-float toolchain
+
+Future native Windows companion (not yet validated):
+- native Windows Python
+- Python `hid` package backed by hidapi
+- `winsdk`, or a compatible `winrt` Windows.Media.Control projection
+
+Exact Windows package versions and architecture remain pending native validation.

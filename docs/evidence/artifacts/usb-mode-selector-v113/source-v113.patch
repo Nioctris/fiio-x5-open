@@ -1,0 +1,9 @@
+v113 exact feature delta from accepted v111:
+Before every validated jump to parked hwstub, call mixer_reset() then audiohw_close() while IRQ/I2C remain available.
+The rejected v112 hpfpt/beep stimulus is absent.
+No tone, classifier, volume, storage, or NAND mutation.
+
+63aeacfe9e0d525948291e7043480f7d05bf57495c0aeaeed2b3b906537c0e64  firmware/target/mips/ingenic_jz47xx/fiio_x5/power-fiio_x5.c
+b899b82c3ef2dfc7e192f84d4af6455347da08f799f7c72407a2620ededab1c9  firmware/target/mips/ingenic_jz47xx/fiio_x5/debug-fiio_x5.c
+38facdcdf65ac6e742c688a7b19b353e0115614967b24a219ff2487363e0331c  x5-research/x5-control.py
+b4a9b2179e70122c73757eecd170187bd3f0f312d1628adcd259e5f4595b630f  x5-research/verify-port.py

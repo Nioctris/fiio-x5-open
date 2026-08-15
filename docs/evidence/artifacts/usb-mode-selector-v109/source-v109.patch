@@ -1,0 +1,16 @@
+v109 exact functional delta from v108:
+
+1. Add a serialized, read-only AXP192 fingerprint snapshot:
+   - 0x64..0x6b GPIO ADC result bytes
+   - 0x82..0x84 ADC enable/rate bytes
+   - 0x90..0x97 GPIO control/state bytes
+2. Add bounded Dev command hpfp and fixed 100-sample host CSV capture.
+3. Extend static verification for serialization and no-write capture.
+
+No ADC enable, PMIC write, tone, volume, analog switch, GPIO pinmux, or NAND operation is added.
+
+Source hashes:
+88a116e6d945ca0eb71ee7f24f6135ae6f7fe458d38323d7e5574e109aca1d9a  firmware/target/mips/ingenic_jz47xx/fiio_x5/power-fiio_x5.c
+eaa5b6f7317116211fbfcdcf49c98af8608cebd589ea9d67a704690471fceb9e  firmware/target/mips/ingenic_jz47xx/fiio_x5/debug-fiio_x5.c
+9c3e55381a9c2b0ff9a5722346918f950993b46783823a0607c8bfce2f8d246f  x5-research/x5-control.py
+613e45213365001c392c9df77bf05cd41d0dbb0bebea5bcc8650e821530e2d37  x5-research/verify-port.py

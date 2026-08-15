@@ -1,0 +1,21 @@
+Preflight source branch:
+else if (!strcmp(command, "pll172-preflight"))
+    {
+        uint32_t first = REG_CPM_CPPCR1;
+        udelay(100);
+        uint32_t second = REG_CPM_CPPCR1;
+        snprintf(reply, sizeof(reply),
+                 "PLL172 PREFLIGHT first=%08lx second=%08lx exact=%lu\r\n",
+                 (unsigned long)first, (unsigned long)second,
+                 (unsigned long)(first == PLL172_BASELINE_CPPCR1 &&
+                                 second == PLL172_BASELINE_CPPCR1));
+        debug_send(reply);
+    }
+
+Critical object equality:
+3ccf5cac0051e491d976fbf650dcb1160e415637fbb2e9ccaadefa7ac591bc0b  build/usb-mode-selector-v132/firmware/target/mips/ingenic_jz47xx/fiio_x5/pll172-diag-fiio-x5.o
+3ccf5cac0051e491d976fbf650dcb1160e415637fbb2e9ccaadefa7ac591bc0b  build/usb-mode-selector-v133-preflight/firmware/target/mips/ingenic_jz47xx/fiio_x5/pll172-diag-fiio-x5.o
+f7336347e61df40ade0a6fa3cc2d41d7d4266aebcd93231dba92cfe7de906433  build/usb-mode-selector-v132/firmware/target/mips/ingenic_jz47xx/usb-jz4760.o
+f7336347e61df40ade0a6fa3cc2d41d7d4266aebcd93231dba92cfe7de906433  build/usb-mode-selector-v133-preflight/firmware/target/mips/ingenic_jz47xx/usb-jz4760.o
+311ccece81a59f718aed37a9ae60f4502c5696ee5df9ffe0e071113b708c043e  build/usb-mode-selector-v132/firmware/usb.o
+311ccece81a59f718aed37a9ae60f4502c5696ee5df9ffe0e071113b708c043e  build/usb-mode-selector-v133-preflight/firmware/usb.o

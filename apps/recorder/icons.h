@@ -78,6 +78,8 @@ enum icons_7x8 {
     Icon_DownArrow,
     Icon_UpArrow,
     Icon_RepeatAB,
+    Icon_CPU,
+    Icon_RAM,
     Icon7x8Last
 };
 

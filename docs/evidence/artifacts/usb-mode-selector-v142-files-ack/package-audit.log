@@ -1,0 +1,73 @@
+v142 staged-package audit
+2026-07-24T17:20:35Z
+
+ORIGIN BINARY CMP
+rockbox.elf exact
+rockbox.x5 exact
+rockbox.zip exact
+bootloader.elf exact
+bootloader.bin exact
+
+PATCH ROUNDTRIP
+production patch exact current UI
+
+SOURCE SNAPSHOT CMP
+UI exact
+config exact
+usb_audio exact
+microframe exact
+
+ELF SAFETY
+  Entry point address:               0x80004000
+  Tag_GNU_MIPS_ABI_FP: Soft float
+undefined none
+NAND mutation symbols none
+experimental direct24/PLL/DMAC symbols none
+
+ZIP
+image exact 23c201c5cd89f5fa5586521e5f67b039f8e445f4b8cc3dcfba09a02ad2ea6bb1 entries 212 codecs 39
+
+FORBIDDEN PACKAGE NAMES
+none
+
+FILES BEFORE MANIFEST
+DEPENDENCIES.txt
+README.md
+bootloader-build.log
+bootloader-configure.log
+bootloader.bin
+bootloader.elf
+build.log
+configure.log
+fiiox5_usb_ui.dis
+files-ack-test.log
+microframe-state-test.log
+origin-build.txt
+package-audit.log
+postbuild-audit.log
+prebuffer-policy-test.log
+reviews/baseline-review.md
+reviews/initial-source-review.md
+reviews/source-rereview.md
+rockbox.elf
+rockbox.x5
+rockbox.zip
+snapshot-scope.md
+source-current/apps/fiiox5_usb_ui.c
+source-current/firmware/export/config/fiiox5.h
+source-current/firmware/target/mips/ingenic_jz47xx/fiio_x5/debug-fiio_x5.c
+source-current/firmware/target/mips/ingenic_jz47xx/system-jz4760.c
+source-current/firmware/usbstack/usb_audio.c
+source-current/firmware/usbstack/usb_audio_microframe.h
+source-current/x5-research/check-windows-usb-audio.ps1
+source-current/x5-research/read-x5-msc-diag.py
+source-current/x5-research/test_v142_files_ack.py
+source-current/x5-research/test_x5_link.py
+source-current/x5-research/verify-port.py
+source-current/x5-research/x5-link.py
+source-v125-effective-to-v142.patch
+v125-object-equivalence.txt
+verify-port.log
+x5-link-tests.log
+zip.log
+count 39

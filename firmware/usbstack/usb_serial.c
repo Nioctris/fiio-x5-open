@@ -135,7 +135,13 @@ static struct cdc_acm_descriptor
     .bFunctionLength    = sizeof(struct cdc_acm_descriptor),
     .bDescriptorType    = USB_DT_CS_INTERFACE,
     .bDescriptorSubtype = SUBTYPE_ACM,
+#ifdef FIIO_X5_USB_SERIAL_MONITOR
+    /* The monitor is a raw command channel. Avoid usbser issuing the
+     * SET_LINE_CODING control-OUT transaction during every host open. */
+    .bmCapabilities     = 0
+#else
     .bmCapabilities     = ACM_CAP_LINE_CODING
+#endif
 };
 
 static struct cdc_union_descriptor
@@ -191,10 +197,21 @@ static union line_coding_buffer line_coding;
 #define TRANSIT_BUFFER_SIZE 32
 #define RECV_BUFFER_SIZE 32
 static unsigned char send_buffer[BUFFER_SIZE];
+#ifdef FIIO_X5_USB_SERIAL_MONITOR
+/* Keep the diagnostic packets off the JZ4760's fragile short-transfer DMA
+ * mode. The target driver selects its proven PIO path for unaligned buffers. */
+static unsigned char transit_buffer_storage[TRANSIT_BUFFER_SIZE + 1]
+    USB_DEVBSS_ATTR __attribute__((aligned(32)));
+static unsigned char receive_buffer_storage[RECV_BUFFER_SIZE + 1]
+    USB_DEVBSS_ATTR __attribute__((aligned(32)));
+#define transit_buffer (&transit_buffer_storage[1])
+#define receive_buffer (&receive_buffer_storage[1])
+#else
 static unsigned char transit_buffer[TRANSIT_BUFFER_SIZE]
     USB_DEVBSS_ATTR __attribute__((aligned(4)));
 static unsigned char receive_buffer[512]
     USB_DEVBSS_ATTR __attribute__((aligned(32)));
+#endif
 
 static void sendout(void);
 
@@ -204,6 +221,12 @@ static int buffer_length;
 /* The number of bytes to transfer that have been given to the USB stack */
 static int buffer_transitlength;
 static bool active = false;
+
+#ifdef FIIO_X5_USB_SERIAL_MONITOR
+extern void fiiox5_debug_serial_receive(const unsigned char *data, int length);
+extern void fiiox5_debug_serial_init(void);
+extern void fiiox5_debug_serial_disconnect(void);
+#endif
 
 static struct usb_class_driver_ep_allocation ep_allocs[3] = {
     {.type = USB_ENDPOINT_XFER_BULK, .dir = DIR_IN, .optional = false, .mps = -1},
@@ -340,11 +363,17 @@ static void usb_serial_init(void)
     buffer_start = 0;
     buffer_length = 0;
     buffer_transitlength = 0;
+#ifdef FIIO_X5_USB_SERIAL_MONITOR
+    fiiox5_debug_serial_init();
+#endif
 }
 
 static void usb_serial_disconnect(void)
 {
     active = false;
+#ifdef FIIO_X5_USB_SERIAL_MONITOR
+    fiiox5_debug_serial_disconnect();
+#endif
 }
 
 static void sendout(void)
@@ -405,12 +434,16 @@ void usb_serial_send(const unsigned char *data,int length)
 static void usb_serial_transfer_complete(int ep,int dir, int status, int length)
 {
     (void)ep;
-    (void)length;
 
     switch (dir) {
         case USB_DIR_OUT:
-            logf("serial: %s", receive_buffer);
-            /* Data received. TODO : Do something with it ? */
+#ifdef FIIO_X5_USB_SERIAL_MONITOR
+            if (status == 0 && length > 0)
+                fiiox5_debug_serial_receive(receive_buffer,
+                                            MIN(length, RECV_BUFFER_SIZE));
+#else
+            (void)length;
+#endif
 
             /* Get the next bit */
             usb_drv_recv_nonblocking(EP_OUT, receive_buffer, RECV_BUFFER_SIZE);

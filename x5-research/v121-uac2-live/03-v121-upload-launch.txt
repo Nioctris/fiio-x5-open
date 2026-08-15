@@ -1,0 +1,19 @@
+2026-07-21T16:16:44+03:00
+1141dd5ba1e67ce2f929ba34d5f8f8a8ea357113a25e74d42fb041ac4cb34b83  artifacts/usb-mode-selector-v121/rockbox.x5
+uploaded 131072/1143284 bytes
+uploaded 262144/1143284 bytes
+uploaded 393216/1143284 bytes
+uploaded 524288/1143284 bytes
+uploaded 655360/1143284 bytes
+uploaded 786432/1143284 bytes
+uploaded 917504/1143284 bytes
+uploaded 1048576/1143284 bytes
+verified 131072/1143284 bytes
+verified 262144/1143284 bytes
+verified 393216/1143284 bytes
+verified 524288/1143284 bytes
+verified 655360/1143284 bytes
+verified 786432/1143284 bytes
+verified 917504/1143284 bytes
+verified 1048576/1143284 bytes
+uploaded and fully verified 1143284 bytes at 0x80004000; jumped to 0x80004000 (RAM only)

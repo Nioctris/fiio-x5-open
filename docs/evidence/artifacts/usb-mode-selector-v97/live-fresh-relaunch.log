@@ -1,0 +1,50 @@
+[fresh 1/7] verify v97 artifact
+rockbox.elf: OK
+rockbox.x5: OK
+rockbox.zip: OK
+[fresh 2/7] probe cold USB ROM
+boot ROM: 601a:4760 cpu=b'JZ4760V1'
+[fresh 3/7] initialize DDR and start hwstub
+loaded 16384-byte stage 1 at 0x80000000 and executed entry 0x800000a0 (RAM/cache only)
+hwstub protocol: 4.3.0
+target: JZ4760(B)
+JZ chip: 4760 revision=B
+layout: code=0xf4000000+0x3250 stack=0xf4003250+0x300 buffer=0xf4003550+0xab0
+CP0 PRId    (15,0): 0x2ed0024f
+CP0 EBase   (15,1): 0xb32b3000
+CP0 Status  (12,0): 0x00000000
+CP0 Cause   (13,0): 0x20800000
+CP0 Config  (16,0): 0x80000483
+CP0 Config1 (16,1): 0x3e63318a
+CPM_RSR     0xb0000008: 0x00000001
+CPM_CPCCR   0xb0000000: 0x03633310
+CPM_CPPCR0  0xb0000010: 0x60098520
+CPM_CPPCR1  0xb0000030: 0x480900c5
+RTC_RTCCR   0xb0003000: 0x000000d1
+RTC_HWRSR   0xb0003030: 0x00000132
+RTC_HSPR    0xb0003034: 0x00000108
+DDRC_CFG    0xb3020004: 0x0000b669
+DDRC_CTRL   0xb3020008: 0x00000110
+DDRC_MMAP0  0xb3020024: 0x000020f8
+DDRC_MMAP1  0xb3020028: 0x000028f8
+[fresh 4/7] self-test exact Rockbox load address
+uploaded and verified 12692 bytes at 0x80004000; jumped to 0x80004000 (RAM only)
+hwstub protocol: 4.3.0
+target: JZ4760(B)
+JZ chip: 4760 revision=B
+layout: code=0xf4000000+0x3250 stack=0xf4003250+0x300 buffer=0xf4003550+0xab0
+[fresh 5/7] park recovery hwstub at 0x82000000
+uploaded and verified 12692 bytes at 0x82000000 (not executed)
+[fresh 6/7] prime trace
+primed TCSM trace at 0xf4003fe0 with marker 0x5052454a
+[fresh 7/7] upload, verify, and launch v97 from RAM
+uploaded 131072/1127308 bytes
+uploaded 262144/1127308 bytes
+uploaded 393216/1127308 bytes
+uploaded 524288/1127308 bytes
+uploaded 655360/1127308 bytes
+uploaded 786432/1127308 bytes
+uploaded 917504/1127308 bytes
+uploaded 1048576/1127308 bytes
+uploaded and verified 1127308 bytes at 0x80004000; jumped to 0x80004000 (RAM only)
+timeout waiting for USB 0525:a4aa

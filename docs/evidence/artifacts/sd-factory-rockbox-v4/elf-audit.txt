@@ -1,0 +1,48 @@
+ELF Header:
+  Magic:   7f 45 4c 46 01 01 01 00 00 00 00 00 00 00 00 00 
+  Class:                             ELF32
+  Data:                              2's complement, little endian
+  Version:                           1 (current)
+  OS/ABI:                            UNIX - System V
+  ABI Version:                       0
+  Type:                              EXEC (Executable file)
+  Machine:                           MIPS R3000
+  Version:                           0x1
+  Entry point address:               0x80001000
+  Start of program headers:          52 (bytes into file)
+  Start of section headers:          6672 (bytes into file)
+  Flags:                             0x50001001, noreorder, o32, mips32
+  Size of this header:               52 (bytes)
+  Size of program headers:           32 (bytes)
+  Number of program headers:         1
+  Size of section headers:           40 (bytes)
+  Number of section headers:         7
+  Section header string table index: 6
+
+Program Headers:
+  Type           Offset   VirtAddr   PhysAddr   FileSiz MemSiz  Flg Align
+  LOAD           0x001000 0x80001000 0x80001000 0x0083c 0x0083c R E 0x1000
+
+ Section to Segment mapping:
+  Segment Sections...
+   00     .text .rodata 
+
+There are no relocations in this file.
+
+Symbol table '.symtab' contains 15 entries:
+   Num:    Value  Size Type    Bind   Vis      Ndx Name
+     0: 00000000     0 NOTYPE  LOCAL  DEFAULT  UND 
+     1: 80001000     0 SECTION LOCAL  DEFAULT    1 .text
+     2: 800016fc     0 SECTION LOCAL  DEFAULT    2 .rodata
+     3: 00000000     0 SECTION LOCAL  DEFAULT    3 .gnu.attributes
+     4: 00000000     0 FILE    LOCAL  DEFAULT  ABS factory-loader.c
+     5: 800011a0   636 FUNC    LOCAL  DEFAULT    1 sha256_transform
+     6: 8000173c   256 OBJECT  LOCAL  DEFAULT    2 sha256_k
+     7: 8000141c    48 FUNC    LOCAL  DEFAULT    1 isolate_tf1_and_[...]
+     8: 8000144c   688 FUNC    LOCAL  DEFAULT    1 verify_sha256
+     9: 8000171c    32 OBJECT  LOCAL  DEFAULT    2 rockbox_sha256
+    10: 800016fc    32 OBJECT  LOCAL  DEFAULT    2 recovery_sha256
+    11: 80001840     0 NOTYPE  GLOBAL DEFAULT    2 __bss_end
+    12: 80001840     0 NOTYPE  GLOBAL DEFAULT    2 __loader_end
+    13: 80001840     0 NOTYPE  GLOBAL DEFAULT    2 __bss_start
+    14: 80001000   416 FUNC    GLOBAL DEFAULT    1 main

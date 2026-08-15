@@ -1,0 +1,3 @@
+capacity=62562238464
+blockdev: cannot open <BLOCK_DEVICE>: No medium found
+/bin/bash: line 6: test: : integer expression expected

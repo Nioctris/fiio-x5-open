@@ -1,0 +1,2023 @@
+--- v138/AGENTS.md
++++ v139/AGENTS.md
+@@ -212,14 +212,23 @@
+ and must not relaunch. Evidence: `x5-research/v137-mclk-live/`. Post-copy audit
+ verified its 71-file manifest; an immutable package-review prose line says 70
+ and is documented in `x5-research/v137-mclk-analysis/artifact-provenance-exception.md`.
+-v138 is the current offline-only successor at
+-`build/usb-mode-selector-v138-bclk/`: it changes only `AIC_I2SDIV` from `/4`
+-to `/2` and back while inherited v137 MCLK `/7` staging retains STPBK. Normal +
+-bootloader builds, BCLK preflight/decoder/model/structural/compiled tests and
+-full verifier and independent package review pass; only diagnostic/debug objects
+-differ from v137. Final manifests and immutable copy are pending; it has not
+-touched hardware and has no hardware authorization. It does not claim BCLK
+-waveform, analog/audio, AIC/DMA/UAC or 192-kHz behavior.
++v138 is the accepted, exhausted BCLK-divider diagnostic at
++`artifacts/usb-mode-selector-v138-bclk/`: it changes only `AIC_I2SDIV` `/4 ->
++/2 -> /4` while inherited v137 MCLK `/7` staging retains STPBK. Its single
++physical-reset RAM-only run had exact four-register preflight, token `<TOKEN>`,
++strict phase-26 PASS/error zero with target/restored divider `1/3`, qualification
++`0x3f3f`, target/rollback locks `3/3`, and exact full 12,692-byte recovery.
++Evidence is `x5-research/v138-bclk-live/` (26/26 manifest entries). It accepts
++only the software-attested stopped-BCLK register transition/restoration; do not
++relaunch it and do not infer waveform, analog/audio, AIC/DMA/UAC or 192-kHz
++behavior.
++v139 is the current offline-only successor under
++`x5-research/v139-oss24-analysis/`: it proposes only a stopped-BCLK raw
++`AIC_CR.OSS` `16→24→16` transition after the accepted v137/v138 PLL/MCLK/BCLK
++staging. Normal + bootloader builds, OSS24 preflight/decoder/model/structural/
++compiled/parser tests and the full verifier pass; no artifact, hardware action
++or authorization exists. DMA, FIFO, replay, PACK16, audio/UAC/storage/NAND and
++BCLK start remain excluded.
+ DSD and 176.4 kHz are not included. TF1 is currently external
+ for v4 post-copy verification; v3
+ remains the immutable accepted factory baseline. Read the relevant artifact
+--- v138/SUMAR.md
++++ v139/SUMAR.md
+@@ -410,12 +410,21 @@
+ v137 este epuizat si nu se relanseaza; evidence:
+ `x5-research/v137-mclk-live/`. Auditul post-copy a verificat 71 intrari; o
+ linie prose imuabila din review spune 70, documentata extern fara remanifestare.
+-Urmatorul pas este v138, candidat nou numai offline pentru BCLK divider:
+-`build/usb-mode-selector-v138-bclk/` schimba numai `AIC_I2SDIV` `/4 -> /2 -> /4`
+-cu STPBK mentinut. Build normal/bootloader, preflight/decoder/model/structural/
+-compiled tests, verifier si review independent au trecut; manifestele si copia
+-imuabila sunt inca pending. Nu exista test hardware sau permisiune hardware. Nu
+-rezulta claim de waveform, audio, AIC/DMA/UAC sau 192 kHz.
++v138 a finalizat unicul diagnostic BCLK divider RAM-only din
++`artifacts/usb-mode-selector-v138-bclk/`: cu STPBK mentinut a executat numai
++`AIC_I2SDIV` `/4 -> /2 -> /4`. Dupa reset fizic ROM, preflight-ul celor patru
++registre a fost exact; un ARM token `<TOKEN>` si un singur GO au produs record
++BCLK v1 strict PASS la phase 26/error zero, divider target/restaurat `1/3`,
++calificare `0x3f3f`, locks `3/3` si recovery exact de 12.692 B. Evidence:
++`x5-research/v138-bclk-live/` (26/26 intrari). v138 este acceptat numai pentru
++tranzitia de registru cu BCLK oprit, este epuizat si nu se relanseaza. Nu rezulta
++claim de waveform, audio, AIC/DMA/UAC sau 192 kHz.
++
++Urmatorul este v139, numai offline: pastreaza staging-ul v137/v138 cu MCLK `/7`,
++BCLK `/2` oprit si STPBK, apoi propune numai `AIC_CR.OSS` `16→24→16`, cu PACK16
++clear si FIFO gol. Build normal/bootloader, testele OSS24 si verifierul complet
++au trecut, dar nu exista artifact sau permisiune hardware; DMA, replay, FIFO
++write/flush, UAC/audio/storage/NAND si BCLK start sunt excluse.
+ 
+ ## Actualizare Files v103-v106
+ 
+--- v138/X5_PROJECT.md
++++ v139/X5_PROJECT.md
+@@ -128,12 +128,19 @@
+ exhausted; evidence is `x5-research/v137-mclk-live/`. Post-copy audit verified
+ 71 manifest entries; an immutable review prose line says 70 and is externally
+ documented without altering the package. 176.4 kHz and DSD remain separate
+-stages. v138 is the current offline-only BCLK-divider successor at
+-`build/usb-mode-selector-v138-bclk/`: it retains v137's stopped-BCLK MCLK `/7`
+-staging, writes only `AIC_I2SDIV` `/4 -> /2 -> /4`, and fails silent on any
+-mismatch. Its normal/bootloader builds, focused BCLK tests and full verifier
+-pass; final manifests and immutable copy are pending. It has no hardware
+-authorization and no waveform/audio/AIC/DMA/UAC/192-kHz claim.
++stages. v138 is the accepted, exhausted BCLK-divider diagnostic at
++`artifacts/usb-mode-selector-v138-bclk/`: it retained v137's stopped-BCLK MCLK
++`/7` staging and made only `AIC_I2SDIV` `/4 -> /2 -> /4`. Its one physical-reset
++RAM run produced strict phase-26 PASS/error zero, target/restored divider `1/3`,
++qualification `0x3f3f`, target/rollback locks `3/3` and exact full recovery;
++evidence is `x5-research/v138-bclk-live/`. This is only software-attested
++register evidence. v138 must not be relaunched and has no waveform/audio/AIC/
++DMA/UAC/192-kHz claim. v139 is now offline design only at
++`x5-research/v139-oss24-analysis/`: it may isolate only stopped-BCLK
++`AIC_CR.OSS` `16->24->16` with PACK16 clear and FIFO empty, after v137/v138
++staging. Normal/bootloader builds, focused OSS24 tests and full verifier pass,
++but no artifact/hardware authorization exists; DMA/replay/FIFO/UAC/audio/
++storage/NAND and BCLK start stay excluded.
+ 
+ ## Current RAM boot chain
+ 
+--- v138/firmware/export/config/fiiox5.h
++++ v139/firmware/export/config/fiiox5.h
+@@ -103,11 +103,11 @@
+ #define FIIO_X5_USB_AUDIO_DMA_DIAGNOSTICS
+ #define FIIO_X5_USB_AUDIO_DIRECT_24
+ #define FIIO_X5_USB_HID_LINK
+-/* v138 follows accepted v137: repeat the reviewed PLL172/7 MCLK staging with
+- * STPBK asserted, then write only AIC I2SDIV /2 and restore /4 before MCLK
+- * detach or any BCLK/GPIO restoration. No BCLK start, OSS/DMA/FIFO/UAC path
+- * is permitted. The generic PLL172 guard remains for USB/PCM reservation. */
+-#define FIIO_X5_PLL172_BCLK_DIAGNOSTIC
++/* v139 follows accepted v138: retain reviewed PLL172/7 MCLK and stopped-BCLK
++ * /2 staging, then write only AIC_CR.OSS=24 and restore OSS16 before the BCLK
++ * /4/MCLK/GPIO restoration path. PACK16, BCLK start, replay/DMA/FIFO/UAC and
++ * storage paths are prohibited. The generic guard reserves USB/PCM work. */
++#define FIIO_X5_PLL172_OSS24_DIAGNOSTIC
+ #define FIIO_X5_PLL172_DIAGNOSTIC
+ #define FIIO_X5_FULL_FIRMWARE
+ #define FIIO_X5_HOLD_DIAGNOSTIC_SCREEN
+--- v138/firmware/target/mips/ingenic_jz47xx/fiio_x5/debug-fiio_x5.c
++++ v139/firmware/target/mips/ingenic_jz47xx/fiio_x5/debug-fiio_x5.c
+@@ -892,14 +892,19 @@
+     semaphore_release(&sync_wakeup);
+ }
+ 
+-#ifdef FIIO_X5_PLL172_BCLK_DIAGNOSTIC
++#ifdef FIIO_X5_PLL172_OSS24_DIAGNOSTIC
+ /* This candidate has no safe reason to accept any unrelated monitor command.
+  * Gate before the sync/filesystem dispatcher as well as the ordinary parser. */
+-static bool bclk172_command_allowed(const char *command)
++#define OSS24172_BASELINE_CPPCR1 0x480900c5u
++#define OSS24172_BASELINE_I2SCDR 0xc000000eu
++#define OSS24172_BASELINE_I2SCR  0x00000010u
++#define OSS24172_BASELINE_I2SDIV 0x00000003u
++#define OSS24172_BASELINE_AIC_CR 0x010c4000u
++static bool oss24172_command_allowed(const char *command)
+ {
+     return !strcmp(command, "ping") || !strcmp(command, "help") ||
+            !strcmp(command, "hwstub") ||
+-           !strncmp(command, "bclk172-", 8);
++           !strncmp(command, "oss24172-", 9);
+ }
+ #endif
+ 
+@@ -944,10 +949,10 @@
+             command[used - 1] == ' ' || command[used - 1] == '\t'))
+         command[--used] = '\0';
+ 
+-#ifdef FIIO_X5_PLL172_BCLK_DIAGNOSTIC
+-    if (!bclk172_command_allowed(command))
++#ifdef FIIO_X5_PLL172_OSS24_DIAGNOSTIC
++    if (!oss24172_command_allowed(command))
+     {
+-        debug_send("ERR bclk172-command-locked\r\n");
++        debug_send("ERR oss24172-command-locked\r\n");
+         return;
+     }
+ #endif
+@@ -1266,20 +1271,25 @@
+     }
+ #endif
+ #ifdef FIIO_X5_PLL172_DIAGNOSTIC
+-    else if (!strcmp(command, "bclk172-preflight"))
++    else if (!strcmp(command, "oss24172-preflight"))
+     {
+         uint32_t first_cppcr1 = REG_CPM_CPPCR1;
+         uint32_t first_i2scdr = REG_CPM_I2SCDR;
+         uint32_t first_i2scr = REG_AIC_I2SCR;
+         uint32_t first_i2sdiv = REG_AIC_I2SDIV;
++        uint32_t first_aiccr = REG_AIC_CR;
++        uint32_t first_txfifo = __aic_get_transmit_resident();
+         udelay(100);
+         uint32_t second_cppcr1 = REG_CPM_CPPCR1;
+         uint32_t second_i2scdr = REG_CPM_I2SCDR;
+         uint32_t second_i2scr = REG_AIC_I2SCR;
+         uint32_t second_i2sdiv = REG_AIC_I2SDIV;
++        uint32_t second_aiccr = REG_AIC_CR;
++        uint32_t second_txfifo = __aic_get_transmit_resident();
+         snprintf(reply, sizeof(reply),
+-                 "BCLK172 PREFLIGHT cppcr1=%08lx/%08lx i2scdr=%08lx/%08lx "
+-                 "i2scr=%08lx/%08lx i2sdiv=%08lx/%08lx exact=%lu\r\n",
++                 "OSS24172 PREFLIGHT cppcr1=%08lx/%08lx i2scdr=%08lx/%08lx "
++                 "i2scr=%08lx/%08lx i2sdiv=%08lx/%08lx aiccr=%08lx/%08lx "
++                 "txfifo=%lu/%lu exact=%lu\r\n",
+                  (unsigned long)first_cppcr1,
+                  (unsigned long)second_cppcr1,
+                  (unsigned long)first_i2scdr,
+@@ -1288,64 +1298,71 @@
+                  (unsigned long)second_i2scr,
+                  (unsigned long)first_i2sdiv,
+                  (unsigned long)second_i2sdiv,
+-                 (unsigned long)(first_cppcr1 == BCLK172_BASELINE_CPPCR1 &&
+-                                 second_cppcr1 == BCLK172_BASELINE_CPPCR1 &&
+-                                 first_i2scdr == BCLK172_BASELINE_I2SCDR &&
+-                                 second_i2scdr == BCLK172_BASELINE_I2SCDR &&
+-                                 first_i2scr == BCLK172_BASELINE_I2SCR &&
+-                                 second_i2scr == BCLK172_BASELINE_I2SCR &&
+-                                 first_i2sdiv == BCLK172_BASELINE_I2SDIV &&
+-                                 second_i2sdiv == BCLK172_BASELINE_I2SDIV));
++                 (unsigned long)first_aiccr,
++                 (unsigned long)second_aiccr,
++                 (unsigned long)first_txfifo,
++                 (unsigned long)second_txfifo,
++                 (unsigned long)(first_cppcr1 == OSS24172_BASELINE_CPPCR1 &&
++                                 second_cppcr1 == OSS24172_BASELINE_CPPCR1 &&
++                                 first_i2scdr == OSS24172_BASELINE_I2SCDR &&
++                                 second_i2scdr == OSS24172_BASELINE_I2SCDR &&
++                                 first_i2scr == OSS24172_BASELINE_I2SCR &&
++                                 second_i2scr == OSS24172_BASELINE_I2SCR &&
++                                 first_i2sdiv == OSS24172_BASELINE_I2SDIV &&
++                                 second_i2sdiv == OSS24172_BASELINE_I2SDIV &&
++                                 first_aiccr == OSS24172_BASELINE_AIC_CR &&
++                                 second_aiccr == OSS24172_BASELINE_AIC_CR &&
++                                 first_txfifo == 0 && second_txfifo == 0));
+         debug_send(reply);
+     }
+-    else if (!strcmp(command, "bclk172-arm"))
++    else if (!strcmp(command, "oss24172-arm"))
+     {
+         unsigned long token;
+         unsigned long error;
+         if (fiiox5_pll172_diag_arm(&token, &error))
+             snprintf(reply, sizeof(reply),
+-                     "BCLK172 ARMED token=%08lx delay_ms=%lu\r\n",
++                     "OSS24172 ARMED token=%08lx delay_ms=%lu\r\n",
+                      token, (unsigned long)(MAX(1, HZ / 2) * 1000 / HZ));
+         else
+-            snprintf(reply, sizeof(reply), "BCLK172 REFUSED err=%08lx\r\n",
++            snprintf(reply, sizeof(reply), "OSS24172 REFUSED err=%08lx\r\n",
+                      error);
+         debug_send(reply);
+     }
+-    else if (!strncmp(command, "bclk172-go ", 11))
++    else if (!strncmp(command, "oss24172-go ", 12))
+     {
+         unsigned long token;
+         unsigned long error;
+         char extra;
+-        if (sscanf(command + 11, "%lx%c", &token, &extra) != 1)
+-            debug_send("BCLK172 REFUSED err=00000080\r\n");
++        if (sscanf(command + 12, "%lx%c", &token, &extra) != 1)
++            debug_send("OSS24172 REFUSED err=00000080\r\n");
+         else if (fiiox5_pll172_diag_go(token, &error))
+-            debug_send("BCLK172 QUEUED one-shot worker-delay=500ms\r\n");
++            debug_send("OSS24172 QUEUED one-shot worker-delay=500ms\r\n");
+         else
+         {
+-            snprintf(reply, sizeof(reply), "BCLK172 REFUSED err=%08lx\r\n",
++            snprintf(reply, sizeof(reply), "OSS24172 REFUSED err=%08lx\r\n",
+                      error);
+             debug_send(reply);
+         }
+     }
+-    else if (!strcmp(command, "bclk172-status"))
++    else if (!strcmp(command, "oss24172-status"))
+     {
+         fiiox5_pll172_diag_status(reply, sizeof(reply));
+         debug_send(reply);
+     }
+-    else if (!strncmp(command, "bclk172-rec ", 12))
++    else if (!strncmp(command, "oss24172-rec ", 13))
+     {
+         unsigned int offset;
+         unsigned int count;
+         uint32_t words[8];
+-        if (!fiiox5_pll172_parse_record_args(command + 12, &offset, &count) ||
++        if (!fiiox5_pll172_parse_record_args(command + 13, &offset, &count) ||
+             count == 0 || count > ARRAYLEN(words) ||
+             !fiiox5_pll172_diag_record(offset, words, count))
+         {
+-            debug_send("BCLK172REC INVALID\r\n");
++            debug_send("OSS24172REC INVALID\r\n");
+         }
+         else
+         {
+-            int used = snprintf(reply, sizeof(reply), "BCLK172REC off=%u", offset);
++            int used = snprintf(reply, sizeof(reply), "OSS24172REC off=%u", offset);
+             for (unsigned int i = 0; i < count && used > 0 &&
+                  used < (int)sizeof(reply); ++i)
+                 used += snprintf(reply + used, sizeof(reply) - used,
+@@ -1417,15 +1434,15 @@
+     {
+ #ifdef FIIO_X5_PLL172_DIAGNOSTIC
+         if (fiiox5_pll172_diag_active())
+-            debug_send("ERR bclk172-busy\r\n");
++            debug_send("ERR oss24172-busy\r\n");
+         else
+ #endif
+             fiiox5_return_to_hwstub();
+     }
+     else if (!strcmp(command, "help"))
+     {
+-#ifdef FIIO_X5_PLL172_BCLK_DIAGNOSTIC
+-        debug_send("commands: ping bclk172-preflight bclk172-arm bclk172-go bclk172-status bclk172-rec hwstub help\r\n");
++#ifdef FIIO_X5_PLL172_OSS24_DIAGNOSTIC
++        debug_send("commands: ping oss24172-preflight oss24172-arm oss24172-go oss24172-status oss24172-rec hwstub help\r\n");
+ #elif defined(FIIO_X5_PLL172_DIAGNOSTIC)
+         debug_send("commands: ping lcd storage sector0 sdstate sdpower sdtrace sdprobe power hpfp hpfpa hpfps clock audio bclk172-preflight bclk172-arm bclk172-go bclk172-status bclk172-rec fast-on fast-off key-* fb-info fb <offset> fs-info fs-stat fs-mkdir fs-put fs-abort hwstub help\r\n");
+ #else
+--- v138/firmware/target/mips/ingenic_jz47xx/fiio_x5/pll172-diag-fiio-x5.c
++++ v139/firmware/target/mips/ingenic_jz47xx/fiio_x5/pll172-diag-fiio-x5.c
+@@ -1,10 +1,9 @@
+ /***************************************************************************
+- * One-shot PLL1-172 BCLK-divider diagnostic for first-generation FiiO X5.
+- *
+- * After accepted unloaded PLL172 and MCLK-with-BCLK-stopped stages, this worker
+- * routes PLL1/7 MCLK with BCLK stopped, writes only AIC I2SDIV /2, verifies it,
+- * restores /4 while BCLK remains stopped, then detaches and rolls PLL1 back.
+- * It never starts BCLK or changes OSS, DMA, FIFO, endpoint or USB audio state.
++ * One-shot PLL1-172 OSS24-with-BCLK-stopped diagnostic for first-generation
++ * FiiO X5. After accepted MCLK and BCLK-divider stages, it retains PLL1/7 MCLK,
++ * I2SDIV /2 and STPBK, then changes only AIC_CR.OSS from 16 to 24 and back.
++ * It never starts BCLK, changes PACK16, enables replay/DMA, flushes/writes the
++ * FIFO, alters endpoints/UAC, or invokes storage/NAND paths.
+  ****************************************************************************/
+ 
+ #include "config.h"
+@@ -25,13 +24,16 @@
+ #endif
+ 
+ #define PLL172_RECORD_ADDR       0xa1fff000u
+-#define PLL172_RECORD_MAGIC      0x42313732u /* B172 */
++#define PLL172_RECORD_MAGIC      0x4f323431u /* O241: OSS24 v1 */
+ #define PLL172_RECORD_VERSION    1u
+ #define PLL172_TARGET_CPPCR1     0x560e0080u
+ #define PLL172_BASELINE_CPPCR1   0x480900c5u
+ #define PLL172_BASELINE_I2SCDR   0xc000000eu
+ #define PLL172_BASELINE_I2SCR    0x00000010u
+ #define PLL172_BASELINE_I2SDIV   0x00000003u
++#define PLL172_BASELINE_AIC_CR   0x010c4000u
++#define PLL172_QUIESCED_AIC_CR   0x010c0000u
++#define PLL172_OSS24_AIC_CR      0x01240000u
+ #define PLL172_MCLK_I2SCDR       0xc0000006u
+ #define PLL172_BCLK_I2SDIV       0x00000001u
+ /* Only PLL1S/LOCK are sanitized in a rollback write. ON/OFF are additionally
+@@ -63,6 +65,34 @@
+ #define PLL172_BCLK_QUALIFIED       (PLL172_BCLK_STAGE_MASK | \
+                                      (PLL172_BCLK_STAGE_MASK << \
+                                       PLL172_BCLK_RESTORE_SHIFT))
++#define PLL172_OSS24_CDR_FIRST       BIT0
++#define PLL172_OSS24_STOP_FIRST      BIT1
++#define PLL172_OSS24_DIV_FIRST       BIT2
++#define PLL172_OSS24_OSS_FIRST       BIT3
++#define PLL172_OSS24_PACK16_FIRST    BIT4
++#define PLL172_OSS24_FIFO_FIRST      BIT5
++#define PLL172_OSS24_CDR_SECOND      BIT8
++#define PLL172_OSS24_STOP_SECOND     BIT9
++#define PLL172_OSS24_DIV_SECOND      BIT10
++#define PLL172_OSS24_OSS_SECOND      BIT11
++#define PLL172_OSS24_PACK16_SECOND   BIT12
++#define PLL172_OSS24_FIFO_SECOND     BIT13
++#define PLL172_OSS24_STAGE_MASK      (PLL172_OSS24_CDR_FIRST | \
++                                     PLL172_OSS24_STOP_FIRST | \
++                                     PLL172_OSS24_DIV_FIRST | \
++                                     PLL172_OSS24_OSS_FIRST | \
++                                     PLL172_OSS24_PACK16_FIRST | \
++                                     PLL172_OSS24_FIFO_FIRST | \
++                                     PLL172_OSS24_CDR_SECOND | \
++                                     PLL172_OSS24_STOP_SECOND | \
++                                     PLL172_OSS24_DIV_SECOND | \
++                                     PLL172_OSS24_OSS_SECOND | \
++                                     PLL172_OSS24_PACK16_SECOND | \
++                                     PLL172_OSS24_FIFO_SECOND)
++#define PLL172_OSS24_RESTORE_SHIFT   16
++#define PLL172_OSS24_QUALIFIED       (PLL172_OSS24_STAGE_MASK | \
++                                     (PLL172_OSS24_STAGE_MASK << \
++                                      PLL172_OSS24_RESTORE_SHIFT))
+ 
+ /* Terminal states remain stable until reboot; the diagnostic is one-shot. */
+ enum pll172_state
+@@ -96,6 +126,14 @@
+     PLL172_PHASE_AFTER_BCLK_DIV,
+     PLL172_PHASE_BCLK_DIV_QUALIFIED,
+     PLL172_PHASE_BCLK_DIV_FAILED,
++    PLL172_PHASE_BEFORE_OSS24,
++    PLL172_PHASE_AFTER_OSS24,
++    PLL172_PHASE_OSS24_QUALIFIED,
++    PLL172_PHASE_OSS24_FAILED,
++    PLL172_PHASE_BEFORE_OSS24_RESTORE,
++    PLL172_PHASE_AFTER_OSS24_RESTORE,
++    PLL172_PHASE_OSS24_RESTORE_QUALIFIED,
++    PLL172_PHASE_OSS24_RESTORE_FAILED,
+     PLL172_PHASE_BEFORE_BCLK_RESTORE,
+     PLL172_PHASE_AFTER_BCLK_RESTORE,
+     PLL172_PHASE_BCLK_RESTORE_QUALIFIED,
+@@ -128,6 +166,7 @@
+     PLL172_ERR_RESET      = BIT13,
+     PLL172_ERR_MCLK       = BIT14,
+     PLL172_ERR_BCLK       = BIT15,
++    PLL172_ERR_OSS24      = BIT16,
+ };
+ 
+ struct pll172_record
+@@ -170,6 +209,9 @@
+     uint32_t bclk_target_i2sdiv;
+     uint32_t target_qualification;
+     uint32_t bclk_qualification;
++    uint32_t oss24_target_aic_cr;
++    uint32_t oss24_qualification;
++    uint32_t oss24_restore_aic_cr;
+     uint32_t rollback_cppcr1;
+     uint32_t rollback_polls;
+     uint32_t bclk_restore_i2sdiv;
+@@ -195,11 +237,12 @@
+     uint32_t after_dma_cke;
+     uint32_t after_dma_irq_mask;
+     uint32_t after_gpio_state;
++    uint32_t reserved;
+     uint32_t checksum;
+ };
+ 
+-_Static_assert(sizeof(struct pll172_record) == 256,
+-               "BCLK172 breadcrumb layout must remain exactly 256 bytes");
++_Static_assert(sizeof(struct pll172_record) == 272,
++               "OSS24172 breadcrumb layout must remain exactly 272 bytes");
+ 
+ static volatile struct pll172_record * const pll172_record =
+     (volatile struct pll172_record *)PLL172_RECORD_ADDR;
+@@ -308,13 +351,15 @@
+     return error;
+ }
+ 
+-static uint32_t pll172_bclk_baseline_preconditions(void)
++static uint32_t pll172_oss24_baseline_preconditions(void)
+ {
+     if (REG_CPM_CPPCR1 != PLL172_BASELINE_CPPCR1 ||
+         REG_CPM_I2SCDR != PLL172_BASELINE_I2SCDR ||
+         REG_AIC_I2SCR != PLL172_BASELINE_I2SCR ||
+-        REG_AIC_I2SDIV != PLL172_BASELINE_I2SDIV)
+-        return PLL172_ERR_BCLK;
++        REG_AIC_I2SDIV != PLL172_BASELINE_I2SDIV ||
++        REG_AIC_CR != PLL172_BASELINE_AIC_CR ||
++        __aic_get_transmit_resident() != 0)
++        return PLL172_ERR_OSS24;
+     return 0;
+ }
+ 
+@@ -459,6 +504,7 @@
+                 ~(AIC_CR_ERPL | AIC_CR_TDMS)) &&
+            REG_AIC_I2SCR ==
+                (pll172_record->before_i2scr | AIC_I2SCR_STPBK) &&
++           __aic_get_transmit_resident() == 0 &&
+            REG_CPM_I2SCDR ==
+                (pll172_record->before_i2scdr & ~I2SCDR_I2CS) &&
+            REG_AIC_I2SDIV == pll172_record->before_aic_i2sdiv &&
+@@ -509,6 +555,43 @@
+     return qualification;
+ }
+ 
++/* OSS24 is sampled twice with the accepted MCLK/BCLK stopped tuple. The
++ * diagnostic never flushes the FIFO; an occupied FIFO is an immediate refusal. */
++static uint32_t pll172_oss24_matches(uint32_t expected_aic_cr)
++{
++    uint32_t qualification = 0;
++    uint32_t expected_i2scr = pll172_record->before_i2scr |
++                              AIC_I2SCR_STPBK;
++
++    if (REG_CPM_I2SCDR == PLL172_MCLK_I2SCDR)
++        qualification |= PLL172_OSS24_CDR_FIRST;
++    if (REG_AIC_I2SCR == expected_i2scr)
++        qualification |= PLL172_OSS24_STOP_FIRST;
++    if (REG_AIC_I2SDIV == PLL172_BCLK_I2SDIV)
++        qualification |= PLL172_OSS24_DIV_FIRST;
++    if (REG_AIC_CR == expected_aic_cr)
++        qualification |= PLL172_OSS24_OSS_FIRST;
++    if (!(REG_AIC_CR & AIC_CR_PACK16))
++        qualification |= PLL172_OSS24_PACK16_FIRST;
++    if (__aic_get_transmit_resident() == 0)
++        qualification |= PLL172_OSS24_FIFO_FIRST;
++
++    udelay(100);
++    if (REG_CPM_I2SCDR == PLL172_MCLK_I2SCDR)
++        qualification |= PLL172_OSS24_CDR_SECOND;
++    if (REG_AIC_I2SCR == expected_i2scr)
++        qualification |= PLL172_OSS24_STOP_SECOND;
++    if (REG_AIC_I2SDIV == PLL172_BCLK_I2SDIV)
++        qualification |= PLL172_OSS24_DIV_SECOND;
++    if (REG_AIC_CR == expected_aic_cr)
++        qualification |= PLL172_OSS24_OSS_SECOND;
++    if (!(REG_AIC_CR & AIC_CR_PACK16))
++        qualification |= PLL172_OSS24_PACK16_SECOND;
++    if (__aic_get_transmit_resident() == 0)
++        qualification |= PLL172_OSS24_FIFO_SECOND;
++    return qualification;
++}
++
+ static bool pll172_state_matches(bool check_gpio, bool bclk_stopped)
+ {
+     uint32_t cpccr_mask = ~CPCCR_CE;
+@@ -593,12 +676,14 @@
+     bool mclk_qualified = false;
+     bool bclk_target_qualified = false;
+     bool bclk_restore_qualified = false;
++    bool oss24_target_qualified = false;
++    bool oss24_restore_qualified = false;
+     int irq_flags;
+ 
+     pll172_state = PLL172_RUNNING;
+     pll172_record->state = pll172_state;
+     pll172_record->error = pll172_preconditions(read_c0_status()) |
+-                            pll172_bclk_baseline_preconditions();
++                            pll172_oss24_baseline_preconditions();
+     if (pll172_record->error != 0)
+     {
+         pll172_state = PLL172_REFUSED;
+@@ -616,7 +701,7 @@
+      * therefore terminates with zero diagnostic MMIO writes. */
+     irq_flags = disable_irq_save();
+     pll172_record->error = pll172_preconditions((uint32_t)irq_flags) |
+-                            pll172_bclk_baseline_preconditions();
++                            pll172_oss24_baseline_preconditions();
+     if (pll172_record->error != 0)
+     {
+         restore_irq(irq_flags);
+@@ -754,9 +839,9 @@
+                     }
+                     else
+                     {
+-                        /* Restore the saved /4 divider and prove it before
+-                         * detaching MCLK, rolling PLL1 back, or reopening any
+-                         * BCLK/GPIO edge. */
++                        /* v139's sole new AIC-format mutation: OSS16 -> OSS24.
++                         * PACK16 is already clear and is never written; BCLK
++                         * stays stopped at /2 and the FIFO must remain empty. */
+                         irq_flags = disable_irq_save();
+                         if (fiiox5_usb_reset_generation() !=
+                                 pll172_record->usb_reset_generation ||
+@@ -770,26 +855,119 @@
+                         }
+                         else
+                         {
+-                            pll172_set_phase(
+-                                PLL172_PHASE_BEFORE_BCLK_RESTORE);
+-                            REG_AIC_I2SDIV =
+-                                pll172_record->before_aic_i2sdiv;
+-                            pll172_record->bclk_restore_i2sdiv =
+-                                REG_AIC_I2SDIV;
+-                            pll172_set_phase(
+-                                PLL172_PHASE_AFTER_BCLK_RESTORE);
++                            uint32_t oss_qualification;
++
++                            pll172_set_phase(PLL172_PHASE_BEFORE_OSS24);
++                            REG_AIC_CR = (REG_AIC_CR & ~AIC_CR_OSS_MASK) |
++                                         AIC_CR_OSS(24);
++                            pll172_record->oss24_target_aic_cr = REG_AIC_CR;
++                            pll172_set_phase(PLL172_PHASE_AFTER_OSS24);
+                             restore_irq(irq_flags);
+-                            qualification = pll172_bclk_matches(
+-                                pll172_record->before_aic_i2sdiv);
+-                            pll172_record->bclk_qualification |=
+-                                qualification << PLL172_BCLK_RESTORE_SHIFT;
+-                            bclk_restore_qualified =
+-                                qualification == PLL172_BCLK_STAGE_MASK;
+-                            pll172_set_phase(bclk_restore_qualified ?
+-                                PLL172_PHASE_BCLK_RESTORE_QUALIFIED :
+-                                PLL172_PHASE_BCLK_RESTORE_FAILED);
+-                            if (!bclk_restore_qualified)
+-                                pll172_record->error |= PLL172_ERR_BCLK;
++                            oss_qualification =
++                                pll172_oss24_matches(PLL172_OSS24_AIC_CR);
++                            pll172_record->oss24_qualification =
++                                oss_qualification;
++                            oss24_target_qualified = oss_qualification ==
++                                PLL172_OSS24_STAGE_MASK;
++                            pll172_set_phase(oss24_target_qualified ?
++                                PLL172_PHASE_OSS24_QUALIFIED :
++                                PLL172_PHASE_OSS24_FAILED);
++                            if (!oss24_target_qualified)
++                            {
++                                pll172_record->error |= PLL172_ERR_OSS24;
++                            }
++                            else
++                            {
++                                /* Restore only OSS while TDMS/replay remain
++                                 * cleared. Raw AIC_CR restoration would reopen
++                                 * TDMS before the stopped-core ordering. */
++                                irq_flags = disable_irq_save();
++                                if (fiiox5_usb_reset_generation() !=
++                                        pll172_record->usb_reset_generation ||
++                                    !fiiox5_usb_pll172_probe_ready())
++                                {
++                                    restore_irq(irq_flags);
++                                    pll172_record->error |= PLL172_ERR_RESET;
++                                    pll172_state = PLL172_LIFECYCLE_FAILED;
++                                    pll172_record->state = pll172_state;
++                                    pll172_fail_silent();
++                                }
++                                else
++                                {
++                                    pll172_set_phase(
++                                        PLL172_PHASE_BEFORE_OSS24_RESTORE);
++                                    REG_AIC_CR =
++                                        (REG_AIC_CR & ~AIC_CR_OSS_MASK) |
++                                        (pll172_record->before_aic_cr &
++                                         AIC_CR_OSS_MASK);
++                                    pll172_record->oss24_restore_aic_cr =
++                                        REG_AIC_CR;
++                                    pll172_set_phase(
++                                        PLL172_PHASE_AFTER_OSS24_RESTORE);
++                                    restore_irq(irq_flags);
++                                    oss_qualification = pll172_oss24_matches(
++                                        PLL172_QUIESCED_AIC_CR);
++                                    pll172_record->oss24_qualification |=
++                                        oss_qualification <<
++                                        PLL172_OSS24_RESTORE_SHIFT;
++                                    oss24_restore_qualified =
++                                        oss_qualification ==
++                                        PLL172_OSS24_STAGE_MASK;
++                                    pll172_set_phase(oss24_restore_qualified ?
++                                        PLL172_PHASE_OSS24_RESTORE_QUALIFIED :
++                                        PLL172_PHASE_OSS24_RESTORE_FAILED);
++                                    if (!oss24_restore_qualified)
++                                    {
++                                        pll172_record->error |=
++                                            PLL172_ERR_OSS24;
++                                    }
++                                    else
++                                    {
++                                        /* Restore /4 only after the OSS16
++                                         * quiescent readback has passed. */
++                                        irq_flags = disable_irq_save();
++                                        if (fiiox5_usb_reset_generation() !=
++                                                pll172_record->usb_reset_generation ||
++                                            !fiiox5_usb_pll172_probe_ready())
++                                        {
++                                            restore_irq(irq_flags);
++                                            pll172_record->error |=
++                                                PLL172_ERR_RESET;
++                                            pll172_state =
++                                                PLL172_LIFECYCLE_FAILED;
++                                            pll172_record->state = pll172_state;
++                                            pll172_fail_silent();
++                                        }
++                                        else
++                                        {
++                                            pll172_set_phase(
++                                                PLL172_PHASE_BEFORE_BCLK_RESTORE);
++                                            REG_AIC_I2SDIV =
++                                                pll172_record->before_aic_i2sdiv;
++                                            pll172_record->bclk_restore_i2sdiv =
++                                                REG_AIC_I2SDIV;
++                                            pll172_set_phase(
++                                                PLL172_PHASE_AFTER_BCLK_RESTORE);
++                                            restore_irq(irq_flags);
++                                            qualification = pll172_bclk_matches(
++                                                pll172_record->before_aic_i2sdiv);
++                                            pll172_record->bclk_qualification |=
++                                                qualification <<
++                                                PLL172_BCLK_RESTORE_SHIFT;
++                                            bclk_restore_qualified =
++                                                qualification ==
++                                                PLL172_BCLK_STAGE_MASK;
++                                            pll172_set_phase(
++                                                bclk_restore_qualified ?
++                                                PLL172_PHASE_BCLK_RESTORE_QUALIFIED :
++                                                PLL172_PHASE_BCLK_RESTORE_FAILED);
++                                            if (!bclk_restore_qualified)
++                                                pll172_record->error |=
++                                                    PLL172_ERR_BCLK;
++                                        }
++                                    }
++                                }
++                            }
+                         }
+                     }
+                 }
+@@ -871,7 +1049,10 @@
+                      !mclk_attempted || !mclk_qualified ||
+                      !bclk_target_qualified || !bclk_restore_qualified ||
+                      pll172_record->bclk_qualification !=
+-                     PLL172_BCLK_QUALIFIED)
++                     PLL172_BCLK_QUALIFIED ||
++                     !oss24_target_qualified || !oss24_restore_qualified ||
++                     pll172_record->oss24_qualification !=
++                     PLL172_OSS24_QUALIFIED)
+             {
+                 /* The final state selection below records the specific
+                  * non-PASS result; leave BCLK/latches fail-silent here. */
+@@ -940,6 +1121,14 @@
+                 pll172_state = PLL172_REFUSED;
+                 pll172_fail_silent();
+             }
++            else if (!oss24_target_qualified || !oss24_restore_qualified ||
++                     pll172_record->oss24_qualification !=
++                     PLL172_OSS24_QUALIFIED)
++            {
++                pll172_record->error |= PLL172_ERR_OSS24;
++                pll172_state = PLL172_REFUSED;
++                pll172_fail_silent();
++            }
+             else
+             {
+                 pll172_state = PLL172_PASS;
+@@ -984,7 +1173,7 @@
+ 
+     semaphore_init(&pll172_wakeup, 1, 0);
+     if (create_thread(pll172_worker, pll172_stack, sizeof(pll172_stack), 0,
+-                      "bclk172 diag" IF_PRIO(, PRIORITY_BACKGROUND)
++                      "oss24172 diag" IF_PRIO(, PRIORITY_BACKGROUND)
+                       IF_COP(, CPU)) == 0)
+         return false;
+     pll172_worker_ready = true;
+@@ -1058,7 +1247,7 @@
+     pll172_reset_record();
+     pll172_record->usb_reset_generation = fiiox5_usb_reset_generation();
+     pll172_record->error = pll172_preconditions(read_c0_status()) |
+-                            pll172_bclk_baseline_preconditions();
++                            pll172_oss24_baseline_preconditions();
+     if (pll172_record->error != 0)
+     {
+         pll172_state = PLL172_REFUSED;
+@@ -1149,7 +1338,7 @@
+     if (!pll172_terminal())
+     {
+         snprintf(buffer, size,
+-                 "BCLK172 BUSY state=%lu phase=%lu seq=%lu\r\n",
++                 "OSS24172 BUSY state=%lu phase=%lu seq=%lu\r\n",
+                  (unsigned long)pll172_state,
+                  (unsigned long)pll172_record->phase,
+                  (unsigned long)pll172_record->sequence);
+@@ -1161,7 +1350,7 @@
+                  pll172_record->phase_inv == ~pll172_record->phase &&
+                  pll172_record->checksum == pll172_checksum();
+     snprintf(buffer, size,
+-             "BCLK172 TERMINAL valid=%lu magic=%08lx version=%lu seq=%lu "
++             "OSS24172 TERMINAL valid=%lu magic=%08lx version=%lu seq=%lu "
+              "state=%lu phase=%lu inv=%08lx err=%08lx sum=%08lx words=%lu "
+              "livegen=%lu\r\n",
+              (unsigned long)valid, (unsigned long)pll172_record->magic,
+--- v138/x5-research/BUILD_STATUS.md
++++ v139/x5-research/BUILD_STATUS.md
+@@ -20,14 +20,14 @@
+ | Latest rejected experimental build | `usb-mode-selector-v128` (first S24_LE/192-kHz zero stream hung player/HID; physical ROM recovery required; do not relaunch) |
+ | Latest rejected experimental build | `usb-mode-selector-v129` (first S24/192 zero stream again hung player/HID; lower bounded PLL did not fix v128; do not relaunch) |
+ | Latest completed diagnostic | `usb-mode-selector-v130` (one unloaded PLL172 run reached terminal PASS and valid retained record, but strict CDC record retrieval was impossible; inconclusive, do not relaunch) |
+-| Latest completed diagnostic | `usb-mode-selector-v137-mclk` (one physical-reset MCLK /7/BCLK-stopped strict v2 PASS; exact recovery; exhausted) |
++| Latest completed diagnostic | `usb-mode-selector-v138-bclk` (one physical-reset BCLK `/4 -> /2 -> /4`, BCLK-stopped strict PASS; exact recovery; exhausted) |
+ | Latest MCLK diagnostic | `usb-mode-selector-v137-mclk` (register-level MCLK transition/BCLK-stop evidence; no waveform or audio claim) |
+-| Next hardware discriminator | v138 BCLK-divider-only stage is reviewed; manifests/immutable copy pending; no hardware run authorized |
++| Next hardware discriminator | v139 OSS24-only candidate is built/tested offline; packaging/review first; no hardware run authorized |
+ | Current LCD/Dev baseline | `usb-mode-selector-v119` |
+ | Current Files baseline | `usb-mode-selector-v106` |
+-| Current artifact | `artifacts/usb-mode-selector-v137-mclk/` (one live MCLK run passed; immutable/exhausted; review-count prose typo documented) |
+-| Execution | v137 cold/Dev preflights were exact `480900c5/c000000e/00000010`; one ARM token `<TOKEN>` and matching GO reached v2 phase-18 PASS/error zero, qualification `0xf` |
+-| Recovery | v137 immediate controlled recovery restored `fee1:dead`; all pre/post/audited 12,692 bytes exact |
++| Current artifact | `artifacts/usb-mode-selector-v138-bclk/` (immutable 88/88 package; one accepted live run; exhausted) |
++| Execution | v138 cold/Dev four-register preflight was exact `480900c5/c000000e/00000010/00000003`; one ARM token `<TOKEN>` and matching GO reached BCLK v1 phase-26 PASS/error zero, qualification `0x3f3f` |
++| Recovery | v138 immediate controlled recovery restored `fee1:dead`; all pre/post/audited 12,692 bytes exact |
+ | Last USB identity | Safe `fee1:dead` hwstub 4.3/JZ4760B, attached to WSL |
+ | SD | v119/v120 entered through Files and then Dev; no test card writes were issued; v106 Files export remains baseline |
+ | Host result | v121 bound healthy Windows `usbaudio2`/composite/HID; user reported 16-bit/48-kHz playback “all cool and clear”; 5,500,992 bytes with zero drop/underflow/overflow |
+@@ -86,9 +86,36 @@
+ | v135 | Corrected STPBK-held core restoration; normal + bootloader build, host/model/parser/decoder/compiled tests and full verifier passed | Never launched | **Offline superseded before packaging:** review required an in-code monitor whitelist; build dirs immutable, do not package/launch |
+ | v136 | v135 PLL object unchanged; Dev monitor whitelisted before sync/filesystem; normal + bootloader build, host/model/parser/decoder/compiled tests and full verifier passed | Never launched | **Offline superseded before packaging:** review found timeout/ambiguity did not explicitly reassert fail-silent; build dirs immutable, do not package/launch |
+ | v137 | v136 monitor object unchanged; timeout/ambiguity explicitly fail-silent; normal + bootloader build, host/model/parser/decoder/compiled tests, full verifier and package review passed; immutably packaged | One physical-reset RAM-only MCLK /7 run: exact raw preflight, token `<TOKEN>`, strict v2 phase-18 PASS/error zero/qualification `0xf`, exact recovery | **Accepted only for register-level MCLK/BCLK-stop transition and restoration; exhausted, do not relaunch.** No waveform/audio/BCLK-divider/AIC/DMA/UAC claim. |
+-| v138 | New BCLK-divider-only stage: MCLK `/7`/STPBK staging then only `AIC_I2SDIV` `/2`→saved `/4`; normal + bootloader build, BCLK host/model/parser/decoder/compiled tests, full verifier and independent package review passed; manifests/immutable copy pending | Never launched | **Current staged offline-only candidate:** no artifact yet; no hardware authorization |
++| v138 | New BCLK-divider-only stage: MCLK `/7`/STPBK staging then only `AIC_I2SDIV` `/2`→saved `/4`; normal + bootloader build, BCLK host/model/parser/decoder/compiled tests, full verifier and independent package review passed; immutably packaged (88/88 manifest entries) | One physical-reset RAM-only run: exact four-register preflight, token `<TOKEN>`, strict BCLK v1 phase-26 PASS/error zero/qualification `0x3f3f`, exact recovery | **Accepted only for register-level stopped-BCLK divider transition/restoration; exhausted, do not relaunch.** No waveform/audio/AIC/DMA/UAC/192-kHz claim. |
++| v139 | OSS24-only successor: retain v138 PLL172 `/7`, stopped-BCLK `/2` staging; then only `AIC_CR.OSS` `16→24→16` with PACK16 clear and TX FIFO empty; normal + bootloader build, host/model/decoder/structural/compiled tests and full verifier passed | Never launched | **Current offline candidate:** build paths `build/usb-mode-selector-v139-oss24/` and `build/usb-mode-selector-v139-oss24-bootloader/`; package/review/hardware authorization pending |
+ 
+-## v138 BCLK-divider-only offline candidate
++## v139 OSS24-only offline candidate
++
++- Date: 2026-07-22. Single proposed mutation after accepted v137/v138 staging:
++  with MCLK `/7`, I2SDIV `/2`, STPBK and mute retained, change only
++  `AIC_CR.OSS` from 16 to 24 and restore the OSS field to 16 before BCLK/MCLK/
++  PLL/GPIO restoration. PACK16 is required clear; replay, DMA, FIFO write/flush,
++  BCLK start, UAC, storage and NAND are forbidden.
++- Build paths: `build/usb-mode-selector-v139-oss24/` and matching
++  `build/usb-mode-selector-v139-oss24-bootloader/`; analysis is
++  `x5-research/v139-oss24-analysis/`. Normal image is 1,153,128 bytes,
++  SHA-256 `07b45809436505ec7cc6f3a77b15ac686b11f4bd48f0fa62c59a5dadd7063d8d`;
++  normal ELF/ZIP hashes are `cc4e730ca529692ee73ef5031523efe03f836593cfcee0a9d6c213e5b29e992c` /
++  `1e13da8767ae9e6ca64d5c78680399af19b0dada050184f167531a9550f2a581`.
++  Matching bootloader ELF/bin hashes are
++  `6f3f5cdf01176194d67e8d734dd29c947c11c8e670c283264e0baf4d0c52f64b` /
++  `406411cee3f859729917ec2b89675349dbced472a7b8e928286477a82bf5a131`.
++- Offline: OSS24 preflight/decoder/model/structural/compiled/parser tests and
++  full verifier pass. Entry is `0x80004000`, MIPS32/o32 soft-float, with no
++  undefined or NAND-destructive symbols. No artifact or live action exists.
++- Required evidence: distinct retained-record schema must capture target and
++  quiescent-restored raw AIC_CR plus two target/restore qualifications. Any
++  mismatch/reset stays muted/external/STPBK until immediate recovery.
++- Status: current offline-only candidate. It must receive normal/boot builds,
++  structural/model/host/compiled/verifier tests, immutable packaging and
++  independent review before a separately authorized physical-reset one-shot.
++
++## v138 BCLK-divider-only live result
+ 
+ - Date: 2026-07-22. Single change over accepted/exhausted v137: while its
+   reviewed PLL172/7 MCLK staging retains STPBK, write only `AIC_I2SDIV=1` (`/2`),
+@@ -103,12 +130,19 @@
+   USB/PCM/audiohw/bootloader objects are byte-identical.
+ - Offline: BCLK preflight, decoder, structural, fault model (including detach
+   and rollback failures), compiled Serial-only Dev test and full verifier pass.
+-  It is not packaged and has never touched hardware. No physical waveform,
+-  analog/audio, AIC/DMA/UAC or 192-kHz claim is made.
+-- Status: current staged offline-only candidate. Final manifests and atomic
+-  immutable copy remain pending; it has never touched hardware. A separately
+-  approved one-shot physical-reset RAM run still requires the documented full
+-  upload/readback and exact recovery gate. v137 must not be relaunched.
++  The immutable package has 88/88 verified entries.
++- Live: one authorized physical-reset RAM-only run cold-booted `601a:4760`,
++  verified the DDR/hwstub chain and every payload byte, then observed exact
++  four-register preflight. One ARM token `<TOKEN>` and matching GO yielded a
++  256-byte strict BCLK v1 PASS: phase 26, error zero, USB generation `3->3`,
++  target `/2`, restored `/4`, qualification `0x3f3f`, target/rollback locks
++  `3/3`, checksum `f169bb51`, and exact captured final state. Immediate recovery
++  matched all 12,692 bytes. Evidence: `x5-research/v138-bclk-live/` (26/26
++  manifest entries).
++- Status: accepted only for the software-attested register-level stopped-BCLK
++  divider transition/restoration. v138 is exhausted and must not be relaunched;
++  it makes no waveform, analog/audio, AIC/DMA/UAC or 192-kHz claim. v137 must
++  not be relaunched.
+ 
+ ## v134-v137 MCLK-only sequence
+ 
+--- v138/x5-research/decode-pll172-record.py
++++ v139/x5-research/decode-pll172-record.py
+@@ -42,6 +42,17 @@
+ # target-divider readback, mclk_qualification is packed target/restore divider
+ # qualification, and rollback_ticks is the immediate restored-divider readback.
+ BCLK_FIELDS[BCLK_FIELDS.index("target_ticks")] = "bclk_target_i2sdiv"
++OSS24172_FIELDS = (COMMON_FIELDS + (
++    "bclk_qualification oss24_target_aic_cr oss24_qualification "
++    "oss24_restore_aic_cr rollback_cppcr1 rollback_polls "
++    "bclk_restore_i2sdiv rollback_qualification after_usb_reset_generation "
++    "after_cpccr after_cppcr1 after_i2scdr after_i2scr after_aic_fr "
++    "after_aic_cr after_aic_i2sdiv after_aic_sr after_aic_i2ssr "
++    "after_dma_dccsr after_dma_dsar after_dma_dtar after_dma_dtcr "
++    "after_dma_drsr after_dma_dcmd after_dma_dmacr after_dma_ipr "
++    "after_dma_cke after_dma_irq_mask after_gpio_state reserved checksum"
++).split())
++OSS24172_FIELDS[OSS24172_FIELDS.index("target_ticks")] = "bclk_target_i2sdiv"
+ 
+ STATE = {
+     0: "IDLE", 1: "ARMED", 2: "QUEUED", 3: "RUNNING", 4: "PASS",
+@@ -63,6 +74,22 @@
+     14: "AFTER_ROLLBACK", 15: "ROLLBACK_LOCKED",
+     16: "ROLLBACK_TIMEOUT", 17: "RESTORED", 18: "TERMINAL",
+ }
++OSS24172_PHASE = {
++    0: "EMPTY", 1: "CAPTURED", 2: "QUIESCED", 3: "BEFORE_TARGET",
++    4: "AFTER_TARGET", 5: "TARGET_LOCKED", 6: "TARGET_TIMEOUT",
++    7: "BEFORE_MCLK", 8: "AFTER_MCLK", 9: "MCLK_QUALIFIED",
++    10: "MCLK_FAILED", 11: "BEFORE_BCLK_DIV", 12: "AFTER_BCLK_DIV",
++    13: "BCLK_DIV_QUALIFIED", 14: "BCLK_DIV_FAILED",
++    15: "BEFORE_OSS24", 16: "AFTER_OSS24", 17: "OSS24_QUALIFIED",
++    18: "OSS24_FAILED", 19: "BEFORE_OSS24_RESTORE",
++    20: "AFTER_OSS24_RESTORE", 21: "OSS24_RESTORE_QUALIFIED",
++    22: "OSS24_RESTORE_FAILED", 23: "BEFORE_BCLK_RESTORE",
++    24: "AFTER_BCLK_RESTORE", 25: "BCLK_RESTORE_QUALIFIED",
++    26: "BCLK_RESTORE_FAILED", 27: "BEFORE_MCLK_DETACH",
++    28: "AFTER_MCLK_DETACH", 29: "BEFORE_ROLLBACK",
++    30: "AFTER_ROLLBACK", 31: "ROLLBACK_LOCKED",
++    32: "ROLLBACK_TIMEOUT", 33: "RESTORED", 34: "TERMINAL",
++}
+ BCLK_PHASE = {
+     0: "EMPTY", 1: "CAPTURED", 2: "QUIESCED", 3: "BEFORE_TARGET",
+     4: "AFTER_TARGET", 5: "TARGET_LOCKED", 6: "TARGET_TIMEOUT",
+@@ -95,6 +122,8 @@
+         fields, phases, exact = V2_FIELDS, V2_PHASE, True
+     elif (magic, version) == (0x42313732, 1):
+         fields, phases, exact = BCLK_FIELDS, BCLK_PHASE, True
++    elif (magic, version) == (0x4F323431, 1):
++        fields, phases, exact = OSS24172_FIELDS, OSS24172_PHASE, True
+     else:
+         raise ValueError(f"unsupported record magic/version {magic:08x}/{version}")
+     needed = len(fields) * 4
+@@ -119,7 +148,7 @@
+     print(f"state={data['state']}:{STATE.get(data['state'], 'UNKNOWN')} "
+           f"phase={data['phase']}:{phases.get(data['phase'], 'UNKNOWN')} "
+           f"token={data['token']:08x} error={data['error']:08x}")
+-    for prefix in ("before", "target", "mclk", "bclk", "rollback", "after"):
++    for prefix in ("before", "target", "mclk", "bclk", "oss24", "rollback", "after"):
+         values = [f"{name}={data[name]:08x}" for name in fields
+                   if name.startswith(prefix + "_")]
+         if values:
+--- /dev/null
++++ v139/x5-research/test_oss24172_diag.py
+@@ -0,0 +1,144 @@
++#!/usr/bin/env python3
++"""Structural safety contract for the stopped-BCLK OSS24 diagnostic."""
++
++import re
++import subprocess
++import sys
++from pathlib import Path
++
++
++def require(value, message):
++    if not value:
++        raise RuntimeError(message)
++
++
++def body(text, name):
++    start = text.index(name + "(")
++    opening = text.index("{", start)
++    depth = 0
++    for pos in range(opening, len(text)):
++        if text[pos] == "{":
++            depth += 1
++        elif text[pos] == "}":
++            depth -= 1
++            if depth == 0:
++                return text[opening:pos + 1]
++    raise RuntimeError(f"unterminated {name}")
++
++
++def main():
++    root = Path(sys.argv[1] if len(sys.argv) > 1 else ".").resolve()
++    config = (root / "firmware/export/config/fiiox5.h").read_text()
++    sources = (root / "firmware/SOURCES").read_text()
++    diag = (root / "firmware/target/mips/ingenic_jz47xx/fiio_x5/"
++            "pll172-diag-fiio-x5.c").read_text()
++    debug = (root / "firmware/target/mips/ingenic_jz47xx/fiio_x5/"
++             "debug-fiio_x5.c").read_text()
++    host = (root / "x5-research/x5-control.py").read_text()
++    pcm = (root / "firmware/target/mips/ingenic_jz47xx/pcm-jz4760.c").read_text()
++
++    require("#define FIIO_X5_PLL172_OSS24_DIAGNOSTIC" in config and
++            "#define FIIO_X5_PLL172_BCLK_DIAGNOSTIC" not in config and
++            "#define FIIO_X5_PLL172_DIAGNOSTIC" in config and
++            "pll172-diag-fiio-x5.c" in sources,
++            "OSS24 diagnostic is not target-gated and linked")
++    require(all(item in diag for item in (
++                "PLL172_RECORD_MAGIC      0x4f323431u",
++                "PLL172_RECORD_VERSION    1u",
++                "PLL172_BASELINE_AIC_CR   0x010c4000u",
++                "PLL172_QUIESCED_AIC_CR   0x010c0000u",
++                "PLL172_OSS24_AIC_CR      0x01240000u",
++                "uint32_t oss24_target_aic_cr;",
++                "uint32_t oss24_qualification;",
++                "uint32_t oss24_restore_aic_cr;",
++                "sizeof(struct pll172_record) == 272")),
++            "OSS24 raw tuple/record contract is missing")
++
++    baseline = body(diag, "pll172_oss24_baseline_preconditions")
++    oss_matches = body(diag, "pll172_oss24_matches")
++    run = body(diag, "pll172_probe_run")
++    restore_core = body(diag, "pll172_restore_core_stopped")
++    restore_bclk = body(diag, "pll172_restore_bclk_baseline")
++    fail_silent = body(diag, "pll172_fail_silent")
++    require(all(item in baseline for item in (
++                "REG_CPM_CPPCR1 != PLL172_BASELINE_CPPCR1",
++                "REG_CPM_I2SCDR != PLL172_BASELINE_I2SCDR",
++                "REG_AIC_I2SCR != PLL172_BASELINE_I2SCR",
++                "REG_AIC_I2SDIV != PLL172_BASELINE_I2SDIV",
++                "REG_AIC_CR != PLL172_BASELINE_AIC_CR",
++                "__aic_get_transmit_resident() != 0")),
++            "OSS24 baseline does not fail closed")
++    require(all(item in oss_matches for item in (
++                "REG_CPM_I2SCDR == PLL172_MCLK_I2SCDR",
++                "REG_AIC_I2SCR == expected_i2scr",
++                "REG_AIC_I2SDIV == PLL172_BCLK_I2SDIV",
++                "REG_AIC_CR == expected_aic_cr",
++                "AIC_CR_PACK16", "__aic_get_transmit_resident() == 0",
++                "udelay(100);", "PLL172_OSS24_FIFO_SECOND")),
++            "OSS24 target/restore is not twice-qualified")
++
++    target = run.index("REG_CPM_CPPCR1 = PLL172_TARGET_CPPCR1;")
++    mclk = run.index("REG_CPM_I2SCDR = PLL172_MCLK_I2SCDR;")
++    bclk_target = run.index("REG_AIC_I2SDIV = PLL172_BCLK_I2SDIV;")
++    oss_target = run.index("AIC_CR_OSS(24);")
++    oss_restore = run.index("PLL172_PHASE_BEFORE_OSS24_RESTORE", oss_target)
++    bclk_restore = run.index("PLL172_PHASE_BEFORE_BCLK_RESTORE", oss_restore)
++    detach = run.index("PLL172_PHASE_BEFORE_MCLK_DETACH", bclk_restore)
++    rollback = run.index("REG_CPM_CPPCR1 = old_programming;", detach)
++    oss_writes = re.findall(r"REG_AIC_CR\s*=\s*\(REG_AIC_CR\s*&\s*~AIC_CR_OSS_MASK\)", run)
++    require(target < mclk < bclk_target < oss_target < oss_restore < bclk_restore <
++            detach < rollback and len(oss_writes) == 2 and
++            "pll172_record->oss24_target_aic_cr = REG_AIC_CR;" in run and
++            "pll172_record->oss24_restore_aic_cr =" in run and
++            "PLL172_OSS24_QUALIFIED" in run,
++            "OSS24 target/restore ordering or two-write contract drifted")
++    require("REG_AIC_I2SCR |= AIC_I2SCR_STPBK;" in restore_core and
++            restore_core.index("REG_AIC_I2SCR |= AIC_I2SCR_STPBK;") <
++            restore_core.index("REG_CPM_I2SCDR = saved_i2scdr;") and
++            "REG_AIC_I2SCR == saved_i2scr;" in restore_bclk and
++            "REG_AIC_I2SCR |= AIC_I2SCR_STPBK;" in fail_silent and
++            "!oss24_target_qualified || !oss24_restore_qualified" in run,
++            "OSS24 non-PASS can reopen BCLK/GPIO")
++    require(not any(item in diag for item in (
++                "__i2s_start_bitclk", "__aic_enable_replay", "AIC_DR",
++                "__aic_flush_tfifo", "__aic_enable_unpack16",
++                "fiiox5_pcm24_start", "fiiox5_pcm24_set_frequency",
++                "usb_drv_recv")) and
++            not any(re.search(pattern, diag) for pattern in (
++                r"REG_DMAC_DCCSR\(DMA_AIC_TX_CHANNEL\)\s*=(?!=)",
++                r"REG_DMAC_DTCR\(DMA_AIC_TX_CHANNEL\)\s*=(?!=)",
++                r"REG_DMAC_DRSR\(DMA_AIC_TX_CHANNEL\)\s*=(?!=)")),
++            "OSS24 diagnostic includes forbidden BCLK/DMA/FIFO/data mutation")
++    require("fiiox5_pll172_diag_reserved()" in pcm,
++            "OSS24 candidate lost PCM reservation")
++
++    receive = body(debug, "fiiox5_debug_serial_receive")
++    gate = body(debug, "oss24172_command_allowed")
++    require(all(item in debug for item in (
++                '"oss24172-preflight"', '"oss24172-arm"',
++                '"oss24172-go "', '"oss24172-status"', '"oss24172-rec "',
++                "OSS24172REC")) and
++            all(item in gate for item in ("\"ping\"", "\"help\"", "\"hwstub\"", "\"oss24172-\"")) and
++            "ERR oss24172-command-locked" in receive and
++            receive.index("oss24172_command_allowed(command)") < receive.index("if (sync_receiving") and
++            "commands: ping oss24172-preflight oss24172-arm oss24172-go "
++            "oss24172-status oss24172-rec hwstub help" in debug and
++            all(item in host for item in (
++                "oss24172_parse_preflight", "oss24172_acceptance",
++                "read_oss24172_record", '"oss24172-require-pass"')),
++            "OSS24 target/host protocol or whitelist is incomplete")
++    require("OSS24172_PREFLIGHT_TESTS_OK" in subprocess.check_output(
++                [sys.executable, str(root / "x5-research/test_oss24172_preflight.py"), str(root)], text=True),
++            "OSS24 preflight test failed")
++    require("OSS24172_RECORD_DECODER_TESTS_OK" in subprocess.check_output(
++                [sys.executable, str(root / "x5-research/test_oss24172_record_decoder.py"), str(root)], text=True),
++            "OSS24 retained-record decoder test failed")
++    print("OSS24172_DIAGNOSTIC_TESTS_OK")
++
++
++if __name__ == "__main__":
++    try:
++        main()
++    except (OSError, RuntimeError, ValueError) as exc:
++        print(f"FAIL: {exc}")
++        raise SystemExit(1)
+--- /dev/null
++++ v139/x5-research/test_oss24172_diag_model.py
+@@ -0,0 +1,192 @@
++#!/usr/bin/env python3
++"""Fault model and strict host-attestation checks for v139 OSS24 stage."""
++
++import importlib.util
++import sys
++import tempfile
++from pathlib import Path
++
++sys.dont_write_bytecode = True
++
++QUIESCE = ["MUTE_PA25", "MUTE_PB12", "AIC_GATE", "BCLK_STOP", "I2S_EXCLK", "CE_DETACH"]
++TARGET = ["CPPCR1_TARGET", "CE_TARGET"]
++MCLK = ["I2S_PLL1_DIV7", "CE_MCLK", "MCLK_READBACK"]
++BCLK_TARGET = ["I2SDIV_1", "BCLK_TARGET_READBACK"]
++OSS_TARGET = ["OSS24", "OSS24_TARGET_READBACK"]
++OSS_RESTORE = ["OSS16_QUIESCED", "OSS24_RESTORE_READBACK"]
++BCLK_RESTORE = ["I2SDIV_3", "BCLK_RESTORE_READBACK"]
++DETACH = ["I2S_EXCLK", "CE_MCLK_DETACH"]
++ROLLBACK = ["CPPCR1_ROLLBACK", "CE_ROLLBACK"]
++CORE = ["BCLK_ASSERT", "I2S_RESTORE", "CE_RESTORE", "AIC_TDMS_RESTORE"]
++BCLK_BASELINE = ["BCLK_BASELINE", "BCLK_READBACK"]
++FORBIDDEN = {"BCLK_START", "PACK16", "REPLAY", "DMA", "FIFO", "AIC_DR", "ENDPOINT", "UAC"}
++
++
++def require(value, message):
++    if not value:
++        raise RuntimeError(message)
++
++
++class Model:
++    def __init__(self):
++        self.state = "IDLE"
++        self.token = 0x1740A55A
++        self.writes = []
++        self.fail_silent = False
++
++    def arm(self, preconditions=True):
++        if self.state != "IDLE":
++            return False
++        self.state = "ARMED" if preconditions else "REFUSED"
++        return preconditions
++
++    def go(self, token):
++        if self.state != "ARMED" or token != self.token:
++            return False
++        self.state = "QUEUED"
++        return True
++
++    def fail(self, state="REFUSED"):
++        self.writes.append("FAIL_SILENT")
++        self.fail_silent = True
++        self.state = state
++
++    def run(self, quiescent=True, lock=True, mclk=True, bclk=True,
++            oss_target=True, oss_restore=True, bclk_restore=True,
++            detach=True, rollback=True, core=True, bclk_baseline=True,
++            reset_before_oss=False, reset_before_oss_restore=False):
++        if self.state != "QUEUED":
++            self.state = "REFUSED"
++            return
++        self.state = "RUNNING"
++        self.writes += QUIESCE
++        if not quiescent:
++            self.fail(); return
++        self.writes += TARGET
++        if not lock:
++            self.writes += ROLLBACK + CORE; self.fail("PASS_AMBIGUOUS"); return
++        self.writes += MCLK
++        if not mclk:
++            self.writes += DETACH + ROLLBACK + CORE; self.fail(); return
++        self.writes += BCLK_TARGET
++        if not bclk:
++            self.writes += DETACH + ROLLBACK + CORE; self.fail(); return
++        if reset_before_oss:
++            self.writes += DETACH + ROLLBACK; self.fail("LIFECYCLE_FAILED"); return
++        self.writes += OSS_TARGET
++        if not oss_target:
++            self.writes += DETACH + ROLLBACK + CORE; self.fail(); return
++        if reset_before_oss_restore:
++            self.writes += DETACH + ROLLBACK; self.fail("LIFECYCLE_FAILED"); return
++        self.writes += OSS_RESTORE
++        if not oss_restore:
++            self.writes += DETACH + ROLLBACK + CORE; self.fail(); return
++        self.writes += BCLK_RESTORE
++        if not bclk_restore:
++            self.writes += DETACH + ROLLBACK + CORE; self.fail(); return
++        self.writes += DETACH
++        if not detach:
++            self.fail(); return
++        self.writes += ROLLBACK
++        if not rollback:
++            self.fail("ROLLBACK_TIMEOUT"); return
++        self.writes += CORE
++        if not core:
++            self.fail(); return
++        self.writes += BCLK_BASELINE
++        if not bclk_baseline:
++            self.fail(); return
++        self.writes.append("GPIO_RESTORE")
++        self.state = "PASS"
++
++
++def queued():
++    model = Model()
++    require(model.arm() and model.go(model.token), "valid queue failed")
++    return model
++
++
++def load_control(root):
++    path = root / "x5-research/x5-control.py"
++    spec = importlib.util.spec_from_file_location("x5_control", path)
++    module = importlib.util.module_from_spec(spec)
++    spec.loader.exec_module(module)
++    return module
++
++
++def host_test(root):
++    control = load_control(root)
++    words = [0] * 68
++    words[0:6] = [control.OSS24172_RECORD_MAGIC, control.OSS24172_RECORD_VERSION,
++                  7, 4, control.OSS24172_TERMINAL_PHASE,
++                  (~control.OSS24172_TERMINAL_PHASE) & 0xFFFFFFFF]
++    words[10] = 3
++    words[14:21] = [control.OSS24172_BASELINE_CPPCR1,
++                    control.OSS24172_BASELINE_I2SCDR,
++                    control.OSS24172_BASELINE_I2SCR, 0x07180057,
++                    control.OSS24172_BASELINE_AIC_CR,
++                    control.OSS24172_BASELINE_I2SDIV, 0x02000008]
++    for before in range(13, 33):
++        words[before + 33] = words[before]
++    words[33:45] = [0x560E0080, 19, 1, 3, control.OSS24172_BCLK_QUALIFICATION,
++                     control.OSS24172_TARGET_AIC_CR,
++                     control.OSS24172_QUALIFICATION,
++                     control.OSS24172_QUIESCED_AIC_CR,
++                     0x48090084, 21, 3, 3]
++    words[45] = 3
++    words[-1] = control.pll172_checksum(words[:-1])
++    accepting, _ = control.oss24172_acceptance(words, 3)
++    require(accepting, "host rejected complete OSS24172 record")
++    for index, label in ((38, "target OSS"), (39, "OSS qualification"),
++                         (40, "OSS restoration"), (43, "BCLK restoration")):
++        bad = list(words); bad[index] ^= 1
++        bad[-1] = control.pll172_checksum(bad[:-1])
++        accepting, _ = control.oss24172_acceptance(bad, 3)
++        require(not accepting, f"host accepted corrupt {label}")
++    with tempfile.TemporaryDirectory() as temp:
++        output = Path(temp) / "record.bin"
++        output.write_bytes(b"\0" * 272)
++        require(output.stat().st_size == 272, "record size contract drifted")
++
++
++def expect(model, label):
++    require(not (set(model.writes) & FORBIDDEN), f"{label}: forbidden path {model.writes}")
++
++
++def main():
++    model = Model()
++    require(not model.arm(False) and not model.writes, "precondition refusal wrote state")
++    cases = (
++        ({"quiescent": False}, "quiesce"), ({"lock": False}, "lock"),
++        ({"mclk": False}, "mclk"), ({"bclk": False}, "bclk"),
++        ({"reset_before_oss": True}, "reset-before-oss"),
++        ({"oss_target": False}, "oss-target"),
++        ({"reset_before_oss_restore": True}, "reset-before-oss-restore"),
++        ({"oss_restore": False}, "oss-restore"),
++        ({"bclk_restore": False}, "bclk-restore"), ({"detach": False}, "detach"),
++        ({"rollback": False}, "rollback"), ({"core": False}, "core"),
++        ({"bclk_baseline": False}, "baseline"),
++    )
++    for kwargs, label in cases:
++        model = queued(); model.run(**kwargs); expect(model, label)
++        if label in ("reset-before-oss", "oss-target"):
++            require("OSS16_QUIESCED" not in model.writes and model.fail_silent,
++                    f"{label}: attempted OSS restore or reopened output")
++        if label in ("oss-restore", "bclk-restore", "detach", "rollback", "core", "baseline"):
++            require("GPIO_RESTORE" not in model.writes and model.fail_silent,
++                    f"{label}: reopened GPIO")
++    model = queued(); model.run(); expect(model, "success")
++    require(model.state == "PASS" and model.writes ==
++            QUIESCE + TARGET + MCLK + BCLK_TARGET + OSS_TARGET + OSS_RESTORE +
++            BCLK_RESTORE + DETACH + ROLLBACK + CORE + BCLK_BASELINE + ["GPIO_RESTORE"],
++            "success sequence drifted")
++    host_test(Path(__file__).resolve().parents[1])
++    print("OSS24172_DIAGNOSTIC_MODEL_TESTS_OK")
++
++
++if __name__ == "__main__":
++    try:
++        main()
++    except (OSError, RuntimeError, ValueError) as exc:
++        print(f"FAIL: {exc}")
++        raise SystemExit(1)
+--- /dev/null
++++ v139/x5-research/test_oss24172_preflight.py
+@@ -0,0 +1,89 @@
++#!/usr/bin/env python3
++"""Executable host/source checks for the stopped-BCLK OSS24 preflight."""
++
++import importlib.util
++import sys
++from pathlib import Path
++
++sys.dont_write_bytecode = True
++
++BASELINE = (0x480900C5, 0xC000000E, 0x10, 3, 0x010C4000)
++
++
++def require(condition, message):
++    if not condition:
++        raise RuntimeError(message)
++
++
++def load_control(source):
++    path = source / "x5-research/x5-control.py"
++    spec = importlib.util.spec_from_file_location("x5_control", path)
++    module = importlib.util.module_from_spec(spec)
++    spec.loader.exec_module(module)
++    return module
++
++
++def branch(text, start, end):
++    first = text.index(start)
++    return text[first:text.index(end, first)]
++
++
++def main():
++    source = Path(sys.argv[1] if len(sys.argv) > 1 else ".").resolve()
++    control = load_control(source)
++    accepted = (
++        "OSS24172 PREFLIGHT cppcr1=480900c5/480900c5 "
++        "i2scdr=c000000e/c000000e i2scr=00000010/00000010 "
++        "i2sdiv=00000003/00000003 aiccr=010c4000/010c4000 "
++        "txfifo=0/0 exact=1"
++    )
++    values, txfifo, accepting = control.oss24172_parse_preflight(accepted)
++    require(values == (BASELINE[0], BASELINE[0], BASELINE[1], BASELINE[1],
++                       BASELINE[2], BASELINE[2], BASELINE[3], BASELINE[3],
++                       BASELINE[4], BASELINE[4]) and txfifo == (0, 0) and accepting,
++            "exact five-register/empty-FIFO baseline was not accepted")
++
++    for response in (
++        accepted.replace("010c4000/010c4000", "01240000/010c4000"),
++        accepted.replace("txfifo=0/0", "txfifo=1/0"),
++        accepted.replace("exact=1", "exact=0"),
++        accepted + " trailing",
++        "OSS24172 PREFLIGHT cppcr1=480900c5/480900c5",
++    ):
++        try:
++            _, _, good = control.oss24172_parse_preflight(response)
++        except RuntimeError:
++            continue
++        require(not good, f"invalid OSS24 preflight accepted: {response}")
++
++    debug = (source / "firmware/target/mips/ingenic_jz47xx/fiio_x5/"
++             "debug-fiio_x5.c").read_text()
++    sample = branch(debug,
++                    'else if (!strcmp(command, "oss24172-preflight"))',
++                    'else if (!strcmp(command, "oss24172-arm"))')
++    require(all(sample.count(item) == 2 for item in (
++                "REG_CPM_CPPCR1;", "REG_CPM_I2SCDR;", "REG_AIC_I2SCR;",
++                "REG_AIC_I2SDIV;", "REG_AIC_CR;", "__aic_get_transmit_resident();")) and
++            "udelay(100);" in sample,
++            "preflight must make two separated raw OSS24/FIFO samples")
++    require(not any(item in sample for item in (
++                "REG_CPM_CPPCR1 =", "REG_CPM_I2SCDR =", "REG_AIC_I2SCR =",
++                "REG_AIC_I2SDIV =", "REG_AIC_CR =", "AIC_DR")),
++            "OSS24 preflight contains an MMIO/FIFO write")
++    require(all(item in debug for item in (
++                "OSS24172_BASELINE_CPPCR1 0x480900c5u",
++                "OSS24172_BASELINE_I2SCDR 0xc000000eu",
++                "OSS24172_BASELINE_I2SCR  0x00000010u",
++                "OSS24172_BASELINE_I2SDIV 0x00000003u",
++                "OSS24172_BASELINE_AIC_CR 0x010c4000u",
++                '"oss24172-preflight"')),
++            "target OSS24 preflight contract drifted")
++    print("OSS24172_PREFLIGHT_TESTS_OK")
++
++
++if __name__ == "__main__":
++    try:
++        main()
++    except (OSError, RuntimeError) as exc:
++        print(f"FAIL: {exc}")
++        raise SystemExit(1)
+--- /dev/null
++++ v139/x5-research/test_oss24172_record_decoder.py
+@@ -0,0 +1,76 @@
++#!/usr/bin/env python3
++"""Regression tests for the OSS24172 retained-record decoder."""
++
++import importlib.util
++import struct
++import sys
++from pathlib import Path
++
++sys.dont_write_bytecode = True
++
++
++def require(value, message):
++    if not value:
++        raise RuntimeError(message)
++
++
++def load_decoder(root):
++    path = root / "x5-research/decode-pll172-record.py"
++    spec = importlib.util.spec_from_file_location("decode_pll172", path)
++    module = importlib.util.module_from_spec(spec)
++    spec.loader.exec_module(module)
++    return module
++
++
++def main():
++    root = Path(sys.argv[1] if len(sys.argv) > 1 else ".").resolve()
++    decoder = load_decoder(root)
++    require(len(decoder.V1_FIELDS) == 63 and len(decoder.V2_FIELDS) == 64 and
++            len(decoder.BCLK_FIELDS) == 64 and len(decoder.OSS24172_FIELDS) == 68,
++            "historical/OSS24172 word counts drifted")
++    require(decoder.OSS24172_FIELDS[35] == "bclk_target_i2sdiv" and
++            decoder.OSS24172_FIELDS[37] == "bclk_qualification" and
++            decoder.OSS24172_FIELDS[38] == "oss24_target_aic_cr" and
++            decoder.OSS24172_FIELDS[39] == "oss24_qualification" and
++            decoder.OSS24172_FIELDS[40] == "oss24_restore_aic_cr" and
++            decoder.OSS24172_FIELDS[43] == "bclk_restore_i2sdiv" and
++            decoder.OSS24172_FIELDS[66] == "reserved" and
++            decoder.OSS24172_FIELDS[-1] == "checksum",
++            "OSS24172 evidence layout is not fixed")
++
++    words = [0] * 68
++    words[0:6] = [0x4F323431, 1, 9, 4, 34, (~34) & 0xFFFFFFFF]
++    words[10] = 3
++    words[14:21] = [0x480900C5, 0xC000000E, 0x10, 0x07180057,
++                     0x010C4000, 3, 0x02000008]
++    for before in range(13, 33):
++        words[before + 33] = words[before]
++    words[33:45] = [0x560E0080, 19, 1, 3, 0x3F3F,
++                     0x01240000, 0x3F3F3F3F, 0x010C0000,
++                     0x48090084, 21, 3, 3]
++    words[45] = 3
++    words[-1] = decoder.fnv(words[:-1])
++    raw = struct.pack("<68I", *words)
++    fields, phases, data, decoded = decoder.format_record(raw)
++    require(fields is decoder.OSS24172_FIELDS and phases is decoder.OSS24172_PHASE and
++            data["state"] == 4 and data["phase"] == 34 and
++            data["oss24_target_aic_cr"] == 0x01240000 and
++            data["oss24_qualification"] == 0x3F3F3F3F and
++            data["oss24_restore_aic_cr"] == 0x010C0000 and
++            len(decoded) == 68 and decoder.fnv(decoded[:-1]) == data["checksum"],
++            "OSS24172 evidence did not decode/verify")
++    try:
++        decoder.format_record(raw[:-4])
++    except ValueError:
++        pass
++    else:
++        raise RuntimeError("OSS24172 decoder accepted a short retained record")
++    print("OSS24172_RECORD_DECODER_TESTS_OK")
++
++
++if __name__ == "__main__":
++    try:
++        main()
++    except (OSError, RuntimeError, ValueError) as exc:
++        print(f"FAIL: {exc}")
++        raise SystemExit(1)
+--- v138/x5-research/test_pll172_record_parser.py
++++ v139/x5-research/test_pll172_record_parser.py
+@@ -68,13 +68,16 @@
+     diag = (include_dir / "pll172-diag-fiio-x5.c").read_text()
+     host = (source / "x5-research/x5-control.py").read_text()
+     require(("fiiox5_pll172_parse_record_args(command + 11" in debug or
+-             "fiiox5_pll172_parse_record_args(command + 12" in debug) and
++             "fiiox5_pll172_parse_record_args(command + 12" in debug or
++             "fiiox5_pll172_parse_record_args(command + 13" in debug) and
+             'sscanf(command + 11, "%u %u%c"' not in debug and
+-            'sscanf(command + 12, "%u %u%c"' not in debug,
++            'sscanf(command + 12, "%u %u%c"' not in debug and
++            'sscanf(command + 13, "%u %u%c"' not in debug,
+             "target record command does not use the strict parser")
+     record_only = "#define FIIO_X5_PLL172_RECORD_ONLY" in config
+     mclk_only = "#define FIIO_X5_PLL172_MCLK_DIAGNOSTIC" in config
+     bclk_only = "#define FIIO_X5_PLL172_BCLK_DIAGNOSTIC" in config
++    oss24_only = "#define FIIO_X5_PLL172_OSS24_DIAGNOSTIC" in config
+     require("#define FIIO_X5_PLL172_DIAGNOSTIC" in config,
+             "strict parser is not attached to the PLL172 protocol")
+     if record_only:
+@@ -88,7 +91,7 @@
+         symbols = subprocess.check_output([args.nm, str(elf)], text=True)
+         hardware = (("pll172_worker", "pll172_wait_lock",
+                      "pll172_state_matches", "pll172_fail_silent") if
+-                    (mclk_only or bclk_only) else
++                    (mclk_only or bclk_only or oss24_only) else
+                     ("pll172_worker", "pll172_wait_lock",
+                      "pll172_restore_modified_state", "pll172_fail_silent"))
+         if record_only:
+--- /dev/null
++++ v139/x5-research/test_v139_oss24_compiled.py
+@@ -0,0 +1,96 @@
++#!/usr/bin/env python3
++"""Verify compiled v139 remains Serial-only Dev and exposes only OSS24172."""
++
++import argparse
++import re
++import subprocess
++from pathlib import Path
++
++
++def require(value, message):
++    if not value:
++        raise RuntimeError(message)
++
++
++def driver_calls(objdump, obj):
++    text = subprocess.check_output([objdump, "-dr", str(obj)], text=True)
++    start = text.index("<usb_configure_drivers.part.0>:")
++    end = text.index("Disassembly of section", start + 1)
++    function = text[start:end]
++    instructions = []
++    for line in function.splitlines():
++        match = re.match(r"\s*([0-9a-f]+):\s+[0-9a-f]+\s+(.+)$", line)
++        if match:
++            instructions.append({"asm": match.group(2).strip(), "reloc": ""})
++        else:
++            reloc = re.search(r"R_MIPS_26\s+(\S+)", line)
++            if reloc and instructions:
++                instructions[-1]["reloc"] = reloc.group(1)
++    regs = {"a0": None, "a1": None}
++    calls = []
++    for index, item in enumerate(instructions):
++        match = re.match(r"li\s+(a[01]),(0x[0-9a-f]+|-?\d+)$", item["asm"])
++        if match:
++            regs[match.group(1)] = int(match.group(2), 0)
++        elif re.match(r"move\s+(a[01]),zero$", item["asm"]):
++            regs[item["asm"].split()[1].split(",")[0]] = 0
++        if item["reloc"] == "usb_core_enable_driver":
++            if index + 1 < len(instructions):
++                delay = instructions[index + 1]["asm"]
++                match = re.match(r"li\s+(a[01]),(0x[0-9a-f]+|-?\d+)$", delay)
++                if match:
++                    regs[match.group(1)] = int(match.group(2), 0)
++                elif re.match(r"move\s+(a[01]),zero$", delay):
++                    regs[delay.split()[1].split(",")[0]] = 0
++            calls.append((regs["a0"], regs["a1"]))
++    return function, calls
++
++
++def main():
++    parser = argparse.ArgumentParser()
++    parser.add_argument("--source", type=Path, default=Path("."))
++    parser.add_argument("--build-dir", type=Path, required=True)
++    parser.add_argument("--objdump", default="mipsel-elf-objdump")
++    parser.add_argument("--strings", default="mipsel-elf-strings")
++    args = parser.parse_args()
++    source = args.source.resolve()
++    build = args.build_dir.resolve()
++    usb = build / "firmware/usb.o"
++    serial = <SERIAL>
++    debug = build / "firmware/target/mips/ingenic_jz47xx/fiio_x5/debug-fiio_x5.o"
++    diag = build / "firmware/target/mips/ingenic_jz47xx/fiio_x5/pll172-diag-fiio-x5.o"
++    require(all(path.is_file() for path in (usb, serial, debug, diag)),
++            "compiled USB/Serial/monitor/diagnostic objects are missing")
++    function, calls = driver_calls(args.objdump, usb)
++    require(calls == [(0, 0), (4, 0), (3, 0), (1, 1), (2, 0)] and
++            re.search(r"li\s+v0,(?:2|0x2)", function),
++            f"compiled driver policy is not Serial-only Dev: {calls}")
++    config = (source / "firmware/export/config/fiiox5.h").read_text()
++    usb_source = (source / "firmware/usb.c").read_text()
++    debug_strings = subprocess.check_output([args.strings, str(debug)], text=True)
++    diag_text = subprocess.check_output([args.objdump, "-dr", str(diag)], text=True)
++    require(all(item in config for item in (
++                "#define FIIO_X5_PLL172_OSS24_DIAGNOSTIC",
++                "#define FIIO_X5_PLL172_DIAGNOSTIC",
++                "#define FIIO_X5_USB_PID_DEV      0xa4aa",
++                "#define USB_PRODUCT_ID FIIO_X5_USB_PID_DEV")) and
++            "#define FIIO_X5_PLL172_BCLK_DIAGNOSTIC" not in config and
++            "mode = USB_MODE_DEBUG;" in usb_source and
++            "ERR oss24172-command-locked" in debug_strings and
++            "commands: ping oss24172-preflight oss24172-arm oss24172-go "
++            "oss24172-status oss24172-rec hwstub help" in debug_strings and
++            "bclk172-preflight" not in debug_strings and
++            "commands: ping lcd storage sector0" not in debug_strings,
++            "compiled profile is not locked OSS24172 Dev PID 0525:a4aa")
++    require(re.search(r"lui\s+\w+,0xb002", diag_text) and
++            re.search(r"\bsw\s+\w+,4\(\w+\)", diag_text),
++            "compiled OSS24172 candidate is missing reviewed AIC_CR write path")
++    print("OSS24172_COMPILED_DEV_SERIAL_ONLY_OK")
++
++
++if __name__ == "__main__":
++    try:
++        main()
++    except (OSError, RuntimeError, ValueError, subprocess.CalledProcessError) as exc:
++        print(f"FAIL: {exc}")
++        raise SystemExit(1)
+--- /dev/null
++++ v139/x5-research/v138-bclk-live/README.md
+@@ -0,0 +1,98 @@
++# v138 BCLK-divider-only — live result
++
++Date: 2026-07-22
++
++**Result: accepted only for the narrow software-attested register-level BCLK
++ divider experiment; v138 is exhausted and must not be relaunched.**
++
++The run made one RAM-only transition of `AIC_I2SDIV` from baseline `/4` (`3`) to
++`/2` (`1`) and back to `/4` while inherited PLL172/MCLK `/7` staging held
++`AIC_I2SCR.STPBK`. It does not demonstrate a physical MCLK/BCLK waveform,
++analog behavior, DAC/audio, OSS, DMA, FIFO, UAC, storage, 192 kHz, or
++bit-perfectness.
++
++## Preconditions and scope
++
++The operator completed the requested physical ROM/power reset and confirmed
++readiness after the empty-card/disconnected-analog gate. ROM appeared as
++`601a:4760` on USBIPD bus <BUSID>; the validated DDR stage started hwstub 4.3.
++Only the DDR/hwstub RAM chain, the BCLK monitor whitelist, one preflight, one
++ARM, one token-matched GO, retained-record retrieval and immediate recovery
++were used. No SD, storage, Files, audio, UAC, DMA, GPIO, Fast-PIO or NAND
++command was issued.
++
++## Immutable inputs
++
++```text
++DDR stage:  16,384 B  bf37699aa81b9b40df5610cc2dd1818908213f5970a461595d6793e99bc0e372
++v138 image: 1,151,912 B 772c01ca53ee43c4585f164950990443ade56cc175aa644cf2cd2d294973e8ca
++hwstub:     12,692 B  e302fe3e3a6313b4cb38f8344c12276804388eed8046956bc666a403840b09d5
++```
++
++The immutable v138 package manifest had 88/88 verified entries before launch.
++`rockbox.x5` was uploaded and read-compared in full at `0x80004000`. The
++recovery hwstub was parked at `0x82000000`, fully verified, independently read
++back before launch, and read back again after recovery.
++
++## One-shot transcript
++
++1. Cold read-only `CPPCR1` was exactly `480900c5`.
++2. Dev enumerated as `0525:a4aa`; its allowed ping returned successfully.
++3. Exactly one preflight saw two exact raw baseline samples:
++   `CPPCR1=480900c5`, `I2SCDR=c000000e`, `I2SCR=00000010`,
++   `I2SDIV=00000003`.
++4. Exactly one ARM returned token `<TOKEN>`; exactly one matching GO queued
++   the 500-ms one-shot worker.
++5. Exactly one strict retained-record retrieval returned `PASS`, phase `26`,
++   error zero, unchanged USB generation `3 -> 3`, and an accepting checksum.
++6. Immediate `hwstub` recovery returned `fee1:dead`; all recovery bytes match
++   pre-run and audited hwstub byte-for-byte.
++
++## Retained BCLK172 record
++
++`bclk172-record.bin` is 256 bytes, SHA-256
++`4b9c8a1f235d97894f1ee3356bc6b08b19b7010b8de4fa1b7484152734d5f208`.
++
++```text
++magic=42313732 version=1 sequence=1
++state=4 PASS; phase=26 TERMINAL; error=00000000; token=<TOKEN>
++before:   CPPCR1=480900c5 I2SCDR=c000000e I2SCR=00000010 I2SDIV=00000003
++target:   CPPCR1=560e0084 divider=00000001 qualification=00003f3f
++rollback: CPPCR1=48090084 qualification=00000003
++restored divider=00000003
++after:    CPPCR1=480900c5 I2SCDR=c000000e I2SCR=00000010 I2SDIV=00000003
++USB generation: 3 -> 3
++checksum=f169bb51 (verified)
++```
++
++`0x3f3f` is the packed two-sample target/restore qualification. Target and
++rollback PLL qualifications are both `3`; the strict host parser independently
++accepted all raw restoration invariants.
++
++## Recovery and final state
++
++`pre-hwstub.bin`, `post-hwstub.bin` and `x5-research/build/hwstub.bin` are all
++12,692 bytes with SHA-256
++`e302fe3e3a6313b4cb38f8344c12276804388eed8046956bc666a403840b09d5`; both
++byte comparisons pass.
++
++The worker record's `after` values are the relevant pre-hwstub-jump restoration
++checkpoint. A later read from recovered hwstub shows `CPPCR1=48090006`, while
++`I2SCDR=c000000e`, `I2SCR=00000010` and `I2SDIV=00000003`. That later
++`CPPCR1` is recovery-entry state after `audiohw_close()` disables PLL1, not a
++failure of the worker rollback recorded immediately before the jump.
++
++Player end state: hwstub 4.3/JZ4760(B), `fee1:dead`, attached to WSL.
++
++## Evidence
++
++- `00-local-package-preflight.log` through `17-final-usb-state.txt`: host
++  transcript and full verification evidence.
++- `bclk172-record.bin` and `15-record-decode-and-final-hashes.log`: strict
++  retained record and decoder output.
++- `pre-hwstub.bin`, `post-hwstub.bin`, and `14-post-recovery-compare.log`:
++  full protected-recovery proof.
++- `final-evidence-review.md`: independent read-only evidence review.
++
++The immutable package `artifacts/usb-mode-selector-v138-bclk/` remains
++unchanged; its pre-launch README wording is historical package evidence.
+--- /dev/null
++++ v139/x5-research/v139-oss24-analysis/README.md
+@@ -0,0 +1,56 @@
++# v139 OSS24-with-BCLK-stopped design
++
++Date: 2026-07-22
++
++Status: **offline build/test only; no v139 artifact or hardware authorization.**
++
++## Single discriminator
++
++After accepted v137 MCLK `/7` and v138 BCLK `/2` register stages, v139 may
++change only the AIC output-sample-size field from OSS16 to OSS24 while MCLK is
++`/7`, I2SDIV is `/2`, `STPBK` remains asserted, analog mute remains asserted,
++and no BCLK/DMA/FIFO/UAC/audio path is active.
++
++The candidate must:
++
++1. Require two raw baseline samples: `CPPCR1=480900c5`,
++   `I2SCDR=c000000e`, `I2SCR=00000010`, `I2SDIV=00000003`,
++   `AIC_CR=010c4000` (OSS16, PACK16 clear, TDMS set), and empty TX FIFO.
++2. Retain v138's bounded target PLL, MCLK `/7` and BCLK `/2` staging.
++3. Change only `AIC_CR_OSS_MASK` to `AIC_CR_OSS(24)`; do not call a PACK16
++   helper, start BCLK, enable replay/DMA, flush/write FIFO, change endpoint/UAC,
++   or access storage/NAND.
++4. Attest twice the quiescent target `AIC_CR=01240000` (OSS24, PACK16 clear,
++   TDMS/replay clear), MCLK `/7`, STPBK, BCLK `/2`, and empty FIFO.
++5. Restore only the OSS field to quiescent `AIC_CR=010c0000`, attest twice, then
++   perform v138's BCLK restore, MCLK detach, PLL rollback and delayed TDMS/
++   GPIO baseline restoration.
++6. Leave every non-PASS path muted, externally clocked and BCLK-stopped until
++   immediate protected-hwstub recovery.
++
++A new record magic/schema must preserve target/restored raw AIC_CR and both
++qualifications. AIC_CR must **not** be restored raw before stopped-core
++restoration because that would reassert TDMS too early.
++
++## Offline build result
++
++Normal build: `build/usb-mode-selector-v139-oss24/`; matching bootloader build:
++`build/usb-mode-selector-v139-oss24-bootloader/`.
++
++```text
++cc4e730ca529692ee73ef5031523efe03f836593cfcee0a9d6c213e5b29e992c  rockbox.elf
++07b45809436505ec7cc6f3a77b15ac686b11f4bd48f0fa62c59a5dadd7063d8d  rockbox.x5
++1e13da8767ae9e6ca64d5c78680399af19b0dada050184f167531a9550f2a581  rockbox.zip
++6f3f5cdf01176194d67e8d734dd29c947c11c8e670c283264e0baf4d0c52f64b  bootloader.elf
++406411cee3f859729917ec2b89675349dbced472a7b8e928286477a82bf5a131  bootloader.bin
++```
++
++The 1,153,128-byte image passed OSS24 preflight/decoder/model/structural/
++compiled/parser tests and `PORT VERIFICATION PASSED`; entry/ABI/undefined/NAND
++audits pass. It is not packaged and must not be launched.
++
++## Exclusions
++
++This cannot qualify a waveform, DAC, S24 transport, DMA, FIFO behavior, UAC,
++audio playback, 192 kHz, or bit-perfectness. v128/v129 remain rejected, and
++v137/v138 are exhausted.
+--- /dev/null
++++ v139/x5-research/v139-oss24-analysis/source-review.md
+@@ -0,0 +1,24 @@
++# v139 OSS24 source/ELF review
++
++Date: 2026-07-23
++
++**Offline verdict: pass for packaging review only; no hardware authorization.**
++
++- Baseline requires exact `CPPCR1=480900c5`, `I2SCDR=c000000e`,
++  `I2SCR=00000010`, `I2SDIV=3`, `AIC_CR=010c4000` (OSS16/PACK16 clear) and
++  empty TX FIFO.
++- After reviewed MCLK `/7`, stopped-BCLK `/2` staging, the only new format
++  writes mask `AIC_CR_OSS_MASK` to OSS24 (`01240000`) and then restore only the
++  saved OSS bits to quiescent OSS16 (`010c0000`). Raw AIC_CR is deliberately
++  not restored early, so TDMS cannot reopen before stopped-core restoration.
++- Both target and restore require two samples of MCLK, STPBK, divider, raw
++  AIC_CR, PACK16-clear and empty FIFO. The retained 68-word/272-byte `O241`
++  record carries target/restored AIC_CR and packed qualification `0x3f3f3f3f`.
++- Non-PASS/reset paths retain mute, replay/TDMS clear, STPBK and external I2S;
++  they do not reopen BCLK/GPIO. DMA, FIFO data access/flush, replay enable,
++  PACK16 mutation, USB audio/UAC, storage and NAND paths are absent.
++- Independent review found no critical source/ELF blocker. Normal/bootloader
++  build, focused tests, compiled Serial-only Dev test and full verifier pass.
++
++This is software-attested register evidence only. It cannot establish a
++waveform, DAC/audio, S24 transport, DMA, UAC, 192-kHz or bit-perfect result.
+--- v138/x5-research/verify-port.py
++++ v139/x5-research/verify-port.py
+@@ -203,6 +203,9 @@
+     x5_pll172_bclk = (
+         "#define FIIO_X5_PLL172_BCLK_DIAGNOSTIC" in config_text
+     )
++    x5_pll172_oss24 = (
++        "#define FIIO_X5_PLL172_OSS24_DIAGNOSTIC" in config_text
++    )
+     x5_pll172_record_only = (
+         "#define FIIO_X5_PLL172_RECORD_ONLY" in config_text
+     )
+@@ -1124,10 +1127,12 @@
+             configure_drivers = function_body(usb_manager_text,
+                                               "usb_configure_drivers")
+             serial_compiled_test = (
++                "test_v139_oss24_compiled.py" if x5_pll172_oss24 else
+                 "test_v138_bclk_compiled.py" if x5_pll172_bclk else
+                 "test_v134_mclk_compiled.py" if x5_pll172_mclk else
+                 "test_v130_dev_compiled.py")
+             serial_compiled_marker = (
++                "OSS24172_COMPILED_DEV_SERIAL_ONLY_OK" if x5_pll172_oss24 else
+                 "BCLK_COMPILED_DEV_SERIAL_ONLY_OK" if x5_pll172_bclk else
+                 "MCLK_COMPILED_DEV_SERIAL_ONLY_OK" if x5_pll172_mclk else
+                 "V130_COMPILED_DEV_SERIAL_ONLY_OK")
+@@ -1135,7 +1140,7 @@
+                 sys.executable, str(source / "x5-research" / serial_compiled_test),
+                 "--source", str(source), "--build-dir", str(selector_build),
+                 "--objdump", args.tool_prefix + "objdump")
+-            if x5_pll172_bclk or x5_pll172_mclk:
++            if x5_pll172_oss24 or x5_pll172_bclk or x5_pll172_mclk:
+                 serial_compiled_args += ("--strings", args.tool_prefix + "strings")
+             require("mode = USB_MODE_DEBUG;" in set_mode and
+                     all(fragment in configure_drivers for fragment in (
+@@ -1145,7 +1150,62 @@
+                     "PLL172_RECORD_ADDR       0xa1fff000u" in pll172_diag_text and
+                     serial_compiled_marker in run(*serial_compiled_args),
+                     "PLL172 target is hard-locked to compiled Serial-only Dev")
+-            if x5_pll172_bclk:
++            if x5_pll172_oss24:
++                probe_run = function_body(pll172_diag_text, "pll172_probe_run")
++                restore_core = function_body(
++                    pll172_diag_text, "pll172_restore_core_stopped")
++                restore_bclk = function_body(
++                    pll172_diag_text, "pll172_restore_bclk_baseline")
++                require(not x5_pll172_record_only and not x5_pll172_mclk and
++                        not x5_pll172_bclk and
++                        all(symbol in selector_symbols for symbol in (
++                            "fiiox5_pll172_diag_arm", "fiiox5_pll172_diag_go",
++                            "fiiox5_pll172_diag_status")) and
++                        all(fragment in pll172_diag_text for fragment in (
++                            "PLL172_RECORD_MAGIC      0x4f323431u",
++                            "PLL172_RECORD_VERSION    1u",
++                            "PLL172_BASELINE_AIC_CR   0x010c4000u",
++                            "PLL172_QUIESCED_AIC_CR   0x010c0000u",
++                            "PLL172_OSS24_AIC_CR      0x01240000u",
++                            "PLL172_OSS24_QUALIFIED")) and
++                        "REG_AIC_I2SDIV = PLL172_BCLK_I2SDIV;" in probe_run and
++                        "AIC_CR_OSS(24);" in probe_run and
++                        "PLL172_PHASE_BEFORE_OSS24_RESTORE" in probe_run and
++                        "REG_AIC_I2SDIV =\n                                                pll172_record->before_aic_i2sdiv;" in probe_run and
++                        probe_run.count("AIC_CR_OSS(24);") == 1 and
++                        probe_run.index("REG_AIC_I2SDIV = PLL172_BCLK_I2SDIV;") <
++                        probe_run.index("AIC_CR_OSS(24);") <
++                        probe_run.index("PLL172_PHASE_BEFORE_OSS24_RESTORE") <
++                        probe_run.index("PLL172_PHASE_BEFORE_BCLK_RESTORE") <
++                        probe_run.index("PLL172_PHASE_BEFORE_MCLK_DETACH") <
++                        probe_run.index("REG_CPM_CPPCR1 = old_programming;") and
++                        "REG_AIC_I2SCR |= AIC_I2SCR_STPBK;" in restore_core and
++                        restore_core.index("REG_AIC_I2SCR |= AIC_I2SCR_STPBK;") <
++                        restore_core.index("REG_CPM_I2SCDR = saved_i2scdr;") and
++                        "REG_AIC_I2SCR == saved_i2scr;" in restore_bclk and
++                        "__i2s_start_bitclk" not in pll172_diag_text and
++                        all(fragment in x5_control_host_text for fragment in (
++                            '"oss24172-arm"', 'args.command == "oss24172-go"',
++                            "read_oss24172_record")) and
++                        "OSS24172_PREFLIGHT_TESTS_OK" in run(
++                            sys.executable,
++                            str(source / "x5-research/test_oss24172_preflight.py"),
++                            str(source)) and
++                        "OSS24172_DIAGNOSTIC_MODEL_TESTS_OK" in run(
++                            sys.executable,
++                            str(source / "x5-research/test_oss24172_diag_model.py")) and
++                        "OSS24172_DIAGNOSTIC_TESTS_OK" in run(
++                            sys.executable,
++                            str(source / "x5-research/test_oss24172_diag.py"),
++                            str(source)) and
++                        "PLL172_RECORD_PARSER_TESTS_OK" in run(
++                            sys.executable,
++                            str(source / "x5-research/test_pll172_record_parser.py"),
++                            "--source", str(source),
++                            "--build-dir", str(selector_build),
++                            "--nm", args.tool_prefix + "nm"),
++                        "OSS24 candidate permits only reviewed stopped-BCLK OSS16/24 routing")
++            elif x5_pll172_bclk:
+                 probe_run = function_body(pll172_diag_text, "pll172_probe_run")
+                 restore_core = function_body(
+                     pll172_diag_text, "pll172_restore_core_stopped")
+--- v138/x5-research/x5-control.py
++++ v139/x5-research/x5-control.py
+@@ -54,6 +54,8 @@
+     "mclk172-status",
+     "bclk172-arm",
+     "bclk172-status",
++    "oss24172-arm",
++    "oss24172-status",
+     "fast-on",
+     "fast-off",
+     "fb-info",
+@@ -78,6 +80,19 @@
+ BCLK172_RECORD_WORDS = 64
+ BCLK172_TERMINAL_PHASE = 26
+ BCLK172_QUALIFICATION = 0x3F3F
++OSS24172_BASELINE_CPPCR1 = 0x480900C5
++OSS24172_BASELINE_I2SCDR = 0xC000000E
++OSS24172_BASELINE_I2SCR = 0x00000010
++OSS24172_BASELINE_I2SDIV = 0x00000003
++OSS24172_BASELINE_AIC_CR = 0x010C4000
++OSS24172_QUIESCED_AIC_CR = 0x010C0000
++OSS24172_TARGET_AIC_CR = 0x01240000
++OSS24172_RECORD_MAGIC = 0x4F323431
++OSS24172_RECORD_VERSION = 1
++OSS24172_RECORD_WORDS = 68
++OSS24172_TERMINAL_PHASE = 34
++OSS24172_BCLK_QUALIFICATION = 0x3F3F
++OSS24172_QUALIFICATION = 0x3F3F3F3F
+ 
+ 
+ def pll172_parse_preflight(response):
+@@ -413,6 +428,133 @@
+     return status, hashlib.sha256(payload).hexdigest(), len(payload)
+ 
+ 
++def oss24172_parse_preflight(response):
++    match = re.fullmatch(
++        r"OSS24172 PREFLIGHT cppcr1=([0-9a-fA-F]{8})/([0-9a-fA-F]{8}) "
++        r"i2scdr=([0-9a-fA-F]{8})/([0-9a-fA-F]{8}) "
++        r"i2scr=([0-9a-fA-F]{8})/([0-9a-fA-F]{8}) "
++        r"i2sdiv=([0-9a-fA-F]{8})/([0-9a-fA-F]{8}) "
++        r"aiccr=([0-9a-fA-F]{8})/([0-9a-fA-F]{8}) "
++        r"txfifo=(\d+)/(\d+) exact=([01])",
++        response.strip())
++    if not match:
++        raise RuntimeError(f"malformed OSS24172 preflight: {response}")
++    values = tuple(int(match.group(index), 16) for index in range(1, 11))
++    txfifo = tuple(int(match.group(index)) for index in (11, 12))
++    exact = int(match.group(13))
++    accepting = (
++        values[0] == values[1] == OSS24172_BASELINE_CPPCR1 and
++        values[2] == values[3] == OSS24172_BASELINE_I2SCDR and
++        values[4] == values[5] == OSS24172_BASELINE_I2SCR and
++        values[6] == values[7] == OSS24172_BASELINE_I2SDIV and
++        values[8] == values[9] == OSS24172_BASELINE_AIC_CR and
++        txfifo == (0, 0) and exact == 1
++    )
++    return values, txfifo, accepting
++
++
++def oss24172_acceptance(words, live_generation):
++    """Require stopped-BCLK OSS16->24->16 evidence and exact restoration."""
++    if len(words) != OSS24172_RECORD_WORDS or \
++       words[0] != OSS24172_RECORD_MAGIC or \
++       words[1] != OSS24172_RECORD_VERSION:
++        return False, "record format mismatch"
++    if words[3] != 4 or words[7] != 0:
++        return False, "terminal state is not clean PASS"
++    if words[10] != words[45] or words[45] != live_generation:
++        return False, "USB reset generation changed"
++    if (words[14], words[15], words[16], words[18], words[19]) != (
++            OSS24172_BASELINE_CPPCR1, OSS24172_BASELINE_I2SCDR,
++            OSS24172_BASELINE_I2SCR, OSS24172_BASELINE_AIC_CR,
++            OSS24172_BASELINE_I2SDIV):
++        return False, "initial raw OSS24 baseline differs"
++    if words[20] & 0x3F00:
++        return False, "initial transmit FIFO is not empty"
++    if (words[33] & ~0x47) != (0x560E0080 & ~0x47):
++        return False, "target PLL programming mismatch"
++    if words[35] != 1 or words[37] != OSS24172_BCLK_QUALIFICATION or \
++       words[43] != OSS24172_BASELINE_I2SDIV:
++        return False, "stopped-BCLK /2->/4 qualification incomplete"
++    if words[38] != OSS24172_TARGET_AIC_CR or \
++       words[39] != OSS24172_QUALIFICATION or \
++       words[40] != OSS24172_QUIESCED_AIC_CR:
++        return False, "OSS24 target or quiescent restoration mismatch"
++    if words[36] != 3 or words[44] != 3:
++        return False, "target/rollback lock qualification incomplete"
++    if (words[41] & ~0x47) != (words[14] & ~0x47):
++        return False, "rollback PLL programming mismatch"
++    if not (0 < words[34] <= 1_000_000 and
++            0 < words[42] <= 1_000_000):
++        return False, "lock poll count out of bounds"
++    if words[66] != 0:
++        return False, "reserved record word is nonzero"
++    for before in range(13, 33):
++        after = before + 33
++        mask = 0xFFFFFFFF
++        if before == 13:  # CPCCR.CE is a write strobe/status bit.
++            mask &= ~(1 << 22)
++        elif before == 14:  # PLL1S/LOCK/OFF/ON are volatile status.
++            mask &= ~0x47
++        if (words[before] & mask) != (words[after] & mask):
++            return False, f"restoration invariant {before} mismatched"
++    return True, "strict OSS24172 PASS; OSS24 was stopped and restored OSS16"
++
++
++def read_oss24172_record(monitor, output):
++    status = monitor.text("oss24172-status")
++    match = re.fullmatch(
++        r"OSS24172 TERMINAL valid=1 magic=4f323431 version=1 seq=(\d+) "
++        r"state=(\d+) phase=(\d+) inv=([0-9a-fA-F]{8}) "
++        r"err=([0-9a-fA-F]{8}) sum=([0-9a-fA-F]{8}) words=(\d+) "
++        r"livegen=(\d+)", status)
++    if match is None:
++        raise RuntimeError(f"OSS24172 terminal status is not attestable: {status}")
++    sequence = int(match.group(1))
++    state = int(match.group(2))
++    phase = int(match.group(3))
++    phase_inv = int(match.group(4), 16)
++    status_error = int(match.group(5), 16)
++    expected_sum = int(match.group(6), 16)
++    count = int(match.group(7))
++    live_generation = int(match.group(8))
++    if state < 4 or phase != OSS24172_TERMINAL_PHASE or \
++       phase_inv != ((~phase) & 0xFFFFFFFF):
++        raise RuntimeError(f"OSS24172 terminal state/phase invalid: {status}")
++    if count != OSS24172_RECORD_WORDS:
++        raise RuntimeError(f"OSS24172 record word count is not exactly {OSS24172_RECORD_WORDS}: {count}")
++
++    words = []
++    for offset in range(0, count, 8):
++        chunk_count = min(8, count - offset)
++        reply = monitor.text(f"oss24172-rec {offset} {chunk_count}")
++        parts = reply.split()
++        if len(parts) != chunk_count + 2 or parts[0] != "OSS24172REC" or \
++           parts[1] != f"off={offset}":
++            raise RuntimeError(f"malformed OSS24172 record chunk: {reply}")
++        try:
++            words.extend(int(item, 16) for item in parts[2:])
++        except ValueError as exc:
++            raise RuntimeError(f"non-hex OSS24172 record chunk: {reply}") from exc
++
++    if words[0] != OSS24172_RECORD_MAGIC or words[1] != OSS24172_RECORD_VERSION or \
++       words[2] != sequence or words[3] != state or words[4] != phase or \
++       words[5] != phase_inv or words[7] != status_error:
++        raise RuntimeError("OSS24172 record header disagrees with terminal status")
++    final_status = monitor.text("oss24172-status")
++    if final_status != status:
++        raise RuntimeError("OSS24172 terminal status changed during record retrieval")
++    calculated = pll172_checksum(words[:-1])
++    if words[-1] != expected_sum or calculated != expected_sum:
++        raise RuntimeError(
++            f"OSS24172 checksum mismatch stored={words[-1]:08x} "
++            f"status={expected_sum:08x} calculated={calculated:08x}")
++    payload = struct.pack("<" + "I" * len(words), *words)
++    Path(output).write_bytes(payload)
++    accepting, reason = oss24172_acceptance(words, live_generation)
++    status += f"\nOSS24172 ACCEPTANCE accepting={int(accepting)} reason={reason}"
++    return status, hashlib.sha256(payload).hexdigest(), len(payload)
++
++
+ class X5Monitor:
+     def __init__(self):
+         self.device = usb.core.find(idVendor=VID, idProduct=DEBUG_PID)
+@@ -829,7 +971,8 @@
+             "pll172-record", "pll172-require-pass", "mclk172-preflight",
+             "mclk172-go", "mclk172-record", "mclk172-require-pass",
+             "bclk172-preflight", "bclk172-go", "bclk172-record",
+-            "bclk172-require-pass",
++            "bclk172-require-pass", "oss24172-preflight", "oss24172-go",
++            "oss24172-record", "oss24172-require-pass",
+             "hpfp-csv", "hpfpa-csv",
+             "fs-info", "fs-stat",
+             "fs-mkdir", "put", "sync", "themes",
+@@ -841,7 +984,24 @@
+ 
+     monitor = X5Monitor()
+     try:
+-        if args.command == "bclk172-preflight":
++        if args.command == "oss24172-preflight":
++            if args.argument is not None or args.extra is not None:
++                parser.error("oss24172-preflight takes no argument")
++            response = monitor.text(args.command)
++            print(response)
++            values, txfifo, accepting = oss24172_parse_preflight(response)
++            print("OSS24172 PREFLIGHT accepting={} expected="
++                  "cppcr1={:08x} i2scdr={:08x} i2scr={:08x} i2sdiv={:08x} "
++                  "aiccr={:08x} txfifo=0/0 observed="
++                  "{:08x}/{:08x} {:08x}/{:08x} {:08x}/{:08x} "
++                  "{:08x}/{:08x} {:08x}/{:08x} {}/{}".format(
++                      int(accepting), OSS24172_BASELINE_CPPCR1,
++                      OSS24172_BASELINE_I2SCDR, OSS24172_BASELINE_I2SCR,
++                      OSS24172_BASELINE_I2SDIV, OSS24172_BASELINE_AIC_CR,
++                      *values, *txfifo))
++            if not accepting:
++                raise RuntimeError("OSS24172 baseline preflight is not accepting")
++        elif args.command == "bclk172-preflight":
+             if args.argument is not None or args.extra is not None:
+                 parser.error("bclk172-preflight takes no argument")
+             response = monitor.text(args.command)
+@@ -885,6 +1045,25 @@
+             if args.argument is not None or args.extra is not None:
+                 parser.error(f"{args.command} takes no argument")
+             print(monitor.text(args.command))
++        elif args.command == "oss24172-go":
++            if args.argument is None or args.extra is not None:
++                parser.error("oss24172-go requires one hexadecimal token")
++            try:
++                token = int(args.argument, 16)
++            except ValueError:
++                parser.error("oss24172-go token must be hexadecimal")
++            if token < 0 or token > 0xFFFFFFFF:
++                parser.error("oss24172-go token must fit uint32")
++            print(monitor.text(f"oss24172-go {token:08x}"))
++        elif args.command in ("oss24172-record", "oss24172-require-pass"):
++            if args.extra is not None:
++                parser.error(f"{args.command} takes at most one output path")
++            output = Path(args.argument or "oss24172-record.bin").resolve()
++            status, digest, size = read_oss24172_record(monitor, output)
++            print(status)
++            print(f"saved {output} ({size} bytes sha256={digest})")
++            if args.command == "oss24172-require-pass" and "accepting=1" not in status:
++                raise RuntimeError("OSS24172 record was saved but is not an accepting PASS")
+         elif args.command == "bclk172-go":
+             if args.argument is None or args.extra is not None:
+                 parser.error("bclk172-go requires one hexadecimal token")

@@ -1,0 +1,3 @@
+2447efdba4b10c120dd7f8e05c996a021bb05da88130ab43b7a7ed4d39aefbb2  artifacts/usb-mode-selector-v81/rockbox.elf
+9f720cf48b3387f1728dd364e784876be5df0f0a163c8a484677a9edbe50bfd8  artifacts/usb-mode-selector-v81/rockbox.x5
+7218228c9e02db84456e12252e18ef1e0033fb9faac0fd758d887d373bcf8824  artifacts/usb-mode-selector-v81/rockbox.zip

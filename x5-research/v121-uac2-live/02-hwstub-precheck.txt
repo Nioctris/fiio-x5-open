@@ -1,0 +1,10 @@
+2026-07-21T16:16:34+03:00
+--- stub-info ---
+hwstub protocol: 4.3.0
+target: JZ4760(B)
+JZ chip: 4760 revision=B
+layout: code=0xf4000000+0x3250 stack=0xf4003250+0x300 buffer=0xf4003550+0xab0
+--- full recovery read ---
+read 12692 bytes from 0x82000000 to x5-research/v121-uac2-live/recovery-pre.bin
+e302fe3e3a6313b4cb38f8344c12276804388eed8046956bc666a403840b09d5  x5-research/v121-uac2-live/recovery-pre.bin
+12692 bytes

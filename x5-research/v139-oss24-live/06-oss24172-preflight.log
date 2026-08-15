@@ -1,0 +1,13 @@
+=== attach Dev to WSL ===
+usbipd: info: Using WSL distribution 'Ubuntu-24.04' to attach; the device will be available in all WSL 2 distributions.
+usbipd: info: Detected networking mode 'nat'.
+usbipd: info: Using IP address <IP> to reach the host.
+=== lsusb ===
+Bus <USB_BUS> Device <USB_DEVICE>: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus <USB_BUS> Device <USB_DEVICE>: ID 0525:a4aa Netchip Technology, Inc. Linux-USB CDC Composite Gadge (Ethernet and ACM)
+Bus <USB_BUS> Device <USB_DEVICE>: ID 1d6b:0003 Linux Foundation 3.0 root hub
+=== allowed ping ===
+PONG tick=7821
+=== allowed read-only OSS24 preflight ===
+OSS24172 PREFLIGHT cppcr1=480900c5/480900c5 i2scdr=c000000e/c000000e i2scr=00000010/00000010 i2sdiv=00000003/00000003 aiccr=010c4000/010c4000 txfifo=0/0 exact=1
+OSS24172 PREFLIGHT accepting=1 expected=cppcr1=480900c5 i2scdr=c000000e i2scr=00000010 i2sdiv=00000003 aiccr=010c4000 txfifo=0/0 observed=480900c5/480900c5 c000000e/c000000e 00000010/00000010 00000003/00000003 010c4000/010c4000 0/0

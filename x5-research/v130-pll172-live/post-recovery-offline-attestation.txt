@@ -1,0 +1,5 @@
+size 252
+stored_checksum 4203004b
+calculated_checksum 4203004b
+retained_generation 3 3
+offline_acceptance (True, 'strict unloaded PLL172 PASS')

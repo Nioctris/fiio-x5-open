@@ -1,0 +1,32 @@
+[cold v95 1/7] verify immutable artifact
+artifacts/usb-mode-selector-v95/rockbox.elf: OK
+artifacts/usb-mode-selector-v95/rockbox.x5: OK
+artifacts/usb-mode-selector-v95/rockbox.zip: OK
+[cold v95 2/7] probe ROM
+boot ROM: 601a:4760 cpu=b'JZ4760V1'
+[cold v95 3/7] initialize DDR and start hwstub
+loaded 16384-byte stage 1 at 0x80000000 and executed entry 0x800000a0 (RAM/cache only)
+hwstub protocol: 4.3.0
+target: JZ4760(B)
+JZ chip: 4760 revision=B
+layout: code=0xf4000000+0x3250 stack=0xf4003250+0x300 buffer=0xf4003550+0xab0
+[cold v95 4/7] self-test at 0x80004000
+uploaded and verified 12692 bytes at 0x80004000; jumped to 0x80004000 (RAM only)
+hwstub protocol: 4.3.0
+target: JZ4760(B)
+JZ chip: 4760 revision=B
+layout: code=0xf4000000+0x3250 stack=0xf4003250+0x300 buffer=0xf4003550+0xab0
+[cold v95 5/7] park recovery hwstub at 0x82000000
+uploaded and verified 12692 bytes at 0x82000000 (not executed)
+[cold v95 6/7] prime trace
+primed TCSM trace at 0xf4003fe0 with marker 0x5052454a
+[cold v95 7/7] upload, verify, launch v95
+uploaded 131072/1127884 bytes
+uploaded 262144/1127884 bytes
+uploaded 393216/1127884 bytes
+uploaded 524288/1127884 bytes
+uploaded 655360/1127884 bytes
+uploaded 786432/1127884 bytes
+uploaded 917504/1127884 bytes
+uploaded 1048576/1127884 bytes
+uploaded and verified 1127884 bytes at 0x80004000; jumped to 0x80004000 (RAM only)

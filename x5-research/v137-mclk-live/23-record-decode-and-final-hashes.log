@@ -1,0 +1,18 @@
+=== decode strict v2 record ===
+magic=4d313734 version=2 sequence=1
+state=4:PASS phase=18:TERMINAL token=<TOKEN> error=00000000
+before_thread=0000010b before_cp0_status=10000401 before_cpccr=03633310 before_cppcr1=480900c5 before_i2scdr=c000000e before_i2scr=00000010 before_aic_fr=07180057 before_aic_cr=010c4000 before_aic_i2sdiv=00000003 before_aic_sr=02000008 before_aic_i2ssr=00000024 before_dma_dccsr=00000000 before_dma_dsar=00000000 before_dma_dtar=00000000 before_dma_dtcr=00000000 before_dma_drsr=00000000 before_dma_dcmd=00000000 before_dma_dmacr=80000001 before_dma_ipr=00000000 before_dma_cke=00000000 before_dma_irq_mask=00000000 before_gpio_state=00000202
+target_cppcr1=560e0084 target_polls=0000256f target_ticks=00000000 target_qualification=00000003
+mclk_qualification=0000000f
+rollback_cppcr1=48090084 rollback_polls=00002632 rollback_ticks=00000000 rollback_qualification=00000003
+after_usb_reset_generation=00000003 after_cpccr=03633310 after_cppcr1=480900c5 after_i2scdr=c000000e after_i2scr=00000010 after_aic_fr=07180057 after_aic_cr=010c4000 after_aic_i2sdiv=00000003 after_aic_sr=02000008 after_aic_i2ssr=00000024 after_dma_dccsr=00000000 after_dma_dsar=00000000 after_dma_dtar=00000000 after_dma_dtcr=00000000 after_dma_drsr=00000000 after_dma_dcmd=00000000 after_dma_dmacr=80000001 after_dma_ipr=00000000 after_dma_cke=00000000 after_dma_irq_mask=00000000 after_gpio_state=00000202
+phase_inverse=OK checksum=2b1919e3 calculated=2b1919e3 OK
+=== record and recovery files ===
+size 256 x5-research/v137-mclk-live/mclk172-record.bin
+size 12692 x5-research/v137-mclk-live/pre-hwstub.bin
+size 12692 x5-research/v137-mclk-live/post-hwstub.bin
+5000121c3abc2223037f90a81c9981bc5fd40df93603fa59095dff7d2ffee156  x5-research/v137-mclk-live/mclk172-record.bin
+e302fe3e3a6313b4cb38f8344c12276804388eed8046956bc666a403840b09d5  x5-research/v137-mclk-live/pre-hwstub.bin
+e302fe3e3a6313b4cb38f8344c12276804388eed8046956bc666a403840b09d5  x5-research/v137-mclk-live/post-hwstub.bin
+=== immutable artifact after live run ===
+artifact manifest: 71/71 OK

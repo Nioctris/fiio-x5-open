@@ -1,0 +1,5 @@
+=== exactly one terminal MCLK172 record retrieval ===
+MCLK172 TERMINAL valid=1 magic=4d313734 version=2 seq=1 state=4 phase=18 inv=ffffffed err=00000000 sum=2b1919e3 words=64 livegen=3
+MCLK172 ACCEPTANCE accepting=1 reason=strict MCLK172 PASS; BCLK stopped during MCLK and restored exactly
+saved <LOCAL_PATH> (256 bytes sha256=5000121c3abc2223037f90a81c9981bc5fd40df93603fa59095dff7d2ffee156)
+exit=0

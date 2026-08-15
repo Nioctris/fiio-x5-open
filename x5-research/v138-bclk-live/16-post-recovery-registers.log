@@ -1,0 +1,5 @@
+=== read-only post-recovery clock registers ===
+0xb0000030: 0x48090006
+0xb0000060: 0xc000000e
+0xb0020010: 0x00000010
+0xb0020030: 0x00000003

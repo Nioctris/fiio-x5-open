@@ -1,0 +1,2 @@
+hwstub jump requested
+HWSTUB_REQUEST_RC=0

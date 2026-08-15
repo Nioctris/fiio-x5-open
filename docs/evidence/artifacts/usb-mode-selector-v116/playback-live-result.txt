@@ -1,0 +1,10 @@
+controlled local playback qualification
+formats: MP3, WAV
+user result: both played correctly; no clicks, distortion, or lockup reported
+TF1 mounted immediately before recovery
+recovery: fee1:dead; hwstub protocol 4.3.0
+stub post SHA-256: e302fe3e3a6313b4cb38f8344c12276804388eed8046956bc666a403840b09d5
+stub post compare against audited binary: identical
+PA25 post: DAT=1 DIR=1 FUN=0 SEL=0 PIN=0
+PB25 post: DAT=0 DIR=0 FUN=0 SEL=0
+NAND untouched.

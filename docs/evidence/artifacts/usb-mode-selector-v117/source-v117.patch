@@ -1,0 +1,1853 @@
+diff --git a/firmware/usb.c b/firmware/usb.c
+index 1e91efd9..e44e7942 100644
+--- a/firmware/usb.c
++++ b/firmware/usb.c
+@@ -37,6 +37,9 @@
+ #include "string.h"
+ #ifdef HAVE_USBSTACK
+ #include "usb_core.h"
++#ifdef FIIO_X5_USB_MODE_SELECTOR
++#include "usb_drv.h"
++#endif
+ #endif
+ #include "logf.h"
+ #include "screendump.h"
+@@ -86,15 +89,48 @@ static int usb_mmc_countdown = 0;
+ static bool usb_power_only = false;
+ #endif
+ static int usb_mode = USBMODE_DEFAULT;
++#ifdef FIIO_X5_USB_MODE_SELECTOR
++static void usb_schedule_mode_change(void);
++static uint16_t usb_mode_product_id(int mode)
++{
++    switch (mode)
++    {
++    case USB_MODE_MASS_STORAGE:
++        return FIIO_X5_USB_PID_FILES;
++    case USB_MODE_DAC:
++        return FIIO_X5_USB_PID_DAC;
++    case USB_MODE_DEBUG:
++        return FIIO_X5_USB_PID_DEV;
++    default:
++        return FIIO_X5_USB_PID_CHARGE;
++    }
++}
++#endif
+ void usb_set_mode(int mode)
+ {
++#ifdef FIIO_X5_USB_MODE_SELECTOR
++    if (mode < USB_MODE_MASS_STORAGE || mode > USB_MODE_DAC)
++        mode = USB_MODE_CHARGE;
++    if (usb_mode == mode)
++        return;
++#endif
+     usb_mode = mode;
++#ifdef FIIO_X5_USB_MODE_SELECTOR
++    usb_core_set_product_id(usb_mode_product_id(mode));
++#endif
+ #if defined(DX50) || defined(DX90)
+     ibasso_set_usb_mode(mode);
+ #elif defined(HIBY_R3PROII) || defined(HIBY_R1)
+     hiby_set_usb_mode(mode);
++#elif defined(FIIO_X5_USB_MODE_SELECTOR)
++    usb_schedule_mode_change();
+ #endif
+ }
++
++int usb_get_mode(void)
++{
++    return usb_mode;
++}
+ #endif
+ 
+ #ifdef USB_FULL_INIT
+@@ -114,6 +150,35 @@ static bool usb_monitor_enabled = false;
+ static bool exclusive_storage_enabled = false;
+ static bool exclusive_storage_requested = false;
+ static struct event_queue usb_queue SHAREDBSS_ATTR;
++#ifdef FIIO_X5_USB_MODE_SELECTOR
++static bool usb_mode_reconnect_ready;
++static struct timeout usb_mode_reconnect_timeout;
++static struct timeout usb_mode_teardown_timeout;
++
++static int usb_mode_teardown_callback(struct timeout *tmo)
++{
++    (void)tmo;
++    queue_post(&usb_queue, USB_MODE_TEARDOWN, 0);
++    return 0;
++}
++
++static int usb_mode_reconnect_callback(struct timeout *tmo)
++{
++    (void)tmo;
++    if (usb_detect() == USB_INSERTED)
++        queue_post(&usb_queue, USB_INSERTED, 0);
++    return 0;
++}
++
++static void usb_schedule_mode_change(void)
++{
++    /* A RAM-booted X5 can enumerate before Rockbox observes an insertion
++     * event, leaving the logical state stale.  Reapplying the mode must still
++     * force a clean detach/reconnect cycle in that case. */
++    if (usb_mode_reconnect_ready)
++        queue_post(&usb_queue, USB_MODE_CHANGED, 0);
++}
++#endif
+ #ifdef USB_ENABLE_HID
+ static bool usb_hid = true;
+ #endif
+@@ -198,6 +263,29 @@ static inline void usb_handle_hotswap(long id)
+ 
+ static inline void usb_configure_drivers(int for_state)
+ {
++#ifdef FIIO_X5_USB_MODE_SELECTOR
++    if (for_state == USB_EXTRACTED)
++        return;
++
++    bool files = usb_mode == USB_MODE_MASS_STORAGE;
++    bool dac = usb_mode == USB_MODE_DAC;
++    bool dev = usb_mode == USB_MODE_DEBUG;
++    bool charge = usb_mode == USB_MODE_CHARGE;
++
++    usb_core_enable_driver(USB_DRIVER_MASS_STORAGE, files);
++    usb_core_enable_driver(USB_DRIVER_AUDIO, dac);
++#ifdef USB_ENABLE_HID
++    /* DAC alone owns media keys and the X5 Link metadata interface. Volume
++     * keys remain local and are never emitted as HID consumer controls. */
++    usb_core_enable_driver(USB_DRIVER_HID, dac);
++#endif
++    usb_core_enable_driver(USB_DRIVER_SERIAL, dev);
++    usb_core_enable_driver(USB_DRIVER_CHARGING_ONLY, charge);
++
++    usb_core_set_product_id(usb_mode_product_id(usb_mode));
++    usb_attach();
++    return;
++#else
+ #ifdef USB_ENABLE_AUDIO
+     // FIXME: doesn't seem to get set when loaded at boot...
+     usb_audio = global_settings.usb_audio;
+@@ -205,6 +293,9 @@ static inline void usb_configure_drivers(int for_state)
+     switch(for_state)
+     {
+     case USB_POWERED:
++#if defined(USB_ENABLE_SERIAL) && defined(FIIO_X5_USB_SERIAL_DIAGNOSTICS)
++        usb_core_enable_driver(USB_DRIVER_SERIAL, true);
++#endif
+ #ifdef USB_ENABLE_STORAGE
+         usb_core_enable_driver(USB_DRIVER_MASS_STORAGE, false);
+ #endif
+@@ -231,6 +322,9 @@ static inline void usb_configure_drivers(int for_state)
+         /* USB_POWERED: */
+ 
+     case USB_INSERTED:
++#if defined(USB_ENABLE_SERIAL) && defined(FIIO_X5_USB_SERIAL_DIAGNOSTICS)
++        usb_core_enable_driver(USB_DRIVER_SERIAL, true);
++#endif
+ #ifdef USB_ENABLE_STORAGE
+         usb_core_enable_driver(USB_DRIVER_MASS_STORAGE, true);
+ #endif
+@@ -257,6 +351,7 @@ static inline void usb_configure_drivers(int for_state)
+         break;
+         /* USB_EXTRACTED: */
+     }
++#endif /* FIIO_X5_USB_MODE_SELECTOR */
+ }
+ 
+ static inline void usb_slave_mode(bool on)
+@@ -271,8 +366,17 @@ static inline void usb_slave_mode(bool on)
+     {
+         /* Entered exclusive mode */
+         rc = disk_mount_all();
+-        if(rc <= 0) /* no partition */
++        if(rc <= 0) { /* no partition */
++#if defined(FIIO_X5_USB_COMBO_PROFILE) || \
++    defined(FIIO_X5_USB_MODE_SELECTOR)
++            /* A host bus reset briefly releases exclusive storage. An SD card
++             * without a locally mountable partition must not take down the
++             * independent USB Audio and EP0 recovery paths. */
++            DEBUGF("usb: no local partition after slave mode (%d)\n", rc);
++#else
+             panicf("mount: %d",rc);
++#endif
++        }
+     }
+ }
+ 
+@@ -464,11 +568,15 @@ static void NORETURN_ATTR usb_thread(void)
+ #endif
+ #ifdef HAVE_USB_POWER
+             /* Power (charging-only) button */
++#ifdef FIIO_X5_USB_MODE_SELECTOR
++            usb_power_only = usb_mode == USB_MODE_CHARGE;
++#else
+             usb_power_only = usb_mode != USB_MODE_MASS_STORAGE;
+             if(button_status() & ~USBPOWER_BTN_IGNORE) {
+                 usb_power_only = !usb_power_only;
+             }
+ #endif
++#endif
+ 
+ #ifndef USB_DETECT_BY_REQUEST
+             usb_state = USB_INSERTED;
+@@ -518,6 +626,30 @@ static void NORETURN_ATTR usb_thread(void)
+             break;
+             /* USB_EXTRACTED: */
+ 
++#ifdef FIIO_X5_USB_MODE_SELECTOR
++        case USB_MODE_CHANGED:
++            /* Disconnect hardware before class teardown. This prevents the
++             * host from starting another EP0 request while the old drivers
++             * are being deconfigured. */
++            usb_drv_exit();
++            usb_state = USB_EXTRACTED;
++#ifndef BOOTLOADER
++            send_event(SYS_EVENT_USB_EXTRACTED, NULL);
++#endif
++            usb_set_host_present(false);
++            timeout_register(&usb_mode_teardown_timeout,
++                             usb_mode_teardown_callback, HZ / 20, 0);
++            break;
++
++        case USB_MODE_TEARDOWN:
++            /* Transfer and notify events queued before the detach have now
++             * been discarded while usb_state was EXTRACTED. */
++            usb_stack_enable(false);
++            timeout_register(&usb_mode_reconnect_timeout,
++                             usb_mode_reconnect_callback, (HZ * 3) / 4, 0);
++            break;
++#endif
++
+         /*** Miscellaneous USB thread duties ***/
+ 
+         /* HOTSWAP */
+@@ -733,6 +865,10 @@ void usb_init(void)
+                        sizeof(usb_stack), 0, usb_thread_name
+                        IF_PRIO(, PRIORITY_SYSTEM) IF_COP(, CPU));
+ 
++#ifdef FIIO_X5_USB_MODE_SELECTOR
++    usb_mode_reconnect_ready = true;
++#endif
++
+ #ifndef USB_STATUS_BY_EVENT
+     tick_add_task(usb_tick);
+ #endif
+@@ -807,6 +943,20 @@ bool usb_exclusive_storage(void)
+     return exclusive_storage_enabled;
+ }
+ 
++#ifdef FIIO_X5_USB_MODE_SELECTOR
++void fiiox5_usb_mode_diag_state(uint32_t *state)
++{
++    state[0] = usb_state;
++    state[1] = usb_mode;
++    state[2] = usb_host_present;
++    state[3] = exclusive_storage_requested;
++    state[4] = exclusive_storage_enabled;
++    state[5] = usb_num_acks_to_expect;
++    state[6] = usb_broadcast_seqnum;
++    state[7] = usb_mode_reconnect_ready;
++}
++#endif
++
+ /* exclusive storage mode transision
+  * HAVE_USBSTACK:
+  * (inserted)
+diff --git a/firmware/usbstack/usb_audio.c b/firmware/usbstack/usb_audio.c
+index 19fa859c..dad194e1 100644
+--- a/firmware/usbstack/usb_audio.c
++++ b/firmware/usbstack/usb_audio.c
+@@ -31,6 +31,7 @@
+ #include "kernel.h"
+ #include "sound.h"
+ #include "usb_class_driver.h"
++#include "usb_audio.h"
+ #include "usb_audio_def.h"
+ #include "pcm_sampr.h"
+ #include "audio.h"
+@@ -51,6 +52,18 @@
+ #define TO_16DOT16_FIXEDPT(val) ((int32_t)(val) * (1<<16))
+ #define TO_DOUBLE(val) ((double)(val) / (1<<16))
+ 
++#ifndef USB_AUDIO_MAX_PACKET_SIZE
++#define USB_AUDIO_MAX_PACKET_SIZE 1023
++#endif
++
++#ifndef USB_AUDIO_EP_ALLOC_MAX_PACKET_SIZE
++#define USB_AUDIO_EP_ALLOC_MAX_PACKET_SIZE -1
++#endif
++
++#ifndef USB_AUDIO_FEEDBACK_EP_ALLOC_MAX_PACKET_SIZE
++#define USB_AUDIO_FEEDBACK_EP_ALLOC_MAX_PACKET_SIZE -1
++#endif
++
+ /* Audio Control Interface */
+ static struct usb_interface_descriptor
+     ac_interface =
+@@ -107,10 +120,15 @@ static struct usb_ac_output_terminal ac_playback_output =
+     .bTerminalId        = AC_PLAYBACK_OUTPUT_TERMINAL_ID,
+     .wTerminalType      = USB_AC_OUTPUT_TERMINAL_HEADPHONES,
+     .bAssocTerminal     = 0,
++#ifdef FIIO_X5_USB_FIXED_DAP_VOLUME
++    .bSourceId          = AC_PLAYBACK_INPUT_TERMINAL_ID,
++#else
+     .bSourceId          = AC_PLAYBACK_FEATURE_ID,
++#endif
+     .iTerminal          = 0,
+ };
+ 
++#ifndef FIIO_X5_USB_FIXED_DAP_VOLUME
+ /* Feature Unit with 2 logical channels and 1 byte(8 bits) per control */
+ DEFINE_USB_AC_FEATURE_UNIT(8, 2)
+ 
+@@ -129,6 +147,7 @@ static struct usb_ac_feature_unit_8_2 ac_playback_feature =
+     },
+     .iFeature = 0
+ };
++#endif
+ 
+ /* Audio Streaming Interface */
+ /* Alternative: no streaming */
+@@ -154,7 +173,11 @@ static struct usb_interface_descriptor
+     .bDescriptorType    = USB_DT_INTERFACE,
+     .bInterfaceNumber   = 0,
+     .bAlternateSetting  = 1,
++#ifdef USB_AUDIO_ADAPTIVE_MODE
++    .bNumEndpoints      = 1,
++#else
+     .bNumEndpoints      = 2, // iso audio, iso feedback
++#endif
+     .bInterfaceClass    = USB_CLASS_AUDIO,
+     .bInterfaceSubClass = USB_SUBCLASS_AUDIO_STREAMING,
+     .bInterfaceProtocol = 0,
+@@ -196,13 +219,18 @@ static struct usb_as_iso_audio_endpoint
+     .bLength          = sizeof(struct usb_as_iso_audio_endpoint),
+     .bDescriptorType  = USB_DT_ENDPOINT,
+     .bEndpointAddress = USB_DIR_OUT, /* filled later */
++#ifdef USB_AUDIO_ADAPTIVE_MODE
++    .bmAttributes     = USB_ENDPOINT_XFER_ISOC | USB_ENDPOINT_SYNC_ADAPTIVE | USB_ENDPOINT_USAGE_DATA,
++#else
+     .bmAttributes     = USB_ENDPOINT_XFER_ISOC | USB_ENDPOINT_SYNC_ASYNC | USB_ENDPOINT_USAGE_DATA,
++#endif
+     .wMaxPacketSize   = 0, /* filled later */
+     .bInterval        = 0, /* filled later - 1 for full speed, 4 for high-speed */
+     .bRefresh         = 0,
+-    .bSynchAddress    = 0 /* filled later to the address of as_iso_synch_in_ep */
++    .bSynchAddress    = 0 /* filled later for asynchronous mode */
+ };
+ 
++#ifndef USB_AUDIO_ADAPTIVE_MODE
+ /*
+  * Updaing the desired sample frequency:
+  *
+@@ -243,6 +271,7 @@ static struct usb_as_iso_synch_endpoint
+     .bRefresh         = FEEDBACK_UPDATE_RATE_REFRESH, /* This describes how often this ep will update F_f (see above) */
+     .bSynchAddress    = 0  /* MUST be zero! */
+ };
++#endif
+ 
+ static struct usb_as_iso_ctrldata_endpoint
+     as_iso_ctrldata_samfreq =
+@@ -259,7 +288,9 @@ static const struct usb_descriptor_header* const ac_cs_descriptors_list[] =
+ {
+     (struct usb_descriptor_header *) &ac_header,
+     (struct usb_descriptor_header *) &ac_playback_input,
++#ifndef FIIO_X5_USB_FIXED_DAP_VOLUME
+     (struct usb_descriptor_header *) &ac_playback_feature,
++#endif
+     (struct usb_descriptor_header *) &ac_playback_output,
+ };
+ 
+@@ -273,7 +304,9 @@ static const struct usb_descriptor_header* const usb_descriptors_list[] =
+     (struct usb_descriptor_header *) &ac_interface,
+     (struct usb_descriptor_header *) &ac_header,
+     (struct usb_descriptor_header *) &ac_playback_input,
++#ifndef FIIO_X5_USB_FIXED_DAP_VOLUME
+     (struct usb_descriptor_header *) &ac_playback_feature,
++#endif
+     (struct usb_descriptor_header *) &ac_playback_output,
+     /* Audio Streaming */
+     /*   Idle Playback */
+@@ -282,11 +315,16 @@ static const struct usb_descriptor_header* const usb_descriptors_list[] =
+     (struct usb_descriptor_header *) &as_interface_alt_playback,
+     (struct usb_descriptor_header *) &as_playback_cs_interface,
+     (struct usb_descriptor_header *) &as_playback_format_type_i,
++#ifdef USB_AUDIO_ADAPTIVE_MODE
++    (struct usb_descriptor_header *) &as_iso_audio_out_ep,
++    (struct usb_descriptor_header *) &as_iso_ctrldata_samfreq,
++#else
+     /* NOTE: the order of these three is important for maximum compatibility.
+      * Synch ep should follow iso out ep, with ctrldata descriptor coming first. */
+     (struct usb_descriptor_header *) &as_iso_ctrldata_samfreq,
+     (struct usb_descriptor_header *) &as_iso_audio_out_ep,
+     (struct usb_descriptor_header *) &as_iso_synch_in_ep,
++#endif
+ };
+ 
+ #define USB_DESCRIPTORS_LIST_SIZE (sizeof(usb_descriptors_list)/sizeof(usb_descriptors_list[0]))
+@@ -296,15 +334,19 @@ static int usb_as_playback_intf_alt; /* playback streaming interface alternate s
+ 
+ static int as_playback_freq_idx; /* audio playback streaming frequency index (in hw_freq_sampr) */
+ 
+-static struct usb_class_driver_ep_allocation ep_allocs[2] = {
++static struct usb_class_driver_ep_allocation ep_allocs[] = {
+     /* output isochronous endpoint */
+-    {.type = USB_ENDPOINT_XFER_ISOC, .dir = DIR_OUT, .optional = false, .mps = -1},
++    {.type = USB_ENDPOINT_XFER_ISOC, .dir = DIR_OUT, .optional = false, .mps = USB_AUDIO_EP_ALLOC_MAX_PACKET_SIZE},
++#ifndef USB_AUDIO_ADAPTIVE_MODE
+     /* input feedback isochronous endpoint */
+-    {.type = USB_ENDPOINT_XFER_ISOC, .dir = DIR_IN, .optional = false, .mps = -1},
++    {.type = USB_ENDPOINT_XFER_ISOC, .dir = DIR_IN, .optional = false, .mps = USB_AUDIO_FEEDBACK_EP_ALLOC_MAX_PACKET_SIZE},
++#endif
+ };
+ 
+ #define EP_ISO_OUT (ep_allocs[0].ep)
++#ifndef USB_AUDIO_ADAPTIVE_MODE
+ #define EP_ISO_FEEDBACK_IN (ep_allocs[1].ep)
++#endif
+ 
+ /* number of buffers: 2 is double-buffering (one for usb, one for playback),
+  * 3 is triple-buffering (one for usb, one for playback, one for queuing), ... */
+@@ -340,7 +382,11 @@ static struct usb_class_driver_ep_allocation ep_allocs[2] = {
+  *
+  * Making the executive decision to only export frequencies 44.1k+.
+  */
++#ifdef FIIO_X5_USB_AUDIO_BRINGUP
++#define NR_BUFFERS      128
++#else
+ #define NR_BUFFERS      32
++#endif
+ #define MINIMUM_BUFFERS_QUEUED 16
+ /* size of each buffer: must be smaller than 1023 (max isochronous packet size) */
+ #define BUFFER_SIZE     1023
+@@ -350,7 +396,12 @@ static struct usb_class_driver_ep_allocation ep_allocs[2] = {
+ 
+ bool alloc_failed = false;
+ bool usb_audio_playing = false;
++#ifndef FIIO_X5_USB_FIXED_DAP_VOLUME
+ int tmp_saved_vol;
++#ifdef FIIO_X5_USB_DEVICE_VOLUME
++static bool preserve_device_volume;
++#endif
++#endif
+ 
+ /* buffers used for usb, queuing and playback */
+ static unsigned char *rx_buffer;
+@@ -383,14 +434,27 @@ long buffers_filled_accumulator;
+ long buffers_filled_accumulator_old;
+ int buffers_filled_avgcount;
+ int buffers_filled_avgcount_old;
++#ifndef USB_AUDIO_ADAPTIVE_MODE
+ static uint8_t sendFf[4] USB_DEVBSS_ATTR;
+ static bool sent_fb_this_frame = false;
++#endif
+ int fb_startframe = 0;
+ bool send_fb = false;
+ 
+ /* debug screen sample count display variables */
+ static unsigned long samples_received;
+ static unsigned long samples_received_last;
++static volatile uint16_t usb_peak_left;
++static volatile uint16_t usb_peak_right;
++#ifdef FIIO_X5_USB_RECORDING
++#define USB_RECORD_RING_SIZE 1048576u
++#define USB_RECORD_RING_MASK (USB_RECORD_RING_SIZE - 1)
++static unsigned char usb_record_ring[USB_RECORD_RING_SIZE];
++static volatile uint32_t usb_record_read_pos;
++static volatile uint32_t usb_record_write_pos;
++static volatile uint32_t usb_record_dropped;
++static volatile bool usb_record_enabled;
++#endif
+ int32_t samples_received_report;
+ int buffers_filled_min;
+ int buffers_filled_min_last;
+@@ -404,6 +468,111 @@ static int frames_dropped = 0;
+ /* for blocking normal playback */
+ static bool usbaudio_active = false;
+ 
++static struct usb_audio_debug_snapshot last_debug_snapshot;
++static uint32_t debug_session;
++
++#ifdef FIIO_X5_USB_RECORDING
++static void usb_audio_record_capture(const unsigned char *data,
++                                     unsigned int length)
++{
++    uint32_t write_pos;
++    uint32_t read_pos;
++    unsigned int offset;
++    unsigned int first;
++
++    if (!usb_record_enabled || length == 0)
++        return;
++
++    write_pos = usb_record_write_pos;
++    read_pos = usb_record_read_pos;
++    if (length > USB_RECORD_RING_SIZE - (write_pos - read_pos))
++    {
++        usb_record_dropped += length;
++        return;
++    }
++
++    offset = write_pos & USB_RECORD_RING_MASK;
++    first = MIN(length, USB_RECORD_RING_SIZE - offset);
++    memcpy(&usb_record_ring[offset], data, first);
++    if (first < length)
++        memcpy(usb_record_ring, data + first, length - first);
++
++    asm volatile("sync" ::: "memory");
++    usb_record_write_pos = write_pos + length;
++}
++
++void usb_audio_record_start(void)
++{
++    int oldlevel = disable_irq_save();
++
++    usb_record_enabled = false;
++    usb_record_read_pos = 0;
++    usb_record_write_pos = 0;
++    usb_record_dropped = 0;
++    asm volatile("sync" ::: "memory");
++    usb_record_enabled = true;
++    restore_irq(oldlevel);
++}
++
++void usb_audio_record_stop(void)
++{
++    int oldlevel = disable_irq_save();
++    usb_record_enabled = false;
++    asm volatile("sync" ::: "memory");
++    restore_irq(oldlevel);
++}
++
++size_t usb_audio_record_read(void *buffer, size_t size)
++{
++    uint32_t read_pos = usb_record_read_pos;
++    uint32_t write_pos = usb_record_write_pos;
++    unsigned int available = write_pos - read_pos;
++    unsigned int offset;
++    unsigned int first;
++
++    size = MIN(size, available);
++    if (size == 0)
++        return 0;
++
++    offset = read_pos & USB_RECORD_RING_MASK;
++    first = MIN(size, USB_RECORD_RING_SIZE - offset);
++    memcpy(buffer, &usb_record_ring[offset], first);
++    if (first < size)
++        memcpy((unsigned char *)buffer + first, usb_record_ring, size - first);
++
++    asm volatile("sync" ::: "memory");
++    usb_record_read_pos = read_pos + size;
++    return size;
++}
++
++uint32_t usb_audio_record_dropped_bytes(void)
++{
++    return usb_record_dropped;
++}
++
++bool usb_audio_record_enabled(void)
++{
++    return usb_record_enabled;
++}
++#endif
++
++static void usb_audio_capture_debug_snapshot(void)
++{
++    last_debug_snapshot.session = debug_session;
++    last_debug_snapshot.active = usbaudio_active;
++    last_debug_snapshot.playing = usb_audio_playing;
++    last_debug_snapshot.alternate = usb_as_playback_intf_alt;
++    last_debug_snapshot.frequency = hw_freq_sampr[as_playback_freq_idx];
++    last_debug_snapshot.bytes_received = samples_received;
++    last_debug_snapshot.prebuffered =
++        (rx_usb_idx - rx_play_idx + NR_BUFFERS) % NR_BUFFERS;
++    last_debug_snapshot.frames_dropped = frames_dropped;
++    last_debug_snapshot.underflow = playback_audio_underflow;
++    last_debug_snapshot.overflow = usb_rx_overflow;
++    last_debug_snapshot.volume = sound_current(SOUND_VOLUME);
++    last_debug_snapshot.alloc_failed = alloc_failed;
++}
++
+ /* Schematic view of the RX situation:
+  * (in case NR_BUFFERS = 4)
+  *
+@@ -443,6 +612,7 @@ static unsigned long decode3(uint8_t arr[3])
+ }
+ 
+ // size is samples per frame!
++#ifndef USB_AUDIO_ADAPTIVE_MODE
+ static void encodeFBfixedpt(uint8_t arr[4], int32_t value, bool portspeed)
+ {
+     uint32_t fixedpt;
+@@ -472,6 +642,7 @@ static void encodeFBfixedpt(uint8_t arr[4], int32_t value, bool portspeed)
+     }
+ 
+ }
++#endif
+ 
+ static void set_playback_sampling_frequency(unsigned long f)
+ {
+@@ -575,7 +746,11 @@ unsigned int usb_audio_get_out_ep(void)
+ 
+ unsigned int usb_audio_get_in_ep(void)
+ {
++#ifdef USB_AUDIO_ADAPTIVE_MODE
++    return 0;
++#else
+     return EP_ISO_FEEDBACK_IN;
++#endif
+ }
+ 
+ /*
+@@ -631,11 +806,15 @@ static int usb_audio_get_config_descriptor(unsigned char *dest, int max_packet_s
+     as_interface_alt_playback.bInterfaceNumber = usb_interface + 1;
+ 
+     /* endpoints */
+-    as_iso_audio_out_ep.wMaxPacketSize = 1023;
++    as_iso_audio_out_ep.wMaxPacketSize = USB_AUDIO_MAX_PACKET_SIZE;
+     as_iso_audio_out_ep.bEndpointAddress = EP_ISO_OUT;
++#ifdef USB_AUDIO_ADAPTIVE_MODE
++    as_iso_audio_out_ep.bSynchAddress = 0;
++#else
+     as_iso_audio_out_ep.bSynchAddress = EP_ISO_FEEDBACK_IN;
+     as_iso_synch_in_ep.bEndpointAddress = EP_ISO_FEEDBACK_IN;
+     as_iso_synch_in_ep.bSynchAddress = 0;
++#endif
+ 
+     /** Endpoint Interval calculation:
+      * typically sampling frequency is 44100 Hz and top is 192000 Hz, which
+@@ -649,7 +828,9 @@ static int usb_audio_get_config_descriptor(unsigned char *dest, int max_packet_s
+      * one-packet-per-frame rate on high-speed, where we have multiple microframes per millisecond.
+      */
+     as_iso_audio_out_ep.bInterval = usb_drv_port_speed() ? 4 : 1;
++#ifndef USB_AUDIO_ADAPTIVE_MODE
+     as_iso_synch_in_ep.bInterval = usb_drv_port_speed() ? 4 : 1; // per spec
++#endif
+ 
+     logf("usbaudio: port_speed=%s", usb_drv_port_speed()?"hs":"fs");
+ 
+@@ -696,6 +877,7 @@ static void playback_audio_get_more(const void **start, size_t *size)
+ 
+ static void usb_audio_start_playback(void)
+ {
++    debug_session++;
+     usb_audio_playing = true;
+     usb_rx_overflow = false;
+     playback_audio_underflow = true;
+@@ -718,6 +900,8 @@ static void usb_audio_start_playback(void)
+     // debug screen info - sample counters
+     samples_received = 0;
+     samples_received_last = 0;
++    usb_peak_left = 0;
++    usb_peak_right = 0;
+ 
+     // TODO: implement recording from the USB stream
+ #if (INPUT_SRC_CAPS != 0)
+@@ -736,6 +920,7 @@ static void usb_audio_stop_playback(void)
+     logf("usbaudio: stop playback");
+     if(usb_audio_playing)
+     {
++        usb_audio_capture_debug_snapshot();
+         mixer_channel_stop(PCM_MIXER_CHAN_USBAUDIO);
+         usb_audio_playing = false;
+     }
+@@ -831,8 +1016,6 @@ int32_t usb_audio_get_samples_rx_perframe(void)
+ 
+ static bool usb_audio_as_ctrldata_endpoint_request(struct usb_ctrlrequest* req, uint8_t* reqdata, size_t reqdata_size)
+ {
+-    (void)reqdata_size; /* should check this? */
+-
+     /* only support sampling frequency */
+     if(req->wValue != (USB_AS_EP_CS_SAMPLING_FREQ_CTL << 8))
+     {
+@@ -843,21 +1026,34 @@ static bool usb_audio_as_ctrldata_endpoint_request(struct usb_ctrlrequest* req,
+     switch(req->bRequest)
+     {
+         case USB_AC_SET_CUR:
+-            if(req->wLength != 3)
++        {
++            unsigned long requested;
++            bool advertised = false;
++
++            if((req->bRequestType & USB_DIR_IN) != USB_DIR_OUT ||
++               req->wLength != 3 || reqdata_size != 3)
+             {
+-                logf("usbaudio: bad length for SET_CUR");
+-                usb_core_control_response(USB_CONTROL_STALL, NULL, 0);
+-                return true;
++                logf("usbaudio: bad SET_CUR direction/length");
++                return false;
++            }
++            requested = decode3(reqdata);
++            for(int i = 0; i <= HW_FREQ_44; ++i)
++                if(requested == hw_freq_sampr[i])
++                    advertised = true;
++            if(!advertised)
++            {
++                logf("usbaudio: unadvertised sampling freq %lu", requested);
++                return false;
+             }
+             logf("usbaudio: SET_CUR sampling freq");
+-
+-            set_playback_sampling_frequency(decode3(reqdata));
++            set_playback_sampling_frequency(requested);
+             usb_core_control_response(USB_CONTROL_ACK, NULL, 0);
+-
+             return true;
++        }
+ 
+         case USB_AC_GET_CUR:
+-            if(req->wLength != 3)
++            if((req->bRequestType & USB_DIR_IN) != USB_DIR_IN ||
++               req->wLength != 3)
+             {
+                 logf("usbaudio: bad length for GET_CUR");
+                 usb_core_control_response(USB_CONTROL_STALL, NULL, 0);
+@@ -873,7 +1069,7 @@ static bool usb_audio_as_ctrldata_endpoint_request(struct usb_ctrlrequest* req,
+             logf("usbaudio: unhandled ep req 0x%x", req->bRequest);
+     }
+ 
+-    return true;
++    return false;
+ }
+ 
+ static bool usb_audio_endpoint_request(struct usb_ctrlrequest* req, uint8_t* reqdata, size_t reqdata_size)
+@@ -889,6 +1085,7 @@ static bool usb_audio_endpoint_request(struct usb_ctrlrequest* req, uint8_t* req
+     }
+ }
+ 
++#ifndef FIIO_X5_USB_FIXED_DAP_VOLUME
+ static bool feature_unit_set_mute(int value, uint8_t cmd)
+ {
+     if(cmd != USB_AC_CUR_REQ)
+@@ -982,6 +1179,19 @@ static bool feature_unit_set_volume(int value, uint8_t cmd)
+ 
+     logf("usbaudio: set volume=%d dB", usb_audio_volume_to_db(value, sound_numdecimals(SOUND_VOLUME)));
+ 
++#ifdef FIIO_X5_USB_DEVICE_VOLUME
++    /* Windows restores its cached endpoint volume while opening a new USB
++     * Audio connection.  Keep the volume loaded from the player settings for
++     * that first request; later host volume changes remain fully functional. */
++    if (preserve_device_volume)
++    {
++        preserve_device_volume = false;
++        logf("usbaudio: preserving device volume=%d dB",
++             sound_current(SOUND_VOLUME));
++        return true;
++    }
++#endif
++
+     // setvol does range checking for us!
+     // we cannot guarantee the host will send us a volume within our range
+     global_status.volume = usb_audio_volume_to_db(value, sound_numdecimals(SOUND_VOLUME));
+@@ -1005,14 +1215,45 @@ static bool feature_unit_get_volume(int *value, uint8_t cmd)
+     // logf("usbaudio: get %s volume=%d dB", usb_audio_ac_ctl_req_str(cmd), usb_audio_volume_to_db(*value, sound_numdecimals(SOUND_VOLUME)));
+     return true;
+ }
++#endif /* !FIIO_X5_USB_FIXED_DAP_VOLUME */
+ 
+ int usb_audio_get_cur_volume(void)
+ {
++#ifdef FIIO_X5_USB_FIXED_DAP_VOLUME
++    return sound_current(SOUND_VOLUME);
++#else
+     int vol;
+     feature_unit_get_volume(&vol, USB_AC_CUR_REQ);
+     return usb_audio_volume_to_db(vol, sound_numdecimals(SOUND_VOLUME));
++#endif
++}
++
++bool usb_audio_get_muted(void)
++{
++    return sound_current(SOUND_VOLUME) == sound_min(SOUND_VOLUME);
++}
++
++int usb_audio_get_buffer_capacity(void)
++{
++    return NR_BUFFERS;
++}
++
++void usb_audio_take_peak_levels(uint16_t *left, uint16_t *right)
++{
++    int oldlevel = disable_irq_save();
++    uint16_t l = usb_peak_left;
++    uint16_t r = usb_peak_right;
++    usb_peak_left = 0;
++    usb_peak_right = 0;
++    restore_irq(oldlevel);
++
++    if (left != NULL)
++        *left = l;
++    if (right != NULL)
++        *right = r;
+ }
+ 
++#ifndef FIIO_X5_USB_FIXED_DAP_VOLUME
+ static bool usb_audio_set_get_feature_unit(struct usb_ctrlrequest* req, uint8_t* reqdata, size_t reqdata_size)
+ {
+     (void)reqdata_size; /* should check this? */
+@@ -1104,9 +1345,19 @@ static bool usb_audio_set_get_feature_unit(struct usb_ctrlrequest* req, uint8_t*
+         return true;
+     }
+ }
++#endif /* !FIIO_X5_USB_FIXED_DAP_VOLUME */
+ 
+ static bool usb_audio_ac_set_get_request(struct usb_ctrlrequest* req, uint8_t* reqdata, size_t reqdata_size)
+ {
++#ifdef FIIO_X5_USB_FIXED_DAP_VOLUME
++    /* This topology has no Feature Unit. Reject every stale/cached entity
++     * request so no USB control transfer can reach global_status or setvol. */
++    (void)req;
++    (void)reqdata;
++    (void)reqdata_size;
++    logf("usbaudio: fixed DAP gain rejects entity %d", req->wIndex >> 8);
++    return false;
++#else
+     switch(req->wIndex >> 8)
+     {
+         case AC_PLAYBACK_FEATURE_ID:
+@@ -1115,6 +1366,7 @@ static bool usb_audio_ac_set_get_request(struct usb_ctrlrequest* req, uint8_t* r
+             logf("usbaudio: unhandled set/get on entity %d", req->wIndex >> 8);
+             return false;
+     }
++#endif
+ }
+ 
+ static bool usb_audio_interface_request(struct usb_ctrlrequest* req, uint8_t* reqdata, size_t reqdata_size)
+@@ -1185,8 +1437,19 @@ static int usb_audio_init_connection(void)
+ #endif
+ 
+     usb_as_playback_intf_alt = 0;
++#ifdef USB_AUDIO_ADAPTIVE_MODE
++    /* Keep the initial hardware rate aligned with the first advertised
++     * discrete format. Windows does not always issue SET_CUR for that rate. */
++    set_playback_sampling_frequency(hw_freq_sampr[0]);
++#else
+     set_playback_sampling_frequency(HW_SAMPR_DEFAULT);
++#endif
++#ifndef FIIO_X5_USB_FIXED_DAP_VOLUME
+     tmp_saved_vol = sound_current(SOUND_VOLUME);
++#ifdef FIIO_X5_USB_DEVICE_VOLUME
++    preserve_device_volume = true;
++#endif
++#endif
+     usb_audio_playing = false;
+     return 0;
+ }
+@@ -1204,6 +1467,7 @@ static void usb_audio_disconnect(void)
+     if(!usbaudio_active)
+         return;
+ 
++    usb_audio_capture_debug_snapshot();
+     usb_audio_stop_playback();
+     usb_audio_free_buf();
+     usbaudio_active = false;
+@@ -1214,6 +1478,13 @@ bool usb_audio_get_active(void)
+     return usbaudio_active;
+ }
+ 
++void usb_audio_get_debug_snapshot(struct usb_audio_debug_snapshot *snapshot)
++{
++    if (usbaudio_active)
++        usb_audio_capture_debug_snapshot();
++    *snapshot = last_debug_snapshot;
++}
++
+ bool usb_audio_get_alloc_failed(void)
+ {
+     return alloc_failed;
+@@ -1298,10 +1569,10 @@ static void usb_audio_transfer_complete(int ep, int dir, int status, int length)
+  */
+ static bool usb_audio_fast_transfer_complete(int ep, int dir, int status, int length)
+ {
+-    (void) dir;
+     bool retval = false;
+ 
+-    if(ep == EP_ISO_OUT && usb_as_playback_intf_alt == 1)
++    if(ep == EP_NUM(EP_ISO_OUT) && dir == USB_DIR_OUT &&
++       usb_as_playback_intf_alt == 1)
+     {
+         // check for dropped frames
+         if (last_frame != usb_drv_get_frame_number())
+@@ -1313,13 +1584,6 @@ static bool usb_audio_fast_transfer_complete(int ep, int dir, int status, int le
+             last_frame = usb_drv_get_frame_number();
+         }
+ 
+-        // If audio and feedback EPs happen to have the same base number (with opposite directions, of course),
+-        // we will get replies to the feedback here, don't want that to be interpreted as data.
+-        if (length <= 4)
+-        {
+-            return true;
+-        }
+-
+         logf("usbaudio: frame: %d bytes: %d", usb_drv_get_frame_number(), length);
+         if(status != 0)
+             return true; /* FIXME how to handle error here ? */
+@@ -1330,6 +1594,30 @@ static bool usb_audio_fast_transfer_complete(int ep, int dir, int status, int le
+         // debug screen counter
+         samples_received = samples_received + length;
+ 
++        /* The stream format is fixed at signed 16-bit stereo. Capture only
++         * channel maxima here so the dashboard adds negligible IRQ work. */
++        const int16_t *pcm = (const int16_t *)rx_buffer;
++        int sample_count = length / sizeof(*pcm);
++        uint16_t peak_l = usb_peak_left;
++        uint16_t peak_r = usb_peak_right;
++        for (int i = 0; i + 1 < sample_count; i += 2)
++        {
++            int l = pcm[i];
++            int r = pcm[i + 1];
++            uint16_t abs_l = l < 0 ? (uint16_t)(-(l + 1) + 1) : (uint16_t)l;
++            uint16_t abs_r = r < 0 ? (uint16_t)(-(r + 1) + 1) : (uint16_t)r;
++            if (abs_l > peak_l)
++                peak_l = abs_l;
++            if (abs_r > peak_r)
++                peak_r = abs_r;
++        }
++        usb_peak_left = peak_l;
++        usb_peak_right = peak_r;
++
++#ifdef FIIO_X5_USB_RECORDING
++        usb_audio_record_capture(rx_buffer, length);
++#endif
++
+         // process through DSP right away!
+         struct dsp_buffer src;
+         src.remcount = length/4; // in samples
+@@ -1349,6 +1637,16 @@ static bool usb_audio_fast_transfer_complete(int ep, int dir, int status, int le
+         /* guard against IRQ to avoid race with completion audio completion */
+         int oldlevel = disable_irq_save();
+         /* setup a new transaction except if we ran out of buffers */
++#ifdef USB_AUDIO_ADAPTIVE_MODE
++        if(rx_usb_idx == rx_play_idx)
++        {
++            /* Keep a real-time sink moving: discard the oldest packet rather
++             * than pausing USB and rearming it recursively from the PCM IRQ. */
++            rx_play_idx = (rx_play_idx + 1) % NR_BUFFERS;
++            frames_dropped++;
++        }
++        usb_drv_recv_nonblocking(EP_ISO_OUT, rx_buffer, BUFFER_SIZE);
++#else
+         if(rx_usb_idx != rx_play_idx)
+         {
+             logf("usbaudio: new transaction");
+@@ -1359,6 +1657,7 @@ static bool usb_audio_fast_transfer_complete(int ep, int dir, int status, int le
+             logf("usbaudio: rx overflow");
+             usb_rx_overflow = true;
+         }
++#endif
+         /* if audio underflowed and prebuffering is done, restart audio */
+         if(playback_audio_underflow && prebuffering_done())
+         {
+@@ -1373,6 +1672,12 @@ static bool usb_audio_fast_transfer_complete(int ep, int dir, int status, int le
+         restore_irq(oldlevel);
+         retval =  true;
+     }
++#ifndef USB_AUDIO_ADAPTIVE_MODE
++    else if(ep == EP_NUM(EP_ISO_FEEDBACK_IN) && dir == USB_DIR_IN)
++    {
++        /* The feedback endpoint can share a number with the audio OUT EP. */
++        retval = true;
++    }
+     else
+     {
+         retval = false;
+@@ -1453,6 +1758,7 @@ static bool usb_audio_fast_transfer_complete(int ep, int dir, int status, int le
+             buffers_filled_max = usb_audio_get_prebuffering();
+         }
+     }
++#endif
+ 
+     return retval;
+ }
+diff --git a/firmware/usbstack/usb_core.c b/firmware/usbstack/usb_core.c
+index e8a554db..f97a086e 100644
+--- a/firmware/usbstack/usb_core.c
++++ b/firmware/usbstack/usb_core.c
+@@ -112,6 +112,11 @@ static struct usb_device_descriptor __attribute__((aligned(2)))
+     .bNumConfigurations = NUM_CONFIGS
+ } ;
+ 
++void usb_core_set_product_id(uint16_t product_id)
++{
++    device_descriptor.idProduct = product_id;
++}
++
+ static struct usb_config_descriptor __attribute__((aligned(2)))
+                                     config_descriptor =
+ {
+@@ -477,6 +482,11 @@ void usb_core_exit(void)
+         usb_drv_exit();
+         initialized = false;
+     }
++    int oldlevel = disable_irq_save();
++    have_pending_request = false;
++    bus_reset_pending = false;
++    set_ep0_state(EP0_READY);
++    restore_irq(oldlevel);
+     usb_state = DEFAULT;
+ #ifdef HAVE_USB_CHARGING_ENABLE
+     usb_no_host = false;
+@@ -495,8 +505,22 @@ void usb_core_handle_transfer_completion(
+     int dir = EP_DIR(event->ep);
+ 
+     if(num == EP_CONTROL) {
+-        logf("ctrl handled %ld req=0x%x", current_tick,event->req->bRequest);
+-        usb_core_control_request_handler(event->req, usb_control_data, sizeof(usb_control_data));
++        logf("ctrl handled %ld req=0x%x status=%d length=%d",
++             current_tick, event->req->bRequest, event->status, event->length);
++        if(dir == DIR_OUT) {
++            if(event->status != 0 || event->length != event->req->wLength) {
++                logf("usb_core: rejecting incomplete control OUT data stage");
++                usb_core_control_response(USB_CONTROL_STALL, NULL, 0);
++            } else {
++                usb_core_control_request_handler(event->req, usb_control_data,
++                                                 event->length);
++            }
++        } else {
++            /* Control-IN is dispatched from a synthetic zero-length event;
++             * handlers need the full response-buffer capacity. */
++            usb_core_control_request_handler(event->req, usb_control_data,
++                                             sizeof(usb_control_data));
++        }
+         return;
+     }
+ 
+@@ -958,6 +982,27 @@ static void request_handler_device(struct usb_ctrlrequest* req, uint8_t* reqdata
+ {
+     unsigned address;
+ 
++    if ((req->bRequestType & USB_TYPE_MASK) != USB_TYPE_STANDARD)
++    {
++#ifdef HAVE_USB_DEVICE_VENDOR_REQUEST
++        if ((req->bRequestType & USB_TYPE_MASK) == USB_TYPE_VENDOR)
++        {
++            int length = usb_drv_device_vendor_request(req, reqdata,
++                                                       reqdata_size);
++
++            if (length >= 0 && (size_t)length <= reqdata_size)
++            {
++                if ((unsigned int)length > req->wLength)
++                    length = req->wLength;
++                usb_core_control_response(USB_CONTROL_ACK, reqdata, length);
++                return;
++            }
++        }
++#endif
++        usb_core_control_response(USB_CONTROL_STALL, NULL, 0);
++        return;
++    }
++
+     switch(req->bRequest) {
+         case USB_REQ_GET_CONFIGURATION:
+             logf("usb_core: GET_CONFIG");
+@@ -1168,13 +1213,15 @@ static void do_bus_reset(void) {
+     usb_state = DEFAULT;
+     bus_reset_pending = false;
+     set_ep0_state(EP0_READY);
+-    have_pending_request = false;
+ }
+ 
+ /* called by usb_drv_int() */
+ void usb_core_bus_reset(void)
+ {
+     logf("usb_core: bus reset");
++    /* A second reset invalidates any SETUP buffered from the first reset even
++     * when the class-deconfiguration notification is already queued. */
++    have_pending_request = false;
+     if(bus_reset_pending) {
+         return;
+     }
+@@ -1303,6 +1350,7 @@ void usb_core_handle_notify(long id, intptr_t data)
+         case USB_NOTIFY_BUS_RESET:
+             usb_core_do_set_config(0);
+             do_bus_reset();
++            check_for_new_setup();
+ #ifdef HAVE_USB_CHARGING_ENABLE
+             usb_charging_maxcurrent_change(usb_charging_maxcurrent());
+ #endif
+@@ -1329,6 +1377,8 @@ void usb_core_handle_notify(long id, intptr_t data)
+ void usb_core_setup_received(struct usb_ctrlrequest* req) {
+     if(bus_reset_pending) {
+         logf("usb_core: bus resetting tick=%lu", current_tick);
++        pending_request = *req;
++        have_pending_request = true;
+         return;
+     }
+     if(ep0_state != EP0_READY) {
+diff --git a/firmware/usbstack/usb_hid.c b/firmware/usbstack/usb_hid.c
+index 3084dd61..88c70b61 100644
+--- a/firmware/usbstack/usb_hid.c
++++ b/firmware/usbstack/usb_hid.c
+@@ -36,6 +36,45 @@
+ #define SET_REPORT_BUF_LEN      2
+ #define GET_REPORT_BUF_LEN      2
+ 
++#ifdef FIIO_X5_USB_HID_LINK
++#define X5_LINK_REPORT_ID       (REPORT_ID_BACKGROUND + 1)
++#define X5_LINK_REPORT_SIZE     64
++#define X5_LINK_PAYLOAD_OFFSET  10
++#define X5_LINK_PAYLOAD_SIZE    (X5_LINK_REPORT_SIZE - X5_LINK_PAYLOAD_OFFSET)
++#define X5_LINK_MAGIC           0x58
++#define X5_LINK_VERSION         1
++
++enum x5_link_opcode
++{
++    X5_LINK_OP_RESET = 1,
++    X5_LINK_OP_TEXT = 2,
++    X5_LINK_OP_STATE = 3,
++    X5_LINK_OP_COMMIT = 4,
++};
++
++enum x5_link_field
++{
++    X5_LINK_FIELD_TITLE = 1,
++    X5_LINK_FIELD_ARTIST = 2,
++    X5_LINK_FIELD_ALBUM = 3,
++    X5_LINK_FIELD_FILENAME = 4,
++    X5_LINK_FIELD_SOURCE = 5,
++};
++
++enum x5_link_status
++{
++    X5_LINK_STATUS_OK = 0,
++    X5_LINK_STATUS_BAD_REPORT = 1,
++    X5_LINK_STATUS_BAD_VERSION = 2,
++    X5_LINK_STATUS_BAD_OPCODE = 3,
++    X5_LINK_STATUS_BAD_SEQUENCE = 4,
++    X5_LINK_STATUS_BAD_FIELD = 5,
++    X5_LINK_STATUS_BAD_OFFSET = 6,
++    X5_LINK_STATUS_TOO_LONG = 7,
++    X5_LINK_STATUS_BAD_TEXT = 8,
++};
++#endif
++
+ #ifdef LOGF_ENABLE
+ #define BUF_DUMP_BUF_LEN       HID_BUF_SIZE_REPORT
+ #define BUF_DUMP_PREFIX_SIZE   5
+@@ -69,8 +108,14 @@ static struct usb_interface_descriptor __attribute__((aligned(2)))
+     .bAlternateSetting  = 0,
+     .bNumEndpoints      = 1,
+     .bInterfaceClass    = USB_CLASS_HID,
++#ifdef FIIO_X5_USB_HID_LINK
++    /* Media/vendor reports are not a boot keyboard. */
++    .bInterfaceSubClass = 0,
++    .bInterfaceProtocol = 0,
++#else
+     .bInterfaceSubClass = USB_HID_SUBCLASS_BOOT_INTERFACE,
+     .bInterfaceProtocol = USB_HID_PROTOCOL_CODE_KEYBOARD,
++#endif
+     .iInterface         = 0
+ };
+ 
+@@ -120,6 +165,244 @@ static bool active = false;
+ static bool currently_sending = false;
+ static int usb_interface;
+ 
++#ifdef FIIO_X5_USB_HID_LINK
++static struct mutex x5_link_mutex;
++static struct x5_link_metadata x5_link_staging;
++static struct x5_link_metadata x5_link_published;
++static uint32_t x5_link_generation;
++static uint8_t x5_link_transaction_sequence;
++static uint8_t x5_link_published_sequence;
++static uint8_t x5_link_last_status;
++static bool x5_link_transaction_open;
++static bool x5_link_transaction_poisoned;
++
++static uint16_t x5_link_get_le16(const uint8_t *data)
++{
++    return data[0] | ((uint16_t)data[1] << 8);
++}
++
++static uint32_t x5_link_get_le32(const uint8_t *data)
++{
++    return data[0] | ((uint32_t)data[1] << 8) |
++           ((uint32_t)data[2] << 16) | ((uint32_t)data[3] << 24);
++}
++
++static void x5_link_put_le32(uint8_t *data, uint32_t value)
++{
++    data[0] = value;
++    data[1] = value >> 8;
++    data[2] = value >> 16;
++    data[3] = value >> 24;
++}
++
++static void x5_link_clear_locked(void)
++{
++    memset(&x5_link_staging, 0, sizeof(x5_link_staging));
++    memset(&x5_link_published, 0, sizeof(x5_link_published));
++    x5_link_transaction_sequence = 0;
++    x5_link_published_sequence = 0;
++    x5_link_last_status = X5_LINK_STATUS_OK;
++    x5_link_transaction_open = false;
++    x5_link_transaction_poisoned = false;
++}
++
++static bool x5_link_field_buffer(uint8_t field, char **buffer, size_t *size)
++{
++    switch (field)
++    {
++    case X5_LINK_FIELD_TITLE:
++        *buffer = x5_link_staging.title;
++        *size = sizeof(x5_link_staging.title);
++        return true;
++    case X5_LINK_FIELD_ARTIST:
++        *buffer = x5_link_staging.artist;
++        *size = sizeof(x5_link_staging.artist);
++        return true;
++    case X5_LINK_FIELD_ALBUM:
++        *buffer = x5_link_staging.album;
++        *size = sizeof(x5_link_staging.album);
++        return true;
++    case X5_LINK_FIELD_FILENAME:
++        *buffer = x5_link_staging.filename;
++        *size = sizeof(x5_link_staging.filename);
++        return true;
++    case X5_LINK_FIELD_SOURCE:
++        *buffer = x5_link_staging.source;
++        *size = sizeof(x5_link_staging.source);
++        return true;
++    default:
++        return false;
++    }
++}
++
++static bool x5_link_valid_utf8(const char *text)
++{
++    const uint8_t *p = (const uint8_t *)text;
++
++    while (*p)
++    {
++        uint32_t cp;
++        unsigned int continuation;
++
++        if (*p < 0x80)
++        {
++            ++p;
++            continue;
++        }
++        if (*p >= 0xc2 && *p <= 0xdf)
++        {
++            cp = *p & 0x1f;
++            continuation = 1;
++        }
++        else if (*p >= 0xe0 && *p <= 0xef)
++        {
++            cp = *p & 0x0f;
++            continuation = 2;
++        }
++        else if (*p >= 0xf0 && *p <= 0xf4)
++        {
++            cp = *p & 0x07;
++            continuation = 3;
++        }
++        else
++            return false;
++        ++p;
++        for (unsigned int i = 0; i < continuation; ++i, ++p)
++        {
++            if ((*p & 0xc0) != 0x80)
++                return false;
++            cp = (cp << 6) | (*p & 0x3f);
++        }
++        if ((continuation == 1 && cp < 0x80) ||
++            (continuation == 2 && cp < 0x800) ||
++            (continuation == 3 && cp < 0x10000) || cp > 0x10ffff ||
++            (cp >= 0xd800 && cp <= 0xdfff) ||
++            (cp >= 0xfdd0 && cp <= 0xfdef) ||
++            (cp & 0xfffe) == 0xfffe)
++            return false;
++    }
++    return true;
++}
++
++static bool x5_link_staging_valid_utf8(void)
++{
++    return x5_link_valid_utf8(x5_link_staging.title) &&
++           x5_link_valid_utf8(x5_link_staging.artist) &&
++           x5_link_valid_utf8(x5_link_staging.album) &&
++           x5_link_valid_utf8(x5_link_staging.filename) &&
++           x5_link_valid_utf8(x5_link_staging.source);
++}
++
++static uint8_t x5_link_apply_report_inner(const uint8_t *report)
++{
++    uint8_t opcode = report[3];
++    uint8_t sequence = report[4];
++    uint8_t length = report[8];
++    const uint8_t *payload = &report[X5_LINK_PAYLOAD_OFFSET];
++
++    if (report[0] != X5_LINK_REPORT_ID || report[1] != X5_LINK_MAGIC)
++        return X5_LINK_STATUS_BAD_REPORT;
++    if (report[2] != X5_LINK_VERSION)
++        return X5_LINK_STATUS_BAD_VERSION;
++    if (length > X5_LINK_PAYLOAD_SIZE)
++        return X5_LINK_STATUS_TOO_LONG;
++
++    if (opcode == X5_LINK_OP_RESET)
++    {
++        if (length != 0)
++            return X5_LINK_STATUS_BAD_REPORT;
++        memset(&x5_link_staging, 0, sizeof(x5_link_staging));
++        x5_link_transaction_sequence = sequence;
++        x5_link_transaction_open = true;
++        x5_link_transaction_poisoned = false;
++        return X5_LINK_STATUS_OK;
++    }
++
++    if (!x5_link_transaction_open ||
++        sequence != x5_link_transaction_sequence ||
++        x5_link_transaction_poisoned)
++        return X5_LINK_STATUS_BAD_SEQUENCE;
++
++    if (opcode == X5_LINK_OP_TEXT)
++    {
++        char *buffer;
++        size_t capacity;
++        uint16_t offset = x5_link_get_le16(&report[6]);
++
++        if (!x5_link_field_buffer(report[5], &buffer, &capacity))
++            return X5_LINK_STATUS_BAD_FIELD;
++        if (offset != strlen(buffer))
++            return X5_LINK_STATUS_BAD_OFFSET;
++        if ((size_t)offset + length >= capacity)
++            return X5_LINK_STATUS_TOO_LONG;
++        for (uint8_t i = 0; i < length; ++i)
++            if (payload[i] == 0 || payload[i] < 0x20)
++                return X5_LINK_STATUS_BAD_TEXT;
++        memcpy(buffer + offset, payload, length);
++        buffer[offset + length] = '\0';
++        return X5_LINK_STATUS_OK;
++    }
++
++    if (opcode == X5_LINK_OP_STATE)
++    {
++        if (length != 12)
++            return X5_LINK_STATUS_BAD_REPORT;
++        x5_link_staging.duration_ms = x5_link_get_le32(&payload[0]);
++        x5_link_staging.position_ms = x5_link_get_le32(&payload[4]);
++        x5_link_staging.track_number = x5_link_get_le16(&payload[8]);
++        x5_link_staging.disc_number = x5_link_get_le16(&payload[10]);
++        x5_link_staging.state = report[9];
++        if (x5_link_staging.state != X5_LINK_STATE_PLAYING &&
++            x5_link_staging.state != X5_LINK_STATE_PAUSED &&
++            x5_link_staging.state != X5_LINK_STATE_STOPPED)
++            return X5_LINK_STATUS_BAD_REPORT;
++        if (x5_link_staging.duration_ms != 0 &&
++            x5_link_staging.position_ms > x5_link_staging.duration_ms)
++            x5_link_staging.position_ms = x5_link_staging.duration_ms;
++        return X5_LINK_STATUS_OK;
++    }
++
++    if (opcode == X5_LINK_OP_COMMIT)
++    {
++        if (length != 0)
++            return X5_LINK_STATUS_BAD_REPORT;
++        if (!x5_link_staging_valid_utf8())
++            return X5_LINK_STATUS_BAD_TEXT;
++        if (++x5_link_generation == 0)
++            ++x5_link_generation;
++        x5_link_staging.generation = x5_link_generation;
++        x5_link_published = x5_link_staging;
++        x5_link_published_sequence = sequence;
++        x5_link_transaction_open = false;
++        return X5_LINK_STATUS_OK;
++    }
++
++    return X5_LINK_STATUS_BAD_OPCODE;
++}
++
++static uint8_t x5_link_apply_report(const uint8_t *report)
++{
++    uint8_t status = x5_link_apply_report_inner(report);
++
++    if (status != X5_LINK_STATUS_OK && x5_link_transaction_open)
++        x5_link_transaction_poisoned = true;
++    return status;
++}
++
++bool usb_hid_x5_link_get_metadata(struct x5_link_metadata *metadata)
++{
++    bool valid;
++
++    if (metadata == NULL)
++        return false;
++    mutex_lock(&x5_link_mutex);
++    *metadata = x5_link_published;
++    valid = metadata->generation != 0;
++    mutex_unlock(&x5_link_mutex);
++    return valid;
++}
++#endif
++
+ static struct usb_class_driver_ep_allocation ep_allocs[1] = {
+     {.type = USB_ENDPOINT_XFER_INT, .dir = DIR_IN, .optional = false, .mps = -1},
+ };
+@@ -211,6 +494,7 @@ void buf_dump(unsigned char *buf, size_t size, char *msg)
+ #define buf_dump(...)
+ #endif
+ 
++#ifndef FIIO_X5_USB_HID_LINK
+ #define BUF_LEN_KEYBOARD 7
+ static uint8_t buf_set_keyboard(unsigned char *buf, int id)
+ {
+@@ -231,7 +515,25 @@ static uint8_t buf_set_keyboard(unsigned char *buf, int id)
+ 
+     return BUF_LEN_KEYBOARD;
+ }
++#endif
+ 
++#ifdef FIIO_X5_USB_HID_LINK
++#define BUF_LEN_CONSUMER 1
++static uint8_t buf_set_consumer(unsigned char *buf, int id)
++{
++    switch (id)
++    {
++    case HID_CONSUMER_USAGE_PLAY_PAUSE:          buf[0] = 0x01; break;
++    case HID_CONSUMER_USAGE_SCAN_NEXT_TRACK:     buf[0] = 0x02; break;
++    case HID_CONSUMER_USAGE_SCAN_PREVIOUS_TRACK: buf[0] = 0x04; break;
++    case HID_CONSUMER_USAGE_STOP:                buf[0] = 0x08; break;
++    case HID_CONSUMER_USAGE_FAST_FORWARD:        buf[0] = 0x10; break;
++    case HID_CONSUMER_USAGE_REWIND:              buf[0] = 0x20; break;
++    default: return 0;
++    }
++    return BUF_LEN_CONSUMER;
++}
++#else
+ #define BUF_LEN_CONSUMER 4
+ static uint8_t buf_set_consumer(unsigned char *buf, int id)
+ {
+@@ -240,6 +542,7 @@ static uint8_t buf_set_consumer(unsigned char *buf, int id)
+ 
+     return BUF_LEN_CONSUMER;
+ }
++#endif
+ 
+ #ifdef HAVE_USB_HID_MOUSE
+ #define MOUSE_WHEEL_STEP       1
+@@ -388,6 +691,7 @@ static size_t descriptor_report_get(unsigned char *dest)
+     unsigned char *report = dest;
+     usb_hid_report_t *usb_hid_report;
+ 
++#ifndef FIIO_X5_USB_HID_LINK
+     /* Keyboard control */
+     usb_hid_report = &usb_hid_reports[REPORT_ID_KEYBOARD];
+     usb_hid_report->usage_page = HID_USAGE_PAGE_KEYBOARD_KEYPAD;
+@@ -425,6 +729,7 @@ static size_t descriptor_report_get(unsigned char *dest)
+     pack_parameter(&report, 0, 1, USB_HID_USAGE_MAXIMUM, HID_KEYBOARD_EX_SEL);
+     pack_parameter(&report, 0, 1, USB_HID_INPUT, 0);
+     PACK_VAL(report, USB_HID_END_COLLECTION);
++#endif
+ 
+     /* Consumer usage controls - play/pause, stop, etc. */
+     usb_hid_report = &usb_hid_reports[REPORT_ID_CONSUMER];
+@@ -437,6 +742,30 @@ static size_t descriptor_report_get(unsigned char *dest)
+             HID_CONSUMER_USAGE_CONSUMER_CONTROL);
+     pack_parameter(&report, 0, 1, USB_HID_COLLECTION, USB_HID_COLLECTION_APPLICATION);
+     pack_parameter(&report, 0, 1, USB_HID_REPORT_ID, REPORT_ID_CONSUMER);
++#ifdef FIIO_X5_USB_HID_LINK
++    /* Six explicit one-shot controls. Deliberately omit every host volume and
++     * mute usage so X5 gain remains local. */
++    pack_parameter(&report, 1, 1, USB_HID_LOGICAL_MINIMUM, 0);
++    pack_parameter(&report, 1, 1, USB_HID_LOGICAL_MAXIMUM, 1);
++    pack_parameter(&report, 0, 0, USB_HID_CONSUMER_USAGE,
++            HID_CONSUMER_USAGE_PLAY_PAUSE);
++    pack_parameter(&report, 0, 0, USB_HID_CONSUMER_USAGE,
++            HID_CONSUMER_USAGE_SCAN_NEXT_TRACK);
++    pack_parameter(&report, 0, 0, USB_HID_CONSUMER_USAGE,
++            HID_CONSUMER_USAGE_SCAN_PREVIOUS_TRACK);
++    pack_parameter(&report, 0, 0, USB_HID_CONSUMER_USAGE,
++            HID_CONSUMER_USAGE_STOP);
++    pack_parameter(&report, 0, 0, USB_HID_CONSUMER_USAGE,
++            HID_CONSUMER_USAGE_FAST_FORWARD);
++    pack_parameter(&report, 0, 0, USB_HID_CONSUMER_USAGE,
++            HID_CONSUMER_USAGE_REWIND);
++    pack_parameter(&report, 0, 1, USB_HID_REPORT_SIZE, 1);
++    pack_parameter(&report, 0, 1, USB_HID_REPORT_COUNT, 6);
++    pack_parameter(&report, 0, 1, USB_HID_INPUT, USB_HID_MAIN_ITEM_VARIABLE);
++    pack_parameter(&report, 0, 1, USB_HID_REPORT_SIZE, 1);
++    pack_parameter(&report, 0, 1, USB_HID_REPORT_COUNT, 2);
++    pack_parameter(&report, 0, 1, USB_HID_INPUT, USB_HID_MAIN_ITEM_CONSTANT);
++#else
+     pack_parameter(&report, 0, 1, USB_HID_REPORT_SIZE, 16);
+     pack_parameter(&report, 0, 1, USB_HID_REPORT_COUNT, 2);
+     pack_parameter(&report, 1, 1, USB_HID_LOGICAL_MINIMUM, 1);
+@@ -446,6 +775,7 @@ static size_t descriptor_report_get(unsigned char *dest)
+     pack_parameter(&report, 0, 1, USB_HID_USAGE_MAXIMUM, HID_CONSUMER_USAGE_AC_SEND);
+     pack_parameter(&report, 0, 1, USB_HID_INPUT, USB_HID_MAIN_ITEM_NO_PREFERRED |
+             USB_HID_MAIN_ITEM_NULL_STATE);
++#endif
+     PACK_VAL(report, USB_HID_END_COLLECTION);
+ 
+ #ifdef HAVE_USB_HID_MOUSE
+@@ -484,6 +814,7 @@ static size_t descriptor_report_get(unsigned char *dest)
+     PACK_VAL(report, USB_HID_END_COLLECTION);
+ #endif /* HAVE_USB_HID_MOUSE */
+ 
++#ifndef FIIO_X5_USB_HID_LINK
+     /* Background reports */
+     pack_parameter(&report, 0, 1, USB_HID_USAGE_PAGE, HID_USAGE_PAGE_GENERIC_DEVICE_CONTROLS);
+     pack_parameter(&report, 0, 0, USB_HID_CONSUMER_USAGE, HID_GENERIC_DEVICE_BACKGROUND_CONTROLS);
+@@ -504,6 +835,24 @@ static size_t descriptor_report_get(unsigned char *dest)
+     pack_parameter(&report, 0, 1, USB_HID_REPORT_COUNT, 1);
+     pack_parameter(&report, 0, 1, USB_HID_FEATURE, USB_HID_MAIN_ITEM_VARIABLE);
+     PACK_VAL(report, USB_HID_END_COLLECTION);
++#else
++    /* Driverless host-to-DAP metadata transport. The 63-byte feature payload
++     * plus report ID is one exact 64-byte EP0 SET_REPORT transaction. */
++    pack_parameter(&report, 0, 1, USB_HID_USAGE_PAGE, 0xff31);
++    pack_parameter(&report, 0, 0, USB_HID_CONSUMER_USAGE, 1);
++    pack_parameter(&report, 0, 1, USB_HID_COLLECTION,
++            USB_HID_COLLECTION_APPLICATION);
++    pack_parameter(&report, 0, 1, USB_HID_REPORT_ID, X5_LINK_REPORT_ID);
++    pack_parameter(&report, 0, 0, USB_HID_CONSUMER_USAGE, 2);
++    pack_parameter(&report, 1, 1, USB_HID_LOGICAL_MINIMUM, 0);
++    pack_parameter(&report, 1, 1, USB_HID_LOGICAL_MAXIMUM, 255);
++    pack_parameter(&report, 0, 1, USB_HID_REPORT_SIZE, 8);
++    pack_parameter(&report, 0, 1, USB_HID_REPORT_COUNT,
++            X5_LINK_REPORT_SIZE - 1);
++    pack_parameter(&report, 0, 1, USB_HID_FEATURE,
++            USB_HID_MAIN_ITEM_VARIABLE);
++    PACK_VAL(report, USB_HID_END_COLLECTION);
++#endif
+ 
+     return (size_t)(report - dest);
+ }
+@@ -547,6 +896,11 @@ static int usb_hid_init_connection(void)
+     logf("hid: init connection");
+     active = true;
+     currently_sending = false;
++#ifdef FIIO_X5_USB_HID_LINK
++    mutex_lock(&x5_link_mutex);
++    x5_link_clear_locked();
++    mutex_unlock(&x5_link_mutex);
++#endif
+     return 0;
+ }
+ 
+@@ -560,27 +914,49 @@ static void usb_hid_init(void)
+ 
+     cur_buf_prepare = 0;
+     cur_buf_send = 0;
++#ifdef FIIO_X5_USB_HID_LINK
++    mutex_init(&x5_link_mutex);
++    mutex_lock(&x5_link_mutex);
++    x5_link_clear_locked();
++    mutex_unlock(&x5_link_mutex);
++#endif
+ 
+-    active = true;
++    active = false;
+     currently_sending = false;
+ }
+ 
+ static void usb_hid_disconnect(void)
+ {
++    int flags;
++
+     logf("hid: disconnect");
++    flags = disable_irq_save();
+     active = false;
+     currently_sending = false;
++    for (int i = 0; i < HID_NUM_BUFFERS; ++i)
++        send_buffer_len[i] = 0;
++    cur_buf_prepare = 0;
++    cur_buf_send = 0;
++    restore_irq(flags);
++#ifdef FIIO_X5_USB_HID_LINK
++    mutex_lock(&x5_link_mutex);
++    x5_link_clear_locked();
++    mutex_unlock(&x5_link_mutex);
++#endif
+ }
+ 
+ /* called by usb_core_transfer_complete() */
+ static void usb_hid_transfer_complete(int ep, int dir, int status, int length)
+ {
+     (void)ep;
++    (void)status;
+     (void)length;
+ 
+     logf("HID: transfer complete: %d %d %d %d",ep,dir,status,length);
+-    if (dir == USB_DIR_IN && !status)
++    if (dir == USB_DIR_IN)
+     {
++        /* Retire failed reports too; otherwise one endpoint error permanently
++         * wedges media control. A press/release pair is queued atomically. */
+         send_buffer_len[cur_buf_send] = 0;
+         HID_BUF_INC(cur_buf_send);
+         currently_sending = false;
+@@ -595,8 +971,24 @@ static void usb_hid_transfer_complete(int ep, int dir, int status, int length)
+  * to the DAP using the host's custom driver */
+ static int usb_hid_set_report(struct usb_ctrlrequest *req, uint8_t* reqdata, size_t reqdata_size)
+ {
+-    (void)reqdata;
+-    (void)reqdata_size;
++#ifdef FIIO_X5_USB_HID_LINK
++    if ((req->wValue >> 8) == USB_HID_REPORT_TYPE_FEATURE &&
++        (req->wValue & 0xff) == X5_LINK_REPORT_ID)
++    {
++        if (req->wIndex != (uint16_t)usb_interface ||
++            req->wLength != X5_LINK_REPORT_SIZE ||
++            reqdata_size < X5_LINK_REPORT_SIZE)
++            return 1;
++
++        mutex_lock(&x5_link_mutex);
++        x5_link_last_status = x5_link_apply_report(reqdata);
++        mutex_unlock(&x5_link_mutex);
++        /* Semantic errors are reported by GET_REPORT. The USB transaction is
++         * syntactically valid and is always acknowledged deterministically. */
++        usb_core_control_response(USB_CONTROL_ACK, NULL, 0);
++        return 0;
++    }
++#endif
+ 
+     int length;
+ 
+@@ -616,7 +1008,7 @@ static int usb_hid_set_report(struct usb_ctrlrequest *req, uint8_t* reqdata, siz
+         return 3;
+     }
+     length = req->wLength;
+-    if (length != SET_REPORT_BUF_LEN)
++    if (length != SET_REPORT_BUF_LEN || reqdata_size < SET_REPORT_BUF_LEN)
+     {
+         logf("Wrong length");
+         return 4;
+@@ -635,8 +1027,6 @@ static int usb_hid_set_report(struct usb_ctrlrequest *req, uint8_t* reqdata, siz
+         logf("Kana enabled");
+ #endif
+ 
+-    /* Defining other LEDs and setting them from the USB host (OS) can be used
+-     * to send messages to the DAP */
+     usb_core_control_response(USB_CONTROL_ACK, NULL, 0);
+     return 0;
+ }
+@@ -649,6 +1039,38 @@ static int usb_hid_get_report(struct usb_ctrlrequest *req, unsigned char* dest)
+         return 1;
+     }
+ 
++#ifdef FIIO_X5_USB_HID_LINK
++    if ((req->wValue & 0xff) == X5_LINK_REPORT_ID)
++    {
++        if (req->wIndex != (uint16_t)usb_interface ||
++            req->wLength < X5_LINK_REPORT_SIZE)
++            return 2;
++
++        memset(dest, 0, X5_LINK_REPORT_SIZE);
++        mutex_lock(&x5_link_mutex);
++        dest[0] = X5_LINK_REPORT_ID;
++        dest[1] = X5_LINK_MAGIC;
++        dest[2] = X5_LINK_VERSION;
++        dest[3] = x5_link_last_status;
++        dest[4] = x5_link_published_sequence;
++        dest[5] = x5_link_transaction_open &&
++                  !x5_link_transaction_poisoned;
++        dest[6] = x5_link_transaction_sequence;
++        dest[7] = X5_LINK_PAYLOAD_SIZE;
++        x5_link_put_le32(&dest[8], x5_link_generation);
++        dest[12] = x5_link_published.state;
++        dest[13] = X5_LINK_TITLE_SIZE - 1;
++        dest[14] = X5_LINK_ARTIST_SIZE - 1;
++        dest[15] = X5_LINK_ALBUM_SIZE - 1;
++        dest[16] = X5_LINK_FILENAME_SIZE - 1;
++        dest[17] = X5_LINK_SOURCE_SIZE - 1;
++        mutex_unlock(&x5_link_mutex);
++        usb_core_control_response(USB_CONTROL_ACK, dest,
++                                  X5_LINK_REPORT_SIZE);
++        return 0;
++    }
++#endif
++
+     if ((req->wValue & 0xff) != REPORT_ID_BACKGROUND)
+     {
+         logf("Wrong report id");
+@@ -743,47 +1165,80 @@ static bool usb_hid_control_request(struct usb_ctrlrequest *req, uint8_t* reqdat
+ 
+ static void usb_hid_try_send_drv(void)
+ {
++    int flags;
+     int rc;
+-    int length = send_buffer_len[cur_buf_send];
+-
+-    if (!length)
+-        return;
++    int length;
++    bool retry = false;
+ 
+-    if (currently_sending)
++    /* Serialize lifecycle checks, busy reservation, and endpoint submission
++     * with disconnect and with both USB/UI callers. */
++    flags = disable_irq_save();
++    length = send_buffer_len[cur_buf_send];
++    if (!active || EP_IN == 0 || !length || currently_sending)
+     {
+-        logf("HID: Already sending");
++        restore_irq(flags);
+         return;
+     }
+ 
+     logf("HID: Sending %d bytes",length);
+-    rc = usb_drv_send_nonblocking(EP_IN, send_buffer[cur_buf_send], length);
+     currently_sending = true;
++    rc = usb_drv_send_nonblocking(EP_IN, send_buffer[cur_buf_send], length);
+     if (rc)
++    {
++        currently_sending = false;
+         send_buffer_len[cur_buf_send] = 0;
++        HID_BUF_INC(cur_buf_send);
++        retry = true;
++    }
++    restore_irq(flags);
++    if (retry)
++        usb_hid_try_send_drv();
+ }
+ 
+-static void usb_hid_queue(unsigned char *data, int length)
++static bool usb_hid_queue_reports(const unsigned char *press, int length,
++                                  const unsigned char *release)
+ {
+-    if (!active || length <= 0)
+-        return;
++    int flags;
++    int first;
++    int second;
+ 
+-    /* Buffer overflow - item still in use */
+-    if (send_buffer_len[cur_buf_prepare])
+-        return;
++    if (length <= 0 || length > HID_BUF_SIZE_MSG)
++        return false;
+ 
+-    /* Prepare buffer for sending */
+-    if (length > HID_BUF_SIZE_MSG)
+-        length = HID_BUF_SIZE_MSG;
+-    memcpy(send_buffer[cur_buf_prepare], data, length);
+-    send_buffer_len[cur_buf_prepare] = length;
++    flags = disable_irq_save();
++    if (!active || EP_IN == 0)
++    {
++        restore_irq(flags);
++        return false;
++    }
++    first = cur_buf_prepare;
++    second = (first + 1) % HID_NUM_BUFFERS;
++    if (send_buffer_len[first] || (release != NULL && send_buffer_len[second]))
++    {
++        restore_irq(flags);
++        return false;
++    }
+ 
++    memcpy(send_buffer[first], press, length);
++    send_buffer_len[first] = length;
+     HID_BUF_INC(cur_buf_prepare);
++    if (release != NULL)
++    {
++        memcpy(send_buffer[second], release, length);
++        send_buffer_len[second] = length;
++        HID_BUF_INC(cur_buf_prepare);
++    }
++    restore_irq(flags);
++    return true;
+ }
+ 
+ void usb_hid_send(usage_page_t usage_page, int id)
+ {
++    uint8_t payload_length;
+     uint8_t length;
+-    static unsigned char buf[HID_BUF_SIZE_CMD] USB_DEVBSS_ATTR
++    static unsigned char press[HID_BUF_SIZE_CMD] USB_DEVBSS_ATTR
++        __attribute__((aligned(32)));
++    static unsigned char release[HID_BUF_SIZE_CMD] USB_DEVBSS_ATTR
+         __attribute__((aligned(32)));
+     usb_hid_report_t *report = NULL;
+ 
+@@ -791,7 +1246,7 @@ void usb_hid_send(usage_page_t usage_page, int id)
+         if (usb_hid_reports[report_id].usage_page == usage_page)
+         {
+             report = &usb_hid_reports[report_id];
+-            buf[0] = report_id;
++            press[0] = report_id;
+             break;
+         }
+ 
+@@ -802,24 +1257,23 @@ void usb_hid_send(usage_page_t usage_page, int id)
+     }
+ 
+     logf("Sending cmd 0x%x", id);
+-    length = report->buf_set(&buf[1], id) + 1;
+-    logf("length %u", length);
+-
+-    if (!length)
++    payload_length = report->buf_set(&press[1], id);
++    if (payload_length == 0)
+         return;
+-
+-    /* Key pressed */
+-    buf_dump(buf, length, "key press");
+-    usb_hid_queue(buf, length);
++    length = payload_length + 1;
++    logf("length %u", length);
+ 
+     if (report->is_key_released)
+     {
+-        /* Key released */
+-        memset(&buf[1], 0, length-1);
+-
+-        buf_dump(buf, length, "key release");
+-        usb_hid_queue(buf, length);
++        memcpy(release, press, length);
++        memset(&release[1], 0, length - 1);
++        buf_dump(press, length, "key press");
++        buf_dump(release, length, "key release");
++        if (!usb_hid_queue_reports(press, length, release))
++            return;
+     }
++    else if (!usb_hid_queue_reports(press, length, NULL))
++        return;
+ 
+     usb_hid_try_send_drv();
+ }
+diff --git a/firmware/usbstack/usb_hid.h b/firmware/usbstack/usb_hid.h
+index 478709d6..e9772644 100644
+--- a/firmware/usbstack/usb_hid.h
++++ b/firmware/usbstack/usb_hid.h
+@@ -26,6 +26,35 @@
+ 
+ void usb_hid_send(usage_page_t usage_page, int id);
+ 
++#ifdef FIIO_X5_USB_HID_LINK
++#define X5_LINK_TITLE_SIZE      96
++#define X5_LINK_ARTIST_SIZE     64
++#define X5_LINK_ALBUM_SIZE      64
++#define X5_LINK_FILENAME_SIZE  128
++#define X5_LINK_SOURCE_SIZE     48
++
++#define X5_LINK_STATE_PLAYING  0x01
++#define X5_LINK_STATE_PAUSED   0x02
++#define X5_LINK_STATE_STOPPED  0x04
++
++struct x5_link_metadata
++{
++    uint32_t generation;
++    uint32_t duration_ms;
++    uint32_t position_ms;
++    uint16_t track_number;
++    uint16_t disc_number;
++    uint8_t state;
++    char title[X5_LINK_TITLE_SIZE];
++    char artist[X5_LINK_ARTIST_SIZE];
++    char album[X5_LINK_ALBUM_SIZE];
++    char filename[X5_LINK_FILENAME_SIZE];
++    char source[X5_LINK_SOURCE_SIZE];
++};
++
++bool usb_hid_x5_link_get_metadata(struct x5_link_metadata *metadata);
++#endif
++
+ extern struct usb_class_driver usb_cdrv_hid;
+ 
+ #endif

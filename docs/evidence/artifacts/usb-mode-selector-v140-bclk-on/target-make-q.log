@@ -1,0 +1,8 @@
+normal target freshness
+make: Entering directory '<LOCAL_PATH>'
+make: Leaving directory '<LOCAL_PATH>'
+normal-target-make-q=0
+boot target freshness
+make: Entering directory '<LOCAL_PATH>'
+make: Leaving directory '<LOCAL_PATH>'
+boot-target-make-q=0

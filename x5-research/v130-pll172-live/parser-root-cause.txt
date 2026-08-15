@@ -1,0 +1,24 @@
+v130 PLL172REC INVALID offline root cause
+
+Target command:
+  debug-fiio_x5.c uses:
+  sscanf(command + 11, "%u %u%c", &offset, &count, &extra)
+  and requires return value 2 before fiiox5_pll172_diag_record().
+
+Rockbox firmware/libc/sscanf.c scan() implements conversion cases:
+  %x, %d, %n, %l followed by x/d, and %s.
+It has no %u case and no %c case. Unknown conversions become literal matching,
+so the decimal command "pll172-rec 0 8" cannot return 2. The firmware responds
+PLL172REC INVALID before calling the retained-record accessor.
+
+Observed live:
+  terminal status: state=4 phase=12 error=0 checksum=4203004b livegen=3
+  first strict chunk: PLL172REC INVALID
+
+Observed after controlled recovery, read-only from 0x81fff000:
+  252 bytes; decoder checksum 4203004b OK; state PASS/error zero;
+  target and rollback qualification 3/3; all requested before/after invariants
+  exact.
+
+Classification remains INCONCLUSIVE/NOT ACCEPTED because the declared strict
+live host path did not complete. No retry is permitted.

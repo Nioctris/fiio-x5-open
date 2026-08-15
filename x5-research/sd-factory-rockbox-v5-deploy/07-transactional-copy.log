@@ -1,0 +1,23 @@
+PRECONDITIONS
+b5996e373c3d7df1615a141eb1263520a0fdb2bbf13b68972ddefd1f6c308178  x5-research/sd-factory-rockbox-v5-deploy/factory-preexisting.bin
+b5996e373c3d7df1615a141eb1263520a0fdb2bbf13b68972ddefd1f6c308178  artifacts/sd-factory-rockbox-v4/factory.x5
+ff443bdaa621d0bfc00dd7ccecc244eb11ef49ab7250a3c9540ac1cc509f41fc  artifacts/sd-factory-rockbox-v5/factory.x5
+artifacts/sd-factory-rockbox-v5/factory.x5 1171860
+SOURCE   TARGET            FSTYPE OPTIONS
+<BLOCK_DEVICE> /mnt/x5-v5-deploy vfat   rw,nosuid,nodev,noexec,relatime,fmask=0022,dmask=0022,codepage=437,iocharset=ascii,shortname=mixed,utf8,errors=remount-ro
+RW_PRECONDITION_OK
+COPY TEMP
+temp size=1171860 sha256=ff443bdaa621d0bfc00dd7ccecc244eb11ef49ab7250a3c9540ac1cc509f41fc
+REPLACE EXACT ROOT FACTORY
+os.replace complete
+final size=1171860 sha256=ff443bdaa621d0bfc00dd7ccecc244eb11ef49ab7250a3c9540ac1cc509f41fc
+RW_POSTCONDITION_OK triggers=factory.x5-only
+ROOT AFTER
+.rockbox	d	32768
+Music	d	32768
+Nebulite - Wedding Waltz (freetouse.com).mp3	f	5363605
+Podcasts	d	32768
+Recordings	d	32768
+System Volume Information	d	32768
+factory.x5	f	1171860
+SAFE_UNMOUNT_OK

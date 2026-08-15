@@ -1,0 +1,20 @@
+v103 diagnostic delta (applied to the current v100-derived selector source):
+
+- firmware/usb.c
+  Add fiiox5_usb_mode_diag_state(), a read-only eight-word snapshot of the
+  selector and exclusive-storage handshake.
+- firmware/usbstack/usb_storage.c
+  Add read-only counters/state for class setup, BOT transfers, SCSI commands,
+  capacity and LUN observations; no command behavior is changed.
+- firmware/target/mips/ingenic_jz47xx/usb-jz4760.c
+  Add vendor IN request 0x5c/version 1, returning the bounded X5M1 snapshot.
+- x5-research/read-x5-msc-diag.py
+  Add the host decoder for selector PIDs a4af/a4aa/a4a9/a4ae.
+
+The exact source files used are in the repository working tree at build time;
+their hashes are recorded below for reproducibility:
+
+  6d509ebfb748572187beeea2e5def6c6ffbf05b726e29b9b40feee0caebed6b4  firmware/usb.c
+  4a1a5fd18f47be4cb12282b9657acf5d7fc821f4c24fb2b1cf2743245e6e52c9  firmware/usbstack/usb_storage.c
+  ac28c3c20a1c61442c823e2ed4944780a86bc7f7b6940ee70785aa488e150782  firmware/target/mips/ingenic_jz47xx/usb-jz4760.c
+  9171d512c04dc1726cb084486fdb89a7bd44b5e12c99f6fa0addc50283a004ae  x5-research/read-x5-msc-diag.py

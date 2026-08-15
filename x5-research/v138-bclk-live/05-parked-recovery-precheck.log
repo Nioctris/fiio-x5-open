@@ -1,0 +1,7 @@
+=== park audited recovery at 0x82000000 (RAM-only; full verify) ===
+uploaded and fully verified 12692 bytes at 0x82000000 (not executed)
+=== independent full pre-launch recovery readback ===
+read 12692 bytes from 0x82000000 to x5-research/v138-bclk-live/pre-hwstub.bin
+e302fe3e3a6313b4cb38f8344c12276804388eed8046956bc666a403840b09d5  x5-research/v138-bclk-live/pre-hwstub.bin
+e302fe3e3a6313b4cb38f8344c12276804388eed8046956bc666a403840b09d5  x5-research/build/hwstub.bin
+pre-recovery-cmp=OK

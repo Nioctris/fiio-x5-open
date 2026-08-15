@@ -1,0 +1,408 @@
+'/<0>
+ERR fs-write errno=%d
+ERR crc expected=%08lx actual=%08lx
+ERR fs-rename errno=%d
+SAVED size=%lu crc=%08lx %s
+FiiO X5
+DEBUG MODE
+HWSTUB 4.3
+RAM ONLY
+USB fee1:dead
+%s tick=%lu rc=%08lx/%08lx/%08lx held=%lu orig=%02lx/%02lx/%02lx/%02lx/%02lx range=%02lx active=%02lx/%02lx/%02lx/%02lx/%02lx final=%02lx/%02lx/%02lx/%02lx/%02lx adc=
+%s%03lx/%03lx/%03lx/%03lx
+ERR data-overflow
+ACK %lu
+hpfpa
+ERR pll172-reserved
+hpfps
+HPFPA
+ERR hpfps audio-busy
+ERR hpfps sample-rate
+ERR hpfps start
+HPFPS
+fs-info
+SYNC version=1 mounted=%d root=%s max=%lu window=%d
+fs-mkdir 
+ERR fs-mkdir errno=%d
+OK mkdir %s
+fs-stat 
+MISSING errno=%d
+ERR fs-stat errno=%d
+FILE size=%lu crc=%08lx %s
+fs-put 
+ERR fs-put syntax
+ERR fs-put errno=%d
+%s.x5sync.tmp
+ERR fs-put path-too-long
+ERR fs-open errno=%d
+READY size=%lu window=%d
+fs-abort
+OK fs-abort
+ERR unknown fs command
+ERR fs-command-too-long
+x5 sync
+ping
+help
+hwstub
+mclk172-
+ERR mclk172-command-locked
+ERR sync-queue-full
+PONG tick=%lu
+LCD tick=%lu ready=%lu fast=%lu updates=%lu fast_updates=%lu failures=%lu phase=%08lx req_s=%lu pres_s=%lu flush_s=%lu kpix_s=%lu same_s=%lu failed_s=%lu cfg=%08lx ctrl=%08lx state=%08lx slcd_cfg=%08lx slcd_ctrl=%02x slcd_state=%02x pc_pin=%08lx pc_fun=%08lx pc_sel=%08lx pc_dir=%08lx
+storage
+STORAGE d0=%d d1=%d root=%s mounted=
+%s(v%d,d%d,p%d) 
+sector0
+SECTOR0 rc=%d sig=%02x%02x bps=%u spc=%u reserved=%u fats=%u fat16=%u fat32=%lu 
+p%d=%02x:%lu:%lu 
+sdstate
+SDSTATE d=0 msc=%lu det=%lu init=%lu init_rc=%ld cmd=%ld cmd_rc=%ld blocks=%lu stat=%08lx ireg=%08lx cmdat=%08lx clkrt=%lu arg=%08lx msccdr=%08lx pd_fun=%08lx pd_sel=%08lx pd_dir=%08lx lpm=%08lx pre=%08lx/%08lx post=%08lx resp=%02lx%02lx%02lx%02lx%02lx parse=%ld r1=%08lx bb=%lu/%lu c55=%04lx%08lx c41=%04lx%08lx ocr=%08lx res=%04lx/%04lx/%04lx
+sdpower
+SDPOWER pb_pin=%08lx pf_pin=%08lx pf_dat=%08lx pf_fun=%08lx pf_sel=%08lx pf_dir=%08lx pf_pe=%08lx
+sdtrace
+SDTRACE c%lu a=%lx s=%lu e=%lu/%lu w=%08lx%08lx t=%08lx/%04lx r=%08lx%02lx c%lu a=%lx s=%lu e=%lu/%lu w=%08lx%08lx t=%08lx/%04lx r=%08lx%02lx c%lu a=%lx s=%lu e=%lu/%lu w=%08lx%08lx t=%08lx/%04lx r=%08lx%02lx
+sdprobe
+SDPROBE PD pre=%08lx idle=%lu/%lu bits=%lu wait=%lu resp=%04lx%08lx post=%08lx PE pre=%08lx idle=%lu/%lu bits=%lu wait=%lu resp=%04lx%08lx post=%08lx
+power
+POWER status=%ld:%02lx mode=%ld:%02lx outputs=%ld:%02lx ldo23=%ld:%02lx gpio0=%ld:%02lx gpio1=%ld:%02lx gpio2=%ld:%02lx gpio_sig=%ld:%02lx dcdc2=%ld:%02lx:%ldmV temp=%ld:%03lx:%ld.%ldC adc2=%ld:%02lx
+hpfp
+HPFP tick=%lu rc=%ld/%ld/%ld adc=%02lx%02lx%02lx%02lx%02lx%02lx%02lx%02lx enable=%02lx%02lx%02lx control=%02lx%02lx%02lx%02lx%02lx%02lx%02lx%02lx g=%lu/%lu/%lu/%lu
+clock
+CLOCK busy=%lu idle=%lu cclk=%lu pll0=%lu cpccr=%08lx cppcr0=%08lx tcu2=%08lx idle_ticks=%lu tstr=%08lx invalid=%lu
+audio
+AUDIO session=%lu active=%lu playing=%lu alt=%lu freq=%lu bytes=%lu queued=%lu dropped=%lu packets=%lu statuserr=%lu badpkt=%lu badgroup=%lu ringdrop=%lu underevents=%lu underflow=%lu overflow=%lu volume=%ld alloc_failed=%lu
+mclk172-preflight
+MCLK172 PREFLIGHT cppcr1=%08lx/%08lx i2scdr=%08lx/%08lx i2scr=%08lx/%08lx exact=%lu
+mclk172-arm
+MCLK172 ARMED token=%08lx delay_ms=%lu
+MCLK172 REFUSED err=%08lx
+mclk172-go 
+%lx%c
+MCLK172 REFUSED err=00000080
+MCLK172 QUEUED one-shot worker-delay=500ms
+mclk172-status
+mclk172-rec 
+MCLK172REC INVALID
+MCLK172REC off=%u
+ %08lx
+fast-on
+OK fast-on
+fast-off
+OK fast-off
+key-up
+OK key-up
+key-down
+OK key-down
+key-select
+OK key-select
+key-back
+OK key-back
+key-shortcut
+OK key-shortcut
+key-prev
+OK key-prev
+key-next
+OK key-next
+fb-info
+FB width=%d height=%d format=rgb565le chunk=%d
+ERR mclk172-busy
+commands: ping mclk172-preflight mclk172-arm mclk172-go mclk172-status mclk172-rec hwstub help
+ERR unknown command
+<%0`
+1&%0
+<%8 
+<`9B
+$a9b
+'a9`
+'! Q
+<a9B
+<`9B
+6B$l
+<%(@
+<%(`
+F$%(
+<`9 
+'%8@
+$%0 
+$%0@
+<`9C
+'!@Q
+'! D
+&!(3
+GCC: (GNU) 9.5.0
+.text
+.data
+.bss
+.mdebug.abi32
+.text.debug_le32
+.text.sync_parse_u32
+.text.sync_reset_transfer
+.text.debug_send
+.text.debug_post_key
+.rodata.str1.4
+.text.sync_volume_root
+.text.sync_resolve_path.constprop.0
+.text.sync_flush_transfer
+.text.sync_finish_transfer
+.text.fiiox5_return_to_hwstub
+.text.sync_send_headphone_fingerprint
+.text.sync_thread
+.text.fiiox5_debug_audio_probe_active
+.text.fiiox5_debug_serial_init
+.text.fiiox5_debug_serial_disconnect
+.text.fiiox5_debug_serial_receive
+.ibss
+.reginfo
+.MIPS.abiflags
+.pdr
+.comment
+.gnu.attributes
+debug-fiio_x5.c
+sync_transfer
+sync_receiving
+remove
+strlen
+usb_serial_send
+button_queue_post
+volume_ismounted
+disk_mount_all
+__errno
+path_strip_volume
+strlcpy
+make_volume_root
+write
+fsync
+snprintf
+file_exists
+rename
+fiiox5_pll172_diag_active
+fiiox5_headphone_probe_active
+fiiox5_hwstub_return_deferred
+fiiox5_sine_probe_active
+mixer_reset
+audiohw_close
+lcd_set_viewport
+lcd_set_drawmode
+lcd_set_background
+lcd_set_foreground
+lcd_clear_display
+lcd_fillrect
+lcd_putsxy
+fiiox5_lcd_emergency_update
+commit_discard_idcache
+current_tick
+__udivdi3
+__divdi3
+sync_wakeup
+semaphore_wait
+sync_abort_requested
+sync_queue
+sync_queue_tail
+sync_queue_head
+memcpy
+fiiox5_pll172_diag_reserved
+strcmp
+crc_32r
+fiiox5_headphone_active_fingerprint
+audio_status
+mixer_get_frequency
+sine_buffer
+mixer_channel_stop
+mixer_channel_set_amplitude
+mixer_channel_play_data
+sleep
+mixer_channel_status
+fp_sincos
+strncmp
+dir_exists
+mkdir
+strchr
+file_internal_mrsw
+open
+filesize
+mrsw_write_acquire
+filestr_base_init
+ns_open_root
+create_stream_internal
+close_stream_internal
+mrsw_write_release
+sync_thread_ready
+memset
+semaphore_init
+sync_stack
+create_thread
+sync_command_pending
+semaphore_release
+fiiox5_lcd_debug_state
+fiiox5_lcd_perf_state
+sd_present
+root_realpath
+get_volume_name
+volume_drive
+volume_partition
+sector0
+storage_read_sectors
+fiiox5_sd_debug_state
+fiiox5_sd_debug_trace
+fiiox5_sd_bitbang_probe
+fiiox5_power_debug_state
+fiiox5_headphone_fingerprint
+fiiox5_cpu_debug_state
+usb_audio_get_debug_snapshot
+udelay
+fiiox5_pll172_diag_arm
+sscanf
+fiiox5_pll172_diag_go
+fiiox5_pll172_diag_status
+fiiox5_pll172_diag_record
+fiiox5_lcd_enable_fast_pio
+fiiox5_lcd_disable_fast_pio
+fb_reply
+lcd_framebuffer_default
+$LC0
+$LC1
+$LC2
+$LC3
+$LC5
+$LC4
+$LC6
+$LC7
+$LC8
+$LC9
+$LC10
+$LC13
+$LC11
+$LC12
+$LC14
+$LC15
+$LC19
+$LC20
+$LC17
+$LC18
+$LC21
+$LC22
+$LC23
+$LC24
+$LC25
+$LC26
+$LC27
+$LC16
+$LC28
+$LC29
+$LC30
+$LC31
+$LC32
+$LC33
+$LC34
+$LC35
+$LC36
+$LC38
+$LC37
+$LC39
+$LC40
+$LC41
+$LC42
+$LC43
+$LC44
+$LC45
+$LC46
+$LC47
+$LC48
+$LC49
+$LC50
+$LC51
+$LC52
+$LC53
+$LC54
+$LC55
+$LC56
+$LC57
+$LC58
+$LC59
+$LC60
+$LC61
+$LC62
+$LC63
+$LC64
+$LC65
+$LC66
+$LC67
+$LC68
+$LC69
+$LC70
+$LC71
+$LC72
+$LC73
+$LC74
+$LC75
+$LC76
+$LC77
+$LC78
+$LC79
+$LC80
+$LC81
+$LC82
+$LC83
+$LC84
+$LC85
+$LC86
+$LC87
+$LC88
+$LC89
+$LC90
+$LC91
+$LC92
+$LC93
+$LC94
+$LC95
+$LC96
+$LC97
+$LC98
+$LC99
+$LC100
+$LC101
+$LC102
+$LC103
+$LC104
+$LC105
+$LC106
+$LC107
+$LC108
+$LC109
+$LC110
+$LC111
+$LC112
+$LC113
+$LC114
+$LC115
+$LC116
+.symtab
+.strtab
+.shstrtab
+.text
+.data
+.bss
+.reginfo
+.MIPS.abiflags
+.rel.pdr
+.mdebug.abi32
+.text.debug_le32
+.text.sync_parse_u32
+.rel.text.sync_reset_transfer
+.rel.text.debug_send
+.rel.text.debug_post_key
+.rodata.str1.4
+.rel.text.sync_volume_root
+.rel.text.sync_resolve_path.constprop.0
+.rel.text.sync_flush_transfer
+.rel.text.sync_finish_transfer
+.rel.text.fiiox5_return_to_hwstub
+.rel.text.sync_send_headphone_fingerprint
+.rel.text.sync_thread
+.rel.text.fiiox5_debug_audio_probe_active
+.rel.text.fiiox5_debug_serial_init
+.rel.text.fiiox5_debug_serial_disconnect
+.rel.text.fiiox5_debug_serial_receive
+.ibss
+.comment
+.gnu.attributes

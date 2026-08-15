@@ -1,0 +1,9 @@
+LUN0 capacity=62562238464
+LUN1
+<DISK>     0 SD Card Slot
+blockdev: cannot open <BLOCK_DEVICE>: No medium found
+LUN1_NO_MEDIUM_EXPECTED
+2ba42e36bd9e62e0f004a3f470c0a8e2967353f16f67f45e69685c25f1403ca7  x5-research/sd-factory-rockbox-v5-live/sector0-first-cold.bin
+2ba42e36bd9e62e0f004a3f470c0a8e2967353f16f67f45e69685c25f1403ca7  x5-research/sd-factory-rockbox-v5-deploy/sector0-post.bin
+FIRST_COLD_SECTOR0_OK size=512 sig=55aa bps=512 FAT32 exact-pre
+MOUNTS

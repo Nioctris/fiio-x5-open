@@ -1,0 +1,785 @@
+
+build/usb-mode-selector-v132/firmware/usb.o:     file format elf32-littlemips
+
+
+Disassembly of section .text.usb_mode_teardown_callback:
+
+00000000 <usb_mode_teardown_callback>:
+   0:	3c040000 	lui	a0,0x0
+			0: R_MIPS_HI16	.bss
+   4:	27bdffe8 	addiu	sp,sp,-24
+   8:	00003025 	move	a2,zero
+   c:	24050009 	li	a1,9
+  10:	afbf0014 	sw	ra,20(sp)
+  14:	0c000000 	jal	0 <usb_mode_teardown_callback>
+			14: R_MIPS_26	queue_post
+  18:	24840028 	addiu	a0,a0,40
+			18: R_MIPS_LO16	.bss
+  1c:	8fbf0014 	lw	ra,20(sp)
+  20:	00001025 	move	v0,zero
+  24:	03e00008 	jr	ra
+  28:	27bd0018 	addiu	sp,sp,24
+
+Disassembly of section .text.usb_mode_reconnect_callback:
+
+00000000 <usb_mode_reconnect_callback>:
+   0:	27bdffe8 	addiu	sp,sp,-24
+   4:	afbf0014 	sw	ra,20(sp)
+   8:	0c000000 	jal	0 <usb_mode_reconnect_callback>
+			8: R_MIPS_26	usb_detect
+   c:	00000000 	nop
+  10:	24030001 	li	v1,1
+  14:	14430007 	bne	v0,v1,34 <usb_mode_reconnect_callback+0x34>
+  18:	8fbf0014 	lw	ra,20(sp)
+  1c:	3c040000 	lui	a0,0x0
+			1c: R_MIPS_HI16	.bss
+  20:	00003025 	move	a2,zero
+  24:	24050001 	li	a1,1
+  28:	0c000000 	jal	0 <usb_mode_reconnect_callback>
+			28: R_MIPS_26	queue_post
+  2c:	24840028 	addiu	a0,a0,40
+			2c: R_MIPS_LO16	.bss
+  30:	8fbf0014 	lw	ra,20(sp)
+  34:	00001025 	move	v0,zero
+  38:	03e00008 	jr	ra
+  3c:	27bd0018 	addiu	sp,sp,24
+
+Disassembly of section .text.usb_configure_drivers.part.0:
+
+00000000 <usb_configure_drivers.part.0>:
+   0:	27bdffe8 	addiu	sp,sp,-24
+   4:	24020002 	li	v0,2
+   8:	00002825 	move	a1,zero
+   c:	afb00010 	sw	s0,16(sp)
+  10:	3c100000 	lui	s0,0x0
+			10: R_MIPS_HI16	.data
+  14:	ae020004 	sw	v0,4(s0)
+			14: R_MIPS_LO16	.data
+  18:	afbf0014 	sw	ra,20(sp)
+  1c:	0c000000 	jal	0 <usb_configure_drivers.part.0>
+			1c: R_MIPS_26	usb_core_enable_driver
+  20:	00002025 	move	a0,zero
+  24:	00002825 	move	a1,zero
+  28:	0c000000 	jal	0 <usb_configure_drivers.part.0>
+			28: R_MIPS_26	usb_core_enable_driver
+  2c:	24040004 	li	a0,4
+  30:	00002825 	move	a1,zero
+  34:	0c000000 	jal	0 <usb_configure_drivers.part.0>
+			34: R_MIPS_26	usb_core_enable_driver
+  38:	24040003 	li	a0,3
+  3c:	24050001 	li	a1,1
+  40:	0c000000 	jal	0 <usb_configure_drivers.part.0>
+			40: R_MIPS_26	usb_core_enable_driver
+  44:	24040001 	li	a0,1
+  48:	24040002 	li	a0,2
+  4c:	0c000000 	jal	0 <usb_configure_drivers.part.0>
+			4c: R_MIPS_26	usb_core_enable_driver
+  50:	00002825 	move	a1,zero
+  54:	8e100004 	lw	s0,4(s0)
+			54: R_MIPS_LO16	.data
+  58:	2e020004 	sltiu	v0,s0,4
+  5c:	10400006 	beqz	v0,78 <usb_configure_drivers.part.0+0x78>
+  60:	3404a4ae 	li	a0,0xa4ae
+  64:	3c030000 	lui	v1,0x0
+			64: R_MIPS_HI16	.rodata
+  68:	00101040 	sll	v0,s0,0x1
+  6c:	24630028 	addiu	v1,v1,40
+			6c: R_MIPS_LO16	.rodata
+  70:	00431021 	addu	v0,v0,v1
+  74:	94440000 	lhu	a0,0(v0)
+  78:	0c000000 	jal	0 <usb_configure_drivers.part.0>
+			78: R_MIPS_26	usb_core_set_product_id
+  7c:	00000000 	nop
+  80:	24020003 	li	v0,3
+  84:	1602000a 	bne	s0,v0,b0 <usb_configure_drivers.part.0+0xb0>
+  88:	00003025 	move	a2,zero
+  8c:	24060001 	li	a2,1
+  90:	24050002 	li	a1,2
+  94:	240400ef 	li	a0,239
+  98:	0c000000 	jal	0 <usb_configure_drivers.part.0>
+			98: R_MIPS_26	usb_core_set_device_class
+  9c:	00000000 	nop
+  a0:	8fbf0014 	lw	ra,20(sp)
+  a4:	8fb00010 	lw	s0,16(sp)
+  a8:	08000000 	j	0 <usb_configure_drivers.part.0>
+			a8: R_MIPS_26	usb_attach
+  ac:	27bd0018 	addiu	sp,sp,24
+  b0:	00002825 	move	a1,zero
+  b4:	1000fff8 	b	98 <usb_configure_drivers.part.0+0x98>
+  b8:	00002025 	move	a0,zero
+
+Disassembly of section .text.usb_thread:
+
+00000000 <usb_thread>:
+   0:	27bdffd0 	addiu	sp,sp,-48
+   4:	afb20020 	sw	s2,32(sp)
+   8:	afb1001c 	sw	s1,28(sp)
+   c:	afb00018 	sw	s0,24(sp)
+  10:	3c110000 	lui	s1,0x0
+			10: R_MIPS_HI16	.rodata
+  14:	3c100000 	lui	s0,0x0
+			14: R_MIPS_HI16	.bss
+  18:	3c120000 	lui	s2,0x0
+			18: R_MIPS_HI16	.text.usb_mode_reconnect_callback
+  1c:	afbf002c 	sw	ra,44(sp)
+  20:	afb40028 	sw	s4,40(sp)
+  24:	afb30024 	sw	s3,36(sp)
+  28:	26100028 	addiu	s0,s0,40
+			28: R_MIPS_LO16	.bss
+  2c:	26310000 	addiu	s1,s1,0
+			2c: R_MIPS_LO16	.rodata
+  30:	26520000 	addiu	s2,s2,0
+			30: R_MIPS_LO16	.text.usb_mode_reconnect_callback
+  34:	02002025 	move	a0,s0
+  38:	0c000000 	jal	0 <usb_thread>
+			38: R_MIPS_26	queue_wait
+  3c:	27a50010 	addiu	a1,sp,16
+  40:	0c000000 	jal	0 <usb_thread>
+			40: R_MIPS_26	reset_poweroff_timer
+  44:	00000000 	nop
+  48:	8fa40010 	lw	a0,16(sp)
+  4c:	2882000a 	slti	v0,a0,10
+  50:	5040fff9 	beqzl	v0,38 <usb_thread+0x38>
+  54:	02002025 	move	a0,s0
+  58:	04810010 	bgez	a0,9c <usb_thread+0x9c>
+  5c:	2c82000a 	sltiu	v0,a0,10
+  60:	3c029000 	lui	v0,0x9000
+  64:	24420001 	addiu	v0,v0,1
+  68:	10820044 	beq	a0,v0,17c <usb_thread+0x17c>
+  6c:	0082102a 	slt	v0,a0,v0
+  70:	5440fff1 	bnezl	v0,38 <usb_thread+0x38>
+  74:	02002025 	move	a0,s0
+  78:	3c054000 	lui	a1,0x4000
+  7c:	00852821 	addu	a1,a0,a1
+  80:	2ca20002 	sltiu	v0,a1,2
+  84:	1040ffeb 	beqz	v0,34 <usb_thread+0x34>
+  88:	2ca50001 	sltiu	a1,a1,1
+  8c:	0c000000 	jal	0 <usb_thread>
+			8c: R_MIPS_26	usb_core_hotswap_event
+  90:	24040001 	li	a0,1
+  94:	1000ffe8 	b	38 <usb_thread+0x38>
+  98:	02002025 	move	a0,s0
+  9c:	1040ffe5 	beqz	v0,34 <usb_thread+0x34>
+  a0:	00041080 	sll	v0,a0,0x2
+  a4:	02221021 	addu	v0,s1,v0
+  a8:	8c420000 	lw	v0,0(v0)
+  ac:	00400008 	jr	v0
+  b0:	00000000 	nop
+  b4:	3c020000 	lui	v0,0x0
+			b4: R_MIPS_HI16	.bss
+  b8:	8c4213e8 	lw	v0,5096(v0)
+			b8: R_MIPS_LO16	.bss
+  bc:	5840ffde 	blezl	v0,38 <usb_thread+0x38>
+  c0:	02002025 	move	a0,s0
+  c4:	0c000000 	jal	0 <usb_thread>
+			c4: R_MIPS_26	usb_core_handle_notify
+  c8:	8fa50014 	lw	a1,20(sp)
+  cc:	1000ffda 	b	38 <usb_thread+0x38>
+  d0:	02002025 	move	a0,s0
+  d4:	3c020000 	lui	v0,0x0
+			d4: R_MIPS_HI16	.bss
+  d8:	8c4213e8 	lw	v0,5096(v0)
+			d8: R_MIPS_LO16	.bss
+  dc:	5840ffd6 	blezl	v0,38 <usb_thread+0x38>
+  e0:	02002025 	move	a0,s0
+  e4:	0c000000 	jal	0 <usb_thread>
+			e4: R_MIPS_26	usb_core_handle_transfer_completion
+  e8:	8fa40014 	lw	a0,20(sp)
+  ec:	1000ffd2 	b	38 <usb_thread+0x38>
+  f0:	02002025 	move	a0,s0
+  f4:	3c130000 	lui	s3,0x0
+			f4: R_MIPS_HI16	.bss
+  f8:	8e6213e8 	lw	v0,5096(s3)
+			f8: R_MIPS_LO16	.bss
+  fc:	1440ffce 	bnez	v0,38 <usb_thread+0x38>
+ 100:	02002025 	move	a0,s0
+ 104:	3c020000 	lui	v0,0x0
+			104: R_MIPS_HI16	do_screendump_instead_of_usb
+ 108:	90420000 	lbu	v0,0(v0)
+			108: R_MIPS_LO16	do_screendump_instead_of_usb
+ 10c:	14400016 	bnez	v0,168 <usb_thread+0x168>
+ 110:	24020002 	li	v0,2
+ 114:	24040001 	li	a0,1
+ 118:	3c140000 	lui	s4,0x0
+			118: R_MIPS_HI16	.data
+ 11c:	0c000000 	jal	0 <usb_thread>
+			11c: R_MIPS_26	usb_enable
+ 120:	ae6213e8 	sw	v0,5096(s3)
+			120: R_MIPS_LO16	.bss
+ 124:	34048001 	li	a0,0x8001
+ 128:	0c000000 	jal	0 <usb_thread>
+			128: R_MIPS_26	send_event
+ 12c:	26850004 	addiu	a1,s4,4
+			12c: R_MIPS_LO16	.data
+ 130:	8e820004 	lw	v0,4(s4)
+			130: R_MIPS_LO16	.data
+ 134:	3c030000 	lui	v1,0x0
+			134: R_MIPS_HI16	.bss
+ 138:	38420001 	xori	v0,v0,0x1
+ 13c:	2c420001 	sltiu	v0,v0,1
+ 140:	a06213e4 	sb	v0,5092(v1)
+			140: R_MIPS_LO16	.bss
+ 144:	3c020000 	lui	v0,0x0
+			144: R_MIPS_HI16	.bss
+ 148:	90440008 	lbu	a0,8(v0)
+			148: R_MIPS_LO16	.bss
+ 14c:	24030001 	li	v1,1
+ 150:	1480ffb8 	bnez	a0,34 <usb_thread+0x34>
+ 154:	ae6313e8 	sw	v1,5096(s3)
+			154: R_MIPS_LO16	.bss
+ 158:	0c000000 	jal	0 <usb_thread>
+			158: R_MIPS_26	.text.usb_configure_drivers.part.0
+ 15c:	a0430008 	sb	v1,8(v0)
+			15c: R_MIPS_LO16	.bss
+ 160:	1000ffb5 	b	38 <usb_thread+0x38>
+ 164:	02002025 	move	a0,s0
+ 168:	0c000000 	jal	0 <usb_thread>
+			168: R_MIPS_26	screen_dump
+ 16c:	00000000 	nop
+ 170:	2402ffff 	li	v0,-1
+ 174:	1000ffaf 	b	34 <usb_thread+0x34>
+ 178:	ae6213e8 	sw	v0,5096(s3)
+			178: R_MIPS_LO16	.bss
+ 17c:	3c020000 	lui	v0,0x0
+			17c: R_MIPS_HI16	.data
+ 180:	8fa30014 	lw	v1,20(sp)
+ 184:	8c420000 	lw	v0,0(v0)
+			184: R_MIPS_LO16	.data
+ 188:	1462ffab 	bne	v1,v0,38 <usb_thread+0x38>
+ 18c:	02002025 	move	a0,s0
+ 190:	3c030000 	lui	v1,0x0
+			190: R_MIPS_HI16	.bss
+ 194:	8c620004 	lw	v0,4(v1)
+			194: R_MIPS_LO16	.bss
+ 198:	1040ffa7 	beqz	v0,38 <usb_thread+0x38>
+ 19c:	2442ffff 	addiu	v0,v0,-1
+ 1a0:	1c40ffa5 	bgtz	v0,38 <usb_thread+0x38>
+ 1a4:	ac620004 	sw	v0,4(v1)
+			1a4: R_MIPS_LO16	.bss
+ 1a8:	3c020000 	lui	v0,0x0
+			1a8: R_MIPS_HI16	.bss
+ 1ac:	90420008 	lbu	v0,8(v0)
+			1ac: R_MIPS_LO16	.bss
+ 1b0:	1040ffa1 	beqz	v0,38 <usb_thread+0x38>
+ 1b4:	3c020000 	lui	v0,0x0
+			1b4: R_MIPS_HI16	.bss
+ 1b8:	904200c0 	lbu	v0,192(v0)
+			1b8: R_MIPS_LO16	.bss
+ 1bc:	1040ff9e 	beqz	v0,38 <usb_thread+0x38>
+ 1c0:	00000000 	nop
+ 1c4:	0c000000 	jal	0 <usb_thread>
+			1c4: R_MIPS_26	disk_unmount_all
+ 1c8:	00000000 	nop
+ 1cc:	3c020000 	lui	v0,0x0
+			1cc: R_MIPS_HI16	.bss
+ 1d0:	24030001 	li	v1,1
+ 1d4:	1000ff97 	b	34 <usb_thread+0x34>
+ 1d8:	a04300c1 	sb	v1,193(v0)
+			1d8: R_MIPS_LO16	.bss
+ 1dc:	3c030000 	lui	v1,0x0
+			1dc: R_MIPS_HI16	.bss
+ 1e0:	8c6213e8 	lw	v0,5096(v1)
+			1e0: R_MIPS_LO16	.bss
+ 1e4:	1040ff93 	beqz	v0,34 <usb_thread+0x34>
+ 1e8:	00609825 	move	s3,v1
+ 1ec:	2442ffff 	addiu	v0,v0,-1
+ 1f0:	2c420002 	sltiu	v0,v0,2
+ 1f4:	10400004 	beqz	v0,208 <usb_thread+0x208>
+ 1f8:	00002825 	move	a1,zero
+ 1fc:	0c000000 	jal	0 <usb_thread>
+			1fc: R_MIPS_26	usb_enable
+ 200:	00002025 	move	a0,zero
+ 204:	00002825 	move	a1,zero
+ 208:	34048002 	li	a0,0x8002
+ 20c:	0c000000 	jal	0 <usb_thread>
+			20c: R_MIPS_26	send_event
+ 210:	ae6013e8 	sw	zero,5096(s3)
+			210: R_MIPS_LO16	.bss
+ 214:	3c020000 	lui	v0,0x0
+			214: R_MIPS_HI16	.bss
+ 218:	90430008 	lbu	v1,8(v0)
+			218: R_MIPS_LO16	.bss
+ 21c:	5460ff85 	bnezl	v1,34 <usb_thread+0x34>
+ 220:	a0400008 	sb	zero,8(v0)
+			220: R_MIPS_LO16	.bss
+ 224:	1000ff84 	b	38 <usb_thread+0x38>
+ 228:	02002025 	move	a0,s0
+ 22c:	0c000000 	jal	0 <usb_thread>
+			22c: R_MIPS_26	usb_drv_exit
+ 230:	00000000 	nop
+ 234:	3c020000 	lui	v0,0x0
+			234: R_MIPS_HI16	.bss
+ 238:	00002825 	move	a1,zero
+ 23c:	34048002 	li	a0,0x8002
+ 240:	0c000000 	jal	0 <usb_thread>
+			240: R_MIPS_26	send_event
+ 244:	ac4013e8 	sw	zero,5096(v0)
+			244: R_MIPS_LO16	.bss
+ 248:	3c020000 	lui	v0,0x0
+			248: R_MIPS_HI16	.bss
+ 24c:	90430008 	lbu	v1,8(v0)
+			24c: R_MIPS_LO16	.bss
+ 250:	54600001 	bnezl	v1,258 <usb_thread+0x258>
+ 254:	a0400008 	sb	zero,8(v0)
+			254: R_MIPS_LO16	.bss
+ 258:	3c050000 	lui	a1,0x0
+			258: R_MIPS_HI16	.text.usb_mode_teardown_callback
+ 25c:	3c040000 	lui	a0,0x0
+			25c: R_MIPS_HI16	.bss
+ 260:	00003825 	move	a3,zero
+ 264:	24060005 	li	a2,5
+ 268:	24a50000 	addiu	a1,a1,0
+			268: R_MIPS_LO16	.text.usb_mode_teardown_callback
+ 26c:	2484000c 	addiu	a0,a0,12
+			26c: R_MIPS_LO16	.bss
+ 270:	0c000000 	jal	0 <usb_thread>
+			270: R_MIPS_26	timeout_register
+ 274:	00000000 	nop
+ 278:	1000ff6f 	b	38 <usb_thread+0x38>
+ 27c:	02002025 	move	a0,s0
+ 280:	0c000000 	jal	0 <usb_thread>
+			280: R_MIPS_26	usb_enable
+ 284:	00002025 	move	a0,zero
+ 288:	3c040000 	lui	a0,0x0
+			288: R_MIPS_HI16	.bss
+ 28c:	00003825 	move	a3,zero
+ 290:	2406004b 	li	a2,75
+ 294:	02402825 	move	a1,s2
+ 298:	1000fff5 	b	270 <usb_thread+0x270>
+ 29c:	24840018 	addiu	a0,a0,24
+			29c: R_MIPS_LO16	.bss
+
+Disassembly of section .text.usb_set_mode:
+
+00000000 <usb_set_mode>:
+   0:	3c020000 	lui	v0,0x0
+			0: R_MIPS_HI16	.data
+   4:	8c440004 	lw	a0,4(v0)
+			4: R_MIPS_LO16	.data
+   8:	24030002 	li	v1,2
+   c:	1083000a 	beq	a0,v1,38 <usb_set_mode+0x38>
+  10:	00000000 	nop
+  14:	ac430004 	sw	v1,4(v0)
+			14: R_MIPS_LO16	.data
+  18:	3c020000 	lui	v0,0x0
+			18: R_MIPS_HI16	.bss
+  1c:	90420024 	lbu	v0,36(v0)
+			1c: R_MIPS_LO16	.bss
+  20:	10400005 	beqz	v0,38 <usb_set_mode+0x38>
+  24:	3c040000 	lui	a0,0x0
+			24: R_MIPS_HI16	.bss
+  28:	00003025 	move	a2,zero
+  2c:	24050008 	li	a1,8
+  30:	08000000 	j	0 <usb_set_mode>
+			30: R_MIPS_26	queue_post
+  34:	24840028 	addiu	a0,a0,40
+			34: R_MIPS_LO16	.bss
+  38:	03e00008 	jr	ra
+  3c:	00000000 	nop
+
+Disassembly of section .text.usb_get_mode:
+
+00000000 <usb_get_mode>:
+   0:	3c020000 	lui	v0,0x0
+			0: R_MIPS_HI16	.data
+   4:	03e00008 	jr	ra
+   8:	8c420004 	lw	v0,4(v0)
+			8: R_MIPS_LO16	.data
+
+Disassembly of section .text.usb_signal_transfer_completion:
+
+00000000 <usb_signal_transfer_completion>:
+   0:	00803025 	move	a2,a0
+   4:	3c040000 	lui	a0,0x0
+			4: R_MIPS_HI16	.bss
+   8:	24050003 	li	a1,3
+   c:	08000000 	j	0 <usb_signal_transfer_completion>
+			c: R_MIPS_26	queue_post
+  10:	24840028 	addiu	a0,a0,40
+			10: R_MIPS_LO16	.bss
+
+Disassembly of section .text.usb_clear_pending_transfer_completion_events:
+
+00000000 <usb_clear_pending_transfer_completion_events>:
+   0:	27bdffd8 	addiu	sp,sp,-40
+   4:	afb0001c 	sw	s0,28(sp)
+   8:	3c100000 	lui	s0,0x0
+			8: R_MIPS_HI16	.bss
+   c:	afb10020 	sw	s1,32(sp)
+  10:	afbf0024 	sw	ra,36(sp)
+  14:	24110003 	li	s1,3
+  18:	26100028 	addiu	s0,s0,40
+			18: R_MIPS_LO16	.bss
+  1c:	27a70010 	addiu	a3,sp,16
+  20:	24060201 	li	a2,513
+  24:	00002825 	move	a1,zero
+  28:	02002025 	move	a0,s0
+  2c:	afb10010 	sw	s1,16(sp)
+  30:	0c000000 	jal	0 <usb_clear_pending_transfer_completion_events>
+			30: R_MIPS_26	queue_peek_ex
+  34:	afb10014 	sw	s1,20(sp)
+  38:	1440fff9 	bnez	v0,20 <usb_clear_pending_transfer_completion_events+0x20>
+  3c:	27a70010 	addiu	a3,sp,16
+  40:	8fbf0024 	lw	ra,36(sp)
+  44:	8fb10020 	lw	s1,32(sp)
+  48:	8fb0001c 	lw	s0,28(sp)
+  4c:	03e00008 	jr	ra
+  50:	27bd0028 	addiu	sp,sp,40
+
+Disassembly of section .text.usb_status_event:
+
+00000000 <usb_status_event>:
+   0:	3c020000 	lui	v0,0x0
+			0: R_MIPS_HI16	.bss
+   4:	904200c2 	lbu	v0,194(v0)
+			4: R_MIPS_LO16	.bss
+   8:	10400017 	beqz	v0,68 <usb_status_event+0x68>
+   c:	00802825 	move	a1,a0
+  10:	27bdffe0 	addiu	sp,sp,-32
+  14:	afbf001c 	sw	ra,28(sp)
+  18:	afb10018 	sw	s1,24(sp)
+  1c:	afb00014 	sw	s0,20(sp)
+  20:	40106000 	mfc0	s0,c0_status
+  24:	2402fffe 	li	v0,-2
+  28:	02021024 	and	v0,s0,v0
+  2c:	40826000 	mtc0	v0,c0_status
+  30:	3c110000 	lui	s1,0x0
+			30: R_MIPS_HI16	.bss
+  34:	afa40020 	sw	a0,32(sp)
+  38:	0c000000 	jal	0 <usb_status_event>
+			38: R_MIPS_26	queue_remove_from_head
+  3c:	26240028 	addiu	a0,s1,40
+			3c: R_MIPS_LO16	.bss
+  40:	8fa50020 	lw	a1,32(sp)
+  44:	00003025 	move	a2,zero
+  48:	0c000000 	jal	0 <usb_status_event>
+			48: R_MIPS_26	queue_post
+  4c:	26240028 	addiu	a0,s1,40
+			4c: R_MIPS_LO16	.bss
+  50:	40906000 	mtc0	s0,c0_status
+  54:	8fbf001c 	lw	ra,28(sp)
+  58:	8fb10018 	lw	s1,24(sp)
+  5c:	8fb00014 	lw	s0,20(sp)
+  60:	03e00008 	jr	ra
+  64:	27bd0020 	addiu	sp,sp,32
+  68:	03e00008 	jr	ra
+  6c:	00000000 	nop
+
+Disassembly of section .text.usb_start_monitoring:
+
+00000000 <usb_start_monitoring>:
+   0:	27bdffe8 	addiu	sp,sp,-24
+   4:	afbf0014 	sw	ra,20(sp)
+   8:	afb00010 	sw	s0,16(sp)
+   c:	40106000 	mfc0	s0,c0_status
+  10:	2402fffe 	li	v0,-2
+  14:	02021024 	and	v0,s0,v0
+  18:	0c000000 	jal	0 <usb_start_monitoring>
+			18: R_MIPS_26	usb_detect
+  1c:	40826000 	mtc0	v0,c0_status
+  20:	3c030000 	lui	v1,0x0
+			20: R_MIPS_HI16	.bss
+  24:	24040001 	li	a0,1
+  28:	a06400c2 	sb	a0,194(v1)
+			28: R_MIPS_LO16	.bss
+  2c:	0c000000 	jal	0 <usb_start_monitoring>
+			2c: R_MIPS_26	usb_status_event
+  30:	00402025 	move	a0,v0
+  34:	40906000 	mtc0	s0,c0_status
+  38:	8fbf0014 	lw	ra,20(sp)
+  3c:	8fb00010 	lw	s0,16(sp)
+  40:	03e00008 	jr	ra
+  44:	27bd0018 	addiu	sp,sp,24
+
+Disassembly of section .text.usb_acknowledge:
+
+00000000 <usb_acknowledge>:
+   0:	00a03025 	move	a2,a1
+   4:	00802825 	move	a1,a0
+   8:	3c040000 	lui	a0,0x0
+			8: R_MIPS_HI16	.bss
+   c:	08000000 	j	0 <usb_acknowledge>
+			c: R_MIPS_26	queue_post
+  10:	24840028 	addiu	a0,a0,40
+			10: R_MIPS_LO16	.bss
+
+Disassembly of section .text.usb_signal_notify:
+
+00000000 <usb_signal_notify>:
+   0:	08000000 	j	0 <usb_signal_notify>
+			0: R_MIPS_26	usb_acknowledge
+   4:	00000000 	nop
+
+Disassembly of section .text.usb_init:
+
+00000000 <usb_init>:
+   0:	27bdffe0 	addiu	sp,sp,-32
+   4:	afbf001c 	sw	ra,28(sp)
+   8:	0c000000 	jal	0 <usb_init>
+			8: R_MIPS_26	usb_init_device
+   c:	00000000 	nop
+  10:	0c000000 	jal	0 <usb_init>
+			10: R_MIPS_26	usb_enable
+  14:	00002025 	move	a0,zero
+  18:	3c040000 	lui	a0,0x0
+			18: R_MIPS_HI16	.bss
+  1c:	24050001 	li	a1,1
+  20:	0c000000 	jal	0 <usb_init>
+			20: R_MIPS_26	queue_init
+  24:	24840028 	addiu	a0,a0,40
+			24: R_MIPS_LO16	.bss
+  28:	24020012 	li	v0,18
+  2c:	afa20014 	sw	v0,20(sp)
+  30:	3c020000 	lui	v0,0x0
+			30: R_MIPS_HI16	.rodata
+  34:	24420030 	addiu	v0,v0,48
+			34: R_MIPS_LO16	.rodata
+  38:	3c050000 	lui	a1,0x0
+			38: R_MIPS_HI16	.bss
+  3c:	3c040000 	lui	a0,0x0
+			3c: R_MIPS_HI16	.text.usb_thread
+  40:	afa20010 	sw	v0,16(sp)
+  44:	00003825 	move	a3,zero
+  48:	24061320 	li	a2,4896
+  4c:	24a500c4 	addiu	a1,a1,196
+			4c: R_MIPS_LO16	.bss
+  50:	0c000000 	jal	0 <usb_init>
+			50: R_MIPS_26	create_thread
+  54:	24840000 	addiu	a0,a0,0
+			54: R_MIPS_LO16	.text.usb_thread
+  58:	8fbf001c 	lw	ra,28(sp)
+  5c:	3c020000 	lui	v0,0x0
+			5c: R_MIPS_HI16	.bss
+  60:	24030001 	li	v1,1
+  64:	a0430024 	sb	v1,36(v0)
+			64: R_MIPS_LO16	.bss
+  68:	03e00008 	jr	ra
+  6c:	27bd0020 	addiu	sp,sp,32
+
+Disassembly of section .text.usb_wait_for_disconnect:
+
+00000000 <usb_wait_for_disconnect>:
+   0:	27bdffe0 	addiu	sp,sp,-32
+   4:	afb00018 	sw	s0,24(sp)
+   8:	3c109000 	lui	s0,0x9000
+   c:	afbf001c 	sw	ra,28(sp)
+  10:	26100002 	addiu	s0,s0,2
+  14:	27a50010 	addiu	a1,sp,16
+  18:	0c000000 	jal	0 <usb_wait_for_disconnect>
+			18: R_MIPS_26	queue_wait
+  1c:	afa40020 	sw	a0,32(sp)
+  20:	8fa20010 	lw	v0,16(sp)
+  24:	1450fffb 	bne	v0,s0,14 <usb_wait_for_disconnect+0x14>
+  28:	8fa40020 	lw	a0,32(sp)
+  2c:	8fbf001c 	lw	ra,28(sp)
+  30:	8fb00018 	lw	s0,24(sp)
+  34:	03e00008 	jr	ra
+  38:	27bd0020 	addiu	sp,sp,32
+
+Disassembly of section .text.usb_wait_for_disconnect_w_tmo:
+
+00000000 <usb_wait_for_disconnect_w_tmo>:
+   0:	27bdffd8 	addiu	sp,sp,-40
+   4:	afb00018 	sw	s0,24(sp)
+   8:	3c109000 	lui	s0,0x9000
+   c:	afb20020 	sw	s2,32(sp)
+  10:	afb1001c 	sw	s1,28(sp)
+  14:	afbf0024 	sw	ra,36(sp)
+  18:	00a08825 	move	s1,a1
+  1c:	3c128000 	lui	s2,0x8000
+  20:	26100002 	addiu	s0,s0,2
+  24:	02203025 	move	a2,s1
+  28:	27a50010 	addiu	a1,sp,16
+  2c:	0c000000 	jal	0 <usb_wait_for_disconnect_w_tmo>
+			2c: R_MIPS_26	queue_wait_w_tmo
+  30:	afa40028 	sw	a0,40(sp)
+  34:	8fa20010 	lw	v0,16(sp)
+  38:	50520004 	beql	v0,s2,4c <usb_wait_for_disconnect_w_tmo+0x4c>
+  3c:	24020001 	li	v0,1
+  40:	1450fff8 	bne	v0,s0,24 <usb_wait_for_disconnect_w_tmo+0x24>
+  44:	8fa40028 	lw	a0,40(sp)
+  48:	00001025 	move	v0,zero
+  4c:	8fbf0024 	lw	ra,36(sp)
+  50:	8fb20020 	lw	s2,32(sp)
+  54:	8fb1001c 	lw	s1,28(sp)
+  58:	8fb00018 	lw	s0,24(sp)
+  5c:	03e00008 	jr	ra
+  60:	27bd0028 	addiu	sp,sp,40
+
+Disassembly of section .text.usb_inserted:
+
+00000000 <usb_inserted>:
+   0:	3c020000 	lui	v0,0x0
+			0: R_MIPS_HI16	.bss
+   4:	8c4213e8 	lw	v0,5096(v0)
+			4: R_MIPS_LO16	.bss
+   8:	2442ffff 	addiu	v0,v0,-1
+   c:	03e00008 	jr	ra
+  10:	2c420002 	sltiu	v0,v0,2
+
+Disassembly of section .text.usb_exclusive_storage:
+
+00000000 <usb_exclusive_storage>:
+   0:	3c020000 	lui	v0,0x0
+			0: R_MIPS_HI16	.bss
+   4:	03e00008 	jr	ra
+   8:	904200c1 	lbu	v0,193(v0)
+			8: R_MIPS_LO16	.bss
+
+Disassembly of section .text.fiiox5_usb_pll172_probe_ready:
+
+00000000 <fiiox5_usb_pll172_probe_ready>:
+   0:	3c020000 	lui	v0,0x0
+			0: R_MIPS_HI16	.data
+   4:	8c440004 	lw	a0,4(v0)
+			4: R_MIPS_LO16	.data
+   8:	24030002 	li	v1,2
+   c:	14830009 	bne	a0,v1,34 <fiiox5_usb_pll172_probe_ready+0x34>
+  10:	00001025 	move	v0,zero
+  14:	3c030000 	lui	v1,0x0
+			14: R_MIPS_HI16	.bss
+  18:	90630008 	lbu	v1,8(v1)
+			18: R_MIPS_LO16	.bss
+  1c:	10600005 	beqz	v1,34 <fiiox5_usb_pll172_probe_ready+0x34>
+  20:	00000000 	nop
+  24:	3c020000 	lui	v0,0x0
+			24: R_MIPS_HI16	.bss
+  28:	8c4213e8 	lw	v0,5096(v0)
+			28: R_MIPS_LO16	.bss
+  2c:	38420001 	xori	v0,v0,0x1
+  30:	2c420001 	sltiu	v0,v0,1
+  34:	03e00008 	jr	ra
+  38:	00000000 	nop
+
+Disassembly of section .text.fiiox5_usb_mode_diag_state:
+
+00000000 <fiiox5_usb_mode_diag_state>:
+   0:	3c020000 	lui	v0,0x0
+			0: R_MIPS_HI16	.bss
+   4:	8c4213e8 	lw	v0,5096(v0)
+			4: R_MIPS_LO16	.bss
+   8:	ac820000 	sw	v0,0(a0)
+   c:	3c020000 	lui	v0,0x0
+			c: R_MIPS_HI16	.data
+  10:	8c420004 	lw	v0,4(v0)
+			10: R_MIPS_LO16	.data
+  14:	ac820004 	sw	v0,4(a0)
+  18:	3c020000 	lui	v0,0x0
+			18: R_MIPS_HI16	.bss
+  1c:	90420008 	lbu	v0,8(v0)
+			1c: R_MIPS_LO16	.bss
+  20:	ac820008 	sw	v0,8(a0)
+  24:	3c020000 	lui	v0,0x0
+			24: R_MIPS_HI16	.bss
+  28:	904200c0 	lbu	v0,192(v0)
+			28: R_MIPS_LO16	.bss
+  2c:	ac82000c 	sw	v0,12(a0)
+  30:	3c020000 	lui	v0,0x0
+			30: R_MIPS_HI16	.bss
+  34:	904200c1 	lbu	v0,193(v0)
+			34: R_MIPS_LO16	.bss
+  38:	ac820010 	sw	v0,16(a0)
+  3c:	3c020000 	lui	v0,0x0
+			3c: R_MIPS_HI16	.bss
+  40:	8c420004 	lw	v0,4(v0)
+			40: R_MIPS_LO16	.bss
+  44:	ac820014 	sw	v0,20(a0)
+  48:	3c020000 	lui	v0,0x0
+			48: R_MIPS_HI16	.data
+  4c:	8c420000 	lw	v0,0(v0)
+			4c: R_MIPS_LO16	.data
+  50:	ac820018 	sw	v0,24(a0)
+  54:	3c020000 	lui	v0,0x0
+			54: R_MIPS_HI16	.bss
+  58:	90420024 	lbu	v0,36(v0)
+			58: R_MIPS_LO16	.bss
+  5c:	03e00008 	jr	ra
+  60:	ac82001c 	sw	v0,28(a0)
+
+Disassembly of section .text.usb_request_exclusive_storage:
+
+00000000 <usb_request_exclusive_storage>:
+   0:	24030001 	li	v1,1
+   4:	3c020000 	lui	v0,0x0
+			4: R_MIPS_HI16	.bss
+   8:	a04300c0 	sb	v1,192(v0)
+			8: R_MIPS_LO16	.bss
+   c:	3c020000 	lui	v0,0x0
+			c: R_MIPS_HI16	.data
+  10:	8c450000 	lw	a1,0(v0)
+			10: R_MIPS_LO16	.data
+  14:	27bdffe8 	addiu	sp,sp,-24
+  18:	24a50001 	addiu	a1,a1,1
+  1c:	ac450000 	sw	a1,0(v0)
+			1c: R_MIPS_LO16	.data
+  20:	afbf0014 	sw	ra,20(sp)
+  24:	0c000000 	jal	0 <usb_request_exclusive_storage>
+			24: R_MIPS_26	queue_broadcast
+  28:	3c049000 	lui	a0,0x9000
+  2c:	8fbf0014 	lw	ra,20(sp)
+  30:	2442ffff 	addiu	v0,v0,-1
+  34:	3c030000 	lui	v1,0x0
+			34: R_MIPS_HI16	.bss
+  38:	ac620004 	sw	v0,4(v1)
+			38: R_MIPS_LO16	.bss
+  3c:	03e00008 	jr	ra
+  40:	27bd0018 	addiu	sp,sp,24
+
+Disassembly of section .text.usb_release_exclusive_storage:
+
+00000000 <usb_release_exclusive_storage>:
+   0:	3c020000 	lui	v0,0x0
+			0: R_MIPS_HI16	.bss
+   4:	904300c0 	lbu	v1,192(v0)
+			4: R_MIPS_LO16	.bss
+   8:	10600013 	beqz	v1,58 <usb_release_exclusive_storage+0x58>
+   c:	00000000 	nop
+  10:	a04000c0 	sb	zero,192(v0)
+			10: R_MIPS_LO16	.bss
+  14:	3c020000 	lui	v0,0x0
+			14: R_MIPS_HI16	.bss
+  18:	904300c1 	lbu	v1,193(v0)
+			18: R_MIPS_LO16	.bss
+  1c:	27bdffe8 	addiu	sp,sp,-24
+  20:	afb00010 	sw	s0,16(sp)
+  24:	afbf0014 	sw	ra,20(sp)
+  28:	10600003 	beqz	v1,38 <usb_release_exclusive_storage+0x38>
+  2c:	00408025 	move	s0,v0
+  30:	0c000000 	jal	0 <usb_release_exclusive_storage>
+			30: R_MIPS_26	disk_mount_all
+  34:	00000000 	nop
+  38:	8fbf0014 	lw	ra,20(sp)
+  3c:	a20000c1 	sb	zero,193(s0)
+			3c: R_MIPS_LO16	.bss
+  40:	3c049000 	lui	a0,0x9000
+  44:	8fb00010 	lw	s0,16(sp)
+  48:	00002825 	move	a1,zero
+  4c:	24840002 	addiu	a0,a0,2
+  50:	08000000 	j	0 <usb_release_exclusive_storage>
+			50: R_MIPS_26	queue_broadcast
+  54:	27bd0018 	addiu	sp,sp,24
+  58:	03e00008 	jr	ra
+  5c:	00000000 	nop
+
+Disassembly of section .text.usb_set_hid:
+
+00000000 <usb_set_hid>:
+   0:	00802825 	move	a1,a0
+   4:	08000000 	j	0 <usb_set_hid>
+			4: R_MIPS_26	usb_core_enable_driver
+   8:	24040003 	li	a0,3
+
+Disassembly of section .text.usb_set_audio:
+
+00000000 <usb_set_audio>:
+   0:	03e00008 	jr	ra
+   4:	00000000 	nop
+
+Disassembly of section .text.usb_powered_only:
+
+00000000 <usb_powered_only>:
+   0:	3c020000 	lui	v0,0x0
+			0: R_MIPS_HI16	.bss
+   4:	03e00008 	jr	ra
+   8:	904213e4 	lbu	v0,5092(v0)
+			8: R_MIPS_LO16	.bss

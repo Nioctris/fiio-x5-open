@@ -1,0 +1,478 @@
+diff -ruN a/firmware/export/config/fiiox5.h b/firmware/export/config/fiiox5.h
+--- a/firmware/export/config/fiiox5.h	2026-07-21 18:43:16.780134855 +0300
++++ b/firmware/export/config/fiiox5.h	2026-07-21 18:43:16.722861818 +0300
+@@ -99,6 +99,7 @@
+ #define FIIO_X5_USB_AUDIO_UAC2
+ #define FIIO_X5_USB_AUDIO_HS_MICROFRAMES
+ #define FIIO_X5_USB_AUDIO_PREBUFFER_POLICY
++#define FIIO_X5_USB_AUDIO_LIVE_DIAGNOSTICS
+ #define FIIO_X5_USB_HID_LINK
+ #define FIIO_X5_USB_RECORDING
+ #define FIIO_X5_FULL_FIRMWARE
+@@ -135,7 +136,7 @@
+ #define USB_AUDIO_FEEDBACK_EP_ALLOC_MAX_PACKET_SIZE 4
+ #define USB_VENDOR_ID  0x0525
+ /* Fresh PID prevents Windows from reusing the v118/v119 UAC1 descriptors. */
+-#define FIIO_X5_USB_PID_DAC      0xa4b4
++#define FIIO_X5_USB_PID_DAC      0xa4b5
+ #define FIIO_X5_USB_PID_DEV      0xa4aa
+ #define FIIO_X5_USB_PID_FILES    0xa4af
+ #define FIIO_X5_USB_PID_CHARGE   0xa4ae
+diff -ruN a/firmware/usbstack/usb_audio.c b/firmware/usbstack/usb_audio.c
+--- a/firmware/usbstack/usb_audio.c	2026-07-21 18:43:16.781371361 +0300
++++ b/firmware/usbstack/usb_audio.c	2026-07-21 18:43:16.730514379 +0300
+@@ -805,6 +805,15 @@
+     last_debug_snapshot.overflow = usb_rx_overflow;
+     last_debug_snapshot.volume = sound_current(SOUND_VOLUME);
+     last_debug_snapshot.alloc_failed = alloc_failed;
++#ifdef FIIO_X5_USB_AUDIO_LIVE_DIAGNOSTICS
++    /* Read-only live clock/AIC snapshot. Never read REG_AIC_DR: it is the
++     * transmit FIFO data register, not telemetry. */
++    last_debug_snapshot.cppcr1 = REG_CPM_CPPCR1;
++    last_debug_snapshot.i2scdr = REG_CPM_I2SCDR;
++    last_debug_snapshot.aic_sr = REG_AIC_SR;
++    last_debug_snapshot.aic_i2ssr = REG_AIC_I2SSR;
++    last_debug_snapshot.aic_i2sdiv = REG_AIC_I2SDIV;
++#endif
+ }
+ 
+ /* Schematic view of the RX situation:
+diff -ruN a/firmware/usbstack/usb_audio.h b/firmware/usbstack/usb_audio.h
+--- a/firmware/usbstack/usb_audio.h	2026-07-21 18:43:16.786983389 +0300
++++ b/firmware/usbstack/usb_audio.h	2026-07-21 18:43:16.738587762 +0300
+@@ -184,6 +184,13 @@
+     uint32_t overflow;
+     int32_t volume;
+     uint32_t alloc_failed;
++#ifdef FIIO_X5_USB_AUDIO_LIVE_DIAGNOSTICS
++    uint32_t cppcr1;
++    uint32_t i2scdr;
++    uint32_t aic_sr;
++    uint32_t aic_i2ssr;
++    uint32_t aic_i2sdiv;
++#endif
+ };
+ 
+ void usb_audio_get_debug_snapshot(struct usb_audio_debug_snapshot *snapshot);
+diff -ruN a/firmware/usbstack/usb_hid.c b/firmware/usbstack/usb_hid.c
+--- a/firmware/usbstack/usb_hid.c	2026-07-21 18:43:16.788183161 +0300
++++ b/firmware/usbstack/usb_hid.c	2026-07-21 18:43:16.745505453 +0300
+@@ -25,6 +25,9 @@
+ #include "powermgmt.h"
+ #include "usb_hid.h"
+ #include "usb_hid_def.h"
++#ifdef FIIO_X5_USB_AUDIO_LIVE_DIAGNOSTICS
++#include "usb_audio.h"
++#endif
+ #include "usb_class_driver.h"
+ /*#define LOGF_ENABLE*/
+ #include "logf.h"
+@@ -43,6 +46,12 @@
+ #define X5_LINK_PAYLOAD_SIZE    (X5_LINK_REPORT_SIZE - X5_LINK_PAYLOAD_OFFSET)
+ #define X5_LINK_MAGIC           0x58
+ #define X5_LINK_VERSION         1
++#ifdef FIIO_X5_USB_AUDIO_LIVE_DIAGNOSTICS
++#define X5_AUDIO_DIAG_REPORT_ID (X5_LINK_REPORT_ID + 1)
++#define X5_AUDIO_DIAG_REPORT_SIZE 64
++#define X5_AUDIO_DIAG_MAGIC     0x41
++#define X5_AUDIO_DIAG_VERSION   1
++#endif
+ 
+ enum x5_link_opcode
+ {
+@@ -851,6 +860,17 @@
+             X5_LINK_REPORT_SIZE - 1);
+     pack_parameter(&report, 0, 1, USB_HID_FEATURE,
+             USB_HID_MAIN_ITEM_VARIABLE);
++#ifdef FIIO_X5_USB_AUDIO_LIVE_DIAGNOSTICS
++    /* Read-only live audio/clock diagnostics on a separate Feature report.
++     * SET_REPORT for this ID is intentionally unsupported. */
++    pack_parameter(&report, 0, 1, USB_HID_REPORT_ID,
++            X5_AUDIO_DIAG_REPORT_ID);
++    pack_parameter(&report, 0, 0, USB_HID_CONSUMER_USAGE, 3);
++    pack_parameter(&report, 0, 1, USB_HID_REPORT_COUNT,
++            X5_AUDIO_DIAG_REPORT_SIZE - 1);
++    pack_parameter(&report, 0, 1, USB_HID_FEATURE,
++            USB_HID_MAIN_ITEM_VARIABLE);
++#endif
+     PACK_VAL(report, USB_HID_END_COLLECTION);
+ #endif
+ 
+@@ -1040,6 +1060,46 @@
+     }
+ 
+ #ifdef FIIO_X5_USB_HID_LINK
++#ifdef FIIO_X5_USB_AUDIO_LIVE_DIAGNOSTICS
++    if ((req->wValue & 0xff) == X5_AUDIO_DIAG_REPORT_ID)
++    {
++        if (req->wIndex != (uint16_t)usb_interface ||
++            req->wLength < X5_AUDIO_DIAG_REPORT_SIZE)
++            return 2;
++
++        struct usb_audio_debug_snapshot audio;
++        usb_audio_get_debug_snapshot(&audio);
++        memset(dest, 0, X5_AUDIO_DIAG_REPORT_SIZE);
++        dest[0] = X5_AUDIO_DIAG_REPORT_ID;
++        dest[1] = X5_AUDIO_DIAG_MAGIC;
++        dest[2] = X5_AUDIO_DIAG_VERSION;
++        dest[3] = (audio.active ? 0x01 : 0) |
++                  (audio.playing ? 0x02 : 0) |
++                  (audio.underflow ? 0x04 : 0) |
++                  (audio.overflow ? 0x08 : 0) |
++                  (audio.alloc_failed ? 0x10 : 0);
++        dest[4] = audio.alternate;
++        dest[5] = audio.aic_i2sdiv & 0xff;
++        dest[6] = audio.prebuffered & 0xff;
++        x5_link_put_le32(&dest[8], audio.frequency);
++        x5_link_put_le32(&dest[12], audio.bytes_received);
++        x5_link_put_le32(&dest[16], audio.packets_received);
++        x5_link_put_le32(&dest[20], audio.packet_status_errors);
++        x5_link_put_le32(&dest[24], audio.bad_packets);
++        x5_link_put_le32(&dest[28], audio.bad_microframe_groups);
++        x5_link_put_le32(&dest[32], audio.ring_drops);
++        x5_link_put_le32(&dest[36], audio.underflow_events);
++        x5_link_put_le32(&dest[40], audio.frames_dropped);
++        x5_link_put_le32(&dest[44], audio.cppcr1);
++        x5_link_put_le32(&dest[48], audio.i2scdr);
++        x5_link_put_le32(&dest[52], audio.aic_sr);
++        x5_link_put_le32(&dest[56], audio.aic_i2ssr);
++        x5_link_put_le32(&dest[60], audio.session);
++        usb_core_control_response(USB_CONTROL_ACK, dest,
++                                  X5_AUDIO_DIAG_REPORT_SIZE);
++        return 0;
++    }
++#endif
+     if ((req->wValue & 0xff) == X5_LINK_REPORT_ID)
+     {
+         if (req->wIndex != (uint16_t)usb_interface ||
+diff -ruN a/x5-research/check-windows-usb-audio.ps1 b/x5-research/check-windows-usb-audio.ps1
+--- a/x5-research/check-windows-usb-audio.ps1	2026-07-21 18:43:16.782351514 +0300
++++ b/x5-research/check-windows-usb-audio.ps1	2026-07-21 18:43:16.752599466 +0300
+@@ -1,7 +1,7 @@
+ [CmdletBinding()]
+ param(
+-    [ValidateSet('Auto', 'Stock', 'Rockbox', 'RockboxUAC2', 'RockboxUAC2Microframe', 'RockboxUAC2Prebuffer')]
+-    [string]$Profile = 'RockboxUAC2Prebuffer'
++    [ValidateSet('Auto', 'Stock', 'Rockbox', 'RockboxUAC2', 'RockboxUAC2Microframe', 'RockboxUAC2Prebuffer', 'RockboxUAC2ClockDiag')]
++    [string]$Profile = 'RockboxUAC2ClockDiag'
+ )
+ 
+ $profiles = [ordered]@{
+@@ -30,6 +30,11 @@
+         Services = '^usbaudio2$'
+         Providers = '^Microsoft$'
+     }
++    RockboxUAC2ClockDiag = [pscustomobject]@{
++        Pattern = 'VID_0525&PID_A4B5'
++        Services = '^usbaudio2$'
++        Providers = '^Microsoft$'
++    }
+ }
+ 
+ $selected = if ($Profile -eq 'Auto') { @($profiles.Keys) } else { @($Profile) }
+@@ -96,7 +101,8 @@
+ 
+ if ($selected -contains 'RockboxUAC2' -or
+     $selected -contains 'RockboxUAC2Microframe' -or
+-    $selected -contains 'RockboxUAC2Prebuffer') {
++    $selected -contains 'RockboxUAC2Prebuffer' -or
++    $selected -contains 'RockboxUAC2ClockDiag') {
+     if (@($results | Where-Object Class -eq 'HIDClass').Count -eq 0) {
+         Write-Error 'The UAC2 identity has no healthy HID child.'
+         exit 6
+diff -ruN a/x5-research/read-x5-msc-diag.py b/x5-research/read-x5-msc-diag.py
+--- a/x5-research/read-x5-msc-diag.py	2026-07-21 18:43:16.783542470 +0300
++++ b/x5-research/read-x5-msc-diag.py	2026-07-21 18:43:16.758978200 +0300
+@@ -10,7 +10,7 @@
+ 
+ MAGIC = 0x324D3558
+ VERSION = 2
+-PIDS = (0xA4AF, 0xA4AA, 0xA4B4, 0xA4B3, 0xA4B2, 0xA4B1, 0xA4A9, 0xA4AE)
++PIDS = (0xA4AF, 0xA4AA, 0xA4B5, 0xA4B4, 0xA4B3, 0xA4B2, 0xA4B1, 0xA4A9, 0xA4AE)
+ LABELS = (
+     "usb_state", "usb_mode", "host_present", "exclusive_requested",
+     "exclusive_enabled", "acks_remaining", "broadcast_sequence",
+diff -ruN a/x5-research/test_x5_link.py b/x5-research/test_x5_link.py
+--- a/x5-research/test_x5_link.py	2026-07-21 18:43:16.789512529 +0300
++++ b/x5-research/test_x5_link.py	2026-07-21 18:43:16.765290226 +0300
+@@ -123,6 +123,29 @@
+         self.assertEqual(status.generation, 123)
+         self.assertEqual(status.state, x5.STATE_PAUSED)
+ 
++    def test_audio_diagnostic_report_and_clock_decode(self) -> None:
++        raw = bytearray(64)
++        raw[0:8] = bytes((
++            x5.AUDIO_DIAG_REPORT_ID, x5.AUDIO_DIAG_MAGIC,
++            x5.AUDIO_DIAG_VERSION, 0x03, 1, 1, 42, 0,
++        ))
++        values = (
++            96000, 384000, 8000, 0, 0, 0, 0, 0, 0,
++            (43 << 24) | (2 << 18) | (2 << 16),
++            0xC0000006, 0x00000020, 0x00000014, 7,
++        )
++        struct.pack_into("<14I", raw, 8, *values)
++        diag = x5.parse_audio_diagnostics(raw)
++        self.assertTrue(diag.active and diag.playing)
++        self.assertEqual(diag.frequency, 96000)
++        self.assertEqual(diag.prebuffered, 42)
++        self.assertEqual(diag.packets_received, 8000)
++        pll1, mclk, bclk, lrclk = x5.audio_clock_rates(diag)
++        self.assertAlmostEqual(pll1, 129_000_000.0)
++        self.assertAlmostEqual(mclk, 129_000_000.0 / 7.0)
++        self.assertAlmostEqual(bclk, 129_000_000.0 / 14.0)
++        self.assertAlmostEqual(lrclk, 129_000_000.0 / 896.0)
++
+ 
+ if __name__ == "__main__":
+     result = unittest.main(exit=False)
+diff -ruN a/x5-research/verify-port.py b/x5-research/verify-port.py
+--- a/x5-research/verify-port.py	2026-07-21 18:43:16.784729605 +0300
++++ b/x5-research/verify-port.py	2026-07-21 18:43:16.771270767 +0300
+@@ -183,6 +183,9 @@
+     x5_uac2_prebuffer = (
+         "#define FIIO_X5_USB_AUDIO_PREBUFFER_POLICY" in config_text
+     )
++    x5_audio_live_diag = (
++        "#define FIIO_X5_USB_AUDIO_LIVE_DIAGNOSTICS" in config_text
++    )
+     serial_diagnostics = (
+         (app / "firmware/usbstack/usb_serial.o").is_file()
+         and not (app / "firmware/usbstack/usb_audio.o").is_file()
+@@ -1087,7 +1090,8 @@
+                 "display_l - 4" in usb_ui_text and
+                 "fiiox5_usb_dac_screen();" in settings_menu_text,
+                 "selector links a live DAC dashboard and shows the current mode in root")
+-        expected_dac_pid = (0xa4b4 if x5_uac2_prebuffer else
++        expected_dac_pid = (0xa4b5 if x5_audio_live_diag else
++                            0xa4b4 if x5_uac2_prebuffer else
+                             0xa4b3 if x5_uac2_microframes else
+                             0xa4b2 if x5_uac2 else 0xa4b1)
+         require(macro_int(config_text, "FIIO_X5_USB_PID_DAC") == expected_dac_pid and
+@@ -1164,7 +1168,7 @@
+                         "microframe target exposes cumulative packet, group, ring, and underflow telemetry")
+                 require(usb_text.count("USB_AUDIO_HS_MAX_PACKET_SIZE") >= 2 and
+                         usb_text.count("USB_AUDIO_FS_MAX_PACKET_SIZE") >= 2 and
+-                        "PIDS = (0xA4AF, 0xA4AA, 0xA4B4, 0xA4B3" in
++                        "PIDS = (0xA4AF, 0xA4AA, 0xA4B5, 0xA4B4, 0xA4B3" in
+                             msc_diag_host_text,
+                         "JZ4760 programs speed-specific OUTMAXP and host diagnostics recognize current UAC2 PIDs")
+                 if x5_uac2_prebuffer:
+@@ -1179,6 +1183,33 @@
+                                 "--source", str(source)) and
+                             "RockboxUAC2Prebuffer" in windows_audio_text,
+                             "v123 prebuffers one or two complete JZ4760 mixer demands before restart")
++                if x5_audio_live_diag:
++                    capture_snapshot = function_body(
++                        audio_text, "usb_audio_capture_debug_snapshot")
++                    hid_get_report = function_body(hid_text,
++                                                   "usb_hid_get_report")
++                    hid_report_descriptor = function_body(
++                        hid_text, "descriptor_report_get")
++                    require(all(reg in capture_snapshot for reg in (
++                                "REG_CPM_CPPCR1", "REG_CPM_I2SCDR",
++                                "REG_AIC_SR", "REG_AIC_I2SSR",
++                                "REG_AIC_I2SDIV")) and
++                            "= REG_AIC_DR" not in capture_snapshot and
++                            all(fragment in hid_get_report for fragment in (
++                                "X5_AUDIO_DIAG_REPORT_ID",
++                                "usb_audio_get_debug_snapshot(&audio)",
++                                "audio.packet_status_errors",
++                                "audio.bad_microframe_groups",
++                                "audio.underflow_events", "audio.cppcr1",
++                                "audio.i2scdr", "audio.aic_sr",
++                                "audio.aic_i2ssr")) and
++                            "X5_AUDIO_DIAG_REPORT_ID" in
++                                hid_report_descriptor and
++                            "AUDIO_DIAG_REPORT_ID = 5" in x5_link_host_text and
++                            "def parse_audio_diagnostics" in x5_link_host_text and
++                            '"audio-diag"' in x5_link_host_text and
++                            "RockboxUAC2ClockDiag" in windows_audio_text,
++                            "v124 exposes read-only live transport and AIC clock telemetry through a separate HID Feature report")
+             require(all(fragment in audio_text for fragment in (
+                         ".bFunctionClass     = USB_CLASS_AUDIO",
+                         ".bFunctionProtocol  = USB_AUDIO_PROTOCOL_V2",
+diff -ruN a/x5-research/x5-link.py b/x5-research/x5-link.py
+--- a/x5-research/x5-link.py	2026-07-21 18:43:16.786008330 +0300
++++ b/x5-research/x5-link.py	2026-07-21 18:43:16.777999207 +0300
+@@ -18,10 +18,13 @@
+ from typing import Iterable, Sequence
+ 
+ VID = 0x0525
+-PID_DAC_LINK = 0xA4B4
++PID_DAC_LINK = 0xA4B5
+ USAGE_PAGE_X5_LINK = 0xFF31
+ REPORT_ID = 4
++AUDIO_DIAG_REPORT_ID = 5
+ REPORT_SIZE = 64
++AUDIO_DIAG_MAGIC = 0x41
++AUDIO_DIAG_VERSION = 1
+ PAYLOAD_OFFSET = 10
+ PAYLOAD_SIZE = REPORT_SIZE - PAYLOAD_OFFSET
+ MAGIC = 0x58
+@@ -92,6 +95,32 @@
+         return STATUS_NAMES.get(self.status, f"unknown-{self.status}")
+ 
+ 
++@dataclass(frozen=True)
++class AudioDiagnostics:
++    active: bool
++    playing: bool
++    underflow: bool
++    overflow: bool
++    alloc_failed: bool
++    alternate: int
++    aic_i2sdiv: int
++    prebuffered: int
++    frequency: int
++    bytes_received: int
++    packets_received: int
++    packet_status_errors: int
++    bad_packets: int
++    bad_microframe_groups: int
++    ring_drops: int
++    underflow_events: int
++    frames_dropped: int
++    cppcr1: int
++    i2scdr: int
++    aic_sr: int
++    aic_i2ssr: int
++    session: int
++
++
+ def _u8(value: int, name: str) -> int:
+     if not 0 <= value <= 0xFF:
+         raise ValueError(f"{name} outside uint8: {value}")
+@@ -243,6 +272,46 @@
+     )
+ 
+ 
++def parse_audio_diagnostics(
++    raw: bytes | bytearray | Sequence[int],
++) -> AudioDiagnostics:
++    data = bytes(raw)
++    if (len(data) == REPORT_SIZE - 1 and
++            data[:2] == bytes((AUDIO_DIAG_MAGIC, AUDIO_DIAG_VERSION))):
++        data = bytes((AUDIO_DIAG_REPORT_ID,)) + data
++    if (len(data) < REPORT_SIZE or data[0] != AUDIO_DIAG_REPORT_ID or
++            data[1] != AUDIO_DIAG_MAGIC):
++        raise RuntimeError(f"invalid X5 audio diagnostic report ({len(data)} bytes)")
++    if data[2] != AUDIO_DIAG_VERSION:
++        raise RuntimeError(f"unsupported X5 audio diagnostic version {data[2]}")
++    values = struct.unpack_from("<14I", data, 8)
++    flags = data[3]
++    return AudioDiagnostics(
++        active=bool(flags & 0x01),
++        playing=bool(flags & 0x02),
++        underflow=bool(flags & 0x04),
++        overflow=bool(flags & 0x08),
++        alloc_failed=bool(flags & 0x10),
++        alternate=data[4],
++        aic_i2sdiv=data[5],
++        prebuffered=data[6],
++        frequency=values[0],
++        bytes_received=values[1],
++        packets_received=values[2],
++        packet_status_errors=values[3],
++        bad_packets=values[4],
++        bad_microframe_groups=values[5],
++        ring_drops=values[6],
++        underflow_events=values[7],
++        frames_dropped=values[8],
++        cppcr1=values[9],
++        i2scdr=values[10],
++        aic_sr=values[11],
++        aic_i2ssr=values[12],
++        session=values[13],
++    )
++
++
+ def _import_hid():
+     try:
+         import hid  # type: ignore
+@@ -286,7 +355,7 @@
+                 except Exception:
+                     pass
+         if not candidates:
+-            raise RuntimeError("X5 DAC Link 0525:a4b4 not found")
++            raise RuntimeError("X5 DAC Link 0525:a4b5 not found")
+         raise RuntimeError("X5 Link HID collection not usable: " + "; ".join(errors))
+ 
+     def close(self) -> None:
+@@ -308,6 +377,13 @@
+             self._device.get_feature_report(REPORT_ID, REPORT_SIZE)
+         )
+ 
++    def audio_diagnostics(self) -> AudioDiagnostics:
++        if self._device is None:
++            raise RuntimeError("device is not open")
++        return parse_audio_diagnostics(
++            self._device.get_feature_report(AUDIO_DIAG_REPORT_ID, REPORT_SIZE)
++        )
++
+     def send_reports(self, reports: Iterable[bytes], sequence: int) -> LinkStatus:
+         if self._device is None:
+             raise RuntimeError("device is not open")
+@@ -372,6 +448,42 @@
+     )
+ 
+ 
++def audio_clock_rates(diag: AudioDiagnostics) -> tuple[float, float, float, float]:
++    m = (diag.cppcr1 >> 24) & 0x7F
++    n = (diag.cppcr1 >> 18) & 0x0F
++    od_index = (diag.cppcr1 >> 16) & 0x03
++    od = (1, 2, 4, 8)[od_index]
++    if m == 0 or n == 0:
++        return (0.0, 0.0, 0.0, 0.0)
++    pll1 = 12_000_000.0 * (2 * m) / (n * od)
++    mclk = pll1 / ((diag.i2scdr & 0x1FF) + 1)
++    bclk = mclk / ((diag.aic_i2sdiv & 0x0F) + 1)
++    lrclk = bclk / 64.0
++    return pll1, mclk, bclk, lrclk
++
++
++def print_audio_diagnostics(diag: AudioDiagnostics) -> None:
++    pll1, mclk, bclk, lrclk = audio_clock_rates(diag)
++    ppm = 0.0 if not diag.frequency else \
++        (lrclk - diag.frequency) * 1_000_000.0 / diag.frequency
++    print(
++        f"session={diag.session} freq={diag.frequency} active={int(diag.active)} "
++        f"playing={int(diag.playing)} alt={diag.alternate} queue={diag.prebuffered} "
++        f"bytes={diag.bytes_received} packets={diag.packets_received} "
++        f"statuserr={diag.packet_status_errors} badpkt={diag.bad_packets} "
++        f"badgroup={diag.bad_microframe_groups} ringdrop={diag.ring_drops} "
++        f"underevents={diag.underflow_events} dropped={diag.frames_dropped} "
++        f"underflow={int(diag.underflow)} overflow={int(diag.overflow)} "
++        f"alloc_failed={int(diag.alloc_failed)}"
++    )
++    print(
++        f"cppcr1={diag.cppcr1:08x} i2scdr={diag.i2scdr:08x} "
++        f"i2sdiv={diag.aic_i2sdiv:02x} aic_sr={diag.aic_sr:08x} "
++        f"aic_i2ssr={diag.aic_i2ssr:08x} pll1={pll1:.3f} "
++        f"mclk={mclk:.3f} bclk={bclk:.3f} lrclk={lrclk:.6f} ppm={ppm:+.3f}"
++    )
++
++
+ def run_self_test() -> None:
+     sample = Metadata(
+         title="T" * FIELD_LIMITS[FIELD_TITLE],
+@@ -541,6 +653,9 @@
+ 
+     subparsers.add_parser("clear", help="clear metadata with an empty snapshot")
+     subparsers.add_parser("status", help="read X5 Link protocol status")
++    subparsers.add_parser(
++        "audio-diag", help="read live USB/AIC clock diagnostics while DAC is active"
++    )
+     subparsers.add_parser("self-test", help="test bounded packet generation offline")
+     watch_parser = subparsers.add_parser(
+         "watch-windows", help="mirror the current Windows GSMTC session"
+@@ -558,6 +673,10 @@
+         with X5LinkDevice() as link:
+             print_status(link.status())
+         return 0
++    if args.command == "audio-diag":
++        with X5LinkDevice() as link:
++            print_audio_diagnostics(link.audio_diagnostics())
++        return 0
+ 
+     if args.command == "clear":
+         metadata = Metadata(state=STATE_STOPPED)

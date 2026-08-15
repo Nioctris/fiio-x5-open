@@ -1,0 +1,3690 @@
+--- /dev/null
++++ v138/AGENTS.md
+@@ -0,0 +1,457 @@
++# AGENTS.md
++
++These instructions apply to the entire repository.
++
++## Start here
++
++Read these files before changing code or touching the player:
++
++1. `SUMAR.md`
++2. `X5_PROJECT.md`
++3. `x5-research/LIVE_BRINGUP.md`
++4. `x5-research/BUILD.md`
++5. `x5-research/BUILD_STATUS.md`
++6. the README for the latest relevant artifact
++
++The user normally communicates in Romanian. Keep live updates short and
++technical, and explain the purpose of each hardware run before executing it.
++
++## Repository reality
++
++- The current working tree is the source of truth.
++- The FiiO X5 port includes untracked files not present in base HEAD.
++- A large part of `git status` is line-ending noise.
++- Use `git diff --ignore-space-at-eol` to inspect semantic changes.
++- Never run `git reset --hard`, `git clean`, destructive checkout, or bulk
++  line-ending normalization.
++- Do not revert user changes or unrelated experiments.
++- Do not create a clean worktree and assume it contains the current port.
++- Keep edits tightly scoped and inspect the exact diff after every change.
++
++## Hardware safety
++
++- All experimental payloads must be RAM-only.
++- Never program, erase, format, or flash NAND.
++- Never call a NAND write/erase helper, even for a probe.
++- Preserve stock firmware and the ROM recovery path.
++- Park a verified recovery hwstub before launching experimental Rockbox.
++- Keep `artifacts/usb-mode-selector-v95/` immutable.
++- Keep every versioned directory under `build/` and `artifacts/` immutable
++  once it has been used as a baseline or launched on hardware.
++- Build new candidates in new versioned build/artifact directories.
++- A missing USB identity is not evidence about SD; recover and inspect traces.
++- Prefer one discriminating hardware change per candidate.
++
++## Current state and latest build
++
++The latest live-run audio/normal-Dev candidate is
++`artifacts/usb-mode-selector-v116/`; its cold no-tone PA25 command and protected
++recovery test is accepted, but line-out playback remains unqualified because
++PA25's pad read low despite a high output latch. Local MP3/WAV playback from
++TF1 was clean on multiple headphones and controlled recovery preserved the
++full audited stub hash; other codecs, long soak and line-out remain pending.
++v115 prompt protected recovery is accepted. v114 is the latest headphone
++diagnostic, v108 remains the accepted GPIO UI baseline, and v106 remains the
++dedicated Files baseline. A 2026-07-20 read-only double extraction of stock
++X-Boot proved the pre-updater `factory.x5` RAM execution branch.
++`artifacts/sd-factory-hwstub-v1/` is now accepted live: it cold-launched exact
++hwstub 4.3/JZ4760B and stock still booted normally after card removal.
++`artifacts/sd-factory-rockbox-v1/` also cold-launched v116 Dev and preserved the
++exact recovery hash, but TF1 remained unmounted after X-Boot had read the
++bundle; a second launch reproduced CMD6/header-mismatch failure. Therefore v1
++is rejected as a usable standalone player. Audit proved X-Boot clears PF7
++after reading the file; `artifacts/sd-factory-rockbox-v2/` restores PF7 high
++with one atomic write before SHA. Offline/RAM passed, but cold SD reproduced
++v1's exact CMD6/unmounted failure. Physical TF1 removal for three seconds and
++reinsertion while v116 remained running immediately produced correct capacity,
++valid sector0 and mounted TF1; a genuine isolated card reset is therefore
++required. v2 recovery remained exact. `artifacts/sd-factory-rockbox-v3/` is
++now accepted live: it stops MSC1 card clock boundedly, isolates PD20..PD25,
++holds PF7 low through hashes, then restores PF7 before unchanged v116. Two
++independent cold X-Boot boots mounted/exported TF1 as Files `0525:a4af`, each
++returned exact protected recovery, and stock booted normally between them.
++`artifacts/sd-factory-rockbox-v4/` now packages immutable v119 using unchanged
++v3 MMIO/order and a relocated recovery source at `0x8011c000`; offline layout,
++disassembly and independent safety review passed. Its exact 1,171,860-byte
++`factory.x5` (`b5996e37...c308178`) has been copied transactionally to external
++TF1 and safely unmounted; physical reader reinsert/read-only post-hash and the
++first cold launch remain pending. Never issue `fast-on` in v119.
++v119 is the accepted live LCD instrumentation baseline at
++`artifacts/usb-mode-selector-v119/`: GPIO menu navigation measured 20 REQ/s,
++17 PRES/s, 32 FLUSH/s, 248 kpix/s, zero failures and 100% busy CPU; controlled
++recovery preserved the full audited stub. v120 then isolated an explicit
++bounded fast-PIO enable probe, but its first `fast-on` left LCD, CDC and buttons
++unresponsive while Dev remained enumerated. v120 is rejected and must not be
++relaunched. Physical ROM re-entry then restored validated DDR/hwstub 4.3; no
++new Rockbox launch followed. No animation/60-FPS claim is enabled; v116 remains
++the live audio baseline. v121 is the accepted live UAC2 candidate at
++`artifacts/usb-mode-selector-v121/`: target-gated 16-bit adaptive UAC2 at
++44.1/48/88.2/96 kHz under fresh DAC PID `0525:a4b2`. Full RAM upload/readback
++passed; native Windows bound healthy `usbaudio2`, composite and HID children.
++The user reported playback `all cool and clear`; Dev telemetry proved 48 kHz,
++5,500,992 bytes and zero drop/underflow/overflow. Controlled recovery returned
++hwstub 4.3 and the full 12,692-byte pre/post hash/cmp passed. Thus UAC2
++enumeration, 16-bit/48-kHz PCM and prompt recovery are accepted; 44.1/88.2/96
++kHz and X5 Link remain unqualified. Evidence is in
++`x5-research/v121-uac2-live/`. v122 is the current offline-only USB candidate
++at `artifacts/usb-mode-selector-v122/`: fresh PID `0525:a4b3`, HS MPS 52 and
++125-us service, with eight microframes coalesced back to v121's 1-ms ring.
++Its clean build, exact state-machine/descriptor tests, verifier and final
++review passed. Full RAM upload/readback and healthy Windows `usbaudio2`/
++composite/HID binding passed; live `lsusb` confirmed HS MPS 52 and interval 1.
++The user reported clean 16-bit/48-kHz audio; 25,398,360 bytes and 1,058,265
++packets passed with zero status, malformed packet/group, ring-drop, final
++underflow, overflow or allocation errors. Three transient mixer-depletion
++events were nevertheless counted, so v123 must isolate lifecycle versus
++steady-state depletion before 24-bit work. Full 12,692-byte recovery matched
++exactly and the player was left `fee1:dead` attached to WSL. Evidence:
++`x5-research/v122-microframe-live/`. v123 is the current offline USB candidate
++at `artifacts/usb-mode-selector-v123/`: fresh PID `0525:a4b4` and only a
++mixer-aware 48/96-ms prebuffer policy to cover one/two atomic JZ4760 mixer
++frames. Clean build, exact policy/microframe/descriptor tests, verifier and
++final review passed. Full recovery precheck and 1,144,756-byte upload/readback
++passed; Windows bound fresh `0525:a4b4` to healthy `usbaudio2`, composite and
++HID children. Run 1 was later clarified as not being the requested PCM test and is
++unqualified. Run 2 passed upload/readback, Windows binding and subjectively
++good audio. Its final 48-kHz session carried 310,198 packets with zero status,
++bad packet/group, frame/ring drop, overflow or allocation error; direct active
++DAC→Dev teardown drained the queue and recorded one underflow, so the
++zero-depletion policy remains inconclusive rather than rejected. The user also
++reports matching longstanding sampling artifacts at 88.2 and 96 kHz; both
++double-rate modes remain unqualified.
++Both exact 12,692-byte recoveries passed and the player was left `fee1:dead`
++attached to WSL. The next candidate needs an in-DAC snapshot or lifecycle-aware
++event indices/queue-depth diagnostics before 24-bit. Evidence:
++`x5-research/v123-prebuffer-live/`. v124 is the current offline candidate at
++`artifacts/usb-mode-selector-v124/`: fresh PID `0525:a4b5`, no audio behavior
++change, only a GET-only HID report for live transport plus read-only PLL/I2S/
++AIC registers and calculated clocks. Build/tests/verifier/final review passed. Full upload/
++readback, Windows binding and live report passed; active 48 kHz showed queue 45,
++172,071 packets, zero errors/depletion and LRCLK 47,991.071 Hz (-186.012 ppm).
++44.1/48 were stable; at 88.2 `badgroup` rose 59→101 and at 96 it rose
++55→97 while `badpkt` rose 27→48 in ten seconds. Clocks were correct and the
++user confirmed microjumps. This proves completion-time frame-number sampling
++splits ordered packets into 7/9 groups. Exact recovery passed. Evidence:
++`x5-research/v124-clock-diag-live/`. v125 is packaged offline at
++`artifacts/usb-mode-selector-v125/`: it changes only grouping to eight
++consecutive valid completions, independent of frame-number timing, under fresh
++PID `0525:a4b6`. Build/tests/verifier/final review passed. Live 88.2 remained
++all-zero over +169,245 packets/20 s and sounded OK; 96 remained all-zero over
+++501,653 packets/60 s, and the final session reached 8,778,752 packets with
++all in-DAC errors zero. The post-detach 77 ring drops are lifecycle-only after
++the mixer stopped. Exact protected recovery passed. Final explicit 96-kHz
++listening verdict was not collected. Evidence:
++`x5-research/v125-sequential-live/`. v126 is packaged offline at
++`artifacts/usb-mode-selector-v126/`: fresh PID `0525:a4b7`, no audio behavior
++change, only GET-only AIC/DMA telemetry for the true-24-bit design. Live 48/96
++confirmed OSS16, PACK16=0, SWDH32/DWDH16, 16-byte units, physical DTAR
++`0x10020034`, and zero transport errors. Exact recovery passed; hardware is
++safe `fee1:dead`, attached to WSL. Evidence:
++`x5-research/v126-dma-diag-live/`. v127 is packaged offline at
++`artifacts/usb-mode-selector-v127/`: true packed S24_LE at 48 kHz only, direct
++24-in-32 OSS24/DWDH32 sink with exclusive ownership and exact OSS16 restore,
++fresh PID `0525:a4b8`. S24/lifecycle/descriptor/verifier tests and final
++three-pass review passed. Full upload/readback, fresh Windows binding and idle
++alt0 baseline passed. Active telemetry proved OSS24/PACK16=0/DWDH32/DS32;
++416,017 packets had all in-stream error/depletion counters zero and the user
++reported exceptionally good sound. The int16 meter remains zero by design.
++Exact recovery passed; hardware is safe `fee1:dead`. Low eight bits still need
++SDATA capture before a bit-perfect claim. Evidence:
++`x5-research/v127-s24-direct-live/`. v128 is packaged offline at
++`artifacts/usb-mode-selector-v128/`: the same direct S24 path at HS 192 kHz,
++fresh PID `0525:a4b9`, MPS150, eight-packet 1,200-byte groups, dedicated
++PLL516/div21/BCLKdiv2 clock and truthful FS48 fallback. Local sample-rate caps
++remain unchanged. Tests, full verifier and final review passed, but the first
++required digital-zero S24/192 stream immediately hung UI/HID and USB later
++disappeared. v128 is rejected and must not be relaunched. Physical ROM re-entry
++and the validated DDR/hwstub stage restored exact 12,692-byte recovery; hardware
++is safe `fee1:dead`. An unbounded PLL1 516-MHz lock wait is the leading unproven
++hypothesis. v129 used fresh PID `0525:a4ba`, PLL172/div7/BCLK2 and bounded
++new/rollback waits. Offline checks passed, but its first zero S24/192 stream
++also immediately hung UI/HID; the lower-PLL-only hypothesis is falsified. v128
++and v129 are both rejected and must not be relaunched. Physical ROM plus the
++validated DDR/hwstub chain restored exact recovery; hardware is safe
++`fee1:dead`. Any next discriminator must avoid streaming/advertising 192 kHz
++and isolate the clock change outside USB SET_INTERFACE. v130 completed its only
++authorized unloaded PLL172 run. It reached terminal PASS/error zero and the
++post-recovery retained record shows fresh/stable target+rollback with exact
++invariants, but strict CDC retrieval returned `PLL172REC INVALID` because the
++command used unsupported Rockbox `sscanf` `%u`/`%c`. Therefore v130 is
++inconclusive/not accepted, exhausted and must not be relaunched. Controlled
++recovery preserved all 12,692 bytes; hardware is safe `fee1:dead`. Evidence is
++in `x5-research/v130-pll172-live/README.md`. v131 then fixed only the record
++parser and passed its single record-only run: all 63 words/252 bytes, expected
++synthetic REFUSED/error `0x100` and exact recovery. ARM/GO and PLL worker symbols
++were absent. v131 is accepted for evidence transport, exhausted and must not be
++relaunched; evidence is in `x5-research/v131-record-live/README.md`. v132 then
++combined byte-identical v130 PLL/USB safety objects with the v131 parser. Its
++single ARM safely refused before mutation with `err=0x20`: inherited CPPCR1 was
++`0x48090006`, with PLL1 off. No GO/retry occurred and exact recovery passed.
++v132 is inconclusive, exhausted and prohibited. v133 then completed its sole
++physical-ROM-reset RAM run from `artifacts/usb-mode-selector-v133/`: cold and
++late CPPCR1 were exact `0x480900c5`; one ARM/token-matched GO returned strict
++63-word PASS/error zero with exact restoration and full recovery. It is accepted
++only for the unloaded detached-consumer PLL172 excursion, exhausted and must
++not relaunch; it does not retroactively accept v130 or any 192-kHz/audio path.
++A package audit created one undeclared `__pycache__` bytecode file after the
++manifest, documented in `x5-research/v133-pll172-live/`; payload and all
++manifested files remain exact, and the artifact must not be changed. v134 was
++an offline-only, never-launched MCLK candidate rejected in source review because
++its generic restoration cleared STPBK before the restored I2SCDR was verified.
++v135 corrected that BCLK ordering but was never packaged/launched: pre-package
++review found its unrelated monitor commands were only procedurally prohibited.
++v136 added that monitor whitelist but was never packaged/launched: package
++review found TARGET_TIMEOUT/PASS_AMBIGUOUS did not explicitly reassert the full
++fail-silent envelope. v137 then completed its one authorized physical-reset
++RAM-only MCLK /7 run from `artifacts/usb-mode-selector-v137-mclk/`: cold/Dev
++preflight was exact, token `<TOKEN>` GO reached strict v2 phase-18 PASS/error
++zero with MCLK/BCLK-stop qualification `0xf`, and immediate recovery preserved
++all 12,692 bytes exactly. It is accepted only for register-level MCLK transition
++with BCLK stopped and exact restoration; electrical waveform, analog/audio,
++BCLK divider, AIC/DMA/UAC and 192 kHz remain unqualified. v137 is exhausted
++and must not relaunch. Evidence: `x5-research/v137-mclk-live/`. Post-copy audit
++verified its 71-file manifest; an immutable package-review prose line says 70
++and is documented in `x5-research/v137-mclk-analysis/artifact-provenance-exception.md`.
++v138 is the current offline-only successor at
++`build/usb-mode-selector-v138-bclk/`: it changes only `AIC_I2SDIV` from `/4`
++to `/2` and back while inherited v137 MCLK `/7` staging retains STPBK. Normal +
++bootloader builds, BCLK preflight/decoder/model/structural/compiled tests and
++full verifier and independent package review pass; only diagnostic/debug objects
++differ from v137. Final manifests and immutable copy are pending; it has not
++touched hardware and has no hardware authorization. It does not claim BCLK
++waveform, analog/audio, AIC/DMA/UAC or 192-kHz behavior.
++DSD and 176.4 kHz are not included. TF1 is currently external
++for v4 post-copy verification; v3
++remains the immutable accepted factory baseline. Read the relevant artifact
++README.
++
++v108 status on 2026-07-19:
++
++- RAM-only Dev launch as `0525:a4aa` with recovery hwstub parked at
++  `0x82000000`;
++- live paginated GPIO dashboard covers all 166 bonded JZ4760B pins and decodes
++  GPIO/IRQ/ALT plus fixed pull direction without GPIO register writes;
++- ports A-F, package pin holes, longest pull label, detail navigation and Back
++  were framebuffer-verified at 400x360;
++- TF1 remained initialized and mounted;
++- prompt recovery succeeded to `fee1:dead` and hwstub 4.3 responded;
++- extended-session recovery is not yet robust: v107 failed both CDC and EP0
++  recovery after a longer capture session and required physical ROM re-entry;
++- NAND remains untouched.
++
++v109 is a live-validated negative read-only headphone-fingerprint diagnostic:
++
++- RAM-only Dev `0525:a4aa`; TF1 remained mounted;
++- serialized AXP192 reads only, with no PMIC writes or ADC activation;
++- 100 Pair 1, 100 empty-jack, and 100 Pair 2 samples were all identical:
++  `adc=0000000000000000 enable=cf80b2 control=07a0070700000000 g=0/0/0/0`;
++- inherited PMIC state cannot separate the pairs, so classification remains
++  `UNKNOWN`;
++- prompt recovery succeeded to hwstub `fee1:dead`;
++- v110 then rejected GPIO3 ADC mode safely before enable and restored exactly;
++- v111 excluded GPIO3 and completed 624 samples over two boots with exact
++  restore after every transaction;
++- GPIO2 separates empty `3591..3598` from connected `1798..1804`, but Pair 1
++  and Pair 2 overlap on all active channels, so pair identity remains
++  `UNKNOWN` and no per-pair volume profile may be applied;
++- dataset: `x5-research/headphone-fingerprints/v111/`;
++- v112's repeated square wave was rejected after crackle and persistent buzz;
++- v113 fixed recovery with `mixer_reset()` and `audiohw_close()` before the
++  hwstub jump; no-tone recovery was silent with Pair 1 connected;
++- v114 uses one continuous 37 Hz PCM sine per command with fades. Pair 1 x1
++  and Pair 2 x2 restored exactly and recovered silently; Pair 2 reproduced a
++  narrow response, but Pair 1 decayed toward the same range, so identity is
++  still `UNKNOWN`;
++- v114 was relaunched RAM-only in Dev for manual UI use, then the user powered
++  the player off; the RAM payload and parked recovery stub are therefore gone;
++- offline map review proved that parked hwstub `0x82000000..0x82003194`
++  overlapped Rockbox's allocatable audio arena in v114. v115 now caps buflib at
++  `0x81fff000`; prompt full-stub pre/post hashes passed, while long memory
++  pressure remains pending;
++- `jzboot.py` now reads and compares every payload byte before all call/jump
++  paths; do not reintroduce sparse 64 KiB sample verification;
++- cross-version stock disassembly proves line mute is PA25, not current
++  Rockbox's PB25. Correct and validate this only in a separate candidate after
++  recovery reservation;
++- stock supports AXP GPIO3 ADC through `(old_95 & 0x7c) | 0x83`; v110 omitted
++  mandatory bit 7 and was inconclusive. Keep `0x95` read-only until the shared
++  GPIO3/GPIO4 external-charge effect is understood and separately reviewed;
++- the JZ I/O dashboard has no known headphone identity pin. The current
++  fingerprint channels are AXP192 GPIO0-2 and are available only via host
++  monitor commands, not the on-device I/O panel.
++
++v106 status on 2026-07-19:
++
++- RAM-only launch with recovery hwstub parked at `0x82000000`;
++- SD TF1 initializes cold, mounts in Rockbox, and exports through Files;
++- Files PID is `0525:a4af` and completed BOT/SCSI enumeration;
++- Linux saw LUN0 as 122,191,872 sectors x 512 bytes, FAT label `TF1`,
++  62.6 GB decimal / 58.3 GiB;
++- LUN1 is the expected empty second card slot;
++- Windows mounted the card as `D:` after PID a4af was removed from usbipd's
++  persistent binding;
++- all 39 codecs from v106 `rockbox.zip` were copied to
++  `D:\.rockbox\codecs` and byte/hash verified (2,437,936 bytes total);
++- NAND remains untouched; this is not a permanent firmware installation.
++
++The two Files fixes in v106 are:
++
++- arm BOT command receives for the actual 31-byte CBW rather than the
++  512-byte allocation capacity;
++- keep X5 selector bulk IN/OUT on FIFO PIO because JZ4760 USB DMA trapped the
++  short CBW and shifted aligned bulk-IN payloads by four bytes. Isochronous
++  DAC traffic is unchanged.
++
++The player was last left in the recovered `fee1:dead` hwstub after the v108
++Dev/GPIO test. Physical power loss or reboot removes the RAM payload and
++requires the ROM -> hwstub -> Rockbox launch chain again.
++
++## Build-status maintenance (mandatory)
++
++`x5-research/BUILD_STATUS.md` is the canonical chronological ledger for all
++builds and hardware outcomes. Every agent that creates, launches, accepts,
++rejects, or supersedes a build must update that file in the same turn.
++
++For every new candidate, record at minimum:
++
++- version/name and date;
++- exact single change or hypothesis;
++- build/artifact paths and whether an artifact was packaged;
++- offline verification result;
++- live result and USB identity;
++- accepted/rejected/superseded/current status;
++- remaining blocker or next discriminating test.
++
++Also update this `Current state and latest build` section, `SUMAR.md`, and the
++artifact README whenever the latest validated build or user-visible behavior
++changes. Never describe a candidate as "latest", "working", or "stable"
++without recording the same claim and evidence in `BUILD_STATUS.md`. Failed or
++abandoned builds still belong in the ledger; do not silently skip version
++numbers.
++
++## Known SD facts
++
++- drive 0: MSC1 on PD20..PD25, detect PB24 active-low;
++- drive 1: MSC0 on PE20..PE23/PE28/PE29, detect PB26 active-low;
++- PF7 is the stock common SD supply/load switch and is high while in use;
++- stock uses 24 MHz MSC parent, `CLKRT=7`, `LPM=1`, `RESTO=0xffff`;
++- warm probes returned valid CMD8 and CMD55/ACMD41 traffic;
++- stock firmware reads and exports the same card successfully;
++- v95 failed cold with zero response FIFO words;
++- v96 restored 24 MHz but its first launch did not yield a valid SD result.
++
++## Build discipline
++
++Use the verified Rockbox toolchain:
++
++```bash
++export PATH=/opt/rockbox-toolchain/bin:$PATH
++```
++
++Determine the next unused version from `BUILD_STATUS.md` and `artifacts/`, then
++create a new build directory. For example, if v107 is still unused:
++
++```bash
++mkdir -p build/usb-mode-selector-v107
++cd build/usb-mode-selector-v107
++../../tools/configure --target=fiiox5 --type=normal
++make -j"$(nproc)"
++```
++
++Before hardware launch:
++
++- run `git diff --check` on touched tracked files;
++- inspect compiler warnings;
++- confirm ELF entry `0x80004000`;
++- confirm MIPS soft-float ABI;
++- inspect undefined symbols;
++- verify no NAND program/erase/flash symbol is linked;
++- run `x5-research/verify-port.py --help` and the applicable verifier mode;
++- create a versioned artifact with hashes, diff, README and test contract.
++
++Never overwrite a previous artifact or build output used as a baseline.
++
++## USB from WSL
++
++Windows usbipd is callable from WSL at:
++
++```text
++<USBIPD_PATH>
++```
++
++Useful commands:
++
++```bash
++"<USBIPD_PATH>" list
++lsusb
++"<USBIPD_PATH>" attach --wsl Ubuntu-24.04 --busid BUSID
++"<USBIPD_PATH>" detach --busid BUSID
++```
++
++IDs:
++
++```text
++601a:4760  USB ROM
++fee1:dead  hwstub
++0525:a4aa  Dev
++0525:a4a9  DAC
++0525:a4af  Files / USB mass storage
++0525:a4ae  Charging-only
++```
++
++`x5-research/x5_session.py` already orchestrates ROM -> DDR -> hwstub and
++identity re-attachment. Run hardware tools as root. If noninteractive sudo is
++not primed, ask the user to run `sudo -v` once.
++
++Sharing/binding or unbinding a Windows identity with `usbipd bind/unbind`
++requires elevated Windows PowerShell/UAC. Ask the user rather than trying to
++bypass UAC. Do not use Zadig unless a concrete driver problem has been
++established. Native Windows mass-storage mounting requires PID a4af to be
++`Not shared`; WSL diagnostics require it attached through usbipd.
++
++Detach from WSL before asking Windows to test DAC or mass storage. Attach to
++WSL for hwstub or Dev-monitor commands.
++
++## Preferred live loop
++
++1. Confirm the current identity with `usbipd list` and `lsusb`.
++2. Run the validated self-test/prepare chain.
++3. Park recovery hwstub at `0x82000000`.
++4. Upload and verify the full Rockbox image at `0x80004000`.
++5. Jump to Rockbox from RAM.
++6. On Dev `0525:a4aa`, collect:
++
++```bash
++sudo python3 x5-research/x5-control.py ping
++sudo python3 x5-research/x5-control.py sdpower
++sudo python3 x5-research/x5-control.py sdstate
++sudo python3 x5-research/x5-control.py storage
++sudo python3 x5-research/x5-control.py sector0
++sudo python3 x5-research/x5-control.py fs-info
++```
++
++7. Save exact output in the artifact README.
++8. Return to hwstub with the Dev `hwstub` command.
++
++For Files validation, also collect the read-only snapshot while attached to
++WSL:
++
++```bash
++sudo python3 x5-research/read-x5-msc-diag.py
++```
++
++Do not issue `sdprobe` unless the test contract explicitly requires it: it
++changes pin state and can confound the production path.
++
++## External host operations
++
++Operations that may require the user or Windows UI:
++
++- approving Windows UAC for first-time `usbipd bind`;
++- physically entering ROM boot mode;
++- plugging headphones and confirming subjective audio quality;
++- detaching WSL ownership before Windows audio/storage tests;
++- priming WSL sudo with `sudo -v`.
++
++Document every such dependency in the artifact README so the next agent can
++reproduce the run from WSL without guessing.
+--- /dev/null
++++ v138/SUMAR.md
+@@ -0,0 +1,672 @@
++# FiiO X5 v1 open-source firmware: sumar de handover
++
++Data handover: 2026-07-19
++
++## Obiectiv
++
++Port Rockbox/open-source pentru primul FiiO X5 (JZ4760B), incarcat exclusiv
++din RAM prin USB boot/hwstub. Functionalitatea urmarita este:
++
++- player standalone cu LCD, butoane si rotita;
++- USB DAC pentru Windows;
++- Dev/debug USB cu control si sync de fisiere;
++- storage USB;
++- acces stabil la ambele sloturi microSD;
++- recovery repetabil fara scrieri persistente.
++
++Nu se scrie in NAND. Nu se ruleaza program/erase/flash. Firmware-ul stock si
++recovery-ul stock trebuie sa ramana intacte.
++
++## Starea functionala
++
++- LCD-ul functioneaza, cu orientarea si geometria corecte.
++- Randarea dirty-region este mult mai rapida decat redraw-ul integral.
++- Meniul Rockbox este utilizabil, iar Dev este profilul USB implicit.
++- USB DAC a enumerat in Windows si a redat audio corect in testele live.
++- Schimbarea sample-rate-ului este vizibila in UI.
++- Dev monitorul functioneaza pe `0525:a4aa` si poate trimite taste, citi
++  diagnostice si sincroniza fisiere cand exista un volum montat.
++- Revenirea controlata la hwstub din Rockbox este implementata.
++- Cardul TF1 este initializat si montat de Rockbox; `Files` din v106 il
++  exporta functional prin USB mass storage.
++- Linux a enumerat v106 ca disc FAT `TF1`, 58.3 GiB, cu 512-byte sectors.
++- Pentru montare nativa Windows, PID `0525:a4af` trebuie scos o data din
++  binding-ul persistent `USBIP Shared Device` folosind PowerShell elevat:
++  `usbipd unbind --busid <BUSID>`, apoi replug.
++
++Cel mai nou candidat Files validat live este v106:
++
++```text
++artifacts/usb-mode-selector-v106/rockbox.x5
++  d8d435efefd80d00052f551870e1dbaa00ec54a6fec00a0b0310747cb03aa7f1
++```
++
++Nu modifica si nu suprascrie niciun artifact versionat.
++
++v108 este candidatul GPIO/Dev validat live; v106 ramane baseline-ul Files.
++v108 adauga in `System -> Debug -> View I/O ports` un dashboard GPIO
++read-only, live si paginat pentru cei 166 de pini fizici JZ4760B, cu nivel,
++mod GPIO/IRQ/ALT si pull-up/pull-down. Porturile A-F, pin holes, detail view,
++TF1 montat si recovery prompt la `fee1:dead` au fost verificate. v107 a fost
++superseded din cauza unei suprapuneri de text si a esuat recovery dupa o
++sesiune lunga de capturi. Detaliile sunt in
++`artifacts/usb-mode-selector-v108/README.md`.
++
++v109 este un diagnostic AXP192 strict read-only pentru identificarea castilor.
++A citit serializat `0x64..0x6b`, `0x82..0x84` si `0x90..0x97`, fara activare
++ADC sau alta scriere PMIC. Cele 300 de probe (100 `PAIR_1`, 100 `EMPTY`, 100
++`PAIR_2`) au fost identice: `adc=0000000000000000`, `enable=cf80b2`,
++`control=07a0070700000000`, `g=0/0/0/0`. Configuratia mostenita nu ofera un
++fingerprint static; clasificarea sigura ramane `UNKNOWN`. Datasetul este in
++`x5-research/headphone-fingerprints/v109/`, iar recovery prompt a revenit la
++`fee1:dead`.
++
++v110 a incercat activarea temporara pe toate cele patru GPIO ADC, dar `0x95`
++(GPIO3) nu a confirmat modul ADC. Tranzactia s-a oprit inainte de ADC enable,
++a restaurat exact baseline-ul si a revenit prompt in hwstub.
++
++v111 a exclus GPIO3 si a validat live masurarea reversibila GPIO0-2. Cele 624
++de probe din doua booturi au avut restore exact la fiecare tranzactie. GPIO2
++separa clar mufa goala (`3591..3598`) de o pereche conectata (`1798..1804`),
++dar Pair 1 si Pair 2 au acelasi interval si se suprapun si pe GPIO0/1. Asadar
++prezenta castilor este detectabila, identitatea perechii nu este; clasificarea
++ramane `UNKNOWN` si nu se aplica profil de volum. Datasetul si analiza sunt in
++`x5-research/headphone-fingerprints/v111/`.
++
++v112 a fost respins: square wave-ul repetat a produs click-uri/parait si a
++lasat DAC-ul activ dupa saltul in hwstub. v113 a reparat recovery-ul prin
++`mixer_reset()` si `audiohw_close()` inainte de jump; testul fara ton a revenit
++la `fee1:dead` complet silentios.
++
++v114 adauga numai `hpfps`: un sinus PCM continuu de 37 Hz, 800 ms, amplitudine
++512, cu fade-in/out de 100 ms si un singur start/stop. Pair 1 x1 si Pair 2 x2
++au avut `rc=0`, restore exact si recovery silentios. Pair 2 a reprodus un
++interval ingust, dar traiectoria Pair 1 a coborat spre acelasi interval;
++datasetul nu permite separare held-out sigura si verdictul ramane `UNKNOWN`.
++Audibilitatea nu este criteriu si amplitudinea nu se mareste pentru utilizator.
++Dashboardul JZ `View I/O ports` nu afiseaza AXP192 GPIO0-2 folosite de
++fingerprint si nu exista un pin JZ cunoscut pentru identitatea castilor.
++
++Dupa explorarea v114, utilizatorul a oprit fizic playerul; payloadul RAM si
++hwstub-ul parcat au disparut.
++
++Research-ul offline ulterior este pastrat in
++`x5-research/overnight-research-2026-07-19/` si a gasit trei corectii critice:
++
++- hwstub-ul `0x82000000..0x82003194` se suprapune cu arena audio alocabila v114
++  `0x80347f7c..0x83e00000`; urmatorul candidat trebuie sa rezerve recovery-ul
++  inaintea oricarui soak sau memory pressure;
++- toate imaginile stock FW2.0/2.6/2.7 comanda PA25 pentru line mute, nu PB25
++  ca sursa Rockbox curenta; corectia trebuie izolata dupa fixul recovery;
++- stock configureaza GPIO3 ADC prin `(old_95 & 0x7c) | 0x83`. v110 a omis
++  bitul obligatoriu `0x95[7]`, deci rezultatul sau este neconcludent, nu dovada
++  ca GPIO3 nu suporta ADC. `0x95` ramane read-only pana la clarificarea efectului
++  comun GPIO3/GPIO4/external-charge.
++
++Niciuna dintre aceste corectii nu sustine identificarea perechii. Verdictul
++ramane `UNKNOWN`.
++
++v115 este construit si verificat offline ca primul fix de recovery: numai
++pentru X5, `audiobufend` este limitat la `0x81fff000`, lasand o garda de 4 KiB
++inaintea hwstub-ului existent la `0x82000000`; codec/plugin raman la
++`0x83e00000/0x83f00000`. ELF map, segmentele LOAD, hashul integral al
++hwstub-ului, ABI-ul si verifierul au trecut. Live, full ROM/self-test si Dev
++cu TF1 montat au trecut; cei `0x3194` bytes ai stub-ului au avut hashul auditat
++si au fost identici byte-for-byte inainte si dupa recovery prompt la
++`fee1:dead`. v115 este acceptat pentru recovery prompt protejat; soak-ul lung
++playback/DAC/Files ramane necalificat.
++
++v116 este construit si verificat offline cu o singura schimbare peste v115:
++line mute trece de la PB25 la PA25, exact ca instructiunile stock din toate
++cele trei versiuni auditate. Obiectul compilat, verifierul si documentatia
++confirma GPIOA bit 25. Primul test live trebuie sa porneasca din ROM fizic
++proaspat, sa fie fara ton/playback si sa verifice read-only PA25/PB25 dupa
++recovery; nu se mosteneste starea GPIO lasata de v115. Testul cold a trecut:
++PA25 a ramas GPIO output cu latch high, PB25 input cu latch low, full stub a
++ramas identic si userul nu a auzit click/buzz. Totusi PA25 `PXPIN` a ramas low
++in cinci citiri, deci comanda pinului este acceptata, dar line-out/mute
++functional ramane necalificat pana la un test separat. Intr-o a doua lansare
++verificata integral, utilizatorul a redat local MP3 si WAV de pe TF1 cu mai
++multe casti, fara click, distorsiune sau blocare. Recovery controlat a revenit
++la `fee1:dead`, iar stub-ul complet a ramas identic cu hashul auditat. FLAC,
++AAC/M4A, Opus, soak lung si line-out raman necalificate. v116 a fost apoi
++incarcat/verificat integral din nou si lasat ruland RAM-only in Dev
++`0525:a4aa` pentru utilizare normala; power-off elimina payloadul si stub-ul.
++
++Host-side, `jzboot.py` a fost intarit sa citeasca si sa compare fiecare byte
++inainte de orice call/jump; vechea verificare rara la 64 KiB a fost eliminata.
++Live in hwstub, intreaga imagine v116 de 1.134.676 bytes a fost verificata in
++17,438 s fara executie, apoi stub-ul de 12.692 bytes a fost verificat integral.
++Detalii: `x5-research/HOST_FULL_RAM_VERIFY.md`.
++
++Pe 2026-07-20 a fost extras read-only si de doua ori X-Boot-ul stock din NAND,
++paginile nominale `0x400..0x5ff`. Cele doua imagini de 1 MiB sunt identice,
++SHA-256
++`40b67b4d30926e952d49eb3a61810097721c4ded60bff2ebc709bb37e5003454`.
++X-Boot confirma o ramura RAM-only separata: cauta `factory.x5`, il citeste la
++`0x80001000`, aplica XOR-ul cu tabela de prime si executa acea adresa inaintea
++fallback-ului persistent `x5.fw`. NAND nu a fost modificat.
++
++`artifacts/sd-factory-hwstub-v1/` a validat live primul boot autonom bounded:
++cardul FAT32 verificat continea `factory.x5` si niciun `x5.fw`; gestul cold
++upper-left/Shortcuts a produs direct `fee1:dead`, hwstub 4.3/JZ4760B. Dupa
++power-off si scoaterea cardului, stock a pornit normal. Ramura factory RAM-only
++este deci acceptata, iar NAND a ramas neatins.
++
++`artifacts/sd-factory-rockbox-v1/` a trecut apoi si launch-ul SD/X-Boot:
++bundle-ul encodat a pornit direct v116 Dev `0525:a4aa`, iar recovery-ul copiat
++la `0x82000000` a revenit exact cu toti cei 12.692 B si SHA-ul auditat. Totusi
++TF1 nu s-a montat dupa handoff: `d0=1`, PF7/card detect/MSC1 si clock parent
++corecte, dar init s-a oprit cu `rc=19`/response-header mismatch la CMD6, iar
++sector0 a esuat. O a doua lansare v116 din recovery a reprodus defectul.
++Prin urmare bootul si recovery sunt acceptate, dar v1 este respins ca player
++autonom utilizabil.
++
++Auditul X-Boot a localizat cauza dominanta: dupa close, la `0x82012780`, X-Boot
++scrie PF7 low prin `0xb0010518` inainte de XOR/jump. v1 lasa rail-ul low in
++timpul tuturor SHA-urilor si v116 il ridica doar cu 10 ms inainte de init.
++`artifacts/sd-factory-rockbox-v2/` adauga o singura scriere atomica PF7 high la
++`0xb0010514` inainte de SHA. Offline si regresia RAM completa boot/recovery au
++trecut, dar cold SD a reprodus exact esecul CMD6/unmounted din v1. Cu v116 inca
++ruland si cardul nemontat, scoaterea TF1 pentru trei secunde si reintroducerea
++au produs imediat `init=1`, capacitatea corecta, sector0 FAT32/`55aa` si
++`mounted=1`. Deci timpul PF7-high nu ajunge.
++
++`artifacts/sd-factory-rockbox-v3/` este candidatul unic rezultat: opreste
++bounded clockul extern MSC1, izoleaza toate PD20..PD25 ca input/no-pull, tine
++PF7 low pe durata SHA/copy/SHA, apoi il ridica o data si lasa v116 neschimbat
++sa remuxeze/reseteze controllerul. Count/timer, CPM write, MSC command/reset,
++NAND si orice schimbare v116 sunt interzise. Offline a trecut inclusiv
++revizuirea disassembly-ului, iar doua bootari cold independente sunt acum
++acceptate: ambele au enumerat Rockbox Files `0525:a4af`, au expus LUN TF1 cu
++122.191.872 sectoare de 512 B, si au revenit cu hash exact al recovery. Intre
++rulari, stock a pornit normal fara card. v3 este acceptat pentru boot autonom
++TF1/Files/recovery; TF2, dual-SD, codecuri/soak si line-out raman necalificate.
++Detalii: `x5-research/SD_TEMP_BOOT.md` si README-urile celor patru artefacte.
++
++`artifacts/sd-factory-rockbox-v4/` integreaza v119 peste acelasi loader v3.
++Deoarece v119 se termina la `0x8011b0d4`, recovery-source a fost mutat izolat
++la `0x8011c000`, cu 3.884 bytes zero intre ele; destinatia ramane protejata la
++`0x82000000`. Layoutul, XOR roundtrip, disassembly/MMIO si review-ul independent
++au trecut. `factory.x5` v4 are 1.171.860 bytes si SHA-256
++`b5996e373c3d7df1615a141eb1263520a0fdb2bbf13b68972ddefd1f6c308178`.
++A fost copiat transactional pe TF1 extern, sincronizat si demontat; verificarea
++dupa reinserarea fizica si primul boot cold sunt inca pending. `fast-on` este
++interzis in toate testele v119.
++
++v117 este acum construit, revizuit adversarial si impachetat numai offline in
++`artifacts/usb-mode-selector-v117/`. Pentru profilul DAC foloseste PID nou
++`0525:a4b0`, elimina Feature Unit-ul UAC care putea modifica gain-ul DAP,
++adauga numai comenzi HID media si transmite metadata transactional prin
++rapoarte HID Feature de 64 bytes, separat de PCM. Fixurile finale resping
++transferuri EP0 OUT scurte, tranzactii partiale/UTF-8 invalid, requesturi UAC
++malformate si curse de lifecycle HID; companionul limiteaza UTF-8 si retrimite
++dupa reset/reconnect. Build-ul soft-float, cele sase teste host, verifierul,
++ZIP-ul cu 39 codecuri si review-ul final au trecut. Imaginea are SHA-256
++`9386f3a6f1f5f34817cf8f73e3660e708e51be207d360d03914c7aa5a9bd1efa`.
++Nu a fost lansata pe player si nu a fost validata in Windows; v116 ramane
++baseline-ul audio live. Nu s-a facut nicio operatie hardware/card/NAND.
++
++v118 extinde offline v117 cu PCM stereo 16-bit la 88,2/96 kHz sub PID nou
++`0525:a4b1`. Pachetul maxim este exact 384 B/ms, sub FIFO-ul directional de
++512 B; clockurile calculate sunt 88.194,444 Hz (-63 ppm) si 95.982,143 Hz
++(-186 ppm), cu BCLK 64fs. Tranzitiile de rata sunt serializate cu recorderul
++pentru a preveni WAV-uri cu rate amestecate sau restart dupa anulare. Build-ul,
++39 codecuri, verifierul si review-ul functional final au trecut; artifactul
++imuabil este `artifacts/usb-mode-selector-v118/`, imagine SHA-256
++`791af495391609029713c05bb463859b038adfd5f119870b69428773c6afa1f3`.
++Este offline-only si nelansat. 24-bit, 176,4/192 kHz, UAC2 si DSD nu sunt
++incluse; acestea cer audit separat AIC/DMA/USB, iar DSD necesita dovada rutarii
++pinilor dedicati PCM1792A.
++
++v119 este baseline-ul live de masurare pentru pipeline-ul LCD. Adauga contoare
++64-bit si rate `REQ/s`, `PRES/s`, `FLUSH/s`, `kpix/s`, unchanged si failed in
++Dev `lcd`; `PRES/s` inseamna requesturi complet terminate, nu VSYNC/FPS vizual.
++In sarcina exacta 10 Down + 10 Up, GPIO a masurat 20 REQ/s, 17 PRES/s,
++32 FLUSH/s, 248 kpix/s, zero failures si CPU 100% ocupat. Idle-ul a fost curat,
++100% idle si 43,4 C. Recovery-ul controlat a pastrat exact toti cei 12.692 bytes
++ai hwstub-ului, SHA-256 `e302fe3e3a6313b4cb38f8344c12276804388eed8046956bc666a403840b09d5`.
++Artifactul v119 ramane imuabil.
++
++v120 a izolat primul enable fast-PIO manual: `fast-on` trebuia sa seteze ready
++numai dupa un probe bounded begin/end fara pixeli. Build-ul, verifierul si
++review-ul au trecut, iar imaginea RAM a fost citita integral inapoi inainte de
++salt. Totusi primul si singurul `fast-on` a blocat LCD-ul, CDC-ul si butoanele,
++desi Dev `0525:a4aa` a ramas enumerat. v120 este **respins si nu se relanseaza**;
++recovery fizic ROM a fost necesar. Utilizatorul a reintrat in `601a:4760`, iar
++stage-ul DDR RAM-only a restaurat cu succes hwstub 4.3/JZ4760B `fee1:dead`.
++Nu s-au facut scrieri card/NAND, `sdprobe`, DAC sau animatii. Urmatorul candidat
++trebuie sa izoleze reinitializarea controllerului
++de pinmux si sa primeasca audit static/disassembly inainte de alta incercare
++live fast-PIO.
++
++v121 este candidatul USB UAC2 curent, verificat si impachetat numai offline in
++`artifacts/usb-mode-selector-v121/`. Pentru DAC foloseste PID nou `0525:a4b2`,
++IAD/clasa compozita `EF/02/01`, Clock Source UAC2 programabil si control
++`CUR/RANGE` pe 32 biti. Pastreaza PCM stereo 16-bit exact la
++44,1/48/88,2/96 kHz, adaptive OUT la 1 ms, gain DAP fix, HID media-only si X5
++Link; nu adauga feedback, microframes, 24-bit, 176,4/192 kHz sau DSD. Rezerva
++388 B pentru payloadul maxim de 384 B plus un frame stereo de toleranta.
++Descriptorii compilati au trecut testul exact (118 B Audio, 152 B configuratia
++HID+UAC2), verifierul complet si review-ul final. JZ4760 ramane deconectat fizic
++pana cand PID-ul, clasa si driverele modului sunt fixate. Imaginea are SHA-256
++`1141dd5ba1e67ce2f929ba34d5f8f8a8ea357113a25e74d42fb041ac4cb34b83`.
++v121 a fost apoi lansat RAM-only dupa upload si compararea integrala a tuturor
++celor 1.143.284 bytes. Inainte de salt, hwstub 4.3/JZ4760B si imaginea recovery
++de 12.692 bytes au avut hash-ul auditat exact. Windows a enumerat PID-ul nou
++`0525:a4b2` si a legat sanatos `usbaudio2`, parintele `usbccgp`, HID Consumer
++Control si HID vendor-defined. Utilizatorul a redat la nivel redus si a
++raportat `all cool and clear`; verificarea Windows post-playback a ramas
++sanatoasa. Telemetria Dev a dovedit rata reala 48.000 Hz: 5.500.992 bytes,
++`dropped=0 underflow=0 overflow=0 alloc_failed=0`. Recovery-ul controlat a
++revenit la hwstub 4.3/JZ4760B si toti cei 12.692 bytes au pastrat hash-ul
++auditat si au fost identici pre/post. Enumerarea UAC2, PCM 16-bit/48 kHz si
++recovery-ul prompt sunt acceptate; 44,1/88,2/96 kHz si X5 Link sunt pending.
++v119 ramane baseline-ul live Dev/LCD, iar v116 baseline-ul audio/recovery.
++
++v122 este candidatul USB curent numai offline in
++`artifacts/usb-mode-selector-v122/`. Schimba izolat High-Speed la un pachet per
++microframe de 125 us: MPS 52 la HS, MPS 388 la FS/OTHER_SPEED si PID nou
++`0525:a4b3`. Opt microframe-uri sunt agregate bounded intr-o intrare DSP/ring
++de 1 ms, pastrand coada de 128 ms si prebufferul de 16 ms din v121. Numai
++grupurile sincronizate cu exact opt pachete valide sunt redate; partial,
++7/9-pachete, malformed, overflow si gap sunt respinse si numarate. Cancelarea
++endpointului nu este rearmata. Build-ul curat, testele executabile pentru
++state-machine/descriptor, verifierul si review-ul final au trecut; imaginea
++are SHA-256 `7d7abfbb3b41b5d1cae6f1656ffe6c51cec07544419611669a111ee513eede56`.
++v122 a fost lansat RAM-only dupa upload/readback integral. Windows a legat
++sanatos `0525:a4b3` la `usbaudio2`, composite si HID. Descriptorul HS citit
++live prin WSL confirma adaptive OUT EP1, MPS 52 si interval 1 (125 us).
++Utilizatorul a confirmat playback curat 16-bit/48 kHz. Dev a masurat
++25.398.360 bytes si 1.058.265 pachete cu zero status error, bad packet/group,
++ring drop, underflow final, overflow sau alloc failure. Au existat totusi trei
++evenimente tranzitorii de golire/restart a mixerului, neauzite de utilizator;
++de aceea v123 trebuie sa separe lifecycle de steady-state si sa obtina zero
++depletion inainte de 24-bit. Recovery-ul controlat v122 a pastrat exact toti
++cei 12.692 bytes si hash-ul auditat, iar playerul a ramas `fee1:dead` atasat
++WSL. `fast-on` ramane interzis.
++
++v123 este candidatul curent numai offline in
++`artifacts/usb-mode-selector-v123/`. Schimba doar pragul target-gated de
++prebuffer: 48 intrari daca motorul PCM ruleaza si 96 daca este oprit, suficient
++pentru una/doua cereri atomice de mixer JZ4760 inclusiv la 88,2/96 kHz. Ring-ul
++ramane 128 (127 utilizabile), transportul microframe si PCM 16-bit raman exact
++v122, iar PID-ul nou este `0525:a4b4`. Build-ul curat, testele exacte de
++policy/microframe/descriptor, verifierul si review-ul final au trecut;
++imaginea are SHA-256
++`d70b4e97e6b6ab330ed63d1af2fb742542dc7964230ca841d93eee40aca560de`.
++Recovery-pre si upload/readback integral au trecut, iar Windows a legat
++sanatos PID-ul nou `0525:a4b4` la `usbaudio2`, composite si HID. Run 1 a fost
++ulterior clarificat de utilizator ca nefiind testul cerut si nu califica v123.
++Run 2 a avut sunet bun; ultima sesiune 48 kHz a transportat 310.198 pachete cu
++zero status, bad packet/group, frame/ring drop, overflow sau alloc failure.
++Trecerea directa DAC activ -> Dev a golit coada si a produs un underflow la
++teardown, deci fixul zero-depletion ramane inconcludent, nu respins.
++Utilizatorul raporteaza aceleasi artefacte vechi de sampling la 88,2 si 96
++kHz; ambele moduri double-rate raman necalificate. Ambele recovery-uri au pastrat exact toti cei 12.692 bytes.
++Urmatorul candidat necesita snapshot in-DAC sau reason/index/queue-depth
++lifecycle-aware; 24-bit ramane blocat.
++
++v124 este candidatul curent numai offline in
++`artifacts/usb-mode-selector-v124/`. Nu schimba audio: adauga doar un raport
++HID GET-only de 64 bytes pentru contoare live si registrele read-only PLL1/
++I2S/AIC, plus calcul host PLL1/MCLK/BCLK/LRCLK/ppm. PID nou `0525:a4b5`.
++Build-ul, testele, verifierul si review-ul final au trecut. Upload/readback,
++Windows si raportul live au trecut; primul snapshot activ la 48 kHz a avut
++172.071 pachete, toate contoarele zero si LRCLK 47.991,071 Hz (-186,012 ppm).
++44,1/48 au ramas stabile. La 88,2 `badgroup` a crescut 59→101, iar la
++96 `badgroup` 55→97 si `badpkt` 27→48 in zece secunde; clock-urile erau
++corecte si utilizatorul a confirmat microjump-urile. Cauza este gruparea 7/9
++produsa de citirea frame-number la completion. Recovery complet a trecut.
++v125 este impachetat offline la `artifacts/usb-mode-selector-v125/`: grupeaza
++opt completari valide consecutive, fara frame-number, PID `0525:a4b6`.
++Build/test/verifier/review au trecut. Live, 88,2 a ramas cu toate contoarele
++zero peste +169.245 pachete/20 s si s-a auzit OK; 96 a ramas zero peste
+++501.653 pachete/60 s; sesiunea finala a ajuns la 8.778.752 pachete cu toate
++erorile in-DAC zero. Cele 77 ring drops dupa detach sunt lifecycle-only.
++Recovery complet de 12.692 bytes a trecut; verdictul auditiv explicit final la
++96 nu a fost colectat.
++
++v126 este impachetat offline la `artifacts/usb-mode-selector-v126/`. Nu
++pretinde 24-bit si nu schimba audio; raportul HID GET-only ID6 expune contractul
++live `AIC_FR/AIC_CR` si DMA AIC TX pentru a confirma OSS/PACK16/latimile inainte
++de calea directa 24-in-32. PID `0525:a4b7`; testele, verifierul si review-ul au
++trecut. Live 48/96 a confirmat OSS16, PACK16=0, SWDH32/DWDH16, unitati DMA
++16-byte si DTAR fizic `0x10020034`, cu toate contoarele zero. Recovery complet
++a trecut; hardware-ul este sigur in `fee1:dead`.
++
++v127 este impachetat offline la `artifacts/usb-mode-selector-v127/`: S24_LE
++real numai 48 kHz, expandat fara truncare in 24-in-32 si trimis direct
++OSS24/PACK16=0/DWDH32, cu ownership exclusiv si restore OSS16. PID `0525:a4b8`.
++Testele S24/lifecycle/descriptor/verifier si trei review-uri au trecut.
++Upload/readback, Windows si baseline idle au trecut. Live, OSS24/PACK16=0/
++DWDH32/DS32 au fost active, iar 416.017 pachete au avut toate contoarele
++in-stream zero; utilizatorul a raportat sunet exceptional. Meter-ul int16 este
++zero intentionat. Recovery complet a trecut. Low 8 bits necesita inca SDATA
++capture inainte de afirmatia bit-perfect.
++
++v128 este impachetat offline la `artifacts/usb-mode-selector-v128/`: extinde
++izolat aceeasi cale S24 directa la 192 kHz numai pe USB High Speed, PID nou
++`0525:a4b9`. Foloseste MPS150, grupuri de opt microframe-uri pana la 1.200 B,
++PLL1 516 MHz/MCLK div21/BCLK div2 si pastreaza fallback FS exact 48 kHz.
++Capabilitatile locale Rockbox raman 44,1/48/88,2/96. Silence DMA este 384 words
++la HS192 si 96 la FS48; fiecare teardown restaureaza clock 48 kHz, OSS16 si
++DWDH16 inclusiv daca prebufferul nu a pornit DMA. Buildul, testele, verifierul
++complet si review-ul final au trecut. Upload/readback complet si bindingul
++Windows nou au trecut, dar primul stream obligatoriu zero S24/192 a blocat
++imediat UI/HID, iar USB a disparut ulterior. Nu s-a obtinut telemetry activa si
++nu s-a redat muzica. v128 este respins si nu se relanseaza. Reintrarea fizica
++ROM si lantul DDR/hwstub validat au restaurat `fee1:dead`, cu toti cei 12.692 B
++identici. Ipoteza principala, neconfirmata, este wait-ul PLL1 516 MHz fara
++timeout; un succesor trebuie sa foloseasca un raport PLL mai jos si fail-safe
++bounded.
++
++v129 a folosit PID `0525:a4ba` si PLL1 172 MHz/MCLK div7/BCLK div2, acelasi
++M/N ca baseline-ul validat de 86 MHz, plus polling finit si rollback fail-silent.
++Offline a trecut, dar primul zero S24/192 a blocat din nou imediat UI/HID; query-ul
++HID bounded nu a raspuns. Nu s-a facut retry sau muzica. Ipoteza ca numai PLL516
++era cauza este falsificata. v128/v129 sunt respinse si nu se relanseaza. ROM
++fizic + DDR/hwstub au restaurat `fee1:dead`, cu toti cei 12.692 B identici.
++Urmatorul discriminator nu trebuie sa expuna/stream-uiasca 192 kHz: clock172
++trebuie izolat in Dev in afara SET_INTERFACE. v130 a fost diagnosticul one-shot
++Serial-only Dev: worker separat dupa reply, o singura excursie PLL172 fara
++divider/DMA/stream si rollback exact. Blocantele de lifecycle/evidence au fost
++corectate, iar doua audituri finale au aprobat bytes exacti pentru packaging.
++Artifactul imuabil `artifacts/usb-mode-selector-v130/` a fost lansat exact o
++data RAM-only. Statusul terminal a fost PASS/error zero, iar recordul retinut
++citit dupa recovery arata lock target+rollback fresh/stable si restaurare exacta.
++Totusi protocolul strict CDC a raspuns `PLL172REC INVALID`: parserul folosea
++`%u`/`%c`, conversii absente din Rockbox `sscanf`. Rezultatul ramane
++inconcludent/neacceptat; v130 este epuizat si nu se relanseaza. Recovery
++controlat a pastrat exact toti cei 12.692 B. v131 repara doar parserul printr-un
++parser decimal bounded si un record terminal sintetic; ARM/GO si workerul PLL
++lipsesc din ELF-ul final. Singurul run v131 a returnat toate cele 63 cuvinte/
++252 B, checksum valid, REFUSED/error `0x100` si `accepting=0` asteptat; recovery
++a fost exact. Transportul de evidence este acceptat; v131 nu se relanseaza. v132 a combinat
++obiectele hardware v130 byte-identice cu parserul v131, dar singurul ARM a fost
++refuzat safe inainte de mutatie (`err=0x20`): CPPCR1 mostenit era `0x48090006`,
++cu PLL1 oprit. Nu s-a emis GO/retry, iar recovery exact a trecut. v132 este
++inconcludent si epuizat. v133 a efectuat singurul run din
++`artifacts/usb-mode-selector-v133/`: dupa reset fizic ROM/power, CPPCR1 cold si
++Dev au fost exact `0x480900c5`; un ARM/GO a produs PASS strict cu 63 cuvinte,
++`before_cppcr1=480900c5`, target/rollback calificat `3/3` si recovery complet
++exact. Este acceptat numai pentru excursia PLL172 unloaded, epuizat si nu se
++relanseaza; nu accepta 192 kHz sau audio. Un audit a creat ulterior un `.pyc`
++ne-manifestat in snapshot-ul artifactului; payloadul si cele 66 intrari declarate
++raman verificate, iar artifactul nu se modifica. v134 a fost un build numai
++offline, niciodata impachetat/lansat, respins de review deoarece restaurarea
++reactiva STPBK/BCLK inainte de validarea CDR restaurat. v135 a corectat aceasta
++ordine, dar review-ul pre-package a cerut blocarea in cod a comenzilor Dev
++nerelevante; nici v135 nu a fost impachetat/lansat. v136 a adaugat whitelist-ul,
++dar review-ul pachetului a gasit ca ramurile TARGET_TIMEOUT/PASS_AMBIGUOUS nu
++reaplicau explicit envelope fail-silent; nici v136 nu a fost impachetat/lansat.
++v137 a finalizat unicul test autorizat RAM-only cu reset fizic din
++`artifacts/usb-mode-selector-v137-mclk/`: preflight cold/Dev exact
++`480900c5/c000000e/00000010`, ARM token `<TOKEN>`, un singur GO si record v2
++strict PASS la phase 18/error zero, cu calificare MCLK/BCLK-stop `0xf`.
++Recovery-ul imediat a pastrat identic toti cei 12.692 bytes. Acceptarea este
++numai pentru tranzitia MCLK la nivel de registre cu BCLK oprit/restaurare exacta;
++nu dovedeste waveform fizic, analog/audio, BCLK divider, AIC/DMA/UAC sau 192 kHz.
++v137 este epuizat si nu se relanseaza; evidence:
++`x5-research/v137-mclk-live/`. Auditul post-copy a verificat 71 intrari; o
++linie prose imuabila din review spune 70, documentata extern fara remanifestare.
++Urmatorul pas este v138, candidat nou numai offline pentru BCLK divider:
++`build/usb-mode-selector-v138-bclk/` schimba numai `AIC_I2SDIV` `/4 -> /2 -> /4`
++cu STPBK mentinut. Build normal/bootloader, preflight/decoder/model/structural/
++compiled tests, verifier si review independent au trecut; manifestele si copia
++imuabila sunt inca pending. Nu exista test hardware sau permisiune hardware. Nu
++rezulta claim de waveform, audio, AIC/DMA/UAC sau 192 kHz.
++
++## Actualizare Files v103-v106
++
++Diagnosticul EP0 read-only `X5M1/X5M2` a localizat doua defecte in transportul
++USB JZ4760, nu in SD sau exclusive-storage:
++
++1. CBW-ul BOT de 31 bytes era primit intr-un transfer DMA mode-1 de 512 bytes
++   si ramanea blocat in FIFO.
++2. Raspunsurile bulk-IN DMA aliniate pierdeau primii patru bytes, inclusiv
++   headerul INQUIRY si semnatura CSW.
++
++v106 armeaza exact 31 bytes pentru CBW si foloseste PIO pentru endpoint-urile
++bulk ale selectorului X5. DAC-ul izocron nu este schimbat. Rezultatul live:
++113 CBW, 20 TEST UNIT READY, 2 READ CAPACITY(10), LUN0 prezent cu 122191872
++sectoare de 512 bytes si device Linux `<BLOCK_DEVICE>`. LUN1 este slotul gol.
++
++Detalii, hashes si contractul de recovery sunt in
++`artifacts/usb-mode-selector-v106/README.md`.
++
++## Repo si stare git
++
++Repo:
++
++```text
++<LOCAL_PATH>
++```
++
++Commit de baza:
++
++```text
++c35271a3f060dc16e63786d5cf34510774910e39
++```
++
++Working tree-ul curent este sursa de adevar. Portul X5 contine fisiere
++untracked, iar foarte multe fisiere tracked apar modificate numai din cauza
++line endings. Nu curata repo-ul si nu face reset.
++
++Pentru diferentele semantice foloseste:
++
++```bash
++git diff --ignore-space-at-eol --name-only
++git diff --ignore-space-at-eol -- path/to/file
++```
++
++Un worktree curat pornit doar din HEAD nu contine portul complet curent.
++
++## Concluzii SD verificate
++
++Mapping hardware:
++
++- drive 0 / TF1: MSC1, PD20..PD25, card detect PB24 active-low;
++- drive 1 / TF2: MSC0, PE20..PE23 + PE28/PE29, detect PB26 active-low;
++- PF7 este configurat de firmware-ul stock ca GPIO output si tinut high cat
++  timp cel putin un slot SD este folosit.
++
++Probe live anterioare au obtinut un raspuns CMD8 valid:
++
++```text
++08 00 00 01 aa 13
++```
++
++Au fost observate si CMD55/ACMD41 valide in contextul hardware cald. Asta
++exclude un swap simplu de controller sau pini.
++
++Firmware-ul stock 2.6, pe acelasi player si acelasi card:
++
++- detecteaza cardul;
++- citeste si reda fisiere;
++- il exporta drept storage catre Windows.
++
++Deci mediul FAT32, cardul, contactele slotului si calea de citire fizica sunt
++bune.
++
++Comparatia cu `sys.bin` stock a gasit etapa lipsa din Rockbox:
++
++- startup-ul stock configureaza PF7;
++- serviciile celor doua sloturi cer power-on printr-un helper comun;
++- helperul scrie `0x80` in `GPIO_PXDATS(5)` la on si in
++  `GPIO_PXDATC(5)` la ultimul off;
++- nu exista caller audio, LCD sau USB pentru acel helper;
++- Rockbox nu controla deloc PF7.
++
++Baseline stock/controller:
++
++- parent MSC 24 MHz;
++- `MSCCDR=0x80000017` la PLL-ul mostenit de aproximativ 576 MHz;
++- `CLKRT=7`, aproximativ 187.5 kHz la init;
++- `LPM=1`;
++- `RESTO=0xffff`;
++- IRQ mask/clear inainte de comanda;
++- `STRPCL=6` pentru start clock + operation.
++
++v95 folosea 18 MHz / `MSCCDR=0x8000001f` si primea raspunsuri zero in context
++rece. v96 a revenit offline la selectorul standard de 24 MHz, dar prima sa
++lansare nu a re-enumerat si nu a produs o concluzie SD valida.
++
++## Istoric: patchul v97 (finalizat si depasit)
++
++Sectiunea de mai jos descrie handover-ul care a produs v97. Schimbarile au fost
++ulterior build-uite, testate si validate; v106 este statusul curent.
++
++1. `fiiox5_sd_power_on()` configureaza PF7 exact ca stock si il ridica high.
++2. `sd_init()` face power-on o singura data, apoi asteapta 10 ms inainte de
++   clock/pinmux/controller init.
++3. Pinmux-ul initial foloseste grupurile complete:
++   `PD=0x03f00000`, `PE=0x30f00000`.
++4. Pentru FiiO X5, primul candidat foloseste PIO, nu vechea cale DMA marcata
++   chiar in driver ca instabila.
++5. Dev monitorul are comanda `sdpower`.
++6. `x5-research/x5-control.py` accepta `sdpower`.
++
++Fisiere atinse:
++
++```text
++firmware/target/mips/ingenic_jz47xx/ata-sd-jz4760.c
++firmware/target/mips/ingenic_jz47xx/fiio_x5/ata-sd-target.h
++firmware/target/mips/ingenic_jz47xx/fiio_x5/debug-fiio_x5.c
++x5-research/x5-control.py
++```
++
++Patchul aplicabil si verificat cu `git apply --reverse --check` este in repo:
++
++```text
++x5-research/patches/fiiox5-sd-power-v97.patch
++```
++
++O copie de staging este pastrata si pe host la:
++
++```text
++<WINDOWS_PATH>
++```
++
++## Istoric: pasii v97 (deja executati)
++
++1. Verifica diff-ul celor patru fisiere si compileaza un director nou,
++   `build/usb-mode-selector-v97`.
++2. Ruleaza verifierul static si inspecteaza ELF-ul pentru ABI soft-float,
++   entry `0x80004000`, simboluri nerezolvate si orice referinta NAND
++   program/erase.
++3. Creeaza `artifacts/usb-mode-selector-v97/` cu ELF, X5, ZIP, hashes, diff si
++   README cu contractul testului.
++4. Porneste ROM -> DDR -> hwstub folosind `x5_session.py`.
++5. Parcheaza recovery hwstub la `0x82000000` si lanseaza v97 doar din RAM.
++6. Cand apare Dev `0525:a4aa`, ruleaza in aceasta ordine:
++
++```bash
++sudo python3 x5-research/x5-control.py ping
++sudo python3 x5-research/x5-control.py sdpower
++sudo python3 x5-research/x5-control.py sdstate
++sudo python3 x5-research/x5-control.py storage
++sudo python3 x5-research/x5-control.py sector0
++sudo python3 x5-research/x5-control.py fs-info
++```
++
++7. Salveaza outputurile in README-ul v97.
++8. Revino in hwstub cu comanda Dev `hwstub` dupa test.
++
++Interpretare:
++
++- PF7 trebuie sa aiba `FUN=0`, `SEL=0`, `DIR bit7=1`, `DAT bit7=1` si
++  `PIN bit7=1`.
++- PB24/PB26 arata ce slot are cardul prezent, active-low.
++- Daca CMD8/CMD55 devin valide, PF7 era etapa lipsa.
++- Daca init trece dar sector0 esueaza, ramane o problema PIO/data path.
++- Daca PF7 este high dar CMD8 ramane zero, nu mai schimba parserul aleator;
++  compara PMIC/rail si secventa stock inainte de urmatorul build.
++
++## USB si operatii in afara WSL
++
++Identitati folosite:
++
++```text
++601a:4760  JZ4760 USB ROM boot
++fee1:dead  Rockbox hwstub
++0525:a4aa  Rockbox Dev
++0525:a4a9  Rockbox DAC
++```
++
++Din WSL, executabilul Windows usbipd este:
++
++```text
++<USBIPD_PATH>
++```
++
++Inventar host si guest:
++
++```bash
++"<USBIPD_PATH>" list
++lsusb
++```
++
++Attach din WSL, pentru un BUSID deja shared:
++
++```bash
++"<USBIPD_PATH>" attach --wsl Ubuntu-24.04 --busid BUSID
++```
++
++Detach, pentru a reda device-ul inapoi Windows-ului:
++
++```bash
++"<USBIPD_PATH>" detach --busid BUSID
++```
++
++`x5_session.py` automatizeaza detectia BUSID, attach-ul ROM/hwstub si
++re-enumerarea. Ruleaza-l ca root:
++
++```bash
++sudo python3 x5-research/x5_session.py self-test
++sudo python3 x5-research/x5_session.py rockbox path/to/rockbox.x5
++```
++
++Daca `sudo` cere parola intr-o sesiune Codex non-interactiva, utilizatorul
++trebuie sa ruleze o data `sudo -v` intr-un terminal WSL.
++
++`usbipd bind --busid BUSID` necesita Windows Administrator/UAC si trebuie
++rulat dintr-un PowerShell elevat. Identitatile curente sunt deja persisted /
++shared; nu rebinda si nu instala drivere cu Zadig fara o dovada ca este
++necesar.
++
++Pentru test DAC sau storage in Windows, device-ul trebuie detasat din WSL.
++Pentru Dev monitor, trebuie atasat WSL-ului.
++
++## Recovery si siguranta
++
++Gest ROM boot confirmat: USB conectat, tine apasat butonul din coltul
++stanga-jos in timpul resetului.
++
++Runbook complet:
++
++```text
++x5-research/LIVE_BRINGUP.md
++```
++
++Reguli obligatorii:
++
++- doar payloaduri RAM-only;
++- recovery hwstub parcat in SDRAM/TCSM inainte de Rockbox experimental;
++- niciun NAND program, erase sau flash;
++- nu rula `git reset --hard`, `git clean`, checkout distructiv sau formatare;
++- nu suprascrie artifactele cunoscute stabile;
++- nu interpreta lipsa USB ca dovada SD fara trace/recovery;
++- schimba o singura ipoteza hardware principala per candidat.
++
++## Documente de citit
++
++Ordine recomandata:
++
++1. `AGENTS.md`
++2. `SUMAR.md`
++3. `X5_PROJECT.md`
++4. `x5-research/LIVE_BRINGUP.md`
++5. `x5-research/BUILD.md`
++6. `FIIO_X5_SD_ROOT_CAUSE_AUDIT.md` din workspace-ul host, daca este nevoie
++   de auditul complet al firmware-ului stock.
+--- /dev/null
++++ v138/X5_PROJECT.md
+@@ -0,0 +1,561 @@
++# FiiO X5 Open Firmware
++
++This repository is the working Rockbox fork for the first-generation FiiO X5.
++The current port is experimental and is launched from RAM through the JZ4760
++USB boot ROM. It must not write the player's NAND.
++
++## Layout
++
++- `firmware/`, `apps/`, `bootloader/`: Rockbox source and the X5 target port.
++- `x5-research/`: boot-ROM loader, read-only NAND tools, decoded firmware,
++  hardware notes, datasheets, probes, and captured artifacts.
++- `artifacts/`: previously packaged builds and release material.
++- `build/`: local out-of-tree builds.
++
++## Current LCD result
++
++`artifacts/usb-mode-selector-v119/` is the accepted live instrumentation
++baseline. Its GPIO path measured 20 REQ/s, 17 PRES/s, 32 FLUSH/s and 248 kpix/s
++with zero failures and 100% busy CPU under menu navigation; complete protected
++recovery passed. v120's separate explicit fast-PIO probe hung LCD, CDC and
++buttons on the first `fast-on`, so v120 is rejected and must not be relaunched.
++Physical ROM re-entry restored the validated RAM-only DDR stage and hwstub 4.3;
++the player is now safely in `fee1:dead`. No animation or 60-FPS claim is
++enabled. v116 remains the live audio/recovery baseline. v121 is packaged as
++the target-gated UAC2 candidate (`0525:a4b2`, 16-bit adaptive
++44.1/48/88.2/96 kHz). Full RAM upload/readback passed and native Windows bound
++healthy `usbaudio2`, composite and HID children. The user reported playback
++`all cool and clear`; Dev telemetry proved 16-bit/48 kHz, 5,500,992 bytes and
++zero drop/underflow/overflow. Full 12,692-byte protected recovery then matched
++pre/post exactly. UAC2 enumeration, 48-kHz PCM and prompt recovery are
++accepted; 44.1/88.2/96 kHz and X5 Link remain pending. v122 is packaged
++offline under `0525:a4b3` and changes only HS scheduling to 125-us packets;
++eight microframes are validated/coalesced back into the v121 1-ms ring
++timebase. Full RAM upload/readback and Windows binding passed; the live HS
++descriptor confirms MPS 52 / interval 1. The user reported clean 16-bit/48-kHz
++PCM; 1,058,265 packets had zero transport-integrity errors, but three transient
++mixer-depletion events were counted. Exact full recovery passed. v123 is now
++packaged offline under fresh PID `0525:a4b4`; its only behavioral change is a
++48/96-ms PCM-state-aware prebuffer covering one/two atomic JZ4760 mixer frames. Full recovery precheck and image upload/readback passed; Windows bound
++fresh `0525:a4b4` to healthy `usbaudio2`, composite and HID. Run 1 was later
++clarified as not being the requested test. Run 2 sounded good; its final
++48-kHz session carried 310,198 packets with all packet/group/ring integrity
++counters zero. Active DAC→Dev teardown then drained the queue and recorded one
++underflow, so the zero-depletion fix is inconclusive rather than rejected. The
++user reports matching longstanding sampling artifacts at 88.2 and 96 kHz,
++leaving both double-rate modes unqualified. Both exact recoveries passed. The next candidate needs in-DAC or
++lifecycle-aware event diagnostics before 24-bit work. v124 is packaged offline
++under fresh PID `0525:a4b5`; it changes no audio behavior and adds only a
++GET-only live HID snapshot of transport plus read-only PLL/I2S/AIC registers
++and calculated clocks. Its build/tests/verifier/final review passed. Full
++upload/readback, Windows and live HID passed; active 48 kHz showed zero counters
++and LRCLK 47,991.071 Hz (-186.012 ppm). 44.1/48 stayed stable; 88.2/96
++showed rapidly rising dropped groups while clocks remained correct, and the
++user confirmed microjumps. The 96-kHz near-2:1 bad-group/bad-packet ratio proves
++completion-time frame-number sampling produces 7/9 groups. Exact recovery
++passed. v125 is packaged offline under fresh PID `0525:a4b6`; it groups eight
++valid completions sequentially and changes no other audio behavior. Build,
++tests, verifier and final review passed. Live 88.2 stayed all-zero over
+++169,245 packets/20 s and sounded OK; 96 stayed all-zero over +501,653
++packets/60 s, and the final session reached 8,778,752 packets with all in-DAC
++errors zero. The 77 post-detach ring drops are lifecycle-only. Exact recovery
++passed; an explicit final 96-kHz listening verdict was not collected. v126 is
++packaged offline under fresh PID `0525:a4b7`; it changes no audio behavior and
++adds only GET-only AIC/DMA contract telemetry before a true direct 24-in-32
++path. Live 48/96 confirmed OSS16, PACK16=0, SWDH32/DWDH16, 16-byte DMA
++units and physical DTAR `0x10020034`, with all counters zero. Exact recovery
++passed; hardware remains recovered in `fee1:dead`. v127 is packaged offline
++under fresh PID `0525:a4b8`: true packed S24_LE at 48 kHz only, expanded into
++24-in-32 and sent through an exclusive OSS24/DWDH32 direct sink with exact
++OSS16 restore. S24/lifecycle/descriptor/verifier tests and three review rounds
++passed. Active live telemetry proved OSS24/PACK16=0/DWDH32/DS32 and 416,017
++packets with every in-stream error/depletion counter zero; the user reported
++exceptionally good sound. The int16 visualization is zero by design. Exact
++recovery passed. Low eight bits still require SDATA capture before a bit-perfect
++claim. v128 is packaged offline under fresh PID `0525:a4b9`; it extends the
++same direct S24 path to exactly 192 kHz on High Speed with MPS150, eight-packet
++1,200-byte groups and PLL516/MCLK-div21/BCLK-div2, while Full Speed truthfully
++falls back to 48 kHz and local sample-rate capabilities remain unchanged.
++Every stop restores 48-kHz OSS16/DWDH16 even before DMA starts. Build, focused
++tests, full verifier and final review passed, but its first required S24/192
++digital-zero stream immediately hung UI/HID and USB later disappeared. No
++active telemetry or music stream was obtained. v128 is rejected and must not be
++relaunched. Physical ROM re-entry plus the validated DDR/hwstub chain restored
++exact 12,692-byte recovery; hardware is safe `fee1:dead`. An unbounded PLL1
++516-MHz lock wait was the leading hypothesis. v129 used PID `0525:a4ba`,
++PLL172/MCLK-div7/BCLK-div2 and bounded fail-silent rollback. Offline checks
++passed, but its first digital-zero S24/192 stream also immediately hung UI/HID.
++The lower-PLL-only hypothesis is falsified; v128/v129 are rejected and must not
++be relaunched. Physical ROM plus validated DDR/hwstub restored exact recovery
++and safe `fee1:dead`. v130 is the completed one-shot diagnostic: Serial-only Dev,
++one delayed unloaded PLL172 excursion outside the USB thread, no
++UAC/stream/divider/DMA, exact rollback and retained evidence. Lifecycle and
++evidence blockers were corrected; two final audits approved the exact build for
++`artifacts/usb-mode-selector-v130/`. Its single authorized RAM-only run reached
++terminal PASS/error zero; the retained post-recovery record shows qualified
++target/rollback and exact restoration. Strict CDC retrieval nevertheless failed
++`PLL172REC INVALID` because the command used unsupported Rockbox `sscanf`
++`%u`/`%c`. v130 is inconclusive/not accepted, exhausted and must not be
++relaunched. Controlled recovery preserved all 12,692 stub bytes exactly. v131
++was the immutable record-only repair: bounded decimal parser, one synthetic
++terminal record, and no linked ARM/GO worker/PLL hardware path. Its single run
++returned all 63 words/252 bytes with valid checksum and exact recovery. Evidence
++transport is accepted; v131 is exhausted and must not be relaunched. v132 then
++combined byte-identical v130 PLL/USB safety objects with that parser, but its
++single ARM safely refused before mutation (`err=0x20`): inherited CPPCR1 was
++`0x48090006`, PLL1 off. No GO/retry occurred and exact recovery passed. v132 is
++inconclusive/exhausted. v133 completed its sole run from
++`artifacts/usb-mode-selector-v133/`: after physical ROM/power reset, cold and
++late CPPCR1 were exact `0x480900c5`; one ARM/token-matched GO returned a strict
++63-word PASS with raw baseline, qualified target/rollback and exact full
++recovery. It is accepted only for unloaded detached-consumer PLL172, exhausted,
++and must not relaunch; it does not qualify 192 kHz or audio. A later package
++audit created one undeclared `.pyc` under the immutable source snapshot; the
++payload and 66 declared manifest entries remain verified and the artifact must
++not be changed. v134 was an offline-only, never-launched MCLK candidate rejected
++in review because its restoration reopened baseline BCLK before restored CDR
++validation. v135 corrected that order but was never packaged/launched because
++pre-package review required an in-code monitor whitelist. v136 added that gate,
++but package review found TARGET_TIMEOUT/PASS_AMBIGUOUS did not explicitly
++reassert fail-silent state. v137 preserves the v136 whitelist and routes both
++non-PASS branches to `pll172_fail_silent()` after stopped-core restoration.
++Its single physical-reset RAM-only run passed strict v2 evidence: exact cold/Dev
++baseline, token `<TOKEN>`, phase-18/error-zero terminal record, MCLK/BCLK-stop
++qualification `0xf`, exact register restoration and exact full recovery. It is
++accepted only for this register-level MCLK /7-with-BCLK-stopped transition;
++physical waveform, analog/audio, BCLK divider, AIC/DMA/UAC and 192 kHz remain
++unqualified. `artifacts/usb-mode-selector-v137-mclk/` is immutable and v137 is
++exhausted; evidence is `x5-research/v137-mclk-live/`. Post-copy audit verified
++71 manifest entries; an immutable review prose line says 70 and is externally
++documented without altering the package. 176.4 kHz and DSD remain separate
++stages. v138 is the current offline-only BCLK-divider successor at
++`build/usb-mode-selector-v138-bclk/`: it retains v137's stopped-BCLK MCLK `/7`
++staging, writes only `AIC_I2SDIV` `/4 -> /2 -> /4`, and fails silent on any
++mismatch. Its normal/bootloader builds, focused BCLK tests and full verifier
++pass; final manifests and immutable copy are pending. It has no hardware
++authorization and no waveform/audio/AIC/DMA/UAC/192-kHz claim.
++
++## Current RAM boot chain
++
++1. Enter JZ4760 USB boot mode (`601a:4760`).
++2. Upload the 16 KiB stock-IPL/DDR/LZ4 stage.
++3. The stage initializes the stock DDR configuration and starts hwstub
++   (`fee1:dead`) from SDRAM.
++4. Upload `rockbox.x5` at `0x80004000` and jump to that address.
++
++The exact 16 KiB stage is reproducible with
++`x5-research/ddr-chain/build_stage.py`; rebuilding it from the decoded IPL,
++LZ4 chain, and current hwstub produces SHA-256
++`bf37699aa81b9b40df5610cc2dd1818908213f5970a461595d6793e99bc0e372`.
++
++`x5-research/x5_session.py` automates USB attachment, DDR/hwstub startup, state
++capture, execution self-test at `0x80004000`, Rockbox launch, and post-failure
++trace recovery. See `x5-research/LIVE_BRINGUP.md` for the one-command workflow.
++
++The RAM application preserves the stock IPL clock and DDR state, skips storage,
++and starts USB monitoring early. The diagnostic build additionally supports a
++live hwstub beacon ladder; the normal RAM artifact contains no beacon or TCSM
++trace dependency.
++
++On 2026-07-17 the startup ladder passed through `lcd_init()`, `usb_init()`, and
++`usb_start_monitoring()`. An earlier startup crash was caused by
++hwstub leaving CP0 EBase at its TCSM handler address; the X5 entry code now sets
++EBase to Rockbox's vectors at `0x80000000` before interrupts can run. The first
++continuous launch later returned to the stock firmware, which exposed its
++normal `2972:0005` USB Audio 2.0 controller. That identity is not evidence of
++Rockbox USB enumeration. The dedicated USB-DAC image now parks after early USB
++startup while a longer diagnostic ladder covers the remaining full boot.
++
++The parked `usb-audio-ram-v2` image remained active instead of returning to
++stock, but Windows reported `0000:0004 Unknown USB Device (Set Address Failed)`.
++The JZ4760 driver was applying `FADDR` before the EP0 status packet completed;
++the driver now defers the new address until the following EP0 interrupt and
++reports hardware-managed status-packet completion back to `usb_core`.
++
++`usb-audio-windows-soak-v27` is the first confirmed audible Windows build.
++Windows 11 ARM64 bound `0525:a4a9 Rockbox media player` to Microsoft's USB
++Audio driver. Exclusive and shared WASAPI 48 kHz stereo streams completed, and
++audio was heard from the headphone output. The preceding diagnostic received
++15,030 consecutive isochronous packets with no drops or overflow. See
++`x5-research/USB_AUDIO_WINDOWS.md` for the root causes, target workarounds,
++analog power sequence, reproduction command, and artifact hashes.
++
++`usb-audio-lcd-pio-v28` adds the first integrated display candidate. It ports
++the then-assumed 88-write R61509-family sequence and stock GPIO order, drives panel
++power on `PF0`, and enables the real 50 kHz PWM1 backlight on `PE1`. `PC9`,
++previously guessed to be the backlight, is the active-low panel chip select.
++Framebuffer updates are bounded PIO for the first visual validation; the image
++is RAM-only and passed offline verification. Its first device test produced no
++visible display or USB enumeration. That observation did not localize a CPU
++stall: the RAM handoff inherits a live MUSB state, so delaying USB setup can
++also prevent the replacement firmware from enumerating.
++
++`usb-audio-lcd-stage1-v29` is the follow-up isolation build. It configures the
++LCD controller, panel power/reset GPIOs, and PWM1 backlight, but sends no panel
++commands and makes every framebuffer update a no-op. USB Audio is otherwise
++unchanged from the audible v27 path.
++
++The first v29 RAM test also failed to enumerate, showing only that the same
++handoff/enumeration failure can occur without the panel table or pixel path. The v30 live-step
++image therefore leaves LCD initialization inert until USB Audio is online, then
++applies controller setup, panel power, bus pinmux, chip select, reset,
++command/data selection, and PWM backlight as seven timed groups. Host-side USB
++polling can identify the first harmful group in one physical boot.
++
++The v30 device run enumerated immediately as `0525:a4a9` and stayed connected
++through all seven groups. The display remained visually black, as expected for
++an R61509 panel whose register table and GRAM had not yet been initialized.
++This proves the base controller/GPIO/PWM writes are safe after USB startup and
++points to initialization order as the reason v29 never enumerated. v31 keeps
++that ordering, then adds the panel table and a small RGB test pattern as two
++separately timed steps.
++
++The v31 host run kept USB continuously present through both new steps. A stock
++disassembly audit then found a missing electrical timing detail: FiiO delays
++one microsecond before and after every SLCD byte, while v31 relied only on the
++controller BUSY flag. v32 reproduces those setup/hold delays exactly; this can
++affect the external `PC18` command/data signal even when the JZ4760 controller
++itself reports successful transfers.
++
++Both v31 and v32 completed their host timelines with `0525:a4a9` continuously
++present, but the panel remained completely black and showed no flash. The
++one-microsecond timing correction is valid stock behavior but is not sufficient
++by itself. A successful BUSY poll therefore cannot be treated as proof that the
++SLCD pins toggled.
++
++A five-way stock-firmware audit corrected three material assumptions. The
++active panel routine contains 84 writes; the four leading window writes in the
++earlier 88-entry replay belong to a separate helper. Its callback delays are
++100/200 microseconds, not milliseconds, and one delay belongs after register
++`0x0317`, not `0x0307`. Most importantly, the word `0x1f` previously labeled as
++the pixel divider is `LCD_OSDC`; stock computes and writes `LPCDR=0x0d`, giving
++about 41.14 MHz from the preserved 576 MHz PLL instead of v32's 18 MHz.
++
++`usb-audio-lcd-clock-table-v33` applies those corrections without enabling LCD
++DMA. It keeps USB-first ordering, replays the exact active 84-write table,
++writes a bounded 16x400 black/white PIO strip, and enables the PWM backlight
++only after pixels are present. Its RAM-only device test remained continuously
++enumerated as healthy Microsoft USB Audio for 70 seconds, but the display stayed
++completely dark with no backlight, flash, or visible strip. The next diagnostic
++therefore separates PWM/backlight electrical state from SLCD panel state and
++adds read-only USB register telemetry.
++
++`usb-audio-lcd-telemetry-backlight-v34` fixes a material TCU mismatch found in
++that follow-up audit. The previous driver used read-modify-write macros on the
++write-only `TESR/TECR` registers; v34 uses stock's direct `= 2` writes, the
++running stock maximum-brightness half count `22`, and the exact off remux to
++PE1 GPIO-low. It also pulses PE1 static-high for one second, then returns it
++low. A fixed device-recipient vendor-IN request (`0xc0/0x5a`) returns a
++versioned read-only snapshot of LCD, SLCD, GPIO, TCU, and diagnostic state over
++EP0 without adding endpoints or changing the working USB Audio descriptors.
++
++The v34 device run stayed enumerated for the complete 70-second timeline, but
++the panel and backlight remained completely dark, including the one-second
++static-high PE1 test. Attaching the running device to WSL for the telemetry
++request reset the bus and left Windows reporting `0000:0002 Device Descriptor
++Request Failed`; an immediate second run reproduced the reset failure.
++
++`usb-audio-reset-telemetry-v35` gave RESET priority over endpoint IRQs, but its
++live `usbipd attach` test failed in the same way. The deeper audit found three
++additional causes: stale transfer callbacks after reset, the first post-reset
++SETUP being consumed while class deconfiguration was pending, and an EP0
++status test based on `OUTPKTRDY` instead of `DATAEND`.
++
++`usb-audio-ep0-reset-v36` fixes the full path. Reset now quietly retires stale
++endpoints and leaves only EP0 active; the core buffers the first new SETUP; and
++EP0 follows the local hwstub's proven acknowledgement sequencing with explicit
++hardware status phases. `SET_ADDRESS` is published only after status-IN. The
++image passes the expanded offline verifier and awaits a RAM-only reset test.
++
++`usb-audio-lcd-bus-probe-v37` is prepared as the next isolated measurement. It
++keeps LCD DMA disabled, holds PC9 high, slows SLCD, sends `0x55/0xaa`, and packs
++BUSY plus physical PC pad transitions into the existing read-only snapshot.
++It also clears and records PE1 trigger state. Because v37 contains the complete
++v36 reset fix and the probe is bounded with the panel deselected, one direct
++v37 run is the primary live test. v36 remains the isolation fallback.
++
++The later GPIO bit-bang path produced first light and then a readable Rockbox
++exception screen. Holding exceptions on screen identified the full-boot crash
++as an SD clock-divider decode bug; after fixing it and allowing a no-storage
++boot, v59 reached the normal Rockbox menu and accepted X5 button input. This is
++the first complete interactive firmware session rather than a standalone LCD
++probe. Its diagnostic USB identity is `0525:a4aa` and it remains RAM-only.
++
++The first interactive image was rotated/mirrored and used an impractically
++small 12-pixel fallback font. v60 switches to stock's logical 400x360 geometry,
++transforms panel windows to the physical 360x400 GRAM mapping, and embeds a
++20-pixel Terminus font so the menu is usable without an SD resource package.
++
++The RAM-only v84 regular-use candidate adds the four-way USB mode selector.
++`Charging only` is the safe default; `DAC`, `Files`, and `Dev` enumerate under
++separate product IDs. Five consecutive unclean SD-backed boots temporarily
++select `Dev`, while successful startup clears the counter. Mode changes now
++force a bounded detach/reconnect even if Rockbox's logical cable state is
++stale. The first Windows volume request after DAC enumeration no longer
++overwrites the player volume loaded from settings; later host volume changes
++remain active and use Rockbox's normal delayed status save.
++
++```text
++f97bbccdea825a6768bd8199ed4b5601a22125902b45260fd4da8554ef046cbd  rockbox.elf
++93e7d4246885ca3d2ffc55b519fc306d57c20d6304ee087fdb67b3a633d83ba0  rockbox.x5
++84df20d5fa0dbae620e491ed62338342155183f98a3286fab0b38ee2e55ec81f  rockbox.zip
++```
++
++The files are in `artifacts/usb-mode-selector-v84/`. The earlier v82 and v83
++directories are mislabeled Dev-profile builds and contain an explicit invalid
++artifact notice.
++
++The v85 Dev snapshot command confirmed an audible DAC session from the same
++selector image: alternate interface 1 was active at 48 kHz, 1,918,080 bytes
++were received, the queue held 30 buffers, no frames were dropped, neither
++underflow nor overflow was set, and the saved volume was `-22 dB`. The device
++test confirmed that the output sounded clean.
++
++The v86 candidate turns that telemetry into a live on-device DAC screen. It
++shows the actual USB stream state, 44.1/48 kHz rate, fixed 16-bit stereo format,
++saved/host volume, buffer depth, transfer count, and drop/underflow/overflow
++status. Its two meters are driven by the real signed PCM samples received from
++Windows. The root menu label now includes the active mode, and mode changes use
++a 750 ms software detach plus an explicit JZ4760 disconnect readback so Windows
++can rebind Dev, DAC, Files, or Charging without a physical cable cycle. v86 is
++offline-verified and remains RAM-only pending its first live UI/re-enumeration
++test.
++
++```text
++d985f20c1368d16bd4920a9d69b0d7dacd1cd5baae917160e5ea0819789eb2b3  rockbox.elf
++5e526b9e080cc43b64f0fb3503709eb277a1e1e9ed0e8eb2e5776c3addf143a8  rockbox.x5
++81c9c2110b25c5f148cd380b22773add2198e3d79d43157853deaf92ffb835d3  rockbox.zip
++```
++
++The v86 files are in `artifacts/usb-mode-selector-v86/`.
++
++The first v86 live run confirmed the dashboard and dynamic sample-rate display,
++but exposed two runtime issues. The meters behaved like a multi-second average,
++and 44.1 kHz produced quiet repeated chopping. v87 updates only changed meter
++segments, uses immediate attack with roughly 300 ms release, and changes the
++44.1 kHz clock from the quantized 44,140.625 Hz (`+921 ppm`) to 44,097.222 Hz
++(`-63 ppm`). The existing 48 kHz clock is 47,991.071 Hz (`-186 ppm`).
++
++Switching v87 from Dev to DAC exposed an EP0 teardown race and panicked with
++`usb_core: invalid control response ep_state=4`. v88 now disconnects the JZ4760
++hardware first, lets already queued USB events drain while the device is
++logically extracted, then retires the USB core 50 ms later. Core shutdown also
++resets the EP0 state and pending-request flags before the 750 ms reconnect.
++This preserves the separate DAC, Files, Dev, and Charging identities without
++allowing a host control request to race partially destroyed class state.
++
++v89 moves display damage tracking into the X5 LCD target driver. A 400x360
++RGB565 shadow framebuffer plus a one-bit-per-pixel validity map uses 306 KiB of
++the configured 64 MiB RAM. Every update is compared exactly in 20x20 tiles,
++adjacent dirty tiles are coalesced, and unchanged updates send no panel data.
++When at least half the requested tiles changed, the driver sends one rectangle
++instead of opening many small panel windows. Each transfer is staged into the
++shadow first and marked valid only after completion, so a concurrent draw
++cannot make the cache claim pixels that were never sent. Emergency/panic output
++still bypasses the mutex and invalidates the shadow. The full verifier passed,
++and the first RAM-only boot enumerated as the safe Charging identity
++`0525:a4ae`; interactive latency validation is in progress.
++
++```text
++9f800b1b0f00e23b1f8deec7be24bec679d762e9c5a8edc4c323561c68a9ead7  rockbox.elf
++5f7b384fe8a8405a75ed6805b95003001bf80ad699caf3a645e3afb871070be2  rockbox.x5
++ced1ac81b369abe0eb6cba6fa19b9259fce8a6127386de1c12435fad773bc636  rockbox.zip
++```
++
++The v89 files are in `artifacts/usb-mode-selector-v89/`.
++
++v90 added compact CPU and RAM utilization indicators to the classic status
++bar. The first CPU implementations were invalid: the CP0 version discarded the
++sleep interval without accumulating active counts, while the replacement
++cleared its scheduler-idle flag before the pending timer IRQ could sample it.
++Both therefore tended to display 100%. The v94 live test then proved that this
++target reads CP0 Count as a fixed `0xffffffff`, making that register unusable
++for accounting. The current, not-yet-device-tested source instead dedicates
++otherwise-unused TCU channel 2 to a 187.5 kHz counter and accumulates exact time
++spent around scheduler `WAIT` calls over 500 ms. Channel 1 remains the
++backlight PWM and channel 5 remains Rockbox's generic timer. RAM usage is
++derived from the configured 64 MiB and `core_available()`. Because channels 1
++and 2 cross asynchronously into the APB domain, each TCNT2 read checks
++`TSTR.REAL2` with a bounded retry and exposes an invalid-read counter in Dev
++telemetry.
++
++The Dev monitor also exposes a read-only `clock` report containing both CPU
++idle/busy values, TCU2 state, actual CCLK/PLL0, and raw CPCCR/CPPCR0. The RAM handoff currently
++inherits the stock 576 MHz PLL and a 576 MHz CPU clock; Rockbox's generic
++480 MHz constants and its `boost %` screen are not runtime CPU measurements on
++this target. Adjustable-frequency support remains disabled until divider-only
++transitions can be validated without changing DDR or peripheral clocks. The
++read-only `power` report now includes AXP192 DCDC2 voltage and internal PMIC
++temperature so heat can be correlated with load before any voltage work.
++
++v92 adds lossless USB-DAC recording to the SD card. The center button on the
++DAC dashboard arms recording while idle, starts it on the first active stream,
++and stops/finalizes it when pressed again. The screen reports ARMED, REC,
++elapsed audio time, file size, dropped bytes, SAVING, SAVED, and SD errors.
++Recordings are standard 16-bit stereo WAV files under `/Recordings`, named from
++the RTC when valid, and can be replayed through the normal Files browser.
++
++The USB completion callback only copies the pre-DSP PCM packet into a 1 MiB
++single-producer/single-consumer ring. A separate background thread drains that
++ring through a 32 KiB buffer, performs all SD I/O, and rewrites the 44-byte RIFF
++header at stop. At 48 kHz the ring covers about 5.46 seconds of blocked SD I/O;
++if it fills, whole packets are counted and dropped instead of stalling USB or
++playback. A sample-rate change finalizes the current WAV and starts another so
++every file retains a valid fixed rate. Leaving DAC mode performs a bounded
++stop and finalization. The application occupies about 3.25 MiB including BSS
++out of the configured 64 MiB, and the complete port verifier passes.
++
++```text
++1c55395343d5430dfd2da6253968b77ef65cda6f14aa0acfa5bdcf1a8653b1ae  rockbox.elf
++1306752cdb3627a700602aa94685476980cd1f2fbfabb9ee6a310a6ea7b35580  rockbox.x5
++cda0a8f1afb175e7f550f0c357ed7272d9dcfffa109db35b5742c4ed8fbc964f  rockbox.zip
++```
++
++The v92 files are in `artifacts/usb-mode-selector-v92/`.
++
++The first v92 device test reached the dashboard but displayed `REC ERROR 2`.
++This is `ENOENT`, not an SD throughput failure: the X5 declares two SD drives
++and Rockbox therefore exposes `/` as a virtual multi-volume namespace. The
++recorder had incorrectly treated `/Recordings` as a writable volume root.
++v93 resolves the first mounted FAT volume, creates
++`/<microSDN>/Recordings`, and makes one local `disk_mount_all()` retry when a
++recent Files-mode session has left the cards unmounted. Dev mode also gains a
++read-only `storage` command reporting physical cards, mounted volumes, drives,
++partitions, and the real root path.
++
++```text
++2f5653c776d803a13d56584784fb52b1a3a90896e90147f22ae74d1e8a6a6016  rockbox.elf
++3926a6f7b2cb210b5f40c482c57396d2cd99fc0b7f68266eaabf1c8534bbf8b1  rockbox.x5
++4341473e8a7bd783a7e687cd9669f26a00af169b975d73ae26667429a7953946  rockbox.zip
++```
++
++The v93 files are in `artifacts/usb-mode-selector-v93/`.
++
++The current RAM-only development build now defaults to the `Dev` USB profile
++(`0525:a4aa`) at both compile time and selector startup. This keeps the CDC
++monitor available after every autonomous deploy; DAC, Files, and Charging-only
++remain explicit menu choices with their own product IDs. A full port
++verification confirms that the selector ZIP embeds this exact image and that
++neither the application nor bootloader exports a NAND write or erase entry
++point.
++
++SD bring-up established the external slot as MSC1 on PD20-D25, with PD20 as
++DAT0, PD24 as CLK, PD25 as CMD, and PB24 as active-low card detect. The second
++slot maps to MSC0 on PE20-23/PE28/PE29 with PB26 detect. These mappings now match
++both the stock disassembly and live CMD8 wire response
++(`08 00 00 01 aa 13`), so the current fault is not a pin or controller swap.
++The hardware controller also emitted valid early CMD55/ACMD41 traffic with the
++stock `0x40ff8000` argument.
++
++An audit found that normal initialization selected an 18 MHz MSC parent and
++then an experimental cold-prime path silently reset the same controller back
++to the stock 24 MHz parent. That duplicate CMD0/CMD8 path is now removed, wire
++sampling is compile-time gated out of normal command polling, and the first
++controlled test will keep one 18 MHz-parent/`CLKRT=7` configuration throughout.
++LPM auto-clock and the stock `RESTO=0xffff` response window are applied in one
++hardware-init path. No conclusion about OCR Busy or filesystem validity should
++be drawn until that coherent build is tested. All tests through this point were
++command-only or sector-zero reads; no card sector was written.
++
++The driver now acknowledges `END_CMD_RES` in polling mode, rejects floating
++`0xffffffff` R3 responses, masks only noisy reserved low OCR bits after upper
++reserved-bit validation, and uses the decoded FiiO retry window. Experimental
++controller-reset, forced-clock, and direct-CMD2 shortcuts were removed after
++they failed the isolated probes. Standalone traces are retained under
++`x5-research/msc-probe/` for the next physical-card comparison.
++
++The long R2 response path is also corrected ahead of CMD2/CMD9: Ingenic's MSC
++FIFO exposes CID/CSD as nine overlapping 16-bit reads, not eight linear reads.
++The driver now reconstructs bytes 1-16 with the same framing used by Rockbox's
++newer Ingenic controller driver. This path is compiled and verifier-covered,
++but remains physically unexercised until the card sets OCR Busy.
++
++```text
++5060b3fedc69cf5a519a37b4dc25aac3da29c4e2c4c0b47aa4b044dfae420402  rockbox.elf
++1ca1cacb2f2482d409a805dce49b7ed50b2e1bf72dfa2e1d17c0cb45dab7fec3  rockbox.x5
++5a93ff07c4a6a774d1dece8e84641e5ebdea065a7b555180f321a10d53d4a19b  rockbox.zip
++```
++
++`usb-mode-selector-v94` is the first controlled build after the SD sequencing
++audit. It booted from RAM as Dev `0525:a4aa`, retained MSC1 parent selector
++`MSCCDR=0x8000001f`, `CLKRT=7`, and `LPM=1`, and returned to the parked hwstub
++after read-only diagnostics. This disproved the cold-prime clock conflict as
++the only remaining fault: CMD55 completed at the controller but supplied five
++zero response bytes to the parser (`parse=18`), so initialization failed before
++ACMD41 and no filesystem mounted. `storage`, `sector0`, and `fs-info` confirmed
++that no sector was available or written.
++
++The same test measured CCLK and PLL0 at 576 MHz, AXP192 DCDC2 at 1.400 V, and
++the PMIC internal sensor at 42.8 C. It also showed CP0 Count fixed at
++`0xffffffff`; therefore v94's derived `busy=0` is invalid and must not be used
++for thermal conclusions. The exact outputs and hashes are preserved in
++`artifacts/usb-mode-selector-v94/README.md`. No further SD image should be
++deployed until response FIFO/status ordering and a replacement CPU metric have
++been audited offline.
++
++`usb-mode-selector-v95` performed that response-order test. Immediately before
++the CMD55 response read, `STAT=0x00004940` and `IREG=0x00002084` showed command
++completion with no timeout or CRC error. The driver then consumed all three
++`MSC_RES` words before W1C, but they were already `0000/0000/0000`; clearing
++`END_CMD_RES` left `IREG=0x00002080`. Thus W1C ordering is not the cause of the
++zero response. The image again mounted no volume and performed no sector write,
++then returned successfully to the parked hwstub.
++
++The same run validates TCU2 CPU accounting. Two half-second windows reported
++95-96% scheduler idle, 4-5% busy, `TSTR.REAL2` valid on every bounded read, and
++zero invalid samples. CCLK/PLL0 remained 576 MHz, DCDC2 remained 1.400 V, and
++the AXP192 internal sensor reached 49.3 C. Exact output and hashes are preserved
++in `artifacts/usb-mode-selector-v95/README.md`.
++
++Post-v95 comparison with the preserved standalone controller dump found the
++remaining material difference. That probe returned valid CMD8
++(`0800/0001/01aa`) and CMD55 (`3700/0001/0120`) responses with the same
++`STAT=0x4940` and `IREG=0x2084` values seen in v95, but it used
++`MSCCDR=0x80000017`: a 24 MHz parent and 187.5 kHz at `CLKRT=7`. v95 had
++overridden the standard clock selector with `0x8000001f`, producing an 18 MHz
++parent and 140.625 kHz. The override is now removed so
++`__cpm_select_msc_clk(1)` restores the controller-proven 24 MHz parent. This
++change is offline-only until a new RAM test explicitly confirms the register
++and command response; it does not reintroduce the duplicate cold-prime reset.
++
++```text
++b5b7e397f1e1341d578632f5db3f70c19266974d91419b65da537e27b5ea27ff  rockbox.elf
++8ce992bde3ff561baa5d4033a489c360de0238569e705e4b39d17d5a173c5790  rockbox.x5
++1eda582b1113035ab0b828a0152a6280514d5c405a11fef1b70ff9f0613a205a  rockbox.zip
++```
++
++The candidate is preserved under
++`artifacts/usb-mode-selector-v96/` with its exact test contract and safety
++status.
++
++The first v96 RAM launch uploaded and verified the complete ELF and jumped to
++`0x80004000`, but the player did not re-enumerate as either Dev or hwstub. The
++camera was not aimed at the display, so no SD result can be inferred from that
++attempt. The next action is recovery through USB ROM/hwstub and preserved-trace
++inspection before any source change or second launch.
++
++A subsequent command-only v7 probe isolated MSC1 from the filesystem, DMA,
++Rockbox UI, and USB startup. It ran CMD0/CMD8/CMD55/ACMD41 from SDRAM and
++returned automatically to a parked hwstub. Starting from the cold DDR stage,
++`MSCCDR` was initially zero; the probe applied `0x80000017`, waited for the
++clock change to settle, and confirmed the value in a pre-command snapshot.
++Every command reached `STAT=0x4940` and `IREG=0x2084`, but all three `MSC_RES`
++words remained zero. The settling delay therefore does not explain the cold
++failure. Captured CMD-pin windows also differ from the preserved warm-context
++probe, so the next comparison must cover inherited board/pin/power state rather
++than changing the response parser again.
++
++As a physical control, stock FiiO firmware 2.6 successfully detected the same
++card in the same slot, browsed its files, played an audio file from it, and
++exported it as working USB storage to Windows. This rules out the card, FAT32
++volume, slot contacts, and sustained read path. The remaining fault is a
++stock-only board/controller pre-initialization step or inherited state missing
++from the cold-ROM Rockbox path.
++
++## Safety
++
++- Do not issue NAND program or erase commands.
++- Keep all device experiments RAM-only until a complete, repeated NAND dump
++  and tested restore path exist.
++- Generated builds belong in `build/`; deliverable snapshots belong in
++  `artifacts/`.
+--- v137/firmware/export/config/fiiox5.h
++++ v138/firmware/export/config/fiiox5.h
+@@ -103,13 +103,11 @@
+ #define FIIO_X5_USB_AUDIO_DMA_DIAGNOSTICS
+ #define FIIO_X5_USB_AUDIO_DIRECT_24
+ #define FIIO_X5_USB_HID_LINK
+-/* v137 is the corrected next one-shot stage after accepted unloaded v133:
+- * route only PLL172/7 MCLK with BCLK stopped, retaining STPBK through baseline
+- * CDR/CE/readback before any baseline BCLK restore; all non-PASS outcomes
+- * reassert fail-silent state. No divider/AIC/DMA/UAC. Its monitor is
+- * whitelisted before the sync dispatcher; the generic guard keeps reviewed
+- * Serial-only reservation plumbing active. */
+-#define FIIO_X5_PLL172_MCLK_DIAGNOSTIC
++/* v138 follows accepted v137: repeat the reviewed PLL172/7 MCLK staging with
++ * STPBK asserted, then write only AIC I2SDIV /2 and restore /4 before MCLK
++ * detach or any BCLK/GPIO restoration. No BCLK start, OSS/DMA/FIFO/UAC path
++ * is permitted. The generic PLL172 guard remains for USB/PCM reservation. */
++#define FIIO_X5_PLL172_BCLK_DIAGNOSTIC
+ #define FIIO_X5_PLL172_DIAGNOSTIC
+ #define FIIO_X5_FULL_FIRMWARE
+ #define FIIO_X5_HOLD_DIAGNOSTIC_SCREEN
+--- v137/firmware/target/mips/ingenic_jz47xx/fiio_x5/debug-fiio_x5.c
++++ v138/firmware/target/mips/ingenic_jz47xx/fiio_x5/debug-fiio_x5.c
+@@ -15,9 +15,10 @@
+ #ifdef FIIO_X5_PLL172_DIAGNOSTIC
+ #include "pll172-diag-fiio-x5.h"
+ #include "pll172-record-parse.h"
+-#define MCLK172_BASELINE_CPPCR1 0x480900c5u
+-#define MCLK172_BASELINE_I2SCDR 0xc000000eu
+-#define MCLK172_BASELINE_I2SCR  0x00000010u
++#define BCLK172_BASELINE_CPPCR1 0x480900c5u
++#define BCLK172_BASELINE_I2SCDR 0xc000000eu
++#define BCLK172_BASELINE_I2SCR  0x00000010u
++#define BCLK172_BASELINE_I2SDIV 0x00000003u
+ #endif
+ 
+ extern void fiiox5_lcd_emergency_update(void);
+@@ -891,14 +892,14 @@
+     semaphore_release(&sync_wakeup);
+ }
+ 
+-#ifdef FIIO_X5_PLL172_MCLK_DIAGNOSTIC
++#ifdef FIIO_X5_PLL172_BCLK_DIAGNOSTIC
+ /* This candidate has no safe reason to accept any unrelated monitor command.
+  * Gate before the sync/filesystem dispatcher as well as the ordinary parser. */
+-static bool mclk172_command_allowed(const char *command)
++static bool bclk172_command_allowed(const char *command)
+ {
+     return !strcmp(command, "ping") || !strcmp(command, "help") ||
+            !strcmp(command, "hwstub") ||
+-           !strncmp(command, "mclk172-", 8);
++           !strncmp(command, "bclk172-", 8);
+ }
+ #endif
+ 
+@@ -943,10 +944,10 @@
+             command[used - 1] == ' ' || command[used - 1] == '\t'))
+         command[--used] = '\0';
+ 
+-#ifdef FIIO_X5_PLL172_MCLK_DIAGNOSTIC
+-    if (!mclk172_command_allowed(command))
++#ifdef FIIO_X5_PLL172_BCLK_DIAGNOSTIC
++    if (!bclk172_command_allowed(command))
+     {
+-        debug_send("ERR mclk172-command-locked\r\n");
++        debug_send("ERR bclk172-command-locked\r\n");
+         return;
+     }
+ #endif
+@@ -1265,67 +1266,73 @@
+     }
+ #endif
+ #ifdef FIIO_X5_PLL172_DIAGNOSTIC
+-    else if (!strcmp(command, "mclk172-preflight"))
++    else if (!strcmp(command, "bclk172-preflight"))
+     {
+         uint32_t first_cppcr1 = REG_CPM_CPPCR1;
+         uint32_t first_i2scdr = REG_CPM_I2SCDR;
+         uint32_t first_i2scr = REG_AIC_I2SCR;
++        uint32_t first_i2sdiv = REG_AIC_I2SDIV;
+         udelay(100);
+         uint32_t second_cppcr1 = REG_CPM_CPPCR1;
+         uint32_t second_i2scdr = REG_CPM_I2SCDR;
+         uint32_t second_i2scr = REG_AIC_I2SCR;
++        uint32_t second_i2sdiv = REG_AIC_I2SDIV;
+         snprintf(reply, sizeof(reply),
+-                 "MCLK172 PREFLIGHT cppcr1=%08lx/%08lx i2scdr=%08lx/%08lx "
+-                 "i2scr=%08lx/%08lx exact=%lu\r\n",
++                 "BCLK172 PREFLIGHT cppcr1=%08lx/%08lx i2scdr=%08lx/%08lx "
++                 "i2scr=%08lx/%08lx i2sdiv=%08lx/%08lx exact=%lu\r\n",
+                  (unsigned long)first_cppcr1,
+                  (unsigned long)second_cppcr1,
+                  (unsigned long)first_i2scdr,
+                  (unsigned long)second_i2scdr,
+                  (unsigned long)first_i2scr,
+                  (unsigned long)second_i2scr,
+-                 (unsigned long)(first_cppcr1 == MCLK172_BASELINE_CPPCR1 &&
+-                                 second_cppcr1 == MCLK172_BASELINE_CPPCR1 &&
+-                                 first_i2scdr == MCLK172_BASELINE_I2SCDR &&
+-                                 second_i2scdr == MCLK172_BASELINE_I2SCDR &&
+-                                 first_i2scr == MCLK172_BASELINE_I2SCR &&
+-                                 second_i2scr == MCLK172_BASELINE_I2SCR));
++                 (unsigned long)first_i2sdiv,
++                 (unsigned long)second_i2sdiv,
++                 (unsigned long)(first_cppcr1 == BCLK172_BASELINE_CPPCR1 &&
++                                 second_cppcr1 == BCLK172_BASELINE_CPPCR1 &&
++                                 first_i2scdr == BCLK172_BASELINE_I2SCDR &&
++                                 second_i2scdr == BCLK172_BASELINE_I2SCDR &&
++                                 first_i2scr == BCLK172_BASELINE_I2SCR &&
++                                 second_i2scr == BCLK172_BASELINE_I2SCR &&
++                                 first_i2sdiv == BCLK172_BASELINE_I2SDIV &&
++                                 second_i2sdiv == BCLK172_BASELINE_I2SDIV));
+         debug_send(reply);
+     }
+-    else if (!strcmp(command, "mclk172-arm"))
++    else if (!strcmp(command, "bclk172-arm"))
+     {
+         unsigned long token;
+         unsigned long error;
+         if (fiiox5_pll172_diag_arm(&token, &error))
+             snprintf(reply, sizeof(reply),
+-                     "MCLK172 ARMED token=%08lx delay_ms=%lu\r\n",
++                     "BCLK172 ARMED token=%08lx delay_ms=%lu\r\n",
+                      token, (unsigned long)(MAX(1, HZ / 2) * 1000 / HZ));
+         else
+-            snprintf(reply, sizeof(reply), "MCLK172 REFUSED err=%08lx\r\n",
++            snprintf(reply, sizeof(reply), "BCLK172 REFUSED err=%08lx\r\n",
+                      error);
+         debug_send(reply);
+     }
+-    else if (!strncmp(command, "mclk172-go ", 11))
++    else if (!strncmp(command, "bclk172-go ", 11))
+     {
+         unsigned long token;
+         unsigned long error;
+         char extra;
+         if (sscanf(command + 11, "%lx%c", &token, &extra) != 1)
+-            debug_send("MCLK172 REFUSED err=00000080\r\n");
++            debug_send("BCLK172 REFUSED err=00000080\r\n");
+         else if (fiiox5_pll172_diag_go(token, &error))
+-            debug_send("MCLK172 QUEUED one-shot worker-delay=500ms\r\n");
++            debug_send("BCLK172 QUEUED one-shot worker-delay=500ms\r\n");
+         else
+         {
+-            snprintf(reply, sizeof(reply), "MCLK172 REFUSED err=%08lx\r\n",
++            snprintf(reply, sizeof(reply), "BCLK172 REFUSED err=%08lx\r\n",
+                      error);
+             debug_send(reply);
+         }
+     }
+-    else if (!strcmp(command, "mclk172-status"))
++    else if (!strcmp(command, "bclk172-status"))
+     {
+         fiiox5_pll172_diag_status(reply, sizeof(reply));
+         debug_send(reply);
+     }
+-    else if (!strncmp(command, "mclk172-rec ", 12))
++    else if (!strncmp(command, "bclk172-rec ", 12))
+     {
+         unsigned int offset;
+         unsigned int count;
+@@ -1334,11 +1341,11 @@
+             count == 0 || count > ARRAYLEN(words) ||
+             !fiiox5_pll172_diag_record(offset, words, count))
+         {
+-            debug_send("MCLK172REC INVALID\r\n");
++            debug_send("BCLK172REC INVALID\r\n");
+         }
+         else
+         {
+-            int used = snprintf(reply, sizeof(reply), "MCLK172REC off=%u", offset);
++            int used = snprintf(reply, sizeof(reply), "BCLK172REC off=%u", offset);
+             for (unsigned int i = 0; i < count && used > 0 &&
+                  used < (int)sizeof(reply); ++i)
+                 used += snprintf(reply + used, sizeof(reply) - used,
+@@ -1410,17 +1417,17 @@
+     {
+ #ifdef FIIO_X5_PLL172_DIAGNOSTIC
+         if (fiiox5_pll172_diag_active())
+-            debug_send("ERR mclk172-busy\r\n");
++            debug_send("ERR bclk172-busy\r\n");
+         else
+ #endif
+             fiiox5_return_to_hwstub();
+     }
+     else if (!strcmp(command, "help"))
+     {
+-#ifdef FIIO_X5_PLL172_MCLK_DIAGNOSTIC
+-        debug_send("commands: ping mclk172-preflight mclk172-arm mclk172-go mclk172-status mclk172-rec hwstub help\r\n");
++#ifdef FIIO_X5_PLL172_BCLK_DIAGNOSTIC
++        debug_send("commands: ping bclk172-preflight bclk172-arm bclk172-go bclk172-status bclk172-rec hwstub help\r\n");
+ #elif defined(FIIO_X5_PLL172_DIAGNOSTIC)
+-        debug_send("commands: ping lcd storage sector0 sdstate sdpower sdtrace sdprobe power hpfp hpfpa hpfps clock audio mclk172-preflight mclk172-arm mclk172-go mclk172-status mclk172-rec fast-on fast-off key-* fb-info fb <offset> fs-info fs-stat fs-mkdir fs-put fs-abort hwstub help\r\n");
++        debug_send("commands: ping lcd storage sector0 sdstate sdpower sdtrace sdprobe power hpfp hpfpa hpfps clock audio bclk172-preflight bclk172-arm bclk172-go bclk172-status bclk172-rec fast-on fast-off key-* fb-info fb <offset> fs-info fs-stat fs-mkdir fs-put fs-abort hwstub help\r\n");
+ #else
+         debug_send("commands: ping lcd storage sector0 sdstate sdpower sdtrace sdprobe power hpfp hpfpa hpfps clock audio fast-on fast-off key-* fb-info fb <offset> fs-info fs-stat fs-mkdir fs-put fs-abort hwstub help\r\n");
+ #endif
+--- v137/firmware/target/mips/ingenic_jz47xx/fiio_x5/pll172-diag-fiio-x5.c
++++ v138/firmware/target/mips/ingenic_jz47xx/fiio_x5/pll172-diag-fiio-x5.c
+@@ -1,9 +1,10 @@
+ /***************************************************************************
+- * One-shot PLL1-172 MCLK diagnostic for first-generation FiiO X5.
++ * One-shot PLL1-172 BCLK-divider diagnostic for first-generation FiiO X5.
+  *
+- * The USB serial command only queues this worker. After the accepted unloaded
+- * PLL172 excursion, this stage alone temporarily routes PLL1/7 MCLK while
+- * BCLK remains stopped. It never changes AIC I2SDIV, OSS, DMA or USB audio.
++ * After accepted unloaded PLL172 and MCLK-with-BCLK-stopped stages, this worker
++ * routes PLL1/7 MCLK with BCLK stopped, writes only AIC I2SDIV /2, verifies it,
++ * restores /4 while BCLK remains stopped, then detaches and rolls PLL1 back.
++ * It never starts BCLK or changes OSS, DMA, FIFO, endpoint or USB audio state.
+  ****************************************************************************/
+ 
+ #include "config.h"
+@@ -24,13 +25,15 @@
+ #endif
+ 
+ #define PLL172_RECORD_ADDR       0xa1fff000u
+-#define PLL172_RECORD_MAGIC      0x4d313734u /* M174 */
+-#define PLL172_RECORD_VERSION    2u
++#define PLL172_RECORD_MAGIC      0x42313732u /* B172 */
++#define PLL172_RECORD_VERSION    1u
+ #define PLL172_TARGET_CPPCR1     0x560e0080u
+ #define PLL172_BASELINE_CPPCR1   0x480900c5u
+ #define PLL172_BASELINE_I2SCDR   0xc000000eu
+ #define PLL172_BASELINE_I2SCR    0x00000010u
++#define PLL172_BASELINE_I2SDIV   0x00000003u
+ #define PLL172_MCLK_I2SCDR       0xc0000006u
++#define PLL172_BCLK_I2SDIV       0x00000001u
+ /* Only PLL1S/LOCK are sanitized in a rollback write. ON/OFF are additionally
+  * ignored for readback comparison because they are hardware status. */
+ #define PLL172_WRITE_SANITIZE    (CPPCR1_PLL1S | CPPCR1_LOCK)
+@@ -44,14 +47,22 @@
+ #define PLL172_HP_MUTE_BIT       BIT12
+ #define PLL172_QUAL_SAW_LOW      BIT0
+ #define PLL172_QUAL_STABLE       BIT1
+-#define PLL172_MCLK_CDR_FIRST    BIT0
+-#define PLL172_MCLK_BCLK_FIRST   BIT1
+-#define PLL172_MCLK_CDR_SECOND   BIT2
+-#define PLL172_MCLK_BCLK_SECOND  BIT3
+-#define PLL172_MCLK_QUALIFIED    (PLL172_MCLK_CDR_FIRST | \
+-                                  PLL172_MCLK_BCLK_FIRST | \
+-                                  PLL172_MCLK_CDR_SECOND | \
+-                                  PLL172_MCLK_BCLK_SECOND)
++#define PLL172_BCLK_CDR_FIRST       BIT0
++#define PLL172_BCLK_STOP_FIRST      BIT1
++#define PLL172_BCLK_DIV_FIRST       BIT2
++#define PLL172_BCLK_CDR_SECOND      BIT3
++#define PLL172_BCLK_STOP_SECOND     BIT4
++#define PLL172_BCLK_DIV_SECOND      BIT5
++#define PLL172_BCLK_STAGE_MASK      (PLL172_BCLK_CDR_FIRST | \
++                                     PLL172_BCLK_STOP_FIRST | \
++                                     PLL172_BCLK_DIV_FIRST | \
++                                     PLL172_BCLK_CDR_SECOND | \
++                                     PLL172_BCLK_STOP_SECOND | \
++                                     PLL172_BCLK_DIV_SECOND)
++#define PLL172_BCLK_RESTORE_SHIFT   8
++#define PLL172_BCLK_QUALIFIED       (PLL172_BCLK_STAGE_MASK | \
++                                     (PLL172_BCLK_STAGE_MASK << \
++                                      PLL172_BCLK_RESTORE_SHIFT))
+ 
+ /* Terminal states remain stable until reboot; the diagnostic is one-shot. */
+ enum pll172_state
+@@ -81,6 +92,14 @@
+     PLL172_PHASE_AFTER_MCLK,
+     PLL172_PHASE_MCLK_QUALIFIED,
+     PLL172_PHASE_MCLK_FAILED,
++    PLL172_PHASE_BEFORE_BCLK_DIV,
++    PLL172_PHASE_AFTER_BCLK_DIV,
++    PLL172_PHASE_BCLK_DIV_QUALIFIED,
++    PLL172_PHASE_BCLK_DIV_FAILED,
++    PLL172_PHASE_BEFORE_BCLK_RESTORE,
++    PLL172_PHASE_AFTER_BCLK_RESTORE,
++    PLL172_PHASE_BCLK_RESTORE_QUALIFIED,
++    PLL172_PHASE_BCLK_RESTORE_FAILED,
+     PLL172_PHASE_BEFORE_MCLK_DETACH,
+     PLL172_PHASE_AFTER_MCLK_DETACH,
+     PLL172_PHASE_BEFORE_ROLLBACK,
+@@ -108,6 +127,7 @@
+     PLL172_ERR_QUIESCE    = BIT12,
+     PLL172_ERR_RESET      = BIT13,
+     PLL172_ERR_MCLK       = BIT14,
++    PLL172_ERR_BCLK       = BIT15,
+ };
+ 
+ struct pll172_record
+@@ -147,12 +167,12 @@
+     uint32_t before_gpio_state;
+     uint32_t target_cppcr1;
+     uint32_t target_polls;
+-    uint32_t target_ticks;
++    uint32_t bclk_target_i2sdiv;
+     uint32_t target_qualification;
+-    uint32_t mclk_qualification;
++    uint32_t bclk_qualification;
+     uint32_t rollback_cppcr1;
+     uint32_t rollback_polls;
+-    uint32_t rollback_ticks;
++    uint32_t bclk_restore_i2sdiv;
+     uint32_t rollback_qualification;
+     uint32_t after_usb_reset_generation;
+     uint32_t after_cpccr;
+@@ -178,8 +198,8 @@
+     uint32_t checksum;
+ };
+ 
+-_Static_assert(sizeof(struct pll172_record) <= 256,
+-               "PLL172 breadcrumb must fit the protected guard record");
++_Static_assert(sizeof(struct pll172_record) == 256,
++               "BCLK172 breadcrumb layout must remain exactly 256 bytes");
+ 
+ static volatile struct pll172_record * const pll172_record =
+     (volatile struct pll172_record *)PLL172_RECORD_ADDR;
+@@ -288,12 +308,13 @@
+     return error;
+ }
+ 
+-static uint32_t pll172_mclk_baseline_preconditions(void)
++static uint32_t pll172_bclk_baseline_preconditions(void)
+ {
+     if (REG_CPM_CPPCR1 != PLL172_BASELINE_CPPCR1 ||
+         REG_CPM_I2SCDR != PLL172_BASELINE_I2SCDR ||
+-        REG_AIC_I2SCR != PLL172_BASELINE_I2SCR)
+-        return PLL172_ERR_MCLK;
++        REG_AIC_I2SCR != PLL172_BASELINE_I2SCR ||
++        REG_AIC_I2SDIV != PLL172_BASELINE_I2SDIV)
++        return PLL172_ERR_BCLK;
+     return 0;
+ }
+ 
+@@ -328,8 +349,8 @@
+ }
+ 
+ static bool pll172_wait_lock(uint32_t expected_programming,
+-                             uint32_t *polls, uint32_t *ticks,
+-                             uint32_t *saw_low, uint32_t *stable)
++                             uint32_t *polls, uint32_t *saw_low,
++                             uint32_t *stable)
+ {
+     long start = current_tick;
+     long deadline = start + PLL172_DEADLINE_TICKS;
+@@ -354,7 +375,6 @@
+     }
+ 
+     *polls = count;
+-    *ticks = current_tick - start;
+     *saw_low = low;
+     *stable = 0;
+     if (!first_high)
+@@ -441,6 +461,7 @@
+                (pll172_record->before_i2scr | AIC_I2SCR_STPBK) &&
+            REG_CPM_I2SCDR ==
+                (pll172_record->before_i2scdr & ~I2SCDR_I2CS) &&
++           REG_AIC_I2SDIV == pll172_record->before_aic_i2sdiv &&
+            (REG_CPM_CPCCR & ~CPCCR_CE) ==
+                (pll172_record->before_cpccr & ~CPCCR_CE) &&
+            REG_DMAC_DCCSR(DMA_AIC_TX_CHANNEL) == 0 &&
+@@ -454,22 +475,38 @@
+ 
+ static bool pll172_mclk_matches(void)
+ {
++    uint32_t expected_i2scr = pll172_record->before_i2scr |
++                              AIC_I2SCR_STPBK;
++    bool first = REG_CPM_I2SCDR == PLL172_MCLK_I2SCDR &&
++                 REG_AIC_I2SCR == expected_i2scr;
++
++    udelay(100);
++    return first && REG_CPM_I2SCDR == PLL172_MCLK_I2SCDR &&
++           REG_AIC_I2SCR == expected_i2scr;
++}
++
++/* Both divider phases attest MCLK /7, stopped BCLK and the requested divider
++ * twice. This is register-level evidence only: STPBK remains asserted. */
++static uint32_t pll172_bclk_matches(uint32_t expected_i2sdiv)
++{
+     uint32_t qualification = 0;
+     uint32_t expected_i2scr = pll172_record->before_i2scr |
+                               AIC_I2SCR_STPBK;
+ 
+     if (REG_CPM_I2SCDR == PLL172_MCLK_I2SCDR)
+-        qualification |= PLL172_MCLK_CDR_FIRST;
++        qualification |= PLL172_BCLK_CDR_FIRST;
+     if (REG_AIC_I2SCR == expected_i2scr)
+-        qualification |= PLL172_MCLK_BCLK_FIRST;
++        qualification |= PLL172_BCLK_STOP_FIRST;
++    if (REG_AIC_I2SDIV == expected_i2sdiv)
++        qualification |= PLL172_BCLK_DIV_FIRST;
+     udelay(100);
+     if (REG_CPM_I2SCDR == PLL172_MCLK_I2SCDR)
+-        qualification |= PLL172_MCLK_CDR_SECOND;
++        qualification |= PLL172_BCLK_CDR_SECOND;
+     if (REG_AIC_I2SCR == expected_i2scr)
+-        qualification |= PLL172_MCLK_BCLK_SECOND;
+-
+-    pll172_record->mclk_qualification = qualification;
+-    return qualification == PLL172_MCLK_QUALIFIED;
++        qualification |= PLL172_BCLK_STOP_SECOND;
++    if (REG_AIC_I2SDIV == expected_i2sdiv)
++        qualification |= PLL172_BCLK_DIV_SECOND;
++    return qualification;
+ }
+ 
+ static bool pll172_state_matches(bool check_gpio, bool bclk_stopped)
+@@ -548,19 +585,20 @@
+ {
+     uint32_t old_programming;
+     uint32_t polls;
+-    uint32_t ticks;
+     uint32_t saw_low;
+     uint32_t stable;
+     bool target_locked;
+     bool rollback_locked;
+     bool mclk_attempted = false;
+     bool mclk_qualified = false;
++    bool bclk_target_qualified = false;
++    bool bclk_restore_qualified = false;
+     int irq_flags;
+ 
+     pll172_state = PLL172_RUNNING;
+     pll172_record->state = pll172_state;
+     pll172_record->error = pll172_preconditions(read_c0_status()) |
+-                            pll172_mclk_baseline_preconditions();
++                            pll172_bclk_baseline_preconditions();
+     if (pll172_record->error != 0)
+     {
+         pll172_state = PLL172_REFUSED;
+@@ -578,7 +616,7 @@
+      * therefore terminates with zero diagnostic MMIO writes. */
+     irq_flags = disable_irq_save();
+     pll172_record->error = pll172_preconditions((uint32_t)irq_flags) |
+-                            pll172_mclk_baseline_preconditions();
++                            pll172_bclk_baseline_preconditions();
+     if (pll172_record->error != 0)
+     {
+         restore_irq(irq_flags);
+@@ -589,8 +627,8 @@
+         return;
+     }
+ 
+-    /* Quiesce only the bits this diagnostic owns. I2SCDR's divisor and AIC
+-     * I2SDIV are never changed. PLL1 has no live audio consumer while probed. */
++    /* Quiesce every consumer before the one reviewed AIC divider mutation.
++     * PLL1 has no live audio consumer, and STPBK remains asserted throughout. */
+ #ifndef FIIO_X5_PLL172_RECORD_ONLY
+     pll172_mutation_started = true;
+ #endif
+@@ -637,18 +675,18 @@
+     pll172_set_phase(PLL172_PHASE_AFTER_TARGET);
+     __cpm_enable_pll_change();
+     restore_irq(irq_flags);
+-    target_locked = pll172_wait_lock(PLL172_TARGET_CPPCR1, &polls, &ticks,
++    target_locked = pll172_wait_lock(PLL172_TARGET_CPPCR1, &polls,
+                                      &saw_low, &stable);
+     pll172_record->target_polls = polls;
+-    pll172_record->target_ticks = ticks;
+     pll172_record->target_qualification =
+         (saw_low ? PLL172_QUAL_SAW_LOW : 0) |
+         (stable ? PLL172_QUAL_STABLE : 0);
+     pll172_set_phase(target_locked ? PLL172_PHASE_TARGET_LOCKED :
+                                      PLL172_PHASE_TARGET_TIMEOUT);
+ 
+-    /* This stage is reached only after a fresh target low-to-high lock. The
+-     * source/divider write produces 172 MHz / 7 MCLK while STPBK stays set. */
++    /* Only after a fresh target low-to-high lock, select MCLK /7 with STPBK
++     * set. The divider mutation is forbidden until this known v137 stage has
++     * two stable register readbacks. */
+     if (target_locked &&
+         (pll172_record->target_qualification & PLL172_QUAL_SAW_LOW))
+     {
+@@ -673,15 +711,95 @@
+             restore_irq(irq_flags);
+             mclk_qualified = pll172_mclk_matches();
+             if (!mclk_qualified)
++            {
+                 pll172_record->error |= PLL172_ERR_MCLK;
+-            pll172_set_phase(mclk_qualified ?
+-                             PLL172_PHASE_MCLK_QUALIFIED :
+-                             PLL172_PHASE_MCLK_FAILED);
++                pll172_set_phase(PLL172_PHASE_MCLK_FAILED);
++            }
++            else
++            {
++                pll172_set_phase(PLL172_PHASE_MCLK_QUALIFIED);
++
++                /* The only new v138 MMIO mutation. The AIC divider applies
++                 * directly; STPBK remains asserted and no CPM CE is needed. */
++                irq_flags = disable_irq_save();
++                if (fiiox5_usb_reset_generation() !=
++                        pll172_record->usb_reset_generation ||
++                    !fiiox5_usb_pll172_probe_ready())
++                {
++                    restore_irq(irq_flags);
++                    pll172_record->error |= PLL172_ERR_RESET;
++                    pll172_state = PLL172_LIFECYCLE_FAILED;
++                    pll172_record->state = pll172_state;
++                    pll172_fail_silent();
++                }
++                else
++                {
++                    uint32_t qualification;
++
++                    pll172_set_phase(PLL172_PHASE_BEFORE_BCLK_DIV);
++                    REG_AIC_I2SDIV = PLL172_BCLK_I2SDIV;
++                    pll172_record->bclk_target_i2sdiv = REG_AIC_I2SDIV;
++                    pll172_set_phase(PLL172_PHASE_AFTER_BCLK_DIV);
++                    restore_irq(irq_flags);
++                    qualification = pll172_bclk_matches(PLL172_BCLK_I2SDIV);
++                    pll172_record->bclk_qualification = qualification;
++                    bclk_target_qualified =
++                        qualification == PLL172_BCLK_STAGE_MASK;
++                    pll172_set_phase(bclk_target_qualified ?
++                                     PLL172_PHASE_BCLK_DIV_QUALIFIED :
++                                     PLL172_PHASE_BCLK_DIV_FAILED);
++                    if (!bclk_target_qualified)
++                    {
++                        pll172_record->error |= PLL172_ERR_BCLK;
++                    }
++                    else
++                    {
++                        /* Restore the saved /4 divider and prove it before
++                         * detaching MCLK, rolling PLL1 back, or reopening any
++                         * BCLK/GPIO edge. */
++                        irq_flags = disable_irq_save();
++                        if (fiiox5_usb_reset_generation() !=
++                                pll172_record->usb_reset_generation ||
++                            !fiiox5_usb_pll172_probe_ready())
++                        {
++                            restore_irq(irq_flags);
++                            pll172_record->error |= PLL172_ERR_RESET;
++                            pll172_state = PLL172_LIFECYCLE_FAILED;
++                            pll172_record->state = pll172_state;
++                            pll172_fail_silent();
++                        }
++                        else
++                        {
++                            pll172_set_phase(
++                                PLL172_PHASE_BEFORE_BCLK_RESTORE);
++                            REG_AIC_I2SDIV =
++                                pll172_record->before_aic_i2sdiv;
++                            pll172_record->bclk_restore_i2sdiv =
++                                REG_AIC_I2SDIV;
++                            pll172_set_phase(
++                                PLL172_PHASE_AFTER_BCLK_RESTORE);
++                            restore_irq(irq_flags);
++                            qualification = pll172_bclk_matches(
++                                pll172_record->before_aic_i2sdiv);
++                            pll172_record->bclk_qualification |=
++                                qualification << PLL172_BCLK_RESTORE_SHIFT;
++                            bclk_restore_qualified =
++                                qualification == PLL172_BCLK_STAGE_MASK;
++                            pll172_set_phase(bclk_restore_qualified ?
++                                PLL172_PHASE_BCLK_RESTORE_QUALIFIED :
++                                PLL172_PHASE_BCLK_RESTORE_FAILED);
++                            if (!bclk_restore_qualified)
++                                pll172_record->error |= PLL172_ERR_BCLK;
++                        }
++                    }
++                }
++            }
+         }
+     }
+ 
+-    /* Remove the only new live PLL1 consumer before returning PLL1 itself to
+-     * its saved tuple. No AIC divider, replay, FIFO or DMA state is touched. */
++    /* Detach the temporary MCLK consumer before rollback regardless of a
++     * divider non-PASS. A failed target divider is deliberately not retried;
++     * it remains fail-silent with STPBK asserted until protected recovery. */
+     if (mclk_attempted)
+     {
+         pll172_set_phase(PLL172_PHASE_BEFORE_MCLK_DETACH);
+@@ -702,10 +820,9 @@
+     pll172_record->rollback_cppcr1 = REG_CPM_CPPCR1;
+     pll172_set_phase(PLL172_PHASE_AFTER_ROLLBACK);
+     __cpm_enable_pll_change();
+-    rollback_locked = pll172_wait_lock(old_programming, &polls, &ticks,
++    rollback_locked = pll172_wait_lock(old_programming, &polls,
+                                        &saw_low, &stable);
+     pll172_record->rollback_polls = polls;
+-    pll172_record->rollback_ticks = ticks;
+     pll172_record->rollback_qualification =
+         (saw_low ? PLL172_QUAL_SAW_LOW : 0) |
+         (stable ? PLL172_QUAL_STABLE : 0);
+@@ -737,8 +854,8 @@
+         else
+         {
+             /* Restore the core while BCLK and both analog mute latches stay
+-             * asserted. A failed target/rollback/MCLK qualification may never
+-             * reach the baseline STPBK or GPIO restoration edge. */
++             * asserted. A failed target/rollback/MCLK/divider qualification
++             * may never reach the baseline STPBK or GPIO restoration edge. */
+             pll172_restore_core_stopped();
+             udelay(100);
+             if (!pll172_state_matches(false, true))
+@@ -752,8 +869,9 @@
+                      !(pll172_record->rollback_qualification &
+                        PLL172_QUAL_SAW_LOW) ||
+                      !mclk_attempted || !mclk_qualified ||
+-                     pll172_record->mclk_qualification !=
+-                     PLL172_MCLK_QUALIFIED)
++                     !bclk_target_qualified || !bclk_restore_qualified ||
++                     pll172_record->bclk_qualification !=
++                     PLL172_BCLK_QUALIFIED)
+             {
+                 /* The final state selection below records the specific
+                  * non-PASS result; leave BCLK/latches fail-silent here. */
+@@ -808,14 +926,20 @@
+                  * consumer, even when ordinary baseline registers compare. */
+                 pll172_fail_silent();
+             }
+-            else if (!mclk_attempted || !mclk_qualified ||
+-                     pll172_record->mclk_qualification !=
+-                     PLL172_MCLK_QUALIFIED)
++            else if (!mclk_attempted || !mclk_qualified)
+             {
+                 pll172_record->error |= PLL172_ERR_MCLK;
+                 pll172_state = PLL172_REFUSED;
+                 pll172_fail_silent();
+             }
++            else if (!bclk_target_qualified || !bclk_restore_qualified ||
++                     pll172_record->bclk_qualification !=
++                     PLL172_BCLK_QUALIFIED)
++            {
++                pll172_record->error |= PLL172_ERR_BCLK;
++                pll172_state = PLL172_REFUSED;
++                pll172_fail_silent();
++            }
+             else
+             {
+                 pll172_state = PLL172_PASS;
+@@ -860,7 +984,7 @@
+ 
+     semaphore_init(&pll172_wakeup, 1, 0);
+     if (create_thread(pll172_worker, pll172_stack, sizeof(pll172_stack), 0,
+-                      "mclk172 diag" IF_PRIO(, PRIORITY_BACKGROUND)
++                      "bclk172 diag" IF_PRIO(, PRIORITY_BACKGROUND)
+                       IF_COP(, CPU)) == 0)
+         return false;
+     pll172_worker_ready = true;
+@@ -934,7 +1058,7 @@
+     pll172_reset_record();
+     pll172_record->usb_reset_generation = fiiox5_usb_reset_generation();
+     pll172_record->error = pll172_preconditions(read_c0_status()) |
+-                            pll172_mclk_baseline_preconditions();
++                            pll172_bclk_baseline_preconditions();
+     if (pll172_record->error != 0)
+     {
+         pll172_state = PLL172_REFUSED;
+@@ -1025,7 +1149,7 @@
+     if (!pll172_terminal())
+     {
+         snprintf(buffer, size,
+-                 "MCLK172 BUSY state=%lu phase=%lu seq=%lu\r\n",
++                 "BCLK172 BUSY state=%lu phase=%lu seq=%lu\r\n",
+                  (unsigned long)pll172_state,
+                  (unsigned long)pll172_record->phase,
+                  (unsigned long)pll172_record->sequence);
+@@ -1037,7 +1161,7 @@
+                  pll172_record->phase_inv == ~pll172_record->phase &&
+                  pll172_record->checksum == pll172_checksum();
+     snprintf(buffer, size,
+-             "MCLK172 TERMINAL valid=%lu magic=%08lx version=%lu seq=%lu "
++             "BCLK172 TERMINAL valid=%lu magic=%08lx version=%lu seq=%lu "
+              "state=%lu phase=%lu inv=%08lx err=%08lx sum=%08lx words=%lu "
+              "livegen=%lu\r\n",
+              (unsigned long)valid, (unsigned long)pll172_record->magic,
+--- v137/x5-research/BUILD_STATUS.md
++++ v138/x5-research/BUILD_STATUS.md
+@@ -20,14 +20,14 @@
+ | Latest rejected experimental build | `usb-mode-selector-v128` (first S24_LE/192-kHz zero stream hung player/HID; physical ROM recovery required; do not relaunch) |
+ | Latest rejected experimental build | `usb-mode-selector-v129` (first S24/192 zero stream again hung player/HID; lower bounded PLL did not fix v128; do not relaunch) |
+ | Latest completed diagnostic | `usb-mode-selector-v130` (one unloaded PLL172 run reached terminal PASS and valid retained record, but strict CDC record retrieval was impossible; inconclusive, do not relaunch) |
+-| Latest completed diagnostic | `usb-mode-selector-v133` (strict unloaded PLL172 PASS, exact restoration/recovery; exhausted) |
+-| Latest offline MCLK candidate | `usb-mode-selector-v137-mclk` (BCLK order + command whitelist + non-PASS fail-silent correction; immutably packaged, never launched) |
+-| Next hardware discriminator | v137 remains behind explicit physical-reset run authorization; no hardware run authorized |
++| Latest completed diagnostic | `usb-mode-selector-v137-mclk` (one physical-reset MCLK /7/BCLK-stopped strict v2 PASS; exact recovery; exhausted) |
++| Latest MCLK diagnostic | `usb-mode-selector-v137-mclk` (register-level MCLK transition/BCLK-stop evidence; no waveform or audio claim) |
++| Next hardware discriminator | v138 BCLK-divider-only stage is reviewed; manifests/immutable copy pending; no hardware run authorized |
+ | Current LCD/Dev baseline | `usb-mode-selector-v119` |
+ | Current Files baseline | `usb-mode-selector-v106` |
+-| Current artifact | `artifacts/usb-mode-selector-v137-mclk/` (offline-only MCLK candidate; package review passed; never launched) |
+-| Execution | v133 cold CPPCR1 and Dev preflights were exact `0x480900c5`; one ARM/token-matched GO reached strict terminal PASS/error zero and 63-word evidence |
+-| Recovery | v133 controlled recovery restored `fee1:dead`; all pre/post/audited 12,692 bytes exact |
++| Current artifact | `artifacts/usb-mode-selector-v137-mclk/` (one live MCLK run passed; immutable/exhausted; review-count prose typo documented) |
++| Execution | v137 cold/Dev preflights were exact `480900c5/c000000e/00000010`; one ARM token `<TOKEN>` and matching GO reached v2 phase-18 PASS/error zero, qualification `0xf` |
++| Recovery | v137 immediate controlled recovery restored `fee1:dead`; all pre/post/audited 12,692 bytes exact |
+ | Last USB identity | Safe `fee1:dead` hwstub 4.3/JZ4760B, attached to WSL |
+ | SD | v119/v120 entered through Files and then Dev; no test card writes were issued; v106 Files export remains baseline |
+ | Host result | v121 bound healthy Windows `usbaudio2`/composite/HID; user reported 16-bit/48-kHz playback “all cool and clear”; 5,500,992 bytes with zero drop/underflow/overflow |
+@@ -85,9 +85,32 @@
+ | v134 | Normal + bootloader offline build, host/model/parser/compiled tests and full verifier passed | Never launched | **Offline rejected before packaging:** review found generic restore cleared STPBK/BCLK before restored I2SCDR validation; build dirs immutable, do not package/launch |
+ | v135 | Corrected STPBK-held core restoration; normal + bootloader build, host/model/parser/decoder/compiled tests and full verifier passed | Never launched | **Offline superseded before packaging:** review required an in-code monitor whitelist; build dirs immutable, do not package/launch |
+ | v136 | v135 PLL object unchanged; Dev monitor whitelisted before sync/filesystem; normal + bootloader build, host/model/parser/decoder/compiled tests and full verifier passed | Never launched | **Offline superseded before packaging:** review found timeout/ambiguity did not explicitly reassert fail-silent; build dirs immutable, do not package/launch |
+-| v137 | v136 monitor object unchanged; timeout/ambiguity explicitly fail-silent; normal + bootloader build, host/model/parser/decoder/compiled tests, full verifier and package review passed; immutably packaged | Never launched | **Current offline-only MCLK candidate:** no hardware authorization; any run still requires explicit physical-reset gate |
++| v137 | v136 monitor object unchanged; timeout/ambiguity explicitly fail-silent; normal + bootloader build, host/model/parser/decoder/compiled tests, full verifier and package review passed; immutably packaged | One physical-reset RAM-only MCLK /7 run: exact raw preflight, token `<TOKEN>`, strict v2 phase-18 PASS/error zero/qualification `0xf`, exact recovery | **Accepted only for register-level MCLK/BCLK-stop transition and restoration; exhausted, do not relaunch.** No waveform/audio/BCLK-divider/AIC/DMA/UAC claim. |
++| v138 | New BCLK-divider-only stage: MCLK `/7`/STPBK staging then only `AIC_I2SDIV` `/2`→saved `/4`; normal + bootloader build, BCLK host/model/parser/decoder/compiled tests, full verifier and independent package review passed; manifests/immutable copy pending | Never launched | **Current staged offline-only candidate:** no artifact yet; no hardware authorization |
+ 
+-## v134-v137 MCLK-only offline sequence
++## v138 BCLK-divider-only offline candidate
++
++- Date: 2026-07-22. Single change over accepted/exhausted v137: while its
++  reviewed PLL172/7 MCLK staging retains STPBK, write only `AIC_I2SDIV=1` (`/2`),
++  qualify CDR/STPBK/divider twice, restore saved `3` (`/4`) and qualify twice
++  before MCLK detach/rollback/baseline BCLK or GPIO restoration.
++- Build paths: `build/usb-mode-selector-v138-bclk/` and matching
++  `build/usb-mode-selector-v138-bclk-bootloader/`. Application image is
++  1,151,912 bytes, SHA-256
++  `772c01ca53ee43c4585f164950990443ade56cc175aa644cf2cd2d294973e8ca`;
++  ELF entry is `0x80004000`, MIPS32/o32 soft-float, undefined/NAND audits are
++  empty. Only `pll172-diag-fiio-x5.o` and `debug-fiio_x5.o` differ from v137;
++  USB/PCM/audiohw/bootloader objects are byte-identical.
++- Offline: BCLK preflight, decoder, structural, fault model (including detach
++  and rollback failures), compiled Serial-only Dev test and full verifier pass.
++  It is not packaged and has never touched hardware. No physical waveform,
++  analog/audio, AIC/DMA/UAC or 192-kHz claim is made.
++- Status: current staged offline-only candidate. Final manifests and atomic
++  immutable copy remain pending; it has never touched hardware. A separately
++  approved one-shot physical-reset RAM run still requires the documented full
++  upload/readback and exact recovery gate. v137 must not be relaunched.
++
++## v134-v137 MCLK-only sequence
+ 
+ - Date: 2026-07-22. v134 was never packaged/launched; source review found it
+   cleared STPBK before restored-CDR validation. v135 corrected BCLK order but
+@@ -105,10 +128,16 @@
+   `b4a9b462fdcccfcbc415e5b7a0bc18f9fe0b48dc8a90997faf2483cf8ab1bd8d`.
+   Host/model/parser/decoder/compiled checks, full `verify-port.py`, stage audit
+   and independent package review passed. It is immutably packaged at
+-  `artifacts/usb-mode-selector-v137-mclk/` and never launched. Any future
+-  authorization must still impose one physical-reset-gated RAM-only run, full
+-  image upload/readback, exact 12,692-byte recovery comparison and immediate
+-  recovery.
++  `artifacts/usb-mode-selector-v137-mclk/`. Post-copy audit
++  verified all 71 manifest entries; an immutable review prose line says 70 and
++  is documented in `x5-research/v137-mclk-analysis/artifact-provenance-exception.md`.
++  On 2026-07-22 its single authorized physical-reset RAM-only run passed: cold
++  and Dev preflights were exact, one token `<TOKEN>` GO returned strict v2
++  phase-18 PASS/error zero with MCLK/BCLK-stop qualification `0xf`, and immediate
++  recovery matched all 12,692 bytes. Evidence:
++  `x5-research/v137-mclk-live/`; its independent live-evidence review passed.
++  v137 is exhausted; only a new separately reviewed BCLK-divider candidate may
++  follow.
+ 
+ ## v133 exact-baseline preflight result
+ 
+--- v137/x5-research/decode-pll172-record.py
++++ v138/x5-research/decode-pll172-record.py
+@@ -1,5 +1,5 @@
+ #!/usr/bin/env python3
+-"""Decode a retained v130-v133 PLL172 or v2 MCLK172 breadcrumb."""
++"""Decode retained v1 PLL172, v2 MCLK172, or BCLK172 breadcrumbs."""
+ 
+ import argparse
+ import struct
+@@ -30,6 +30,18 @@
+     "after_dma_dtcr after_dma_drsr after_dma_dcmd after_dma_dmacr "
+     "after_dma_ipr after_dma_cke after_dma_irq_mask after_gpio_state checksum"
+ ).split())
++BCLK_FIELDS = (COMMON_FIELDS + (
++    "bclk_qualification rollback_cppcr1 rollback_polls bclk_restore_i2sdiv "
++    "rollback_qualification after_usb_reset_generation after_cpccr after_cppcr1 "
++    "after_i2scdr after_i2scr after_aic_fr after_aic_cr after_aic_i2sdiv "
++    "after_aic_sr after_aic_i2ssr after_dma_dccsr after_dma_dsar after_dma_dtar "
++    "after_dma_dtcr after_dma_drsr after_dma_dcmd after_dma_dmacr "
++    "after_dma_ipr after_dma_cke after_dma_irq_mask after_gpio_state checksum"
++).split())
++# BCLK v1 reuses the v2 64-word physical layout: target_ticks is the immediate
++# target-divider readback, mclk_qualification is packed target/restore divider
++# qualification, and rollback_ticks is the immediate restored-divider readback.
++BCLK_FIELDS[BCLK_FIELDS.index("target_ticks")] = "bclk_target_i2sdiv"
+ 
+ STATE = {
+     0: "IDLE", 1: "ARMED", 2: "QUEUED", 3: "RUNNING", 4: "PASS",
+@@ -51,6 +63,19 @@
+     14: "AFTER_ROLLBACK", 15: "ROLLBACK_LOCKED",
+     16: "ROLLBACK_TIMEOUT", 17: "RESTORED", 18: "TERMINAL",
+ }
++BCLK_PHASE = {
++    0: "EMPTY", 1: "CAPTURED", 2: "QUIESCED", 3: "BEFORE_TARGET",
++    4: "AFTER_TARGET", 5: "TARGET_LOCKED", 6: "TARGET_TIMEOUT",
++    7: "BEFORE_MCLK", 8: "AFTER_MCLK", 9: "MCLK_QUALIFIED",
++    10: "MCLK_FAILED", 11: "BEFORE_BCLK_DIV", 12: "AFTER_BCLK_DIV",
++    13: "BCLK_DIV_QUALIFIED", 14: "BCLK_DIV_FAILED",
++    15: "BEFORE_BCLK_RESTORE", 16: "AFTER_BCLK_RESTORE",
++    17: "BCLK_RESTORE_QUALIFIED", 18: "BCLK_RESTORE_FAILED",
++    19: "BEFORE_MCLK_DETACH", 20: "AFTER_MCLK_DETACH",
++    21: "BEFORE_ROLLBACK", 22: "AFTER_ROLLBACK",
++    23: "ROLLBACK_LOCKED", 24: "ROLLBACK_TIMEOUT", 25: "RESTORED",
++    26: "TERMINAL",
++}
+ 
+ 
+ def fnv(words):
+@@ -68,6 +93,8 @@
+         fields, phases, exact = V1_FIELDS, V1_PHASE, False
+     elif (magic, version) == (0x4D313734, 2):
+         fields, phases, exact = V2_FIELDS, V2_PHASE, True
++    elif (magic, version) == (0x42313732, 1):
++        fields, phases, exact = BCLK_FIELDS, BCLK_PHASE, True
+     else:
+         raise ValueError(f"unsupported record magic/version {magic:08x}/{version}")
+     needed = len(fields) * 4
+@@ -92,7 +119,7 @@
+     print(f"state={data['state']}:{STATE.get(data['state'], 'UNKNOWN')} "
+           f"phase={data['phase']}:{phases.get(data['phase'], 'UNKNOWN')} "
+           f"token={data['token']:08x} error={data['error']:08x}")
+-    for prefix in ("before", "target", "mclk", "rollback", "after"):
++    for prefix in ("before", "target", "mclk", "bclk", "rollback", "after"):
+         values = [f"{name}={data[name]:08x}" for name in fields
+                   if name.startswith(prefix + "_")]
+         if values:
+--- /dev/null
++++ v138/x5-research/test_bclk172_diag.py
+@@ -0,0 +1,169 @@
++#!/usr/bin/env python3
++"""Structural safety contract for the BCLK-divider-only PLL172 diagnostic."""
++
++import re
++import subprocess
++import sys
++from pathlib import Path
++
++
++def require(condition, message):
++    if not condition:
++        raise RuntimeError(message)
++
++
++def body(text, name):
++    start = text.index(name + "(")
++    opening = text.index("{", start)
++    depth = 0
++    for position in range(opening, len(text)):
++        if text[position] == "{":
++            depth += 1
++        elif text[position] == "}":
++            depth -= 1
++            if depth == 0:
++                return text[opening:position + 1]
++    raise RuntimeError(f"unterminated function {name}")
++
++
++def main():
++    root = Path(sys.argv[1] if len(sys.argv) > 1 else ".").resolve()
++    config = (root / "firmware/export/config/fiiox5.h").read_text()
++    sources = (root / "firmware/SOURCES").read_text()
++    diag = (root / "firmware/target/mips/ingenic_jz47xx/fiio_x5/"
++            "pll172-diag-fiio-x5.c").read_text()
++    debug = (root / "firmware/target/mips/ingenic_jz47xx/fiio_x5/"
++             "debug-fiio_x5.c").read_text()
++    host = (root / "x5-research/x5-control.py").read_text()
++    pcm = (root / "firmware/target/mips/ingenic_jz47xx/pcm-jz4760.c").read_text()
++
++    require("#define FIIO_X5_PLL172_BCLK_DIAGNOSTIC" in config and
++            "#define FIIO_X5_PLL172_DIAGNOSTIC" in config and
++            "#define FIIO_X5_PLL172_MCLK_DIAGNOSTIC" not in config and
++            "pll172-diag-fiio-x5.c" in sources,
++            "BCLK diagnostic is not target-gated and linked")
++    require(all(fragment in diag for fragment in (
++                "PLL172_RECORD_MAGIC      0x42313732u",
++                "PLL172_RECORD_VERSION    1u",
++                "PLL172_BASELINE_CPPCR1   0x480900c5u",
++                "PLL172_BASELINE_I2SCDR   0xc000000eu",
++                "PLL172_BASELINE_I2SCR    0x00000010u",
++                "PLL172_BASELINE_I2SDIV   0x00000003u",
++                "PLL172_MCLK_I2SCDR       0xc0000006u",
++                "PLL172_BCLK_I2SDIV       0x00000001u",
++                "uint32_t bclk_target_i2sdiv;",
++                "uint32_t bclk_qualification;",
++                "uint32_t bclk_restore_i2sdiv;",
++                "_Static_assert(sizeof(struct pll172_record) == 256")),
++            "BCLK record or raw tuple is missing")
++
++    run = body(diag, "pll172_probe_run")
++    mclk_matches = body(diag, "pll172_mclk_matches")
++    bclk_matches = body(diag, "pll172_bclk_matches")
++    restore_core = body(diag, "pll172_restore_core_stopped")
++    restore_bclk = body(diag, "pll172_restore_bclk_baseline")
++    restore_gpio = body(diag, "pll172_restore_gpio")
++    fail_silent = body(diag, "pll172_fail_silent")
++    preconditions = body(diag, "pll172_bclk_baseline_preconditions")
++
++    require(all(fragment in preconditions for fragment in (
++                "REG_CPM_CPPCR1 != PLL172_BASELINE_CPPCR1",
++                "REG_CPM_I2SCDR != PLL172_BASELINE_I2SCDR",
++                "REG_AIC_I2SCR != PLL172_BASELINE_I2SCR",
++                "REG_AIC_I2SDIV != PLL172_BASELINE_I2SDIV")),
++            "BCLK diagnostic cannot fail closed on all four raw baseline registers")
++    require(all(fragment in mclk_matches for fragment in (
++                "REG_CPM_I2SCDR == PLL172_MCLK_I2SCDR",
++                "REG_AIC_I2SCR == expected_i2scr",
++                "udelay(100);")) and
++            all(fragment in bclk_matches for fragment in (
++                "REG_CPM_I2SCDR == PLL172_MCLK_I2SCDR",
++                "REG_AIC_I2SCR == expected_i2scr",
++                "REG_AIC_I2SDIV == expected_i2sdiv",
++                "udelay(100);",
++                "PLL172_BCLK_DIV_SECOND")),
++            "BCLK stage does not require two stable CDR/STPBK/divider readbacks")
++    require("REG_AIC_I2SCR |= AIC_I2SCR_STPBK;" in restore_core and
++            restore_core.index("REG_AIC_I2SCR |= AIC_I2SCR_STPBK;") <
++            restore_core.index("REG_CPM_I2SCDR = saved_i2scdr;") and
++            "REG_AIC_I2SCR == saved_i2scr;" in restore_bclk and
++            "REG_GPIO_PXDATS(0)" in restore_gpio,
++            "BCLK diagnostic does not hold BCLK stopped through restoration")
++
++    target = run.index("REG_CPM_CPPCR1 = PLL172_TARGET_CPPCR1;")
++    mclk = run.index("REG_CPM_I2SCDR = PLL172_MCLK_I2SCDR;")
++    divider_target = run.index("REG_AIC_I2SDIV = PLL172_BCLK_I2SDIV;")
++    divider_restore = run.index(
++        "REG_AIC_I2SDIV =\n                                pll172_record->before_aic_i2sdiv;")
++    detach = run.index("PLL172_PHASE_BEFORE_MCLK_DETACH", divider_restore)
++    rollback = run.index("REG_CPM_CPPCR1 = old_programming;")
++    require(target < mclk < divider_target < divider_restore < detach < rollback and
++            run.count("REG_AIC_I2SDIV =") == 2 and
++            "pll172_record->bclk_target_i2sdiv = REG_AIC_I2SDIV;" in run and
++            "pll172_record->bclk_restore_i2sdiv =" in run,
++            "BCLK divider order/only-two-write contract drifted")
++    core_restore = run.index("pll172_restore_core_stopped();")
++    stopped_check = run.index("pll172_state_matches(false, true)", core_restore)
++    bclk_restore = run.index("pll172_restore_bclk_baseline()", stopped_check)
++    baseline_check = run.index("pll172_state_matches(false, false)", bclk_restore)
++    gpio_restore = run.index("pll172_restore_gpio();", baseline_check)
++    require("REG_AIC_I2SCR &= ~AIC_I2SCR_STPBK" not in run and
++            "REG_AIC_I2SCR |= AIC_I2SCR_STPBK;" in fail_silent and
++            core_restore < stopped_check < bclk_restore < baseline_check <
++            gpio_restore and
++            "!bclk_target_qualified || !bclk_restore_qualified" in run and
++            "pll172_fail_silent();" in run,
++            "BCLK non-PASS can restore BCLK/GPIO or leave AIC active")
++
++    forbidden_text = (
++        "__i2s_start_bitclk", "fiiox5_pcm24_set_frequency", "__aic_enable_replay",
++        "usb_drv_recv", "AIC_DR", "__aic_flush_tfifo",
++    )
++    forbidden_assignments = (
++        r"REG_DMAC_DCCSR\(DMA_AIC_TX_CHANNEL\)\s*=(?!=)",
++        r"REG_DMAC_DTCR\(DMA_AIC_TX_CHANNEL\)\s*=(?!=)",
++        r"REG_DMAC_DRSR\(DMA_AIC_TX_CHANNEL\)\s*=(?!=)",
++    )
++    require(not any(item in diag for item in forbidden_text) and
++            not any(re.search(pattern, diag) for pattern in forbidden_assignments),
++            "BCLK source includes BCLK-start/FIFO/DMA/endpoint/data mutation")
++    require("fiiox5_pll172_diag_reserved()" in pcm and
++            "pll172_bclk_baseline_preconditions" in run,
++            "BCLK stage lost audio reservation or four-register baseline gate")
++
++    receive = body(debug, "fiiox5_debug_serial_receive")
++    command_gate = body(debug, "bclk172_command_allowed")
++    require(all(fragment in debug for fragment in (
++                '"bclk172-preflight"', '"bclk172-arm"', '"bclk172-go "',
++                '"bclk172-status"', '"bclk172-rec "', "BCLK172REC")) and
++            all(fragment in command_gate for fragment in (
++                '"ping"', '"help"', '"hwstub"', '"bclk172-"')) and
++            "ERR bclk172-command-locked" in receive and
++            receive.index("bclk172_command_allowed(command)") <
++            receive.index("if (sync_receiving") and
++            "commands: ping bclk172-preflight bclk172-arm bclk172-go "
++            "bclk172-status bclk172-rec hwstub help" in debug and
++            all(fragment in host for fragment in (
++                "bclk172_parse_preflight", "bclk172_acceptance",
++                "read_bclk172_record", '"bclk172-require-pass"')),
++            "target and host lack the distinct BCLK evidence protocol")
++
++    require("BCLK172_PREFLIGHT_TESTS_OK" in subprocess.check_output(
++                [sys.executable, str(root / "x5-research/test_bclk172_preflight.py"),
++                 str(root)], text=True),
++            "BCLK preflight test failed")
++    require("BCLK172_RECORD_DECODER_TESTS_OK" in subprocess.check_output(
++                [sys.executable,
++                 str(root / "x5-research/test_bclk172_record_decoder.py"),
++                 str(root)], text=True),
++            "BCLK retained-record decoder test failed")
++
++    print("BCLK172_DIAGNOSTIC_TESTS_OK")
++
++
++if __name__ == "__main__":
++    try:
++        main()
++    except (OSError, RuntimeError, ValueError) as exc:
++        print(f"FAIL: {exc}")
++        raise SystemExit(1)
+--- /dev/null
++++ v138/x5-research/test_bclk172_diag_model.py
+@@ -0,0 +1,273 @@
++#!/usr/bin/env python3
++"""Fault model and host-attestation checks for v138 BCLK-divider stage."""
++
++import importlib.util
++import sys
++import tempfile
++from pathlib import Path
++
++sys.dont_write_bytecode = True
++
++TARGET = 0x560E0080
++BASELINE_CPPCR1 = 0x480900C5
++BASELINE_I2SCDR = 0xC000000E
++BASELINE_I2SCR = 0x10
++BASELINE_I2SDIV = 3
++TARGET_I2SDIV = 1
++QUIESCE = ["MUTE_PA25", "MUTE_PB12", "AIC_GATE", "BCLK_STOP",
++           "I2S_EXCLK", "CE_DETACH"]
++TARGET_PATH = ["CPPCR1_TARGET", "CE_TARGET"]
++MCLK_PATH = ["I2S_PLL1_DIV7", "CE_MCLK", "MCLK_READBACK"]
++BCLK_TARGET = ["I2SDIV_1", "BCLK_TARGET_READBACK"]
++BCLK_RESTORE = ["I2SDIV_3", "BCLK_RESTORE_READBACK"]
++MCLK_DETACH = ["I2S_EXCLK", "CE_MCLK_DETACH"]
++ROLLBACK_PATH = ["CPPCR1_ROLLBACK", "CE_ROLLBACK"]
++CORE_RESTORE_STOPPED = ["BCLK_ASSERT", "I2S_RESTORE", "CE_RESTORE", "AIC_RESTORE"]
++BCLK_BASELINE_RESTORE = ["BCLK_BASELINE", "BCLK_READBACK"]
++FORBIDDEN = {"BCLK_START", "OSS", "DMA", "FIFO", "ENDPOINT", "AIC_DR"}
++ALLOWED = set(QUIESCE + TARGET_PATH + MCLK_PATH + BCLK_TARGET + BCLK_RESTORE +
++              MCLK_DETACH + ROLLBACK_PATH + CORE_RESTORE_STOPPED +
++              BCLK_BASELINE_RESTORE + ["GPIO_RESTORE", "FAIL_SILENT"])
++
++
++def require(value, message):
++    if not value:
++        raise RuntimeError(message)
++
++
++class BclkModel:
++    def __init__(self):
++        self.state = "IDLE"
++        self.token = 0x1740A55A
++        self.writes = []
++        self.fail_silent = False
++
++    def arm(self, preconditions=True):
++        if self.state != "IDLE":
++            return False
++        self.state = "ARMED"
++        if not preconditions:
++            self.state = "REFUSED"
++            return False
++        return True
++
++    def go(self, token):
++        if self.state != "ARMED" or token != self.token:
++            return False
++        self.state = "QUEUED"
++        return True
++
++    def fail(self, state="REFUSED"):
++        self.writes.append("FAIL_SILENT")
++        self.fail_silent = True
++        self.state = state
++
++    def run(self, quiescent=True, target_fresh=True, mclk_stable=True,
++            bclk_target_stable=True, bclk_restore_stable=True,
++            detach_ok=True, rollback_locked=True, core_restore_ok=True,
++            bclk_baseline_ok=True, reset_before_divider=False,
++            reset_before_restore=False):
++        if self.state != "QUEUED":
++            self.state = "REFUSED"
++            return
++        self.state = "RUNNING"
++        self.writes += QUIESCE
++        if not quiescent:
++            self.fail()
++            return
++        self.writes += TARGET_PATH
++        if not target_fresh:
++            self.writes += ROLLBACK_PATH + CORE_RESTORE_STOPPED
++            self.fail("PASS_AMBIGUOUS")
++            return
++        self.writes += MCLK_PATH
++        if not mclk_stable:
++            self.writes += MCLK_DETACH + ROLLBACK_PATH + CORE_RESTORE_STOPPED
++            self.fail()
++            return
++        if reset_before_divider:
++            self.writes += MCLK_DETACH + ROLLBACK_PATH
++            self.fail("LIFECYCLE_FAILED")
++            return
++        self.writes += BCLK_TARGET
++        if not bclk_target_stable:
++            self.writes += MCLK_DETACH + ROLLBACK_PATH + CORE_RESTORE_STOPPED
++            self.fail()
++            return
++        if reset_before_restore:
++            self.writes += MCLK_DETACH + ROLLBACK_PATH
++            self.fail("LIFECYCLE_FAILED")
++            return
++        self.writes += BCLK_RESTORE + MCLK_DETACH
++        if not detach_ok:
++            self.fail()
++            return
++        self.writes += ROLLBACK_PATH
++        if not rollback_locked:
++            self.fail("ROLLBACK_TIMEOUT")
++            return
++        self.writes += CORE_RESTORE_STOPPED
++        if not bclk_restore_stable or not core_restore_ok:
++            self.fail()
++            return
++        self.writes += BCLK_BASELINE_RESTORE
++        if not bclk_baseline_ok:
++            self.fail()
++            return
++        self.writes.append("GPIO_RESTORE")
++        self.state = "PASS"
++
++
++def queued():
++    model = BclkModel()
++    require(model.arm() and model.go(model.token), "valid queue failed")
++    return model
++
++
++def expect(model, state, label):
++    require(model.state == state, f"{label}: state={model.state}")
++    require(set(model.writes) <= ALLOWED and not (set(model.writes) & FORBIDDEN),
++            f"{label}: forbidden write path {model.writes}")
++
++
++def load_control(root):
++    path = root / "x5-research/x5-control.py"
++    spec = importlib.util.spec_from_file_location("x5_control", path)
++    module = importlib.util.module_from_spec(spec)
++    spec.loader.exec_module(module)
++    return module
++
++
++def host_parser_test(root):
++    control = load_control(root)
++    words = [0] * 64
++    words[0:6] = [control.BCLK172_RECORD_MAGIC,
++                  control.BCLK172_RECORD_VERSION, 7, 4,
++                  control.BCLK172_TERMINAL_PHASE,
++                  (~control.BCLK172_TERMINAL_PHASE) & 0xFFFFFFFF]
++    words[10] = 3
++    words[14:17] = [BASELINE_CPPCR1, BASELINE_I2SCDR, BASELINE_I2SCR]
++    words[19] = BASELINE_I2SDIV
++    for before in range(13, 33):
++        words[before + 30] = words[before]
++    words[33:42] = [TARGET, 19, TARGET_I2SDIV, 3, 0x3F3F,
++                     0x48090084, 21, BASELINE_I2SDIV, 3]
++    words[42] = 3
++    words[-1] = control.pll172_checksum(words[:-1])
++
++    class Monitor:
++        def __init__(self, bad_divider=False):
++            self.bad_divider = bad_divider
++
++        def text(self, command):
++            if command == "bclk172-status":
++                return ("BCLK172 TERMINAL valid=1 magic=42313732 version=1 seq=7 "
++                        f"state=4 phase={words[4]} inv={words[5]:08x} "
++                        f"err=00000000 sum={words[-1]:08x} words=64 livegen=3")
++            parts = command.split()
++            require(parts[0] == "bclk172-rec", "unexpected host command")
++            offset, count = map(int, parts[1:])
++            chunk = list(words[offset:offset + count])
++            if self.bad_divider and offset <= 37 < offset + count:
++                chunk[37 - offset] ^= 1
++            return "BCLK172REC off={} {}".format(
++                offset, " ".join(f"{word:08x}" for word in chunk))
++
++    with tempfile.TemporaryDirectory() as temp:
++        output = Path(temp) / "record.bin"
++        status, _, size = control.read_bclk172_record(Monitor(), output)
++        require(size == 256 and len(output.read_bytes()) == 256 and
++                "accepting=1" in status,
++                "host did not attest complete BCLK172 record")
++        try:
++            control.read_bclk172_record(Monitor(bad_divider=True), output)
++        except RuntimeError:
++            pass
++        else:
++            raise RuntimeError("host accepted incomplete divider qualification")
++        rejected = list(words)
++        rejected[35] = BASELINE_I2SDIV
++        rejected[-1] = control.pll172_checksum(rejected[:-1])
++        accepting, _ = control.bclk172_acceptance(rejected, 3)
++        require(not accepting, "host accepted wrong target divider")
++
++
++def main():
++    model = BclkModel()
++    require(not model.arm(False) and not model.writes,
++            "precondition refusal wrote hardware state")
++
++    model = queued(); model.run(quiescent=False)
++    expect(model, "REFUSED", "quiescence-failure")
++    require("CPPCR1_TARGET" not in model.writes and model.fail_silent,
++            "quiescence failure reached target")
++
++    model = queued(); model.run(target_fresh=False)
++    expect(model, "PASS_AMBIGUOUS", "stale-target")
++    require("I2SDIV_1" not in model.writes and "BCLK_BASELINE" not in model.writes and
++            "GPIO_RESTORE" not in model.writes and model.fail_silent,
++            "stale target lock reached divider or restoration")
++
++    model = queued(); model.run(mclk_stable=False)
++    expect(model, "REFUSED", "mclk-failure")
++    require("I2SDIV_1" not in model.writes and model.fail_silent,
++            "failed MCLK stage reached divider")
++
++    model = queued(); model.run(reset_before_divider=True)
++    expect(model, "LIFECYCLE_FAILED", "reset-before-divider")
++    require("I2SDIV_1" not in model.writes and model.fail_silent,
++            "reset before divider still wrote divider")
++
++    model = queued(); model.run(bclk_target_stable=False)
++    expect(model, "REFUSED", "divider-target-failure")
++    require("I2SDIV_3" not in model.writes and "BCLK_BASELINE" not in model.writes and
++            "GPIO_RESTORE" not in model.writes and model.fail_silent,
++            "unqualified target divider restored BCLK or GPIO")
++
++    model = queued(); model.run(reset_before_restore=True)
++    expect(model, "LIFECYCLE_FAILED", "reset-before-divider-restore")
++    require("I2SDIV_3" not in model.writes and model.fail_silent,
++            "reset before divider restore attempted another write")
++
++    model = queued(); model.run(bclk_restore_stable=False)
++    expect(model, "REFUSED", "divider-restore-failure")
++    require("BCLK_BASELINE" not in model.writes and "GPIO_RESTORE" not in model.writes and
++            model.fail_silent, "failed divider restoration reopened BCLK or GPIO")
++
++    model = queued(); model.run(detach_ok=False)
++    expect(model, "REFUSED", "mclk-detach-failure")
++    require("BCLK_BASELINE" not in model.writes and "GPIO_RESTORE" not in model.writes and
++            model.fail_silent, "failed MCLK detach reopened BCLK or GPIO")
++
++    model = queued(); model.run(rollback_locked=False)
++    expect(model, "ROLLBACK_TIMEOUT", "rollback-timeout")
++    require("BCLK_BASELINE" not in model.writes and "GPIO_RESTORE" not in model.writes and
++            model.fail_silent, "rollback timeout reopened BCLK or GPIO")
++
++    model = queued(); model.run(core_restore_ok=False)
++    expect(model, "REFUSED", "stopped-core-restore-failure")
++    require("BCLK_BASELINE" not in model.writes and model.fail_silent,
++            "failed stopped-core restoration reopened BCLK")
++
++    model = queued(); model.run(bclk_baseline_ok=False)
++    expect(model, "REFUSED", "baseline-stpbk-failure")
++    require("GPIO_RESTORE" not in model.writes and model.fail_silent,
++            "failed baseline STPBK readback reopened GPIO")
++
++    model = queued(); model.run()
++    expect(model, "PASS", "success")
++    require(model.writes == QUIESCE + TARGET_PATH + MCLK_PATH + BCLK_TARGET +
++            BCLK_RESTORE + MCLK_DETACH + ROLLBACK_PATH +
++            CORE_RESTORE_STOPPED + BCLK_BASELINE_RESTORE + ["GPIO_RESTORE"],
++            f"success write sequence drifted: {model.writes}")
++
++    host_parser_test(Path(__file__).resolve().parents[1])
++    print("BCLK172_DIAGNOSTIC_MODEL_TESTS_OK")
++
++
++if __name__ == "__main__":
++    try:
++        main()
++    except (OSError, RuntimeError, ValueError) as exc:
++        print(f"FAIL: {exc}")
++        raise SystemExit(1)
+--- /dev/null
++++ v138/x5-research/test_bclk172_preflight.py
+@@ -0,0 +1,113 @@
++#!/usr/bin/env python3
++"""Executable host/source checks for the BCLK-divider raw preflight."""
++
++import importlib.util
++import sys
++from pathlib import Path
++
++sys.dont_write_bytecode = True
++
++BASELINE_CPPCR1 = 0x480900C5
++BASELINE_I2SCDR = 0xC000000E
++BASELINE_I2SCR = 0x00000010
++BASELINE_I2SDIV = 0x00000003
++
++
++def require(condition, message):
++    if not condition:
++        raise RuntimeError(message)
++
++
++def load_control(source):
++    path = source / "x5-research/x5-control.py"
++    spec = importlib.util.spec_from_file_location("x5_control", path)
++    module = importlib.util.module_from_spec(spec)
++    spec.loader.exec_module(module)
++    return module
++
++
++def command_branch(text, marker, end_marker):
++    start = text.index(marker)
++    end = text.index(end_marker, start)
++    return text[start:end]
++
++
++def main():
++    source = Path(sys.argv[1] if len(sys.argv) > 1 else ".").resolve()
++    control = load_control(source)
++
++    accepted = (
++        "BCLK172 PREFLIGHT cppcr1=480900c5/480900c5 "
++        "i2scdr=c000000e/c000000e i2scr=00000010/00000010 "
++        "i2sdiv=00000003/00000003 exact=1"
++    )
++    values, accepting = control.bclk172_parse_preflight(accepted)
++    require(values == (BASELINE_CPPCR1, BASELINE_CPPCR1,
++                       BASELINE_I2SCDR, BASELINE_I2SCDR,
++                       BASELINE_I2SCR, BASELINE_I2SCR,
++                       BASELINE_I2SDIV, BASELINE_I2SDIV) and accepting,
++            "exact four-register BCLK baseline was not accepted")
++
++    rejected = (
++        "BCLK172 PREFLIGHT cppcr1=480900c5/480900c5 "
++        "i2scdr=c000000e/c000000e i2scr=00000010/00000010 "
++        "i2sdiv=00000001/00000003 exact=0",
++        "BCLK172 PREFLIGHT cppcr1=480900c4/480900c5 "
++        "i2scdr=c000000e/c000000e i2scr=00000010/00000010 "
++        "i2sdiv=00000003/00000003 exact=1",
++        "BCLK172 PREFLIGHT cppcr1=480900c5/480900c5 "
++        "i2scdr=c000000e/c000000e i2scr=00000010/00000010 "
++        "i2sdiv=00000003/00000003 exact=0",
++    )
++    for response in rejected:
++        _, accepting = control.bclk172_parse_preflight(response)
++        require(not accepting, f"non-baseline preflight accepted: {response}")
++
++    for response in (
++        accepted + " trailing",
++        "BCLK172 PREFLIGHT cppcr1=480900c5/480900c5",
++        "BCLK172 PREFLIGHT cppcr1=-1/480900c5 "
++        "i2scdr=c000000e/c000000e i2scr=00000010/00000010 "
++        "i2sdiv=00000003/00000003 exact=1",
++    ):
++        try:
++            control.bclk172_parse_preflight(response)
++        except RuntimeError:
++            pass
++        else:
++            raise RuntimeError(f"malformed preflight accepted: {response}")
++
++    debug = (source / "firmware/target/mips/ingenic_jz47xx/fiio_x5/"
++             "debug-fiio_x5.c").read_text()
++    branch = command_branch(
++        debug,
++        'else if (!strcmp(command, "bclk172-preflight"))',
++        'else if (!strcmp(command, "bclk172-arm"))',
++    )
++    require(branch.count("REG_CPM_CPPCR1;") == 2 and
++            branch.count("REG_CPM_I2SCDR;") == 2 and
++            branch.count("REG_AIC_I2SCR;") == 2 and
++            branch.count("REG_AIC_I2SDIV;") == 2 and
++            "udelay(100);" in branch,
++            "preflight must make two separated read-only samples of all clocks")
++    require(all(item not in branch for item in (
++                "REG_CPM_CPPCR1 =", "REG_CPM_I2SCDR =",
++                "REG_AIC_I2SCR =", "REG_AIC_I2SDIV =")),
++            "preflight contains a clock/divider MMIO write")
++    require(all(item in debug for item in (
++                "BCLK172_BASELINE_CPPCR1 0x480900c5u",
++                "BCLK172_BASELINE_I2SCDR 0xc000000eu",
++                "BCLK172_BASELINE_I2SCR  0x00000010u",
++                "BCLK172_BASELINE_I2SDIV 0x00000003u",
++                '"bclk172-preflight"')),
++            "target preflight four-register contract drifted")
++
++    print("BCLK172_PREFLIGHT_TESTS_OK")
++
++
++if __name__ == "__main__":
++    try:
++        main()
++    except (OSError, RuntimeError) as exc:
++        print(f"FAIL: {exc}")
++        raise SystemExit(1)
+--- /dev/null
++++ v138/x5-research/test_bclk172_record_decoder.py
+@@ -0,0 +1,78 @@
++#!/usr/bin/env python3
++"""Regression tests for the BCLK172 retained-record decoder."""
++
++import importlib.util
++import struct
++import sys
++from pathlib import Path
++
++sys.dont_write_bytecode = True
++
++
++def require(value, message):
++    if not value:
++        raise RuntimeError(message)
++
++
++def load_decoder(root):
++    path = root / "x5-research/decode-pll172-record.py"
++    spec = importlib.util.spec_from_file_location("decode_pll172", path)
++    module = importlib.util.module_from_spec(spec)
++    spec.loader.exec_module(module)
++    return module
++
++
++def main():
++    root = Path(sys.argv[1] if len(sys.argv) > 1 else ".").resolve()
++    decoder = load_decoder(root)
++    require(len(decoder.V1_FIELDS) == 63 and len(decoder.V2_FIELDS) == 64 and
++            len(decoder.BCLK_FIELDS) == 64,
++            "historical/BCLK word counts drifted")
++    require(decoder.BCLK_FIELDS[35] == "bclk_target_i2sdiv" and
++            decoder.BCLK_FIELDS[37] == "bclk_qualification" and
++            decoder.BCLK_FIELDS[40] == "bclk_restore_i2sdiv" and
++            decoder.BCLK_FIELDS[-1] == "checksum",
++            "BCLK evidence layout is not fixed")
++
++    v1 = root / "x5-research/v130-pll172-live/pll172-record-post-recovery.bin"
++    fields, phases, data, words = decoder.format_record(v1.read_bytes())
++    require(fields is decoder.V1_FIELDS and phases is decoder.V1_PHASE and
++            data["magic"] == 0x50313732 and data["version"] == 1 and
++            len(words) == 63 and decoder.fnv(words[:-1]) == words[-1],
++            "v1 historical evidence no longer decodes identically")
++
++    words = [0] * 64
++    words[0:6] = [0x42313732, 1, 9, 4, 26, (~26) & 0xFFFFFFFF]
++    words[10] = 3
++    words[14:17] = [0x480900C5, 0xC000000E, 0x10]
++    words[19] = 3
++    for before in range(13, 33):
++        words[before + 30] = words[before]
++    words[33:42] = [0x560E0080, 19, 1, 3, 0x3F3F,
++                     0x48090084, 21, 3, 3]
++    words[42] = 3
++    words[-1] = decoder.fnv(words[:-1])
++    raw = struct.pack("<64I", *words)
++    fields, phases, data, decoded = decoder.format_record(raw)
++    require(fields is decoder.BCLK_FIELDS and phases is decoder.BCLK_PHASE and
++            data["bclk_target_i2sdiv"] == 1 and
++            data["bclk_qualification"] == 0x3F3F and
++            data["bclk_restore_i2sdiv"] == 3 and
++            len(decoded) == 64 and decoder.fnv(decoded[:-1]) == data["checksum"],
++            "BCLK evidence did not decode/verify")
++    try:
++        decoder.format_record(raw + b"\0\0\0\0")
++    except ValueError:
++        pass
++    else:
++        raise RuntimeError("BCLK decoder accepted an oversized retained record")
++
++    print("BCLK172_RECORD_DECODER_TESTS_OK")
++
++
++if __name__ == "__main__":
++    try:
++        main()
++    except (OSError, RuntimeError, ValueError) as exc:
++        print(f"FAIL: {exc}")
++        raise SystemExit(1)
+--- v137/x5-research/test_pll172_record_parser.py
++++ v138/x5-research/test_pll172_record_parser.py
+@@ -74,6 +74,7 @@
+             "target record command does not use the strict parser")
+     record_only = "#define FIIO_X5_PLL172_RECORD_ONLY" in config
+     mclk_only = "#define FIIO_X5_PLL172_MCLK_DIAGNOSTIC" in config
++    bclk_only = "#define FIIO_X5_PLL172_BCLK_DIAGNOSTIC" in config
+     require("#define FIIO_X5_PLL172_DIAGNOSTIC" in config,
+             "strict parser is not attached to the PLL172 protocol")
+     if record_only:
+@@ -86,7 +87,8 @@
+         require(elf.is_file(), "PLL172 ELF is missing")
+         symbols = subprocess.check_output([args.nm, str(elf)], text=True)
+         hardware = (("pll172_worker", "pll172_wait_lock",
+-                     "pll172_state_matches", "pll172_fail_silent") if mclk_only else
++                     "pll172_state_matches", "pll172_fail_silent") if
++                    (mclk_only or bclk_only) else
+                     ("pll172_worker", "pll172_wait_lock",
+                      "pll172_restore_modified_state", "pll172_fail_silent"))
+         if record_only:
+--- /dev/null
++++ v138/x5-research/test_v138_bclk_compiled.py
+@@ -0,0 +1,100 @@
++#!/usr/bin/env python3
++"""Verify a compiled BCLK172 candidate remains locked Serial-only Dev."""
++
++import argparse
++import re
++import subprocess
++from pathlib import Path
++
++
++def require(value, message):
++    if not value:
++        raise RuntimeError(message)
++
++
++def main():
++    parser = argparse.ArgumentParser()
++    parser.add_argument("--source", type=Path, default=Path("."))
++    parser.add_argument("--build-dir", type=Path, required=True)
++    parser.add_argument("--objdump", default="mipsel-elf-objdump")
++    parser.add_argument("--strings", default="mipsel-elf-strings")
++    args = parser.parse_args()
++    source = args.source.resolve()
++    build = args.build_dir.resolve()
++    usb_obj = build / "firmware/usb.o"
++    serial_obj = build / "firmware/usbstack/usb_serial.o"
++    debug_obj = build / "firmware/target/mips/ingenic_jz47xx/fiio_x5/debug-fiio_x5.o"
++    diag_obj = build / "firmware/target/mips/ingenic_jz47xx/fiio_x5/pll172-diag-fiio-x5.o"
++    require(all(path.is_file() for path in (usb_obj, serial_obj, debug_obj, diag_obj)),
++            "compiled USB/Serial/monitor/diagnostic objects are missing")
++
++    text = subprocess.check_output([args.objdump, "-dr", str(usb_obj)], text=True)
++    start = text.index("<usb_configure_drivers.part.0>:")
++    end = text.index("Disassembly of section", start + 1)
++    function = text[start:end]
++    instructions = []
++    for line in function.splitlines():
++        match = re.match(r"\s*([0-9a-f]+):\s+[0-9a-f]+\s+(.+)$", line)
++        if match:
++            instructions.append({"asm": match.group(2).strip(), "reloc": ""})
++            continue
++        reloc = re.search(r"R_MIPS_26\s+(\S+)", line)
++        if reloc and instructions:
++            instructions[-1]["reloc"] = reloc.group(1)
++
++    registers = {"a0": None, "a1": None}
++
++    def apply(asm):
++        match = re.match(r"li\s+(a[01]),(0x[0-9a-f]+|-?\d+)$", asm)
++        if match:
++            registers[match.group(1)] = int(match.group(2), 0)
++            return
++        match = re.match(r"move\s+(a[01]),zero$", asm)
++        if match:
++            registers[match.group(1)] = 0
++
++    calls = []
++    for index, instruction in enumerate(instructions):
++        apply(instruction["asm"])
++        if instruction["reloc"] == "usb_core_enable_driver":
++            require(index + 1 < len(instructions),
++                    "USB driver call lacks delay slot")
++            apply(instructions[index + 1]["asm"])
++            calls.append((registers["a0"], registers["a1"]))
++
++    # IDs from usb_core.h: MSC=0, Serial= <SERIAL>
++    require(calls == [(0, 0), (4, 0), (3, 0), (1, 1), (2, 0)],
++            f"compiled driver enable policy is not Serial-only: {calls}")
++    require("li\tv0,2" in function or "li\tv0,0x2" in function or
++            re.search(r"li\s+v0,2", function),
++            "compiled startup does not force USB_MODE_DEBUG")
++
++    config = (source / "firmware/export/config/fiiox5.h").read_text()
++    usb_source = (source / "firmware/usb.c").read_text()
++    debug_strings = subprocess.check_output([args.strings, str(debug_obj)], text=True)
++    diag_text = subprocess.check_output([args.objdump, "-dr", str(diag_obj)], text=True)
++    require(all(fragment in config for fragment in (
++                "#define FIIO_X5_PLL172_BCLK_DIAGNOSTIC",
++                "#define FIIO_X5_PLL172_DIAGNOSTIC",
++                "#define FIIO_X5_USB_PID_DEV      0xa4aa",
++                "#define USB_PRODUCT_ID FIIO_X5_USB_PID_DEV")) and
++            "#define FIIO_X5_PLL172_MCLK_DIAGNOSTIC" not in config and
++            "mode = USB_MODE_DEBUG;" in usb_source and
++            "ERR bclk172-command-locked" in debug_strings and
++            "commands: ping bclk172-preflight bclk172-arm bclk172-go "
++            "bclk172-status bclk172-rec hwstub help" in debug_strings and
++            "commands: ping lcd storage sector0" not in debug_strings and
++            "mclk172-preflight" not in debug_strings,
++            "compiled profile is not anchored to locked BCLK Dev PID 0525:a4aa")
++    require(re.search(r"lui\s+\w+,0xb002", diag_text) and
++            re.search(r"\bsw\s+\w+,48\(\w+\)", diag_text),
++            "compiled BCLK candidate is missing the reviewed AIC I2SDIV store")
++    print("BCLK_COMPILED_DEV_SERIAL_ONLY_OK")
++
++
++if __name__ == "__main__":
++    try:
++        main()
++    except (OSError, RuntimeError, ValueError, subprocess.CalledProcessError) as exc:
++        print(f"FAIL: {exc}")
++        raise SystemExit(1)
+--- /dev/null
++++ v138/x5-research/v138-bclk-analysis/README.md
+@@ -0,0 +1,75 @@
++# v138 BCLK-divider-only design
++
++Date: 2026-07-22
++
++Status: **design/offline work only; no v138 hardware authorization.** v137 is
++accepted narrowly, exhausted and must not be relaunched.
++
++## Single discriminator
++
++Repeat v137's already accepted RAM-only PLL172/MCLK `/7` staging with BCLK held
++stopped, then write only AIC `I2SDIV` from the exact inherited value `3` (`/4`)
++to `1` (`/2`), read it twice while STPBK stays set, restore `3` and read it
++twice before detaching MCLK. It must never start BCLK, write FIFO/AIC_DR, alter
++OSS, DMA, UAC, endpoint, storage, GPIO route or NAND.
++
++| State | CPPCR1 | I2SCDR | I2SCR | AIC_I2SDIV |
++|---|---:|---:|---:|---:|
++| baseline | `480900c5` | `c000000e` | `00000010` | `00000003` |
++| MCLK `/7`, stopped | target locked | `c0000006` | `00001010` | `00000003` |
++| only new mutation | unchanged | `c0000006` | `00001010` | `00000001` |
++| divider restored, stopped | unchanged | `c0000006` | `00001010` | `00000003` |
++| detach/rollback/final | baseline | `c000000e` | `00000010` | `00000003` |
++
++`I2SDIV=1` encodes `/2`. The calculated clock tuple is
++`172 MHz / 7 / 2 / 64 = 191,964.286 Hz`; it is arithmetic only, not waveform
++or audio evidence.
++
++## Mandatory safety ordering
++
++1. Require two exact raw samples of all four baseline registers.
++2. Retain v137 mute, replay/TDMS clear, STPBK, external-source, CE and
++   target/rollback lock containment.
++3. Prove MCLK `/7` while stopped before any divider write.
++4. Under a fresh IRQ-masked USB-generation/readiness check, write only
++   `REG_AIC_I2SDIV = 1`; no CPM CE is needed for the AIC divider.
++5. Require two 100-us-separated samples of CDR `/7`, stopped I2SCR and
++   I2SDIV `1`.
++6. Restore saved divider `3` while still stopped; require the same two samples
++   with I2SDIV `3` before detaching MCLK or allowing any baseline STPBK/GPIO edge.
++7. A non-PASS after a divider write remains muted/external/STPBK with no BCLK or
++   GPIO restoration. It may retain divider `1` only while BCLK is stopped,
++   until immediate protected-hwstub recovery.
++
++## Protocol plan
++
++Use distinct `bclk172-*` commands and `BCLK172` record magic/version, not the
++v137 MCLK protocol. The retained record must fit 256 bytes and attest the four
++baseline registers, target/restore divider raw values, two six-bit
++CDR+STPBK+divider qualifications, target/rollback lock freshness, unchanged USB
++generation and complete final restoration.
++
++## Offline build result
++
++Normal build: `build/usb-mode-selector-v138-bclk/`; matching bootloader build:
++`build/usb-mode-selector-v138-bclk-bootloader/`.
++
++```text
++299c99050dfd3443fb2aa2a0028a1561d64b700fbe8bfee4b11a2e505a1b06ce  rockbox.elf
++772c01ca53ee43c4585f164950990443ade56cc175aa644cf2cd2d294973e8ca  rockbox.x5
++95a8f8e2e9737bd2268f116976fa38411308c62f008d7d1f2377db9c068c7dbf  rockbox.zip
++1d2110d2d59c601fb11cbb9308199519d4d422e87c1fb2eb3002f5db01a96810  bootloader.elf
++c7677acbe0b99b00804ddef00c4cd6ce1a5b95fa2f530008866ff6f139c22053  bootloader.bin
++```
++
++The image is 1,151,912 bytes. Entry/soft-float/undefined/NAND audits,
++preflight/decoder/model/structural/compiled tests and the full verifier pass.
++Only `pll172-diag-fiio-x5.o` and `debug-fiio_x5.o` differ from v137. See
++`source-review.md`. Final manifests and immutable offline copy are pending;
++none of this is hardware authorization.
++
++## Exclusions
++
++No physical BCLK waveform, analog mute behavior, AIC/DMA, local playback,
++UAC, 192 kHz or bit-perfect claim follows from this candidate. v128/v129 remain
++rejected and may never be relaunched.
+--- /dev/null
++++ v138/x5-research/v138-bclk-analysis/source-review.md
+@@ -0,0 +1,29 @@
++# v138 static source/ELF review
++
++Date: 2026-07-22
++
++**Result: pass for offline scope only; no hardware authorization.**
++
++- The only new target MMIO writes are `REG_AIC_I2SDIV=1` at final ELF
++  `0x800908c0` and saved-divider restore at `0x800909a4`. Both occur with
++  MCLK `/7` and `I2SCR=00001010` (STPBK asserted).
++- The restore `/4` write is read twice before MCLK detach, raw PLL rollback,
++  baseline STPBK restore or GPIO restoration. A target/restore mismatch stays
++  muted, external-clocked and BCLK-stopped; it does not retry a divider write.
++- Fail-silent path mutes PA25/PB12, clears replay/TDMS, asserts STPBK, selects
++  external I2S and strobes CE. It does not start BCLK or touch AIC_DR, OSS, DMA,
++  FIFO, endpoint, UAC, storage or NAND.
++- `B172` v1 record is exactly 256 bytes at `0xa1fff000`; host protocol requires
++  target `/2`, restored `/4`, packed two-sample qualification `0x3f3f`, exact
++  four-register raw baseline/final state, target/rollback fresh locks, matching
++  USB generation and checksum.
++- Compiled object delta v137→v138 is limited to
++  `pll172-diag-fiio-x5.o` and `debug-fiio_x5.o`; USB, PCM, audiohw and
++  bootloader objects are byte-identical.
++- The fault model explicitly covers divider target/restore mismatch, reset at
++  both divider boundaries, MCLK-detach mismatch and rollback timeout, all
++  requiring fail-silent without BCLK/GPIO restoration.
++
++Residual risks are unchanged physical unknowns: MCLK/BCLK waveform, analog
++mute behavior, CPM/MMIO wedge recovery, AIC/DMA/UAC/audio and 192 kHz. The
++candidate is not packaged and must not be launched.
+--- v137/x5-research/verify-port.py
++++ v138/x5-research/verify-port.py
+@@ -200,6 +200,9 @@
+     x5_pll172_mclk = (
+         "#define FIIO_X5_PLL172_MCLK_DIAGNOSTIC" in config_text
+     )
++    x5_pll172_bclk = (
++        "#define FIIO_X5_PLL172_BCLK_DIAGNOSTIC" in config_text
++    )
+     x5_pll172_record_only = (
+         "#define FIIO_X5_PLL172_RECORD_ONLY" in config_text
+     )
+@@ -1121,16 +1124,18 @@
+             configure_drivers = function_body(usb_manager_text,
+                                               "usb_configure_drivers")
+             serial_compiled_test = (
++                "test_v138_bclk_compiled.py" if x5_pll172_bclk else
+                 "test_v134_mclk_compiled.py" if x5_pll172_mclk else
+                 "test_v130_dev_compiled.py")
+             serial_compiled_marker = (
++                "BCLK_COMPILED_DEV_SERIAL_ONLY_OK" if x5_pll172_bclk else
+                 "MCLK_COMPILED_DEV_SERIAL_ONLY_OK" if x5_pll172_mclk else
+                 "V130_COMPILED_DEV_SERIAL_ONLY_OK")
+             serial_compiled_args = (
+                 sys.executable, str(source / "x5-research" / serial_compiled_test),
+                 "--source", str(source), "--build-dir", str(selector_build),
+                 "--objdump", args.tool_prefix + "objdump")
+-            if x5_pll172_mclk:
++            if x5_pll172_bclk or x5_pll172_mclk:
+                 serial_compiled_args += ("--strings", args.tool_prefix + "strings")
+             require("mode = USB_MODE_DEBUG;" in set_mode and
+                     all(fragment in configure_drivers for fragment in (
+@@ -1140,7 +1145,58 @@
+                     "PLL172_RECORD_ADDR       0xa1fff000u" in pll172_diag_text and
+                     serial_compiled_marker in run(*serial_compiled_args),
+                     "PLL172 target is hard-locked to compiled Serial-only Dev")
+-            if x5_pll172_mclk:
++            if x5_pll172_bclk:
++                probe_run = function_body(pll172_diag_text, "pll172_probe_run")
++                restore_core = function_body(
++                    pll172_diag_text, "pll172_restore_core_stopped")
++                restore_bclk = function_body(
++                    pll172_diag_text, "pll172_restore_bclk_baseline")
++                require(not x5_pll172_record_only and not x5_pll172_mclk and
++                        all(symbol in selector_symbols for symbol in (
++                            "fiiox5_pll172_diag_arm", "fiiox5_pll172_diag_go",
++                            "fiiox5_pll172_diag_status")) and
++                        all(fragment in pll172_diag_text for fragment in (
++                            "PLL172_RECORD_MAGIC      0x42313732u",
++                            "PLL172_RECORD_VERSION    1u",
++                            "PLL172_BASELINE_I2SDIV   0x00000003u",
++                            "PLL172_BCLK_I2SDIV       0x00000001u",
++                            "PLL172_BCLK_QUALIFIED")) and
++                        "REG_CPM_I2SCDR = PLL172_MCLK_I2SCDR;" in probe_run and
++                        "REG_AIC_I2SDIV = PLL172_BCLK_I2SDIV;" in probe_run and
++                        "REG_AIC_I2SDIV =\n                                pll172_record->before_aic_i2sdiv;" in probe_run and
++                        probe_run.count("REG_AIC_I2SDIV =") == 2 and
++                        "PLL172_PHASE_BEFORE_MCLK_DETACH" in probe_run and
++                        "REG_CPM_CPPCR1 = old_programming;" in probe_run and
++                        "REG_AIC_I2SCR |= AIC_I2SCR_STPBK;" in restore_core and
++                        restore_core.index("REG_AIC_I2SCR |= AIC_I2SCR_STPBK;") <
++                        restore_core.index("REG_CPM_I2SCDR = saved_i2scdr;") and
++                        "REG_AIC_I2SCR == saved_i2scr;" in restore_bclk and
++                        probe_run.index("REG_AIC_I2SDIV = PLL172_BCLK_I2SDIV;") <
++                        probe_run.index("PLL172_PHASE_BEFORE_MCLK_DETACH") <
++                        probe_run.index("REG_CPM_CPPCR1 = old_programming;") and
++                        "__i2s_start_bitclk" not in pll172_diag_text and
++                        all(fragment in x5_control_host_text for fragment in (
++                            '"bclk172-arm"', 'args.command == "bclk172-go"',
++                            "read_bclk172_record")) and
++                        "BCLK172_PREFLIGHT_TESTS_OK" in run(
++                            sys.executable,
++                            str(source / "x5-research/test_bclk172_preflight.py"),
++                            str(source)) and
++                        "BCLK172_DIAGNOSTIC_MODEL_TESTS_OK" in run(
++                            sys.executable,
++                            str(source / "x5-research/test_bclk172_diag_model.py")) and
++                        "BCLK172_DIAGNOSTIC_TESTS_OK" in run(
++                            sys.executable,
++                            str(source / "x5-research/test_bclk172_diag.py"),
++                            str(source)) and
++                        "PLL172_RECORD_PARSER_TESTS_OK" in run(
++                            sys.executable,
++                            str(source / "x5-research/test_pll172_record_parser.py"),
++                            "--source", str(source),
++                            "--build-dir", str(selector_build),
++                            "--nm", args.tool_prefix + "nm"),
++                        "BCLK candidate permits only reviewed /2 divider routing while BCLK remains stopped")
++            elif x5_pll172_mclk:
+                 probe_run = function_body(pll172_diag_text, "pll172_probe_run")
+                 restore_core = function_body(
+                     pll172_diag_text, "pll172_restore_core_stopped")
+--- v137/x5-research/x5-control.py
++++ v138/x5-research/x5-control.py
+@@ -52,6 +52,8 @@
+     "pll172-status",
+     "mclk172-arm",
+     "mclk172-status",
++    "bclk172-arm",
++    "bclk172-status",
+     "fast-on",
+     "fast-off",
+     "fb-info",
+@@ -66,6 +68,16 @@
+ MCLK172_RECORD_VERSION = 2
+ MCLK172_RECORD_WORDS = 64
+ MCLK172_TERMINAL_PHASE = 18
++BCLK172_BASELINE_CPPCR1 = 0x480900C5
++BCLK172_BASELINE_I2SCDR = 0xC000000E
++BCLK172_BASELINE_I2SCR = 0x00000010
++BCLK172_BASELINE_I2SDIV = 0x00000003
++BCLK172_TARGET_I2SDIV = 0x00000001
++BCLK172_RECORD_MAGIC = 0x42313732
++BCLK172_RECORD_VERSION = 1
++BCLK172_RECORD_WORDS = 64
++BCLK172_TERMINAL_PHASE = 26
++BCLK172_QUALIFICATION = 0x3F3F
+ 
+ 
+ def pll172_parse_preflight(response):
+@@ -284,6 +296,123 @@
+     return status, hashlib.sha256(payload).hexdigest(), len(payload)
+ 
+ 
++def bclk172_parse_preflight(response):
++    match = re.fullmatch(
++        r"BCLK172 PREFLIGHT cppcr1=([0-9a-fA-F]{8})/([0-9a-fA-F]{8}) "
++        r"i2scdr=([0-9a-fA-F]{8})/([0-9a-fA-F]{8}) "
++        r"i2scr=([0-9a-fA-F]{8})/([0-9a-fA-F]{8}) "
++        r"i2sdiv=([0-9a-fA-F]{8})/([0-9a-fA-F]{8}) exact=([01])",
++        response.strip())
++    if not match:
++        raise RuntimeError(f"malformed BCLK172 preflight: {response}")
++    values = tuple(int(match.group(index), 16) for index in range(1, 9))
++    exact = int(match.group(9))
++    accepting = (
++        values[0] == values[1] == BCLK172_BASELINE_CPPCR1 and
++        values[2] == values[3] == BCLK172_BASELINE_I2SCDR and
++        values[4] == values[5] == BCLK172_BASELINE_I2SCR and
++        values[6] == values[7] == BCLK172_BASELINE_I2SDIV and
++        exact == 1
++    )
++    return values, accepting
++
++
++def bclk172_acceptance(words, live_generation):
++    """Require stopped-BCLK divider /2 then restored /4 evidence."""
++    if len(words) != BCLK172_RECORD_WORDS or \
++       words[0] != BCLK172_RECORD_MAGIC or \
++       words[1] != BCLK172_RECORD_VERSION:
++        return False, "record format mismatch"
++    if words[3] != 4 or words[7] != 0:
++        return False, "terminal state is not clean PASS"
++    if words[10] != words[42] or words[42] != live_generation:
++        return False, "USB reset generation changed"
++    if (words[14], words[15], words[16], words[19]) != (
++            BCLK172_BASELINE_CPPCR1, BCLK172_BASELINE_I2SCDR,
++            BCLK172_BASELINE_I2SCR, BCLK172_BASELINE_I2SDIV):
++        return False, "initial raw clock baseline differs"
++    if (words[33] & ~0x47) != (0x560E0080 & ~0x47):
++        return False, "target PLL programming mismatch"
++    if words[36] != 3 or words[41] != 3:
++        return False, "target/rollback lock qualification incomplete"
++    if words[35] != BCLK172_TARGET_I2SDIV:
++        return False, "target BCLK divider raw readback differs"
++    if words[37] != BCLK172_QUALIFICATION:
++        return False, "stopped-BCLK divider qualification incomplete"
++    if words[40] != BCLK172_BASELINE_I2SDIV:
++        return False, "restored BCLK divider raw readback differs"
++    if (words[38] & ~0x47) != (words[14] & ~0x47):
++        return False, "rollback PLL programming mismatch"
++    if not (0 < words[34] <= 1_000_000 and
++            0 < words[39] <= 1_000_000):
++        return False, "lock poll count out of bounds"
++    for before in range(13, 33):
++        after = before + 30
++        mask = 0xFFFFFFFF
++        if before == 13:  # CPCCR.CE is a write strobe/status bit.
++            mask &= ~(1 << 22)
++        elif before == 14:  # PLL1S/LOCK/OFF/ON are volatile status.
++            mask &= ~0x47
++        if (words[before] & mask) != (words[after] & mask):
++            return False, f"restoration invariant {before} mismatched"
++    return True, "strict BCLK172 PASS; divider /2 was stopped and restored /4"
++
++
++def read_bclk172_record(monitor, output):
++    status = monitor.text("bclk172-status")
++    match = re.fullmatch(
++        r"BCLK172 TERMINAL valid=1 magic=42313732 version=1 seq=(\d+) "
++        r"state=(\d+) phase=(\d+) inv=([0-9a-fA-F]{8}) "
++        r"err=([0-9a-fA-F]{8}) sum=([0-9a-fA-F]{8}) words=(\d+) "
++        r"livegen=(\d+)", status)
++    if match is None:
++        raise RuntimeError(f"BCLK172 terminal status is not attestable: {status}")
++    sequence = int(match.group(1))
++    state = int(match.group(2))
++    phase = int(match.group(3))
++    phase_inv = int(match.group(4), 16)
++    status_error = int(match.group(5), 16)
++    expected_sum = int(match.group(6), 16)
++    count = int(match.group(7))
++    live_generation = int(match.group(8))
++    if state < 4 or phase != BCLK172_TERMINAL_PHASE or \
++       phase_inv != ((~phase) & 0xFFFFFFFF):
++        raise RuntimeError(f"BCLK172 terminal state/phase invalid: {status}")
++    if count != BCLK172_RECORD_WORDS:
++        raise RuntimeError(f"BCLK172 record word count is not exactly {BCLK172_RECORD_WORDS}: {count}")
++
++    words = []
++    for offset in range(0, count, 8):
++        chunk_count = min(8, count - offset)
++        reply = monitor.text(f"bclk172-rec {offset} {chunk_count}")
++        parts = reply.split()
++        if len(parts) != chunk_count + 2 or parts[0] != "BCLK172REC" or \
++           parts[1] != f"off={offset}":
++            raise RuntimeError(f"malformed BCLK172 record chunk: {reply}")
++        try:
++            words.extend(int(item, 16) for item in parts[2:])
++        except ValueError as exc:
++            raise RuntimeError(f"non-hex BCLK172 record chunk: {reply}") from exc
++
++    if words[0] != BCLK172_RECORD_MAGIC or words[1] != BCLK172_RECORD_VERSION or \
++       words[2] != sequence or words[3] != state or words[4] != phase or \
++       words[5] != phase_inv or words[7] != status_error:
++        raise RuntimeError("BCLK172 record header disagrees with terminal status")
++    final_status = monitor.text("bclk172-status")
++    if final_status != status:
++        raise RuntimeError("BCLK172 terminal status changed during record retrieval")
++    calculated = pll172_checksum(words[:-1])
++    if words[-1] != expected_sum or calculated != expected_sum:
++        raise RuntimeError(
++            f"BCLK172 checksum mismatch stored={words[-1]:08x} "
++            f"status={expected_sum:08x} calculated={calculated:08x}")
++    payload = struct.pack("<" + "I" * len(words), *words)
++    Path(output).write_bytes(payload)
++    accepting, reason = bclk172_acceptance(words, live_generation)
++    status += f"\nBCLK172 ACCEPTANCE accepting={int(accepting)} reason={reason}"
++    return status, hashlib.sha256(payload).hexdigest(), len(payload)
++
++
+ class X5Monitor:
+     def __init__(self):
+         self.device = usb.core.find(idVendor=VID, idProduct=DEBUG_PID)
+@@ -699,6 +828,8 @@
+             "key", "dump", "hwstub", "pll172-preflight", "pll172-go",
+             "pll172-record", "pll172-require-pass", "mclk172-preflight",
+             "mclk172-go", "mclk172-record", "mclk172-require-pass",
++            "bclk172-preflight", "bclk172-go", "bclk172-record",
++            "bclk172-require-pass",
+             "hpfp-csv", "hpfpa-csv",
+             "fs-info", "fs-stat",
+             "fs-mkdir", "put", "sync", "themes",
+@@ -710,7 +841,22 @@
+ 
+     monitor = X5Monitor()
+     try:
+-        if args.command == "mclk172-preflight":
++        if args.command == "bclk172-preflight":
++            if args.argument is not None or args.extra is not None:
++                parser.error("bclk172-preflight takes no argument")
++            response = monitor.text(args.command)
++            print(response)
++            values, accepting = bclk172_parse_preflight(response)
++            print("BCLK172 PREFLIGHT accepting={} expected="
++                  "cppcr1={:08x} i2scdr={:08x} i2scr={:08x} i2sdiv={:08x} "
++                  "observed={:08x}/{:08x} {:08x}/{:08x} {:08x}/{:08x} "
++                  "{:08x}/{:08x}".format(
++                      int(accepting), BCLK172_BASELINE_CPPCR1,
++                      BCLK172_BASELINE_I2SCDR, BCLK172_BASELINE_I2SCR,
++                      BCLK172_BASELINE_I2SDIV, *values))
++            if not accepting:
++                raise RuntimeError("BCLK172 baseline preflight is not accepting")
++        elif args.command == "mclk172-preflight":
+             if args.argument is not None or args.extra is not None:
+                 parser.error("mclk172-preflight takes no argument")
+             response = monitor.text(args.command)
+@@ -739,6 +885,25 @@
+             if args.argument is not None or args.extra is not None:
+                 parser.error(f"{args.command} takes no argument")
+             print(monitor.text(args.command))
++        elif args.command == "bclk172-go":
++            if args.argument is None or args.extra is not None:
++                parser.error("bclk172-go requires one hexadecimal token")
++            try:
++                token = int(args.argument, 16)
++            except ValueError:
++                parser.error("bclk172-go token must be hexadecimal")
++            if token < 0 or token > 0xFFFFFFFF:
++                parser.error("bclk172-go token must fit uint32")
++            print(monitor.text(f"bclk172-go {token:08x}"))
++        elif args.command in ("bclk172-record", "bclk172-require-pass"):
++            if args.extra is not None:
++                parser.error(f"{args.command} takes at most one output path")
++            output = Path(args.argument or "bclk172-record.bin").resolve()
++            status, digest, size = read_bclk172_record(monitor, output)
++            print(status)
++            print(f"saved {output} ({size} bytes sha256={digest})")
++            if args.command == "bclk172-require-pass" and "accepting=1" not in status:
++                raise RuntimeError("BCLK172 record was saved but is not an accepting PASS")
+         elif args.command == "mclk172-go":
+             if args.argument is None or args.extra is not None:
+                 parser.error("mclk172-go requires one hexadecimal token")

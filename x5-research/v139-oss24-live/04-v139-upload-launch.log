@@ -1,0 +1,18 @@
+=== full v139 upload/readback and RAM-only jump ===
+uploaded 131072/1153128 bytes
+uploaded 262144/1153128 bytes
+uploaded 393216/1153128 bytes
+uploaded 524288/1153128 bytes
+uploaded 655360/1153128 bytes
+uploaded 786432/1153128 bytes
+uploaded 917504/1153128 bytes
+uploaded 1048576/1153128 bytes
+verified 131072/1153128 bytes
+verified 262144/1153128 bytes
+verified 393216/1153128 bytes
+verified 524288/1153128 bytes
+verified 655360/1153128 bytes
+verified 786432/1153128 bytes
+verified 917504/1153128 bytes
+verified 1048576/1153128 bytes
+uploaded and fully verified 1153128 bytes at 0x80004000; jumped to 0x80004000 (RAM only)

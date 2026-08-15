@@ -1,0 +1,4 @@
+BCLK172 TERMINAL valid=1 magic=42313732 version=1 seq=1 state=4 phase=26 inv=ffffffe5 err=00000000 sum=f169bb51 words=64 livegen=3
+BCLK172 ACCEPTANCE accepting=1 reason=strict BCLK172 PASS; divider /2 was stopped and restored /4
+saved <LOCAL_PATH> (256 bytes sha256=4b9c8a1f235d97894f1ee3356bc6b08b19b7010b8de4fa1b7484152734d5f208)
+exit=0

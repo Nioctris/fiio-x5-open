@@ -1,0 +1,1282 @@
+diff -urN artifacts/usb-mode-selector-v128/source-current/firmware/export/config/fiiox5.h <TEMP_PATH>
+--- artifacts/usb-mode-selector-v128/source-current/firmware/export/config/fiiox5.h	2026-07-21 23:29:13.159941977 +0300
++++ <TEMP_PATH>	2026-07-22 00:23:47.538287785 +0300
+@@ -146,7 +146,7 @@
+ #define USB_AUDIO_FEEDBACK_EP_ALLOC_MAX_PACKET_SIZE 4
+ #define USB_VENDOR_ID  0x0525
+ /* Fresh PID prevents Windows from reusing prior UAC descriptor/rate caches. */
+-#define FIIO_X5_USB_PID_DAC      0xa4b9
++#define FIIO_X5_USB_PID_DAC      0xa4ba
+ #define FIIO_X5_USB_PID_DEV      0xa4aa
+ #define FIIO_X5_USB_PID_FILES    0xa4af
+ #define FIIO_X5_USB_PID_CHARGE   0xa4ae
+diff -urN artifacts/usb-mode-selector-v128/source-current/firmware/target/mips/ingenic_jz47xx/fiio_x5/audiohw-fiio_x5.c <TEMP_PATH>
+--- artifacts/usb-mode-selector-v128/source-current/firmware/target/mips/ingenic_jz47xx/fiio_x5/audiohw-fiio_x5.c	2026-07-21 23:29:13.166159391 +0300
++++ <TEMP_PATH>	2026-07-22 00:23:47.546861786 +0300
+@@ -34,6 +34,8 @@
+ static bool axp_ldo2_changed;
+ 
+ void pll1_init(unsigned int freq);
++bool pll1_init_bounded(unsigned int freq, unsigned int poll_limit,
++                       bool *previous_restored);
+ void pll1_disable(void);
+ 
+ static void analog_power_enable(void)
+@@ -213,19 +215,58 @@
+ }
+ 
+ #ifdef FIIO_X5_USB_AUDIO_DIRECT_24
+-void fiiox5_pcm24_set_frequency(unsigned long frequency)
++#define USB_DIRECT_PLL1_LOCK_POLLS 1000000U
++
++static bool pcm1792_target_apply_clock_bounded(unsigned int pll1_speed,
++                                                unsigned short mclk_div,
++                                                unsigned short bclk_div)
++{
++    bool previous_restored;
++
++    audiohw_mute();
++    __i2s_stop_bitclk();
++    if (!pll1_init_bounded(pll1_speed, USB_DIRECT_PLL1_LOCK_POLLS,
++                           &previous_restored))
++    {
++        /* Dividers were deliberately not touched. Resume/unmute only if the
++         * bounded rollback also observed the previous PLL locked; otherwise
++         * fail silent while USB control remains alive. */
++        if (previous_restored)
++        {
++            __i2s_start_bitclk();
++            audiohw_unmute();
++        }
++        return false;
++    }
++
++    __cpm_select_i2sclk_pll();
++    __cpm_select_i2sclk_pll1();
++    __cpm_enable_pll_change();
++    __cpm_set_i2sdiv(mclk_div - 1);
++    __i2s_set_i2sdiv(bclk_div - 1);
++    __i2s_start_bitclk();
++    mdelay(20);
++    audiohw_unmute();
++    return true;
++}
++
++bool fiiox5_pcm24_set_frequency(unsigned long frequency)
+ {
+     if (frequency == 192000)
+     {
+-        /* Quad-rate direct USB clock: 24.5714-MHz MCLK (128fs),
+-         * 12.2857-MHz BCLK (64fs), 191964.286-Hz LRCLK (-186 ppm). */
+-        pcm1792_target_apply_clock(516000000, 21, 2);
++        /* Same exact M/N as the validated 86-MHz 48/96-kHz clock, with only
++         * OD changed from 8 to 4: 172 MHz / 7 / 2 / 64 = 191964.286 Hz.
++         * v128's non-locking 516-MHz request is prohibited. */
++        return pcm1792_target_apply_clock_bounded(172000000, 7, 2);
+     }
+     else if (frequency == 48000)
+     {
+         /* Exact ordinary v126/v127 clock baseline restored on every stop. */
+         pcm1792_target_apply_clock(516000000 / 2 / 3, 7, 4);
++        return true;
+     }
++
++    return false;
+ }
+ #endif
+ 
+diff -urN artifacts/usb-mode-selector-v128/source-current/firmware/target/mips/ingenic_jz47xx/fiio_x5/pcm-fiio-x5-direct.h <TEMP_PATH>
+--- artifacts/usb-mode-selector-v128/source-current/firmware/target/mips/ingenic_jz47xx/fiio_x5/pcm-fiio-x5-direct.h	2026-07-21 23:29:13.170787001 +0300
++++ <TEMP_PATH>	2026-07-22 00:23:47.550241581 +0300
+@@ -9,8 +9,9 @@
+ 
+ #ifdef FIIO_X5_USB_AUDIO_DIRECT_24
+ void fiiox5_pcm24_claim(void);
+-/* Dedicated USB-direct clock selector; does not extend local HW_SAMPR_CAPS. */
+-void fiiox5_pcm24_set_frequency(unsigned long frequency);
++/* Dedicated USB-direct clock selector; does not extend local HW_SAMPR_CAPS.
++ * False means that a bounded PLL transition failed and was rolled back. */
++bool fiiox5_pcm24_set_frequency(unsigned long frequency);
+ void fiiox5_pcm24_start(const void *addr, size_t size);
+ void fiiox5_pcm24_stop(void);
+ void fiiox5_pcm24_release(void);
+diff -urN artifacts/usb-mode-selector-v128/source-current/firmware/target/mips/ingenic_jz47xx/system-jz4760.c <TEMP_PATH>
+--- artifacts/usb-mode-selector-v128/source-current/firmware/target/mips/ingenic_jz47xx/system-jz4760.c	1970-01-01 02:00:00.000000000 +0200
++++ <TEMP_PATH>	2026-07-22 00:23:47.542886790 +0300
+@@ -0,0 +1,876 @@
++/***************************************************************************
++ *             __________               __   ___.
++ *   Open      \______   \ ____   ____ |  | _\_ |__   _______  ___
++ *   Source     |       _//  _ \_/ ___\|  |/ /| __ \ /  _ \  \/  /
++ *   Jukebox    |    |   (  <_> )  \___|    < | \_\ (  <_> > <  <
++ *   Firmware   |____|_  /\____/ \___  >__|_ \|___  /\____/__/\_ \
++ *                     \/            \/     \/    \/            \/
++ *
++ * Copyright (C) 2016 by Roman Stolyarov
++ *
++ * This program is free software; you can redistribute it and/or
++ * modify it under the terms of the GNU General Public License
++ * as published by the Free Software Foundation; either version 2
++ * of the License, or (at your option) any later version.
++ *
++ * This software is distributed on an "AS IS" basis, WITHOUT WARRANTY OF ANY
++ * KIND, either express or implied.
++ *
++ ****************************************************************************/
++
++#include "config.h"
++#include "cpu.h"
++#include "mips.h"
++#include "mmu-mips.h"
++#include "panic.h"
++#include "system.h"
++#include "kernel.h"
++#include "power.h"
++
++#define HW_UDELAY_TIMER 3
++#ifdef BOOTLOADER
++#define WITH_SERIAL
++#endif
++
++static int irq;
++static void UIRQ(void)
++{
++    panicf("Unhandled interrupt occurred: %d", irq);
++}
++
++#define intr(name) extern __attribute__((weak,alias("UIRQ"))) void name (void)
++
++intr(I2C1);intr(I2C0);intr(UART3);intr(UART2);intr(UART1);intr(UART0);intr(GPU);
++intr(SSI1);intr(SSI0);intr(TSSI);intr(KBC);intr(SADC);intr(ETH);intr(UHC);
++intr(OTG);intr(TCU2);intr(TCU1);intr(TCU0);intr(GPS);intr(IPU);intr(CIM);
++intr(LCD);intr(RTC);intr(OWI);intr(AIC);intr(MSC2);intr(MSC1);intr(MSC0);
++intr(SCC);intr(BCH);intr(PCM);intr(HARB0);intr(HARB2);intr(AOSD);intr(CPM);
++
++intr(DMA0);intr(DMA1);intr(DMA2);intr(DMA3);intr(DMA4);intr(DMA5);
++intr(DMA6);intr(DMA7);intr(DMA8);intr(DMA9);intr(DMA10);intr(DMA11);
++intr(MDMA0);intr(MDMA1);intr(MDMA2);
++intr(BDMA0);intr(BDMA1);intr(BDMA2);
++
++intr(GPIO0);intr(GPIO1);intr(GPIO2);intr(GPIO3);intr(GPIO4);intr(GPIO5);
++intr(GPIO6);intr(GPIO7);intr(GPIO8);intr(GPIO9);intr(GPIO10);intr(GPIO11);
++intr(GPIO12);intr(GPIO13);intr(GPIO14);intr(GPIO15);intr(GPIO16);intr(GPIO17);
++intr(GPIO18);intr(GPIO19);intr(GPIO20);intr(GPIO21);intr(GPIO22);intr(GPIO23);
++intr(GPIO24);intr(GPIO25);intr(GPIO26);intr(GPIO27);intr(GPIO28);intr(GPIO29);
++intr(GPIO30);intr(GPIO31);intr(GPIO32);intr(GPIO33);intr(GPIO34);intr(GPIO35);
++intr(GPIO36);intr(GPIO37);intr(GPIO38);intr(GPIO39);intr(GPIO40);intr(GPIO41);
++intr(GPIO42);intr(GPIO43);intr(GPIO44);intr(GPIO45);intr(GPIO46);intr(GPIO47);
++intr(GPIO48);intr(GPIO49);intr(GPIO50);intr(GPIO51);intr(GPIO52);intr(GPIO53);
++intr(GPIO54);intr(GPIO55);intr(GPIO56);intr(GPIO57);intr(GPIO58);intr(GPIO59);
++intr(GPIO60);intr(GPIO61);intr(GPIO62);intr(GPIO63);intr(GPIO64);intr(GPIO65);
++intr(GPIO66);intr(GPIO67);intr(GPIO68);intr(GPIO69);intr(GPIO70);intr(GPIO71);
++intr(GPIO72);intr(GPIO73);intr(GPIO74);intr(GPIO75);intr(GPIO76);intr(GPIO77);
++intr(GPIO78);intr(GPIO79);intr(GPIO80);intr(GPIO81);intr(GPIO82);intr(GPIO83);
++intr(GPIO84);intr(GPIO85);intr(GPIO86);intr(GPIO87);intr(GPIO88);intr(GPIO89);
++intr(GPIO90);intr(GPIO91);intr(GPIO92);intr(GPIO93);intr(GPIO94);intr(GPIO95);
++intr(GPIO96);intr(GPIO97);intr(GPIO98);intr(GPIO99);intr(GPIO100);intr(GPIO101);
++intr(GPIO102);intr(GPIO103);intr(GPIO104);intr(GPIO105);intr(GPIO106);
++intr(GPIO107);intr(GPIO108);intr(GPIO109);intr(GPIO110);intr(GPIO111);
++intr(GPIO112);intr(GPIO113);intr(GPIO114);intr(GPIO115);intr(GPIO116);
++intr(GPIO117);intr(GPIO118);intr(GPIO119);intr(GPIO120);intr(GPIO121);
++intr(GPIO122);intr(GPIO123);intr(GPIO124);intr(GPIO125);intr(GPIO126);
++intr(GPIO127);intr(GPIO128);intr(GPIO129);intr(GPIO130);intr(GPIO131);
++intr(GPIO132);intr(GPIO133);intr(GPIO134);intr(GPIO135);intr(GPIO136);
++intr(GPIO137);intr(GPIO138);intr(GPIO139);intr(GPIO140);intr(GPIO141);
++intr(GPIO142);intr(GPIO143);intr(GPIO144);intr(GPIO145);intr(GPIO146);
++intr(GPIO147);intr(GPIO148);intr(GPIO149);intr(GPIO150);intr(GPIO151);
++intr(GPIO152);intr(GPIO153);intr(GPIO154);intr(GPIO155);intr(GPIO156);
++intr(GPIO157);intr(GPIO158);intr(GPIO159);intr(GPIO160);intr(GPIO161);
++intr(GPIO162);intr(GPIO163);intr(GPIO164);intr(GPIO165);intr(GPIO166);
++intr(GPIO167);intr(GPIO168);intr(GPIO169);intr(GPIO170);intr(GPIO171);
++intr(GPIO172);intr(GPIO173);intr(GPIO174);intr(GPIO175);intr(GPIO176);
++intr(GPIO177);intr(GPIO178);intr(GPIO179);intr(GPIO180);intr(GPIO181);
++intr(GPIO182);intr(GPIO183);intr(GPIO184);intr(GPIO185);intr(GPIO186);
++intr(GPIO187);intr(GPIO188);intr(GPIO189);intr(GPIO190);intr(GPIO191);
++
++static void (* const irqvector[])(void) =
++{
++    // @0
++    I2C1,I2C0,UART3,UART2,UART1,UART0,GPU,SSI1,
++    SSI0,TSSI,UIRQ,KBC,UIRQ,UIRQ,UIRQ,UIRQ,
++    UIRQ,UIRQ,SADC,ETH,UHC,OTG,UIRQ,UIRQ,
++    UIRQ,TCU2,TCU1,TCU0,GPS,IPU,CIM,LCD,
++    // @32
++    RTC,OWI,AIC,MSC2,MSC1,MSC0,SCC,BCH,
++    PCM,HARB0,HARB2,AOSD,CPM,  // end of HW IRQs, everything else is SW
++    // @45
++    UIRQ,DMA0,DMA1,DMA2,DMA3,DMA4,DMA5,
++    DMA6,DMA7,DMA8,DMA9,DMA10,DMA11,MDMA0,MDMA1,
++    MDMA2,BDMA0,BDMA1,BDMA2,
++    // @64
++    GPIO0,GPIO1,GPIO2,GPIO3,GPIO4,GPIO5,GPIO6,GPIO7,
++    GPIO8,GPIO9,GPIO10,GPIO11,GPIO12,GPIO13,GPIO14,GPIO15,
++    GPIO16,GPIO17,GPIO18,GPIO19,GPIO20,GPIO21,GPIO22,GPIO23,
++    GPIO24,GPIO25,GPIO26,GPIO27,GPIO28,GPIO29,GPIO30,GPIO31,
++    GPIO32,GPIO33,GPIO34,GPIO35,GPIO36,GPIO37,GPIO38,GPIO39,
++    GPIO40,GPIO41,GPIO42,GPIO43,GPIO44,GPIO45,GPIO46,GPIO47,
++    GPIO48,GPIO49,GPIO50,GPIO51,GPIO52,GPIO53,GPIO54,GPIO55,
++    GPIO56,GPIO57,GPIO58,GPIO59,GPIO60,GPIO61,GPIO62,GPIO63,
++    GPIO64,GPIO65,GPIO66,GPIO67,GPIO68,GPIO69,GPIO70,GPIO71,
++    GPIO72,GPIO73,GPIO74,GPIO75,GPIO76,GPIO77,GPIO78,GPIO79,
++    GPIO80,GPIO81,GPIO82,GPIO83,GPIO84,GPIO85,GPIO86,GPIO87,
++    GPIO88,GPIO89,GPIO90,GPIO91,GPIO92,GPIO93,GPIO94,GPIO95,
++    GPIO96,GPIO97,GPIO98,GPIO99,GPIO100,GPIO101,GPIO102,GPIO103,
++    GPIO104,GPIO105,GPIO106,GPIO107,GPIO108,GPIO109,GPIO110,GPIO111,
++    GPIO112,GPIO113,GPIO114,GPIO115,GPIO116,GPIO117,GPIO118,GPIO119,
++    GPIO120,GPIO121,GPIO122,GPIO123,GPIO124,GPIO125,GPIO126,GPIO127,
++    GPIO128,GPIO129,GPIO130,GPIO131,GPIO132,GPIO133,GPIO134,GPIO135,
++    GPIO136,GPIO137,GPIO138,GPIO139,GPIO140,GPIO141,GPIO142,GPIO143,
++    GPIO144,GPIO145,GPIO146,GPIO147,GPIO148,GPIO149,GPIO150,GPIO151,
++    GPIO152,GPIO153,GPIO154,GPIO155,GPIO156,GPIO157,GPIO158,GPIO159,
++    GPIO160,GPIO161,GPIO162,GPIO163,GPIO164,GPIO165,GPIO166,GPIO167,
++    GPIO168,GPIO169,GPIO170,GPIO171,GPIO172,GPIO173,GPIO174,GPIO175,
++    GPIO176,GPIO177,GPIO178,GPIO179,GPIO180,GPIO181,GPIO182,GPIO183,
++    GPIO184,GPIO185,GPIO186,GPIO187,GPIO188,GPIO189,GPIO190,GPIO191
++};
++
++static unsigned int dma_irq_mask = 0;
++static unsigned char mdma_irq_mask = 0;
++static unsigned char bdma_irq_mask = 0;
++static unsigned int gpio_irq_mask[6] = {0};
++
++void system_enable_irq(unsigned int irq)
++{
++    register unsigned int t;
++    if ((irq >= IRQ_GPIO_0) && (irq <= IRQ_GPIO_0 + NUM_GPIO))
++    {
++        __gpio_unmask_irq(irq - IRQ_GPIO_0);
++        t = (irq - IRQ_GPIO_0) >> 5;
++        gpio_irq_mask[t] |= (1 << ((irq - IRQ_GPIO_0) & 0x1f));
++        __intc_unmask_irq(IRQ_GPIO0 - t);
++    }
++    else if ((irq >= IRQ_DMA_0) && (irq <= IRQ_DMA_0 + NUM_DMA))
++    {
++        __dmac_channel_enable_irq(irq - IRQ_DMA_0);
++        t = (irq - IRQ_DMA_0) / HALF_DMA_NUM;
++        dma_irq_mask |= (1 << (irq - IRQ_DMA_0));
++        __intc_unmask_irq(IRQ_DMAC0 - t);
++    }
++    else if ((irq >= IRQ_MDMA_0) && (irq <= IRQ_MDMA_0 + NUM_MDMA))
++    {
++        __mdmac_channel_enable_irq(irq - IRQ_MDMA_0);
++        mdma_irq_mask |= (1 << (irq - IRQ_MDMA_0));
++        __intc_unmask_irq(IRQ_MDMA);
++    }
++    else if ((irq >= IRQ_BDMA_0) && (irq <= IRQ_BDMA_0 + NUM_BDMA))
++    {
++        __bdmac_channel_enable_irq(irq - IRQ_BDMA_0);
++        bdma_irq_mask |= (1 << (irq - IRQ_BDMA_0));
++        __intc_unmask_irq(IRQ_BDMA);
++    }
++    else if (irq < IRQ_INTC_MAX)
++        __intc_unmask_irq(irq);
++}
++
++static void dis_irq(unsigned int irq)
++{
++    register unsigned int t;
++    if ((irq >= IRQ_GPIO_0) && (irq <= IRQ_GPIO_0 + NUM_GPIO))
++    {
++        __gpio_mask_irq(irq - IRQ_GPIO_0);
++        t = (irq - IRQ_GPIO_0) >> 5;
++        gpio_irq_mask[t] &= ~(1 << ((irq - IRQ_GPIO_0) & 0x1f));
++        if (!gpio_irq_mask[t])
++            __intc_mask_irq(IRQ_GPIO0 - t);
++    }
++    else if ((irq >= IRQ_DMA_0) && (irq < IRQ_DMA_0 + NUM_DMA))
++    {
++        __dmac_channel_disable_irq(irq - IRQ_DMA_0);
++        dma_irq_mask &= ~(1 << (irq - IRQ_DMA_0));
++        if (!(dma_irq_mask & 0x003F))
++            __intc_mask_irq(IRQ_DMAC0);
++        if (!(dma_irq_mask & 0x0FC0))
++            __intc_mask_irq(IRQ_DMAC1);
++    }
++    else if ((irq >= IRQ_MDMA_0) && (irq < IRQ_MDMA_0 + NUM_MDMA))
++    {
++        __mdmac_channel_disable_irq(irq - IRQ_MDMA_0);
++        mdma_irq_mask &= ~(1 << (irq - IRQ_MDMA_0));
++        if (!mdma_irq_mask)
++            __intc_mask_irq(IRQ_MDMA);
++    }
++    else if ((irq >= IRQ_BDMA_0) && (irq < IRQ_BDMA_0 + NUM_BDMA))
++    {
++        __bdmac_channel_disable_irq(irq - IRQ_BDMA_0);
++        bdma_irq_mask &= ~(1 << (irq - IRQ_BDMA_0));
++        if (!bdma_irq_mask)
++            __intc_mask_irq(IRQ_BDMA);
++    }
++    else if (irq < IRQ_INTC_MAX)
++        __intc_mask_irq(irq);
++}
++
++static void ack_irq(unsigned int irq)
++{
++    if ((irq >= IRQ_GPIO_0) && (irq <= IRQ_GPIO_0 + NUM_GPIO))
++    {
++        __gpio_ack_irq(irq - IRQ_GPIO_0);
++    }
++}
++
++static int get_irq_number(void)
++{
++    static unsigned long ipl0, ipl1;
++    register int irq0, irq1;
++
++    ipl0 |= REG_INTC_ICPR(0);
++    ipl1 |= REG_INTC_ICPR(1);
++
++    if (!(ipl0 || ipl1))
++        return -1;
++
++    __asm__ __volatile__("negu  $8, %0        \n"
++                         "and   $8, %0, $8    \n"
++                         "clz   %0, %1        \n"
++                         "li    $8, 31        \n"
++                         "subu  %0, $8, %0    \n"
++                         : "=r" (irq0)
++                         : "r" (ipl0)
++                         : "t0"
++                        );
++
++    __asm__ __volatile__("negu  $8, %0        \n"
++                         "and   $8, %0, $8    \n"
++                         "clz   %0, %1        \n"
++                         "li    $8, 31        \n"
++                         "subu  %0, $8, %0    \n"
++                         : "=r" (irq1)
++                         : "r" (ipl1)
++                         : "t0"
++                        );
++
++    if (UNLIKELY(irq0 < 0) && UNLIKELY(irq1 < 0))
++        return -1;
++
++    // Prioritze DMA0 (audio) and TCU0 (systick), then everything on ipl1 (ie MSC mostly)
++    if (ipl0 & 1<<IRQ_DMAC0) {
++        irq = IRQ_DMAC0;
++        ipl0 &= ~(1<<IRQ_DMAC0);
++    } else if (ipl0 & 1<<IRQ_TCU0) {
++        irq = IRQ_TCU0;
++        ipl0 &= ~(1<<IRQ_TCU0);
++    } else if (ipl1) {
++        irq = irq1 + 32;
++        ipl1 &= ~(1<<irq1);
++    } else {
++        irq = irq0;
++        ipl0 &= ~(1<<irq0);
++    }
++
++    switch (irq)
++    {
++        case IRQ_GPIO0:
++        case IRQ_GPIO1:
++        case IRQ_GPIO2:
++        case IRQ_GPIO3:
++        case IRQ_GPIO4:
++        case IRQ_GPIO5:
++            irq = __gpio_get_irq() + IRQ_GPIO_0;
++            break;
++        case IRQ_DMAC0:
++        case IRQ_DMAC1:
++            irq = __dmac_get_irq() + IRQ_DMA_0;
++            break;
++        case IRQ_MDMA:
++            irq = __mdmac_get_irq() + IRQ_MDMA_0;
++            break;
++        case IRQ_BDMA:
++            irq = __bdmac_get_irq() + IRQ_BDMA_0;
++            break;
++    }
++
++    return irq;
++}
++
++void intr_handler(void)
++{
++    register int irq;
++top:
++    irq = get_irq_number();
++    if(UNLIKELY(irq < 0))
++        return;
++
++    ack_irq(irq);
++    if(LIKELY(irq >= 0))
++        irqvector[irq]();
++    goto top;
++}
++
++#ifdef HW_UDELAY_TIMER
++/* This enables the HW timer, set to EXT_XTAL / 4 (so @ 12/4 = 3MHz, 1 us = 3 ticks) */
++static void init_delaytimer(void)
++{
++    __tcu_stop_counter(HW_UDELAY_TIMER);
++    __tcu_disable_pwm_output(HW_UDELAY_TIMER);
++    __tcu_select_extalclk(HW_UDELAY_TIMER);
++    __tcu_clear_half_match_flag(HW_UDELAY_TIMER);
++    __tcu_clear_full_match_flag(HW_UDELAY_TIMER);
++    __tcu_mask_half_match_irq(HW_UDELAY_TIMER);
++    __tcu_mask_full_match_irq(HW_UDELAY_TIMER);
++    __tcu_select_clk_div4(HW_UDELAY_TIMER);
++    REG_TCU_TCNT(HW_UDELAY_TIMER) = 0;
++    REG_TCU_TDFR(HW_UDELAY_TIMER) = 0xffff;  /* wraps at 21.845ms */
++    __tcu_start_counter(HW_UDELAY_TIMER);
++}
++
++void udelay(unsigned int usec) /* Must be under 21845 us! */
++{
++    if (!__tcu_counter_enabled(HW_UDELAY_TIMER))
++	init_delaytimer();
++
++    unsigned short start = REG_TCU_TCNT(HW_UDELAY_TIMER);
++
++    /* Figure out how many ticks we need */
++    usec = (CFG_EXTAL / (4 * 1000 * 1000)) * (usec + 1);
++
++    while (((REG_TCU_TCNT(HW_UDELAY_TIMER) - start) & 0xffff) < usec) { }
++    // while (start + usec < REG_TCU_TCNT(HW_UDELAY_TIMER)) { };
++}
++#else
++void udelay(unsigned int usec)
++{
++    unsigned int i = usec * (__cpm_get_cclk() / 2000000);
++    __asm__ __volatile__ (
++                          ".set noreorder    \n"
++                          "1:                \n"
++                          "bne  %0, $0, 1b   \n"
++                          "addi %0, %0, -1   \n"
++                          ".set reorder      \n"
++                          : "=r" (i)
++                          : "0" (i)
++                          );
++}
++#endif
++
++void mdelay(unsigned int msec)
++{
++    unsigned int i;
++    for(i=0; i<msec; i++)
++        udelay(1000);
++}
++
++#define MHZ (1000 * 1000)
++static inline unsigned int pll_calc_m_n_od(unsigned int speed, unsigned int xtal)
++{
++	const int pll_m_max = 0x7f, pll_m_min = 4;
++	const int pll_n_max = 0x0f, pll_n_min = 2;
++
++	unsigned char od[] = {1, 2, 4, 8};
++
++	unsigned int plcr_m_n_od = 0;
++	unsigned int distance;
++	unsigned int tmp;
++
++	int i, j, k;
++	int m, n;
++
++	distance = 0xFFFFFFFF;
++
++	for (i = 0; i < (int)sizeof(od); i++) {
++		/* Limit: 500MHZ <= CLK_OUT * OD <= 1500MHZ */
++		if ((speed * od[i]) < 500 * MHZ || (speed * od[i]) > 1500 * MHZ)
++			continue;
++		for (k = pll_n_min; k <= pll_n_max; k++) {
++			n = k;
++
++			/* Limit: 1MHZ <= XIN/N <= 50MHZ */
++			if ((xtal / n) < (1 * MHZ))
++				break;
++			if ((xtal / n) > (50 * MHZ))
++				continue;
++
++			for (j = pll_m_min; j <= pll_m_max; j++) {
++				m = j*2;
++
++				tmp = xtal * m / (n * od[i]);
++				tmp = (tmp > speed) ? (tmp - speed) : (speed - tmp);
++
++				if (tmp < distance) {
++					distance = tmp;
++
++					plcr_m_n_od = (j << CPPCR0_PLLM_LSB)
++						| (k << CPPCR0_PLLN_LSB)
++						| (i << CPPCR0_PLLOD_LSB);
++
++					if (!distance) {	/* Match. */
++						return plcr_m_n_od;
++					}
++				}
++			}
++		}
++	}
++	return plcr_m_n_od;
++}
++
++/* PLL output clock = EXTAL * NF / (NR * NO)
++ *
++ * NF = FD + 2, NR = RD + 2
++ * NO = 1 (if OD = 0), NO = 2 (if OD = 1 or 2), NO = 4 (if OD = 3)
++ */
++static void pll0_init(unsigned int freq)
++{
++    register unsigned int cfcr, plcr1;
++    int usbdiv, offset;
++
++    /** divisors,
++     *  for jz4760b,I:H:H2:P:M:S.
++     *  DIV should be one of [1, 2, 3, 4, 6, 8]
++     */
++    const int div[2][6] = { { 1, 2, 2, 2, 2, 2 },
++			    { 1, 4, 4, 4, 4, 4 } };
++    const int n2FR[9] = {
++        0, 0, 1, 2, 3, 0, 4, 0, 5
++    };
++
++    /* @ CPU_FREQ of 576/192MHz, this means:
++              CCLK  (= HCLK*n, H2CLK*n, PCLK*o)
++        96MHz HCLK  (= MCLK or 2x MCLK, PCLK*n)
++        96MHz H2CLK (= HCLK or HCLK/2, PCLK*n)
++        96MHz PCLK
++        96MHz MCLK  (= PCLK*n)
++        96MHZ SCLK  (= H2CLK or HCLK/2)
++    */
++
++    if (freq > CPUFREQ_NORMAL)
++	    offset = 1;
++    else
++	    offset = 0;
++
++    cfcr = CPCCR_PCS | // no divisor on PLL for peripherals
++        (n2FR[div[offset][0]] << CPCCR_CDIV_LSB) |
++        (n2FR[div[offset][1]] << CPCCR_HDIV_LSB) |
++        (n2FR[div[offset][2]] << CPCCR_H2DIV_LSB) |
++        (n2FR[div[offset][3]] << CPCCR_PDIV_LSB) |
++        (n2FR[div[offset][4]] << CPCCR_MDIV_LSB) |
++        (n2FR[div[offset][5]] << CPCCR_SDIV_LSB);
++
++    if (CFG_EXTAL > 16000000)
++        cfcr |= CPCCR_ECS;
++    else
++        cfcr &= ~CPCCR_ECS;
++
++    cfcr &= ~CPCCR_MEM; /* Use mobile DDR / SDRAM */
++    cfcr |= CPCCR_CE;
++
++    plcr1 = pll_calc_m_n_od(freq, CFG_EXTAL);
++    plcr1 |= (0x20 << CPPCR0_PLLST_LSB)  /* PLL stable time */
++             | CPPCR0_PLLEN;             /* enable PLL */
++
++    /*
++     * Init USB Host clock, PLL0 must be multiple of 48MHz!
++     */
++    usbdiv = (cfcr & CPCCR_PCS) ? freq : (freq / 2);
++    REG_CPM_UHCCDR = usbdiv / 48000000 - 1;
++
++    /* Init MSC clock; shoot for 48MHz base clock. */
++    REG_CPM_MSCCDR = MSCCDR_MCS | ((freq / 48000000) - 1);
++
++    /* Clock LCD clock as low as possible here */
++    __cpm_set_pixdiv(2048 -1);
++
++    /* init PLL */
++    REG_CPM_CPCCR = cfcr;
++    REG_CPM_CPPCR0 = plcr1;
++
++    __cpm_enable_pll_change();
++
++    /*wait for pll output stable ...*/
++    while (!(REG_CPM_CPPCR0 & CPPCR0_PLLS));
++
++    REG_CPM_CPPCR0 &= ~CPPCR0_LOCK;
++}
++
++void pll1_init(unsigned int freq)
++{
++    register unsigned int plcr2;
++
++    plcr2 = pll_calc_m_n_od(freq, CFG_EXTAL)
++            | CPPCR1_PLL1EN;            /* enable PLL1 */
++
++    /* init PLL_1 , source clock is extal clock */
++    REG_CPM_CPPCR1 = plcr2;
++
++    __cpm_enable_pll_change();
++
++    /*wait for pll_1 output stable ...*/
++    while (!(REG_CPM_CPPCR1 & CPPCR1_PLL1S));
++
++    REG_CPM_CPPCR1 &= ~CPPCR1_LOCK;
++}
++
++/* Fault-contained variant for experimental USB-direct clocks. The ordinary
++ * codec paths retain pll1_init(); this helper guarantees that an unsupported
++ * tuple cannot strand the whole player in an unbounded PLL1S wait. */
++bool pll1_init_bounded(unsigned int freq, unsigned int poll_limit,
++                       bool *previous_restored)
++{
++    unsigned int old_cppcr1 = REG_CPM_CPPCR1;
++    unsigned int plcr2 = pll_calc_m_n_od(freq, CFG_EXTAL) | CPPCR1_PLL1EN;
++    unsigned int remaining = poll_limit;
++
++    if (previous_restored != NULL)
++        *previous_restored = false;
++
++    REG_CPM_CPPCR1 = plcr2;
++    __cpm_enable_pll_change();
++
++    while (remaining-- != 0)
++    {
++        if (REG_CPM_CPPCR1 & CPPCR1_PLL1S)
++        {
++            REG_CPM_CPPCR1 &= ~CPPCR1_LOCK;
++            return true;
++        }
++    }
++
++    /* Restore the exact previous programming and wait only within the same
++     * caller-provided bound. A previously disabled PLL needs no lock wait. */
++    REG_CPM_CPPCR1 = old_cppcr1 & ~(CPPCR1_PLL1S | CPPCR1_LOCK);
++    __cpm_enable_pll_change();
++    if (old_cppcr1 & CPPCR1_PLL1EN)
++    {
++        remaining = poll_limit;
++        while (remaining-- != 0)
++        {
++            if (REG_CPM_CPPCR1 & CPPCR1_PLL1S)
++            {
++                if (previous_restored != NULL)
++                    *previous_restored = true;
++                break;
++            }
++        }
++    }
++    /* If the previous PLL was disabled, leave previous_restored false: there
++     * is no locked clock on which it would be safe to resume and unmute. */
++    REG_CPM_CPPCR1 &= ~CPPCR1_LOCK;
++    return false;
++}
++
++void pll1_disable(void)
++{
++    REG_CPM_CPPCR1 &= ~CPPCR1_PLL1EN;
++}
++
++#ifdef WITH_SERIAL
++static void serial_setbrg(void)
++{
++    volatile u8 *uart_lcr = (volatile u8 *)(CFG_UART_BASE + OFF_LCR);
++    volatile u8 *uart_dlhr = (volatile u8 *)(CFG_UART_BASE + OFF_DLHR);
++    volatile u8 *uart_dllr = (volatile u8 *)(CFG_UART_BASE + OFF_DLLR);
++    volatile u8 *uart_umr = (volatile u8 *)(CFG_UART_BASE + OFF_UMR);
++    volatile u8 *uart_uacr = (volatile u8 *)(CFG_UART_BASE + OFF_UACR);
++    u16 baud_div, tmp;
++
++    *uart_umr = 16;
++    *uart_uacr = 0;
++    baud_div = 13; /* 57600 */
++
++    tmp = *uart_lcr;
++    tmp |= UARTLCR_DLAB;
++    *uart_lcr = tmp;
++
++    *uart_dlhr = (baud_div >> 8) & 0xff;
++    *uart_dllr = baud_div & 0xff;
++
++    tmp &= ~UARTLCR_DLAB;
++    *uart_lcr = tmp;
++}
++
++static int serial_preinit(void)
++{
++    volatile u8 *uart_fcr = (volatile u8 *)(CFG_UART_BASE + OFF_FCR);
++    volatile u8 *uart_lcr = (volatile u8 *)(CFG_UART_BASE + OFF_LCR);
++    volatile u8 *uart_ier = (volatile u8 *)(CFG_UART_BASE + OFF_IER);
++    volatile u8 *uart_sircr = (volatile u8 *)(CFG_UART_BASE + OFF_SIRCR);
++
++    __gpio_as_uart1();
++    __cpm_start_uart1();
++
++    /* Disable port interrupts while changing hardware */
++    *uart_ier = 0;
++
++    /* Disable UART unit function */
++    *uart_fcr = ~UARTFCR_UUE;
++
++    /* Set both receiver and transmitter in UART mode (not SIR) */
++    *uart_sircr = ~(SIRCR_RSIRE | SIRCR_TSIRE);
++
++    /* Set databits, stopbits and parity. (8-bit data, 1 stopbit, no parity) */
++    *uart_lcr = UARTLCR_WLEN_8 | UARTLCR_STOP1;
++
++    /* Set baud rate */
++    serial_setbrg();
++
++    /* Enable UART unit, enable and clear FIFO */
++    *uart_fcr = UARTFCR_UUE | UARTFCR_FE | UARTFCR_TFLS | UARTFCR_RFLS;
++
++    return 0;
++}
++#endif
++
++#ifndef HAVE_ADJUSTABLE_CPU_FREQ
++#define cpu_frequency CPU_FREQ
++#endif
++
++static void usb_preinit(void)
++{
++    /* Clear ECS bit of CPCCR, 0:clock source is EXCLK, 1:clock source is EXCLK/2 */
++    REG_CPM_CPCCR &= ~CPCCR_ECS;
++
++    /* Clear all bits of USBCDR, 0:OTG clock source is pin EXCLK, PLL0 output, divider = 1:12MHZ */
++    REG_CPM_USBCDR = 0;
++
++    /* Set CE bit of CPCCR, it means frequence is changed immediately */
++    REG_CPM_CPCCR |= CPCCR_CE;
++
++    udelay(3);
++
++    /* Clear OTG bit of CLKGR0, 0:device can be accessed */
++    REG_CPM_CLKGR0 &= ~CLKGR0_OTG;
++
++    /* fil */
++    REG_CPM_USBVBFIL = 0x80;
++
++    /* rdt */
++    REG_CPM_USBRDT = (600 * (CPUFREQ_DEFAULT / 1000000)) / 1000;
++
++    /* rdt - filload_en */
++    REG_CPM_USBRDT |= (1 << 25);
++
++    /* TXRISETUNE & TXVREFTUNE. */
++    REG_CPM_USBPCR &= ~0x3f;
++    REG_CPM_USBPCR |= 0x35;
++
++    /* enable tx pre-emphasis */
++    REG_CPM_USBPCR |= 0x40;
++
++    /* most DC leave of tx */
++    REG_CPM_USBPCR |= 0xf;
++
++    /* Device Mode. */
++    REG_CPM_USBPCR &= ~(1 << 31);
++    REG_CPM_USBPCR |= USBPCR_VBUSVLDEXT;
++
++    /* phy reset */
++    REG_CPM_USBPCR |= USBPCR_POR;
++    udelay(30);
++    REG_CPM_USBPCR &= ~USBPCR_POR;
++    udelay(300);
++
++    /* Enable the USB PHY */
++    REG_CPM_OPCR |= OPCR_OTGPHY_ENABLE;
++
++    /* Wait PHY Clock Stable. */
++    udelay(300);
++}
++
++static void dma_preinit(void)
++{
++    __cpm_start_mdma();
++    __cpm_start_dmac();
++
++    REG_MDMAC_DMACKES = 0x1;
++
++    REG_DMAC_DMACR(DMA_AIC_TX_CHANNEL) = DMAC_DMACR_DMAE | DMAC_DMACR_FAIC;
++    REG_DMAC_DMACR(DMA_SD_RX_CHANNEL(0)) = DMAC_DMACR_DMAE | DMAC_DMACR_FMSC;
++    REG_DMAC_DMACR(DMA_SD_RX_CHANNEL(1)) = DMAC_DMACR_DMAE | DMAC_DMACR_FMSC;
++    REG_DMAC_DMACR(DMA_SD_TX_CHANNEL(0)) = DMAC_DMACR_DMAE | DMAC_DMACR_FMSC;
++    REG_DMAC_DMACR(DMA_SD_TX_CHANNEL(1)) = DMAC_DMACR_DMAE | DMAC_DMACR_FMSC;
++}
++
++#ifdef FIIO_X5_DIAGNOSTICS
++void ICODE_ATTR fiiox5_diag_marker(unsigned int marker)
++{
++    volatile unsigned int *trace = (volatile unsigned int *)0xf4003fe0;
++    unsigned int value = 0x58350000 | marker;
++
++    trace[0] = 0x58355452;
++    trace[1] = value;
++    trace[2] = ~value;
++    asm volatile("sync" ::: "memory");
++
++    if (*(volatile unsigned int *)0xf4003fc0 == (0xb1000000 | marker))
++        ((void (*)(void))0x82000000)();
++}
++#endif
++
++/* Gets called *before* main */
++void ICODE_ATTR system_early_init(void)
++{
++    int i;
++
++#ifdef FIIO_X5_DIAGNOSTICS
++    fiiox5_diag_marker(0x01);
++#endif
++    commit_discard_idcache();
++#ifdef FIIO_X5_DIAGNOSTICS
++    fiiox5_diag_marker(0x02);
++#endif
++
++    write_c0_status(1 << 28 | 1 << 10 ); /* Enable CP | Mask interrupt 2 */
++
++    /* Disable all interrupts */
++    for(i=0; i<IRQ_INTC_MAX; i++)
++        dis_irq(i);
++#ifdef FIIO_X5_DIAGNOSTICS
++    fiiox5_diag_marker(0x03);
++#endif
++
++#ifdef HW_UDELAY_TIMER
++    init_delaytimer();
++#endif
++#ifdef FIIO_X5_DIAGNOSTICS
++    fiiox5_diag_marker(0x04);
++#endif
++
++    mmu_init();
++#ifdef FIIO_X5_DIAGNOSTICS
++    fiiox5_diag_marker(0x05);
++#endif
++
++    /* set ahb arbitrators */
++    REG32(HARB0_BASE) = 0x00300000; /* HARB0_PRIOR [bridge, cim, lcd, ipu] */
++    REG32(0xb3070048) = 0x00000000; /* Not documented! */
++    REG32(HARB2_BASE) = 0x00FFFFFF; /* HARB2_PRIOR [p0b, gps, uhc],[eth, dma, p1br, otg] */
++#ifdef FIIO_X5_DIAGNOSTICS
++    fiiox5_diag_marker(0x06);
++#endif
++
++    /* write REG_DDRC_CTRL 8 times to clear ddr fifo */
++#ifndef FIIO_X5
++    REG_DDRC_CTRL = 0;
++    REG_DDRC_CTRL = 0;
++    REG_DDRC_CTRL = 0;
++    REG_DDRC_CTRL = 0;
++    REG_DDRC_CTRL = 0;
++    REG_DDRC_CTRL = 0;
++    REG_DDRC_CTRL = 0;
++    REG_DDRC_CTRL = 0;
++
++    pll0_init(CPUFREQ_DEFAULT); // PLL0 drives everything but audio
++    pll1_disable();             // Leave PLL1 disabled until audio needs it
++#endif
++
++    /* Make sure UARTs are off */
++    __cpm_stop_uart0();
++    __cpm_stop_uart1();
++    __cpm_stop_uart2();
++#ifdef FIIO_X5_DIAGNOSTICS
++    fiiox5_diag_marker(0x07);
++#endif
++#ifdef WITH_SERIAL
++    serial_preinit();
++#endif
++
++    usb_preinit();
++#ifdef FIIO_X5_DIAGNOSTICS
++    fiiox5_diag_marker(0x08);
++#endif
++    dma_preinit();
++#ifdef FIIO_X5_DIAGNOSTICS
++    fiiox5_diag_marker(0x09);
++#endif
++
++    /* Enable interrupts at core level */
++    enable_interrupt();
++#ifdef FIIO_X5_DIAGNOSTICS
++    fiiox5_diag_marker(0x0a);
++#endif
++}
++
++void system_reboot(void)
++{
++#ifdef FIIO_X5_HOLD_DIAGNOSTIC_SCREEN
++    volatile unsigned int *trace = (volatile unsigned int *)0xf4003fe0;
++
++    trace[0] = 0x58355242; /* X5RB */
++    trace[1] = (unsigned int)__builtin_return_address(0);
++    trace[2] = REG_CPM_RSR;
++    asm volatile("sync" ::: "memory");
++    while (1)
++        asm volatile("ssnop");
++#else
++    REG_WDT_WCSR = WCSR_PRESCALE4 | WCSR_CLKIN_EXT;
++    REG_WDT_WCNT = 0;
++    REG_WDT_WDR = JZ_EXTAL/1000; /* reset after 4ms */
++    REG_TCU_TSCR = TSCR_WDT;     /* enable wdt clock */
++    REG_WDT_WCER = WCER_TCEN;    /* wdt start */
++    while (1);
++#endif
++}
++
++void system_exception_wait(void)
++{
++#ifdef FIIO_X5_HOLD_DIAGNOSTIC_SCREEN
++    /* USB boot can leave Power asserted when an early exception is shown. */
++    while (1)
++        asm volatile("ssnop");
++#else
++    /* check for power button without including any .h file */
++    while(1)
++    {
++        if( (~REG_GPIO_PXPIN(0)) & (1 << 30) )
++            return;
++        asm volatile("ssnop");
++    }
++#endif
++}
++
++void power_off(void)
++{
++    REG_CPM_RSR = 0x0;
++
++    /* Set minimum wakeup_n pin low-level assertion time for wakeup: 100ms */
++    rtc_write_reg(RTC_HWFCR, HWFCR_WAIT_TIME(1000));
++
++    /* Set reset pin low-level assertion time after wakeup: must  > 60ms */
++    rtc_write_reg(RTC_HRCR, HRCR_WAIT_TIME(60));
++
++    /* clear wakeup status register */
++    rtc_write_reg(RTC_HWRSR, 0x0);
++
++    /* set wake up valid level as low */
++    rtc_write_reg(RTC_HWCR,0x8);
++
++    /* Put CPU to hibernate mode */
++    rtc_write_reg(RTC_HCR, HCR_PD);
++
++    while (1);
++}
++
++void system_init(void)
++{
++}
++
++int system_memory_guard(int newmode)
++{
++    (void)newmode;
++    return 0;
++}
++
++#ifdef HAVE_ADJUSTABLE_CPU_FREQ
++void set_cpu_frequency(long frequency)
++{
++#ifdef FIIO_X5
++   /* Keep the stock IPL clock tree until its voltage/frequency transitions
++    * have been mapped on hardware. */
++   (void)frequency;
++   cpu_frequency = __cpm_get_pllout2();
++   return;
++#endif
++
++   if (frequency == cpu_frequency)
++       return;
++   else if (frequency < CPUFREQ_MIN)
++       frequency = CPUFREQ_MIN;
++   else if (frequency > CPUFREQ_MAX)
++       frequency = CPUFREQ_MAX;
++
++   pll0_init(frequency);
++   cpu_frequency = __cpm_get_pllout2();
++}
++#endif
+diff -urN artifacts/usb-mode-selector-v128/source-current/firmware/usbstack/usb_audio.c <TEMP_PATH>
+--- artifacts/usb-mode-selector-v128/source-current/firmware/usbstack/usb_audio.c	2026-07-21 23:29:13.180405958 +0300
++++ <TEMP_PATH>	2026-07-22 00:23:47.558060294 +0300
+@@ -1265,7 +1265,7 @@
+ }
+ #endif
+ 
+-static void usb_audio_start_playback(void)
++static bool usb_audio_start_playback(void)
+ {
+     debug_session++;
+     usb_audio_playing = true;
+@@ -1312,13 +1312,24 @@
+ #ifdef FIIO_X5_USB_AUDIO_DIRECT_24
+     pcm_play_stop();
+     fiiox5_pcm24_claim();
+-    fiiox5_pcm24_set_frequency(usb_audio_get_playback_sampling_frequency());
++    if (!fiiox5_pcm24_set_frequency(
++            usb_audio_get_playback_sampling_frequency()))
++    {
++        /* Do not arm isochronous OUT or commit alt1 after a rejected PLL
++         * transition. The bounded clock helper has already restored the old
++         * PLL/dividers, and direct DMA/AIC programming has not started. */
++        fiiox5_pcm24_release();
++        pcm_play_stop();
++        usb_audio_playing = false;
++        return false;
++    }
+ #else
+     mixer_set_frequency(hw_freq_sampr[as_playback_freq_idx]);
+     mixer_channel_set_amplitude(PCM_MIXER_CHAN_USBAUDIO, MIX_AMP_UNITY);
+ #endif
+ 
+     usb_drv_recv_nonblocking(EP_ISO_OUT, rx_buffer, BUFFER_SIZE);
++    return true;
+ }
+ 
+ static void usb_audio_stop_playback(void)
+@@ -1377,9 +1388,13 @@
+         }
+         if (usb_as_playback_intf_alt == 1)
+             usb_audio_stop_playback();
++        if (alt == 1 && !usb_audio_start_playback())
++        {
++            logf("usbaudio: reject playback alternate after clock failure");
++            usb_as_playback_intf_alt = 0;
++            return -1;
++        }
+         usb_as_playback_intf_alt = alt;
+-        if (alt == 1)
+-            usb_audio_start_playback();
+         logf("usbaudio: use playback alternate %d", alt);
+ 
+         return 0;
+diff -urN artifacts/usb-mode-selector-v128/source-current/x5-research/check-windows-usb-audio.ps1 <TEMP_PATH>
+--- artifacts/usb-mode-selector-v128/source-current/x5-research/check-windows-usb-audio.ps1	2026-07-21 23:29:13.192853588 +0300
++++ <TEMP_PATH>	2026-07-22 00:23:47.576526881 +0300
+@@ -1,7 +1,7 @@
+ [CmdletBinding()]
+ param(
+-    [ValidateSet('Auto', 'Stock', 'Rockbox', 'RockboxUAC2', 'RockboxUAC2Microframe', 'RockboxUAC2Prebuffer', 'RockboxUAC2ClockDiag', 'RockboxUAC2Sequential', 'RockboxUAC2DmaDiag', 'RockboxUAC2S24Direct', 'RockboxUAC2S24Direct192')]
+-    [string]$Profile = 'RockboxUAC2S24Direct192'
++    [ValidateSet('Auto', 'Stock', 'Rockbox', 'RockboxUAC2', 'RockboxUAC2Microframe', 'RockboxUAC2Prebuffer', 'RockboxUAC2ClockDiag', 'RockboxUAC2Sequential', 'RockboxUAC2DmaDiag', 'RockboxUAC2S24Direct', 'RockboxUAC2S24Direct192', 'RockboxUAC2S24Direct192Safe')]
++    [string]$Profile = 'RockboxUAC2S24Direct192Safe'
+ )
+ 
+ $profiles = [ordered]@{
+@@ -55,6 +55,11 @@
+         Services = '^usbaudio2$'
+         Providers = '^Microsoft$'
+     }
++    RockboxUAC2S24Direct192Safe = [pscustomobject]@{
++        Pattern = 'VID_0525&PID_A4BA'
++        Services = '^usbaudio2$'
++        Providers = '^Microsoft$'
++    }
+ }
+ 
+ $selected = if ($Profile -eq 'Auto') { @($profiles.Keys) } else { @($Profile) }
+@@ -126,7 +131,8 @@
+     $selected -contains 'RockboxUAC2Sequential' -or
+     $selected -contains 'RockboxUAC2DmaDiag' -or
+     $selected -contains 'RockboxUAC2S24Direct' -or
+-    $selected -contains 'RockboxUAC2S24Direct192') {
++    $selected -contains 'RockboxUAC2S24Direct192' -or
++    $selected -contains 'RockboxUAC2S24Direct192Safe') {
+     if (@($results | Where-Object Class -eq 'HIDClass').Count -eq 0) {
+         Write-Error 'The UAC2 identity has no healthy HID child.'
+         exit 6
+diff -urN artifacts/usb-mode-selector-v128/source-current/x5-research/read-x5-msc-diag.py <TEMP_PATH>
+--- artifacts/usb-mode-selector-v128/source-current/x5-research/read-x5-msc-diag.py	2026-07-21 23:29:13.195780183 +0300
++++ <TEMP_PATH>	2026-07-22 00:23:47.581429914 +0300
+@@ -10,7 +10,7 @@
+ 
+ MAGIC = 0x324D3558
+ VERSION = 2
+-PIDS = (0xA4AF, 0xA4AA, 0xA4B9, 0xA4B8, 0xA4B7, 0xA4B6, 0xA4B5, 0xA4B4, 0xA4B3, 0xA4B2, 0xA4B1, 0xA4A9, 0xA4AE)
++PIDS = (0xA4AF, 0xA4AA, 0xA4BA, 0xA4B9, 0xA4B8, 0xA4B7, 0xA4B6, 0xA4B5, 0xA4B4, 0xA4B3, 0xA4B2, 0xA4B1, 0xA4A9, 0xA4AE)
+ LABELS = (
+     "usb_state", "usb_mode", "host_present", "exclusive_requested",
+     "exclusive_enabled", "acks_remaining", "broadcast_sequence",
+diff -urN artifacts/usb-mode-selector-v128/source-current/x5-research/test_usb_audio_direct24_lifecycle.py <TEMP_PATH>
+--- artifacts/usb-mode-selector-v128/source-current/x5-research/test_usb_audio_direct24_lifecycle.py	2026-07-21 23:29:13.198704628 +0300
++++ <TEMP_PATH>	2026-07-22 00:23:47.584249697 +0300
+@@ -34,6 +34,7 @@
+     usb = (source / "firmware/usbstack/usb_audio.c").read_text()
+     audiohw = (source / "firmware/target/mips/ingenic_jz47xx/fiio_x5/audiohw-fiio_x5.c").read_text()
+     config = (source / "firmware/export/config/fiiox5.h").read_text()
++    system = (source / "firmware/target/mips/ingenic_jz47xx/system-jz4760.c").read_text()
+ 
+     for function in ("sink_set_freq", "sink_dma_start", "sink_dma_stop"):
+         require("pcm24_direct_owned" in body(pcm, function),
+@@ -57,8 +58,14 @@
+     stop = body(usb, "usb_audio_stop_playback")
+     require(start.index("pcm_play_stop();") <
+             start.index("fiiox5_pcm24_claim();") <
+-            start.index("fiiox5_pcm24_set_frequency("),
++            start.index("if (!fiiox5_pcm24_set_frequency("),
+             "alt1 does not stop PCM before claiming and setting the direct clock")
++    require(start.index("if (!fiiox5_pcm24_set_frequency(") <
++            start.index("fiiox5_pcm24_release();") <
++            start.index("usb_audio_playing = false;") <
++            start.index("return false;") <
++            start.index("usb_drv_recv_nonblocking("),
++            "failed PLL transition can arm isochronous OUT or retain ownership")
+     require(stop.index("fiiox5_pcm24_stop();") <
+             stop.index("fiiox5_pcm24_set_frequency(USB_AUDIO_DIRECT24_FS_RATE);") <
+             stop.index("fiiox5_pcm24_release();") <
+@@ -93,8 +100,12 @@
+     require("alt == usb_as_playback_intf_alt" in set_interface and
+             set_interface.index("alt == usb_as_playback_intf_alt") <
+             set_interface.index("usb_audio_stop_playback();") <
++            set_interface.index("if (alt == 1 && !usb_audio_start_playback())") <
+             set_interface.index("usb_as_playback_intf_alt = alt"),
+-            "SET_INTERFACE is not idempotent or does not stop before transition")
++            "SET_INTERFACE is not idempotent or commits alt1 before clock success")
++    require("usb_as_playback_intf_alt = 0;" in set_interface and
++            "return -1;" in set_interface,
++            "failed direct clock transition does not reject alt1")
+ 
+     fast = body(usb, "usb_audio_fast_transfer_complete")
+     require("(length % 6) != 0" in fast and
+@@ -120,13 +131,33 @@
+             "v128 must not enable unqualified local 192-kHz playback")
+ 
+     direct_clock = body(audiohw, "fiiox5_pcm24_set_frequency")
++    bounded_apply = body(audiohw, "pcm1792_target_apply_clock_bounded")
++    bounded_pll = body(system, "pll1_init_bounded")
+     require("frequency == 192000" in direct_clock and
+-            "pcm1792_target_apply_clock(516000000, 21, 2)" in direct_clock and
++            "pcm1792_target_apply_clock_bounded(172000000, 7, 2)" in direct_clock and
++            "516000000, 21, 2" not in direct_clock and
+             "frequency == 48000" in direct_clock and
+             "pcm1792_target_apply_clock(516000000 / 2 / 3, 7, 4)" in direct_clock,
+-            "direct 192-kHz clock or exact 48-kHz restore tuple is missing")
++            "safe direct 192-kHz clock or exact 48-kHz restore tuple is missing")
++    require("pll1_init_bounded" in bounded_apply and
++            "USB_DIRECT_PLL1_LOCK_POLLS" in bounded_apply and
++            "&previous_restored" in bounded_apply and
++            "if (previous_restored)" in bounded_apply and
++            bounded_apply.index("pll1_init_bounded") <
++            bounded_apply.index("__cpm_set_i2sdiv") and
++            "return false;" in bounded_apply,
++            "direct clock mutates dividers before bounded PLL lock or cannot fail silent")
++    require("old_cppcr1 = REG_CPM_CPPCR1" in bounded_pll and
++            "remaining-- != 0" in bounded_pll and
++            "REG_CPM_CPPCR1 & CPPCR1_PLL1S" in bounded_pll and
++            "REG_CPM_CPPCR1 = old_cppcr1 & ~(CPPCR1_PLL1S | CPPCR1_LOCK);" in bounded_pll and
++            bounded_pll.count("*previous_restored = true;") == 1 and
++            bounded_pll.count("previous_restored != NULL") == 2 and
++            "If the previous PLL was disabled, leave previous_restored false" in bounded_pll and
++            "return false;" in bounded_pll,
++            "bounded PLL helper lacks finite polling, exact fail-silent rollback, or rollback status")
+     require("fiiox5_pcm24_set_frequency" not in direct_stop,
+-            "20-ms clock transition must not run inside IRQ-disabled DMA stop")
++            "clock transition must not run inside IRQ-disabled DMA stop")
+ 
+     irq = body(pcm, "DMA_CALLBACK")
+     require("if (pcm24_direct_active)" in irq and
+diff -urN artifacts/usb-mode-selector-v128/source-current/x5-research/verify-port.py <TEMP_PATH>
+--- artifacts/usb-mode-selector-v128/source-current/x5-research/verify-port.py	2026-07-21 23:29:13.216665850 +0300
++++ <TEMP_PATH>	2026-07-22 00:23:47.602113060 +0300
+@@ -135,6 +135,7 @@
+     x5_link_host_text = (source / "x5-research/x5-link.py").read_text()
+     codec_text = (source / "firmware/drivers/audio/pcm1792.c").read_text()
+     target_audio_text = (source / "firmware/target/mips/ingenic_jz47xx/fiio_x5/audiohw-fiio_x5.c").read_text()
++    system_text = (source / "firmware/target/mips/ingenic_jz47xx/system-jz4760.c").read_text()
+     pcm_text = (source / "firmware/target/mips/ingenic_jz47xx/pcm-jz4760.c").read_text()
+     power_text = (source / "firmware/target/mips/ingenic_jz47xx/fiio_x5/power-fiio_x5.c").read_text()
+     lcd_text = (source / "firmware/target/mips/ingenic_jz47xx/fiio_x5/lcd-fiio-x5.c").read_text()
+@@ -494,13 +495,16 @@
+         require(abs(error_ppm) < 250,
+                 f"{nominal_rate} Hz clock resolves to {actual_rate:.3f} Hz ({error_ppm:+.1f} ppm)")
+     if x5_direct24:
+-        direct_rate = jz4760_pll_rate(516_000_000) / 21 / 2 / 64
++        direct_rate = jz4760_pll_rate(172_000_000) / 7 / 2 / 64
+         direct_ppm = (direct_rate / 192_000 - 1) * 1_000_000
+         require(abs(direct_ppm) < 250 and
+-                "pcm1792_target_apply_clock(516000000, 21, 2)" in
++                "pcm1792_target_apply_clock_bounded(172000000, 7, 2)" in
+                     target_audio_text and
++                "516000000, 21, 2" not in
++                    function_body(target_audio_text,
++                                  "fiiox5_pcm24_set_frequency") and
+                 "SAMPR_CAP_192" not in config_text,
+-                f"direct USB clock resolves to {direct_rate:.3f} Hz ({direct_ppm:+.1f} ppm) without enabling local 192 kHz")
++                f"direct USB clock resolves to {direct_rate:.3f} Hz ({direct_ppm:+.1f} ppm) with bounded PLL lock and without enabling local 192 kHz")
+ 
+     axp_write = function_body(power_text, "axp192_write_unlocked")
+     require("i2c_readmem" in power_text and
+@@ -1116,7 +1120,7 @@
+                 "display_l - 4" in usb_ui_text and
+                 "fiiox5_usb_dac_screen();" in settings_menu_text,
+                 "selector links a live DAC dashboard and shows the current mode in root")
+-        expected_dac_pid = (0xa4b9 if x5_direct24 else
++        expected_dac_pid = (0xa4ba if x5_direct24 else
+                             0xa4b7 if x5_dma_diagnostics else
+                             0xa4b6 if x5_sequential_microframes else
+                             0xa4b5 if x5_audio_live_diag else
+@@ -1214,7 +1218,7 @@
+                         "microframe target exposes cumulative packet, group, ring, and underflow telemetry")
+                 require(usb_text.count("USB_AUDIO_HS_MAX_PACKET_SIZE") >= 2 and
+                         usb_text.count("USB_AUDIO_FS_MAX_PACKET_SIZE") >= 2 and
+-                        "PIDS = (0xA4AF, 0xA4AA, 0xA4B9, 0xA4B8, 0xA4B7" in
++                        "PIDS = (0xA4AF, 0xA4AA, 0xA4BA, 0xA4B9, 0xA4B8, 0xA4B7" in
+                             msc_diag_host_text,
+                         "JZ4760 programs speed-specific OUTMAXP and host diagnostics recognize current UAC2 PIDs")
+                 if x5_uac2_prebuffer:
+@@ -1309,8 +1313,15 @@
+                                                  "fiiox5_pcm24_set_frequency")
+                     direct_usb_stop = function_body(audio_text,
+                                                     "usb_audio_stop_playback")
+-                    require("PID_DAC_LINK = 0xA4B9" in x5_link_host_text and
+-                            "RockboxUAC2S24Direct192" in windows_audio_text and
++                    direct_usb_start = function_body(audio_text,
++                                                     "usb_audio_start_playback")
++                    bounded_clock = function_body(
++                        target_audio_text,
++                        "pcm1792_target_apply_clock_bounded")
++                    bounded_pll = function_body(system_text,
++                                                "pll1_init_bounded")
++                    require("PID_DAC_LINK = 0xA4BA" in x5_link_host_text and
++                            "RockboxUAC2S24Direct192Safe" in windows_audio_text and
+                             "#define FIIO_X5_USB_RECORDING" not in config_text and
+                             "UAC2_RATE_COUNT 1" in audio_text and
+                             "USB_AUDIO_DIRECT24_HS_RATE 192000UL" in audio_text and
+@@ -1349,9 +1360,31 @@
+                                 direct_stop.index("DMAC_DCMD_DWDH_16") and
+                             all(fragment in direct_clock for fragment in (
+                                 "frequency == 192000",
+-                                "pcm1792_target_apply_clock(516000000, 21, 2)",
++                                "pcm1792_target_apply_clock_bounded(172000000, 7, 2)",
+                                 "frequency == 48000",
+                                 "pcm1792_target_apply_clock(516000000 / 2 / 3, 7, 4)")) and
++                            "516000000, 21, 2" not in direct_clock and
++                            all(fragment in bounded_clock for fragment in (
++                                "pll1_init_bounded",
++                                "USB_DIRECT_PLL1_LOCK_POLLS",
++                                "&previous_restored",
++                                "if (previous_restored)",
++                                "return false;")) and
++                            all(fragment in bounded_pll for fragment in (
++                                "old_cppcr1 = REG_CPM_CPPCR1",
++                                "remaining-- != 0",
++                                "REG_CPM_CPPCR1 & CPPCR1_PLL1S",
++                                "REG_CPM_CPPCR1 = old_cppcr1 & ~(CPPCR1_PLL1S | CPPCR1_LOCK);",
++                                "If the previous PLL was disabled, leave previous_restored false",
++                                "return false;")) and
++                            bounded_pll.count("*previous_restored = true;") == 1 and
++                            bounded_pll.count("previous_restored != NULL") == 2 and
++                            direct_usb_start.index(
++                                "if (!fiiox5_pcm24_set_frequency(") <
++                                direct_usb_start.index(
++                                    "fiiox5_pcm24_release();") <
++                                direct_usb_start.index(
++                                    "usb_drv_recv_nonblocking(") and
+                             direct_usb_stop.index("fiiox5_pcm24_stop();") <
+                                 direct_usb_stop.index(
+                                     "fiiox5_pcm24_set_frequency(USB_AUDIO_DIRECT24_FS_RATE);") <
+@@ -1368,7 +1401,7 @@
+                                 sys.executable,
+                                 str(source / "x5-research/test_usb_audio_direct24_lifecycle.py"),
+                                 "--source", str(source)),
+-                            "v128 extends direct S24 to HS192/FS48 with bounded transport and exact clock/DMA restoration")
++                            "v129 retries direct S24 HS192/FS48 with a lower bounded PLL, rollback, and exact clock/DMA restoration")
+             format_fragments = ((".bSubslotSize       = 3",
+                                  ".bBitResolution     = 24") if x5_direct24 else
+                                 (".bSubslotSize       = 2",
+diff -urN artifacts/usb-mode-selector-v128/source-current/x5-research/x5-link.py <TEMP_PATH>
+--- artifacts/usb-mode-selector-v128/source-current/x5-research/x5-link.py	2026-07-21 23:29:13.219768059 +0300
++++ <TEMP_PATH>	2026-07-22 00:23:47.605078525 +0300
+@@ -18,7 +18,7 @@
+ from typing import Iterable, Sequence
+ 
+ VID = 0x0525
+-PID_DAC_LINK = 0xA4B9
++PID_DAC_LINK = 0xA4BA
+ USAGE_PAGE_X5_LINK = 0xFF31
+ REPORT_ID = 4
+ AUDIO_DIAG_REPORT_ID = 5

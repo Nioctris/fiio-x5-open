@@ -1,0 +1,20 @@
+=== immutable package verification ===
+package-manifest-ok=99
+07b45809436505ec7cc6f3a77b15ac686b11f4bd48f0fa62c59a5dadd7063d8d  artifacts/usb-mode-selector-v139-oss24/rockbox.x5
+=== one-shot transcript cardinality ===
+accepted-preflight=1
+armed=1
+queued=1
+terminal-retrieval=1
+recovery-request=1
+=== retained record and recovery ===
+size 272 x5-research/v139-oss24-live/oss24172-record.bin
+size 12692 x5-research/v139-oss24-live/pre-hwstub.bin
+size 12692 x5-research/v139-oss24-live/post-hwstub.bin
+226cb589305f93693e4370f2d77dbd31d09bcac7e26d2026bf9f4b7870457d1d  x5-research/v139-oss24-live/oss24172-record.bin
+e302fe3e3a6313b4cb38f8344c12276804388eed8046956bc666a403840b09d5  x5-research/v139-oss24-live/pre-hwstub.bin
+e302fe3e3a6313b4cb38f8344c12276804388eed8046956bc666a403840b09d5  x5-research/v139-oss24-live/post-hwstub.bin
+recovery-pre-post-cmp=OK
+recovery-post-audited-cmp=OK
+=== final conclusion ===
+NARROW_V139_OSS24_REGISTER_ATTESTATION_PASS_ONLY

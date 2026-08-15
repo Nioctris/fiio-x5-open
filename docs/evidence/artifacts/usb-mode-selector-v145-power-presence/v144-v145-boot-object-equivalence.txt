@@ -1,0 +1,5 @@
+v144 -> v145 checked bootloader object comparison (SHA-256 by relative path)
+baseline_objects=126 candidate_objects=126 common=126
+only_baseline=[]
+only_candidate=[]
+changed_count=0

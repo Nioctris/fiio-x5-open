@@ -1,0 +1,3 @@
+4c1e6d88b2ce4f12df2c9651e2f29db6c4c2b3ce99e2927491091d99d7255c13  artifacts/usb-dac-storage-v77/rockbox.elf
+d2589319bac289a199440a7263d7d9dd8808349e9b6e44888072ac7193f504ce  artifacts/usb-dac-storage-v77/rockbox.x5
+51b891cc940f380d0f5904454ed1e8615af530e19722f2bb1e658197abbfe422  artifacts/usb-dac-storage-v77/rockbox.zip

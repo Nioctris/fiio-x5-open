@@ -1,0 +1,12 @@
+SD factory v4 host deployment — 2026-07-21
+
+Reader: Genesys Logic 05e3:0749, BUSID <BUSID>
+Device: 62,546,935,808-byte FAT32 volume, label TF1
+Before: factory.x5 size 1,163,668, SHA-256 581043adb8c58957951ab27e1b641c8298fe5e5a1fbc03b2286f635f0b6c5c32 (accepted v3)
+After: factory.x5 size 1,171,860, SHA-256 b5996e373c3d7df1615a141eb1263520a0fdb2bbf13b68972ddefd1f6c308178 (v4/v119)
+
+Write method: read-only preflight; remount rw,sync; copy to .factory-v4.tmp; verify complete temporary hash; rename to factory.x5; sync; verify complete final hash and size; assert prohibited names absent; unmount; usbipd detach.
+
+Root after write: .rockbox, ordinary MP3/media directories, System Volume Information, factory.x5. Absent: x5.fw, sys.bin, factory.x1, x3ii.bin, rockbox.x5, factory.tmp, .factory-v4.tmp.
+
+Physical reader removal/reinsert and read-only post-hash are pending. No player launch or NAND operation occurred.

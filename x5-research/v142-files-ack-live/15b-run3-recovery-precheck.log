@@ -1,0 +1,14 @@
+usbipd: info: Selecting a specific distribution is no longer required. Please file an issue if you believe that the default selection mechanism is not working for you.
+usbipd: info: Using WSL distribution 'Ubuntu-24.04' to attach; the device will be available in all WSL 2 distributions.
+usbipd: info: Detected networking mode 'nat'.
+usbipd: info: Using IP address <IP> to reach the host.
+Bus <USB_BUS> Device <USB_DEVICE>: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus <USB_BUS> Device <USB_DEVICE>: ID fee1:dead Rockbox.org Rockbox hardware stub
+Bus <USB_BUS> Device <USB_DEVICE>: ID 1d6b:0003 Linux Foundation 3.0 root hub
+hwstub protocol: 4.3.0
+target: JZ4760(B)
+JZ chip: 4760 revision=B
+layout: code=0xf4000000+0x3250 stack=0xf4003250+0x300 buffer=0xf4003550+0xab0
+read 12692 bytes from 0x82000000 to x5-research/v142-files-ack-live/recovery-pre-run3.bin
+e302fe3e3a6313b4cb38f8344c12276804388eed8046956bc666a403840b09d5  utils/hwstub/stub/jz4760b/build/hwstub.bin
+e302fe3e3a6313b4cb38f8344c12276804388eed8046956bc666a403840b09d5  x5-research/v142-files-ack-live/recovery-pre-run3.bin

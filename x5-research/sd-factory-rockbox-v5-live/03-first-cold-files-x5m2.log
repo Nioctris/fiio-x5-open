@@ -1,0 +1,70 @@
+BEFORE
+NAME PATH     TYPE          SIZE RO FSTYPE LABEL MOUNTPOINTS      MODEL        SERIAL
+<DISK>  <BLOCK_DEVICE> disk     758411264  1 ext4                          Virtual Disk <DISK_SERIAL>
+<DISK>  <BLOCK_DEVICE> disk     223170560  1 ext4                          Virtual Disk <DISK_SERIAL>
+<DISK>  <BLOCK_DEVICE> disk    4294971392  0 swap         [SWAP]           Virtual Disk <DISK_SERIAL>
+<DISK>  <BLOCK_DEVICE> disk 1099511627776  0 ext4         <HOST_MOUNT>  Virtual Disk <DISK_SERIAL>
+                                                 <HOST_MOUNT>                         
+                                                 <HOST_MOUNT>              
+                                                 /                             
+usbipd: info: Selecting a specific distribution is no longer required. Please file an issue if you believe that the default selection mechanism is not working for you.
+usbipd: info: Using WSL distribution 'Ubuntu-24.04' to attach; the device will be available in all WSL 2 distributions.
+usbipd: info: Detected networking mode 'nat'.
+usbipd: info: Using IP address <IP> to reach the host.
+AFTER
+Bus <USB_BUS> Device <USB_DEVICE>: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus <USB_BUS> Device <USB_DEVICE>: ID 0525:a4af Netchip Technology, Inc. Rockbox media player
+Bus <USB_BUS> Device <USB_DEVICE>: ID 1d6b:0003 Linux Foundation 3.0 root hub
+NAME PATH     TYPE          SIZE RO FSTYPE LABEL  MOUNTPOINTS      MODEL            SERIAL
+<DISK>  <BLOCK_DEVICE> disk     758411264  1 ext4                           Virtual Disk     <DISK_SERIAL>
+<DISK>  <BLOCK_DEVICE> disk     223170560  1 ext4                           Virtual Disk     <DISK_SERIAL>
+<DISK>  <BLOCK_DEVICE> disk    4294971392  0 swap          [SWAP]           Virtual Disk     <DISK_SERIAL>
+<DISK>  <BLOCK_DEVICE> disk 1099511627776  0 ext4          <HOST_MOUNT>  Virtual Disk     <DISK_SERIAL>
+                                                  <HOST_MOUNT>                             
+                                                  <HOST_MOUNT>                  
+                                                  /                                 
+<DISK>  <BLOCK_DEVICE> disk   62562238464  0 vfat   TF1                  <STORAGE_LABEL> <CARD_SERIAL>
+<DISK>  <BLOCK_DEVICE> disk             0  0                                SD Card Slot     <CARD_SLOT>
+X5M2
+device=0525:a4af magic=X5M2 version=2 size=176 tick=3477
+usb_state                          1 0x00000001
+usb_mode                           0 0x00000000
+host_present                       1 0x00000001
+exclusive_requested                1 0x00000001
+exclusive_enabled                  1 0x00000001
+acks_remaining                     0 0x00000000
+broadcast_sequence        2147483650 0x80000002
+reconnect_ready                    1 0x00000001
+msc_init_count                     2 0x00000002
+msc_connection_count               2 0x00000002
+msc_disconnect_count               1 0x00000001
+msc_control_count                  2 0x00000002
+msc_transfer_count               942 0x000003ae
+msc_cbw_count                    334 0x0000014e
+msc_last_opcode                    0 0x00000000
+msc_last_lun                       0 0x00000000
+msc_last_csw_status                0 0x00000000
+msc_test_ready_count              52 0x00000034
+msc_capacity10_count              28 0x0000001c
+msc_capacity16_count               0 0x00000000
+msc_block_size                   512 0x00000200
+msc_block_count_lo         122191872 0x07488000
+msc_block_count_hi                 0 0x00000000
+msc_lun_present                    1 0x00000001
+msc_exclusive_at_cbw               1 0x00000001
+msc_bot_state                      0 0x00000000
+out_rearm_count                  336 0x00000150
+out_handler_count                670 0x0000029e
+out_irq_count                    334 0x0000014e
+out_complete_count               334 0x0000014e
+out_last_size                     31 0x0000001f
+out_type_fifo_size             66048 0x00010200
+out_busy                           1 0x00000001
+out_length                        31 0x0000001f
+out_received                       0 0x00000000
+out_csr                            0 0x00000000
+out_count                          0 0x00000000
+out_requested_actual_mps         512 0x00000200
+out_interrupt_enable               2 0x00000002
+out_interrupt_pending              0 0x00000000
+usb_power                        112 0x00000070

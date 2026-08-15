@@ -1,0 +1,17 @@
+=== one-shot command evidence ===
+PLL172 PREFLIGHT first=480900c5 second=480900c5 exact=1
+PLL172 PREFLIGHT accepting=1 expected=480900c5 first=480900c5 second=480900c5
+PLL172 ARMED token=<TOKEN> delay_ms=500
+PLL172 QUEUED one-shot worker-delay=500ms
+PLL172 TERMINAL valid=1 magic=50313732 version=1 seq=1 state=4 phase=12 inv=fffffff3 err=00000000 sum=9f410f56 words=63 livegen=3
+PLL172 ACCEPTANCE accepting=1 reason=strict unloaded PLL172 PASS
+before_thread=0000010b before_cp0_status=10000401 before_cpccr=03633310 before_cppcr1=480900c5 before_i2scdr=c000000e before_i2scr=00000010 before_aic_fr=07180057 before_aic_cr=010c4000 before_aic_i2sdiv=00000003 before_aic_sr=02000008 before_aic_i2ssr=00000024 before_dma_dccsr=00000000 before_dma_dsar=00000000 before_dma_dtar=00000000 before_dma_dtcr=00000000 before_dma_drsr=00000000 before_dma_dcmd=00000000 before_dma_dmacr=80000001 before_dma_ipr=00000000 before_dma_cke=00000000 before_dma_irq_mask=00000000 before_gpio_state=00000202
+V133_RECOVERY_POST_FULL_CMP_OK
+=== exit codes ===
+preflight-dev.txt=0
+arm.txt=0
+go.txt=0
+status.txt=0
+require-pass.txt=0
+recover-command.txt=0
+V133_ONE_SHOT_EVIDENCE_AUDIT_OK

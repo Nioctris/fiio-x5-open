@@ -1,0 +1,19 @@
+v138 -> v139 normal object comparison
+DIFF ./apps/menus/time_menu.o
+DIFF ./firmware/common/version.o
+DIFF ./firmware/panic.o
+DIFF ./firmware/target/mips/ingenic_jz47xx/fiio_x5/debug-fiio_x5.o
+DIFF ./firmware/target/mips/ingenic_jz47xx/fiio_x5/pll172-diag-fiio-x5.o
+DIFF ./firmware/target/mips/system-mips.o
+object_differences=6
+critical hashes:
+14d0e4d954d5c636de64a8aed8a152b8a78bc7f16c80ecced0978413dca06b24  build/usb-mode-selector-v138-bclk/firmware/target/mips/ingenic_jz47xx/fiio_x5/pll172-diag-fiio-x5.o
+314fed7e5a89fa9ad0b2d4b3bb1ed4776c065d914c3e515fbc7f8a51519a2728  build/usb-mode-selector-v139-oss24/firmware/target/mips/ingenic_jz47xx/fiio_x5/pll172-diag-fiio-x5.o
+87152686791e5bac2309c770987fdd22aa19ba5f1daddcea8b9eddabd4464b23  build/usb-mode-selector-v138-bclk/firmware/target/mips/ingenic_jz47xx/fiio_x5/debug-fiio_x5.o
+090b8ec3dede9fa7c686a341711aa7dd9d8a21208c0b5592375892f26b4bd758  build/usb-mode-selector-v139-oss24/firmware/target/mips/ingenic_jz47xx/fiio_x5/debug-fiio_x5.o
+311ccece81a59f718aed37a9ae60f4502c5696ee5df9ffe0e071113b708c043e  build/usb-mode-selector-v138-bclk/firmware/usb.o
+311ccece81a59f718aed37a9ae60f4502c5696ee5df9ffe0e071113b708c043e  build/usb-mode-selector-v139-oss24/firmware/usb.o
+7ef1abd7a6ad0fdbe070fde7d6f9d8eb5951d3db258f43c3967a4b82518fbd14  build/usb-mode-selector-v138-bclk/firmware/target/mips/ingenic_jz47xx/pcm-jz4760.o
+7ef1abd7a6ad0fdbe070fde7d6f9d8eb5951d3db258f43c3967a4b82518fbd14  build/usb-mode-selector-v139-oss24/firmware/target/mips/ingenic_jz47xx/pcm-jz4760.o
+206d6d3b0d9ea205dc9d5daf8896a614abc559d742876048afa4d55a02f067bc  build/usb-mode-selector-v138-bclk/firmware/target/mips/ingenic_jz47xx/fiio_x5/audiohw-fiio_x5.o
+206d6d3b0d9ea205dc9d5daf8896a614abc559d742876048afa4d55a02f067bc  build/usb-mode-selector-v139-oss24/firmware/target/mips/ingenic_jz47xx/fiio_x5/audiohw-fiio_x5.o

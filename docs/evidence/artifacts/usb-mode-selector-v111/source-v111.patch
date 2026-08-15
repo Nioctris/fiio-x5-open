@@ -1,0 +1,10 @@
+v111 exact single change from v110:
+Exclude unsupported GPIO3 from temporary ADC configuration.
+Write only 0x83 bits 3..1 and GPIO0-2 modes at 0x90/0x92/0x93.
+Keep 0x95 saved, reported, compared, and read-only.
+All restoration, recovery deferral, host baseline, audio/NAND exclusions remain.
+
+63aeacfe9e0d525948291e7043480f7d05bf57495c0aeaeed2b3b906537c0e64  firmware/target/mips/ingenic_jz47xx/fiio_x5/power-fiio_x5.c
+db3024909cf3d2ef0030b00f02243431faf6f47f66766158ba143094665a04de  firmware/target/mips/ingenic_jz47xx/fiio_x5/debug-fiio_x5.c
+38facdcdf65ac6e742c688a7b19b353e0115614967b24a219ff2487363e0331c  x5-research/x5-control.py
+9a13f187beb32c8acc6ac5800c6405a27381034b9ea54586c48512b19beddb2f  x5-research/verify-port.py

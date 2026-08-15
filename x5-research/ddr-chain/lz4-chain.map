@@ -1,0 +1,49 @@
+
+Discarded input sections
+
+ .reginfo       0x0000000000000000       0x18 lz4-chain.o
+ .MIPS.abiflags
+                0x0000000000000000       0x18 lz4-chain.o
+ .comment       0x0000000000000000       0x12 lz4-chain.o
+
+Memory Configuration
+
+Name             Origin             Length             Attributes
+*default*        0x0000000000000000 0xffffffffffffffff
+
+Linker script and memory map
+
+                0x0000000080003700                . = 0x80003700
+
+.text           0x0000000080003700      0x160
+ *(.text.start)
+ .text.start    0x0000000080003700      0x160 lz4-chain.o
+                0x0000000080003700                start
+ *(.text*)
+ .text          0x0000000080003860        0x0 lz4-chain.o
+ *(.rodata*)
+
+.data           0x0000000080003860        0x0
+ .data          0x0000000080003860        0x0 lz4-chain.o
+
+.bss            0x0000000080003860        0x0
+ .bss           0x0000000080003860        0x0 lz4-chain.o
+
+/DISCARD/
+ *(.reginfo*)
+ *(.MIPS*)
+ *(.note*)
+ *(.comment*)
+LOAD lz4-chain.o
+OUTPUT(lz4-chain.elf elf32-littlemips)
+
+.pdr            0x0000000000000000       0x20
+ .pdr           0x0000000000000000       0x20 lz4-chain.o
+
+.mdebug.abi32   0x0000000000000000        0x0
+ .mdebug.abi32  0x0000000000000000        0x0 lz4-chain.o
+
+.gnu.attributes
+                0x0000000000000000       0x10
+ .gnu.attributes
+                0x0000000000000000       0x10 lz4-chain.o

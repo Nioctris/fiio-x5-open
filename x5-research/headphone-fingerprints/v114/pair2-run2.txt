@@ -1,0 +1,9 @@
+label=PAIR_2
+run=2
+artifact=artifacts/usb-mode-selector-v114/rockbox.x5
+artifact_sha256=6ab5195bdbbc9b6f9dad9df702baa1ee032cf2a98c728fe88615d5341a22424f
+command=hpfps
+response=HPFPS tick=1121 rc=00000000/00000000/00000000 held=0 orig=80/07/07/07/00 range=00 active=8e/04/04/04/00 final=80/07/07/07/00 adc=af5/af1/715/000,af6/af3/710/000,af5/af2/702/000,af8/af4/706/000,af8/af4/70e/000,af5/af2/715/000,af6/af2/70c/000,af6/af2/703/000
+post_baseline=HPFP tick=1127 rc=0/0/0 adc=0000000000000000 enable=cf80b2 control=07a0070700000000 g=0/0/0/0
+recovery=fee1:dead
+subjective=not used as a criterion; tone is a continuous measurement stimulus and amplitude remains unchanged

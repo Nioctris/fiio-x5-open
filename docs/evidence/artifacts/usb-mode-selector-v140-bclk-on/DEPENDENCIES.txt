@@ -1,0 +1,16 @@
+v140 offline staging dependencies
+================================
+
+Immutable accepted/exhausted baselines:
+- artifacts/usb-mode-selector-v137-mclk/ — MCLK /7 transition/restoration only
+- artifacts/usb-mode-selector-v138-bclk/ — stopped-BCLK I2SDIV /4→/2→/4 only
+- artifacts/usb-mode-selector-v139-oss24/ — stopped-BCLK OSS16→OSS24→OSS16
+
+Build inputs:
+- current source tree only for the focused source snapshot and host tests
+- /opt/rockbox-toolchain/bin/{mipsel-elf-gcc,ld,readelf,nm,objdump,strings}
+- build/usb-mode-selector-v140-bclk-on/
+- build/usb-mode-selector-v140-bclk-on-bootloader/
+
+No player, USB, card, storage, NAND image, stock firmware mutation or live
+result is a dependency. This temporary directory is not an artifact package.

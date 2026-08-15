@@ -1,0 +1,1351 @@
+
+build/usb-mode-selector-v139-oss24/rockbox.elf:     file format elf32-littlemips
+
+
+Disassembly of section .text:
+
+8008c858 <fiiox5_debug_serial_receive>:
+8008c858:	27bdfc90 	addiu	sp,sp,-880
+8008c85c:	2406001f 	li	a2,31
+8008c860:	afb20350 	sw	s2,848(sp)
+8008c864:	28b20020 	slti	s2,a1,32
+8008c868:	00b2300b 	movn	a2,a1,s2
+8008c86c:	afb1034c 	sw	s1,844(sp)
+8008c870:	afb00348 	sw	s0,840(sp)
+8008c874:	00a08825 	move	s1,a1
+8008c878:	00808025 	move	s0,a0
+8008c87c:	00802825 	move	a1,a0
+8008c880:	27a40300 	addiu	a0,sp,768
+8008c884:	00c09025 	move	s2,a2
+8008c888:	afbf036c 	sw	ra,876(sp)
+8008c88c:	afbe0368 	sw	s8,872(sp)
+8008c890:	afb70364 	sw	s7,868(sp)
+8008c894:	afb60360 	sw	s6,864(sp)
+8008c898:	afb5035c 	sw	s5,860(sp)
+8008c89c:	afb40358 	sw	s4,856(sp)
+8008c8a0:	0c0000f3 	jal	800003cc <memcpy>
+8008c8a4:	afb30354 	sw	s3,852(sp)
+8008c8a8:	27a200a0 	addiu	v0,sp,160
+8008c8ac:	00521021 	addu	v0,v0,s2
+8008c8b0:	a0400260 	sb	zero,608(v0)
+8008c8b4:	3c040080 	lui	a0,0x80
+8008c8b8:	27a20300 	addiu	v0,sp,768
+8008c8bc:	00521821 	addu	v1,v0,s2
+8008c8c0:	24840013 	addiu	a0,a0,19
+8008c8c4:	5a40000c 	blezl	s2,8008c8f8 <fiiox5_debug_serial_receive+0xa0>
+8008c8c8:	3c12800a 	lui	s2,0x800a
+8008c8cc:	9062ffff 	lbu	v0,-1(v1)
+8008c8d0:	2442fff7 	addiu	v0,v0,-9
+8008c8d4:	304200ff 	andi	v0,v0,0xff
+8008c8d8:	2c450018 	sltiu	a1,v0,24
+8008c8dc:	10a00005 	beqz	a1,8008c8f4 <fiiox5_debug_serial_receive+0x9c>
+8008c8e0:	2652ffff 	addiu	s2,s2,-1
+8008c8e4:	00441006 	srlv	v0,a0,v0
+8008c8e8:	30420001 	andi	v0,v0,0x1
+8008c8ec:	1440001c 	bnez	v0,8008c960 <fiiox5_debug_serial_receive+0x108>
+8008c8f0:	2463ffff 	addiu	v1,v1,-1
+8008c8f4:	3c12800a 	lui	s2,0x800a
+8008c8f8:	26454ac0 	addiu	a1,s2,19136
+8008c8fc:	0c01d534 	jal	800754d0 <strcmp>
+8008c900:	27a40300 	addiu	a0,sp,768
+8008c904:	10400018 	beqz	v0,8008c968 <fiiox5_debug_serial_receive+0x110>
+8008c908:	3c05800c 	lui	a1,0x800c
+8008c90c:	24a535a0 	addiu	a1,a1,13728
+8008c910:	0c01d534 	jal	800754d0 <strcmp>
+8008c914:	27a40300 	addiu	a0,sp,768
+8008c918:	10400013 	beqz	v0,8008c968 <fiiox5_debug_serial_receive+0x110>
+8008c91c:	3c05800c 	lui	a1,0x800c
+8008c920:	24a535a8 	addiu	a1,a1,13736
+8008c924:	0c01d534 	jal	800754d0 <strcmp>
+8008c928:	27a40300 	addiu	a0,sp,768
+8008c92c:	1040000e 	beqz	v0,8008c968 <fiiox5_debug_serial_receive+0x110>
+8008c930:	3c05800c 	lui	a1,0x800c
+8008c934:	24060009 	li	a2,9
+8008c938:	24a535b0 	addiu	a1,a1,13744
+8008c93c:	0c01d555 	jal	80075554 <strncmp>
+8008c940:	27a40300 	addiu	a0,sp,768
+8008c944:	10400008 	beqz	v0,8008c968 <fiiox5_debug_serial_receive+0x110>
+8008c948:	3c04800c 	lui	a0,0x800c
+8008c94c:	248435bc 	addiu	a0,a0,13756
+8008c950:	0c022d4c 	jal	8008b530 <debug_send>
+8008c954:	00000000 	nop
+8008c958:	10000085 	b	8008cb70 <fiiox5_debug_serial_receive+0x318>
+8008c95c:	8fbf036c 	lw	ra,876(sp)
+8008c960:	1000ffd8 	b	8008c8c4 <fiiox5_debug_serial_receive+0x6c>
+8008c964:	a0600000 	sb	zero,0(v1)
+8008c968:	0c024511 	jal	80091444 <fiiox5_pll172_diag_reserved>
+8008c96c:	00000000 	nop
+8008c970:	1040001c 	beqz	v0,8008c9e4 <fiiox5_debug_serial_receive+0x18c>
+8008c974:	3c02801b 	lui	v0,0x801b
+8008c978:	2a220005 	slti	v0,s1,5
+8008c97c:	14400019 	bnez	v0,8008c9e4 <fiiox5_debug_serial_receive+0x18c>
+8008c980:	3c02801b 	lui	v0,0x801b
+8008c984:	92030000 	lbu	v1,0(s0)
+8008c988:	24020068 	li	v0,104
+8008c98c:	14620015 	bne	v1,v0,8008c9e4 <fiiox5_debug_serial_receive+0x18c>
+8008c990:	3c02801b 	lui	v0,0x801b
+8008c994:	92020001 	lbu	v0,1(s0)
+8008c998:	24030070 	li	v1,112
+8008c99c:	54430011 	bnel	v0,v1,8008c9e4 <fiiox5_debug_serial_receive+0x18c>
+8008c9a0:	3c02801b 	lui	v0,0x801b
+8008c9a4:	92040002 	lbu	a0,2(s0)
+8008c9a8:	24030066 	li	v1,102
+8008c9ac:	5483000d 	bnel	a0,v1,8008c9e4 <fiiox5_debug_serial_receive+0x18c>
+8008c9b0:	3c02801b 	lui	v0,0x801b
+8008c9b4:	92030003 	lbu	v1,3(s0)
+8008c9b8:	1462000a 	bne	v1,v0,8008c9e4 <fiiox5_debug_serial_receive+0x18c>
+8008c9bc:	3c02801b 	lui	v0,0x801b
+8008c9c0:	92020004 	lbu	v0,4(s0)
+8008c9c4:	24030061 	li	v1,97
+8008c9c8:	10430003 	beq	v0,v1,8008c9d8 <fiiox5_debug_serial_receive+0x180>
+8008c9cc:	24030073 	li	v1,115
+8008c9d0:	14430004 	bne	v0,v1,8008c9e4 <fiiox5_debug_serial_receive+0x18c>
+8008c9d4:	3c02801b 	lui	v0,0x801b
+8008c9d8:	3c04800c 	lui	a0,0x800c
+8008c9dc:	1000ffdc 	b	8008c950 <fiiox5_debug_serial_receive+0xf8>
+8008c9e0:	24843370 	addiu	a0,a0,13168
+8008c9e4:	904374c3 	lbu	v1,29891(v0)
+8008c9e8:	306300ff 	andi	v1,v1,0xff
+8008c9ec:	14600013 	bnez	v1,8008ca3c <fiiox5_debug_serial_receive+0x1e4>
+8008c9f0:	3c03801b 	lui	v1,0x801b
+8008c9f4:	906374c2 	lbu	v1,29890(v1)
+8008c9f8:	306300ff 	andi	v1,v1,0xff
+8008c9fc:	1460000f 	bnez	v1,8008ca3c <fiiox5_debug_serial_receive+0x1e4>
+8008ca00:	2a230003 	slti	v1,s1,3
+8008ca04:	14600066 	bnez	v1,8008cba0 <fiiox5_debug_serial_receive+0x348>
+8008ca08:	26454ac0 	addiu	a1,s2,19136
+8008ca0c:	92030000 	lbu	v1,0(s0)
+8008ca10:	24040066 	li	a0,102
+8008ca14:	1464002f 	bne	v1,a0,8008cad4 <fiiox5_debug_serial_receive+0x27c>
+8008ca18:	2a250005 	slti	a1,s1,5
+8008ca1c:	92040001 	lbu	a0,1(s0)
+8008ca20:	24030073 	li	v1,115
+8008ca24:	1483005e 	bne	a0,v1,8008cba0 <fiiox5_debug_serial_receive+0x348>
+8008ca28:	26454ac0 	addiu	a1,s2,19136
+8008ca2c:	92040002 	lbu	a0,2(s0)
+8008ca30:	2403002d 	li	v1,45
+8008ca34:	1464005a 	bne	v1,a0,8008cba0 <fiiox5_debug_serial_receive+0x348>
+8008ca38:	26454ac0 	addiu	a1,s2,19136
+8008ca3c:	904274c3 	lbu	v0,29891(v0)
+8008ca40:	304200ff 	andi	v0,v0,0xff
+8008ca44:	1440000e 	bnez	v0,8008ca80 <fiiox5_debug_serial_receive+0x228>
+8008ca48:	3c02801b 	lui	v0,0x801b
+8008ca4c:	24020001 	li	v0,1
+8008ca50:	3c03801b 	lui	v1,0x801b
+8008ca54:	a06274c2 	sb	v0,29890(v1)
+8008ca58:	2405000a 	li	a1,10
+8008ca5c:	00001025 	move	v0,zero
+8008ca60:	0051202a 	slt	a0,v0,s1
+8008ca64:	10800005 	beqz	a0,8008ca7c <fiiox5_debug_serial_receive+0x224>
+8008ca68:	02022021 	addu	a0,s0,v0
+8008ca6c:	90840000 	lbu	a0,0(a0)
+8008ca70:	1485fffb 	bne	a0,a1,8008ca60 <fiiox5_debug_serial_receive+0x208>
+8008ca74:	24420001 	addiu	v0,v0,1
+8008ca78:	a06074c2 	sb	zero,29890(v1)
+8008ca7c:	3c02801b 	lui	v0,0x801b
+8008ca80:	904274c0 	lbu	v0,29888(v0)
+8008ca84:	3c13801b 	lui	s3,0x801b
+8008ca88:	8e6474c8 	lw	a0,29896(s3)
+8008ca8c:	10400006 	beqz	v0,8008caa8 <fiiox5_debug_serial_receive+0x250>
+8008ca90:	3c03801b 	lui	v1,0x801b
+8008ca94:	24920001 	addiu	s2,a0,1
+8008ca98:	8c6374c4 	lw	v1,29892(v1)
+8008ca9c:	3252007f 	andi	s2,s2,0x7f
+8008caa0:	56430020 	bnel	s2,v1,8008cb24 <fiiox5_debug_serial_receive+0x2cc>
+8008caa4:	00041140 	sll	v0,a0,0x5
+8008caa8:	3c03801b 	lui	v1,0x801b
+8008caac:	24040001 	li	a0,1
+8008cab0:	a06474c1 	sb	a0,29889(v1)
+8008cab4:	50400005 	beqzl	v0,8008cacc <fiiox5_debug_serial_receive+0x274>
+8008cab8:	3c04800c 	lui	a0,0x800c
+8008cabc:	3c04801c 	lui	a0,0x801c
+8008cac0:	0c024987 	jal	8009261c <semaphore_release>
+8008cac4:	2484ab6c 	addiu	a0,a0,-21652
+8008cac8:	3c04800c 	lui	a0,0x800c
+8008cacc:	1000ffa0 	b	8008c950 <fiiox5_debug_serial_receive+0xf8>
+8008cad0:	248435dc 	addiu	a0,a0,13788
+8008cad4:	14a00031 	bnez	a1,8008cb9c <fiiox5_debug_serial_receive+0x344>
+8008cad8:	24050068 	li	a1,104
+8008cadc:	14650030 	bne	v1,a1,8008cba0 <fiiox5_debug_serial_receive+0x348>
+8008cae0:	26454ac0 	addiu	a1,s2,19136
+8008cae4:	92030001 	lbu	v1,1(s0)
+8008cae8:	24050070 	li	a1,112
+8008caec:	1465002c 	bne	v1,a1,8008cba0 <fiiox5_debug_serial_receive+0x348>
+8008caf0:	26454ac0 	addiu	a1,s2,19136
+8008caf4:	92050002 	lbu	a1,2(s0)
+8008caf8:	54a40029 	bnel	a1,a0,8008cba0 <fiiox5_debug_serial_receive+0x348>
+8008cafc:	26454ac0 	addiu	a1,s2,19136
+8008cb00:	92040003 	lbu	a0,3(s0)
+8008cb04:	54830026 	bnel	a0,v1,8008cba0 <fiiox5_debug_serial_receive+0x348>
+8008cb08:	26454ac0 	addiu	a1,s2,19136
+8008cb0c:	92030004 	lbu	v1,4(s0)
+8008cb10:	24040061 	li	a0,97
+8008cb14:	1064ffc9 	beq	v1,a0,8008ca3c <fiiox5_debug_serial_receive+0x1e4>
+8008cb18:	24040073 	li	a0,115
+8008cb1c:	1000ffc5 	b	8008ca34 <fiiox5_debug_serial_receive+0x1dc>
+8008cb20:	00000000 	nop
+8008cb24:	00441021 	addu	v0,v0,a0
+8008cb28:	3c04801c 	lui	a0,0x801c
+8008cb2c:	2a260021 	slti	a2,s1,33
+8008cb30:	248486ec 	addiu	a0,a0,-30996
+8008cb34:	24050020 	li	a1,32
+8008cb38:	00441821 	addu	v1,v0,a0
+8008cb3c:	0226280b 	movn	a1,s1,a2
+8008cb40:	24420001 	addiu	v0,v0,1
+8008cb44:	a0650000 	sb	a1,0(v1)
+8008cb48:	30a600ff 	andi	a2,a1,0xff
+8008cb4c:	00822021 	addu	a0,a0,v0
+8008cb50:	0c0000f3 	jal	800003cc <memcpy>
+8008cb54:	02002825 	move	a1,s0
+8008cb58:	3c04801c 	lui	a0,0x801c
+8008cb5c:	2484ab6c 	addiu	a0,a0,-21652
+8008cb60:	ae7274c8 	sw	s2,29896(s3)
+8008cb64:	0c024987 	jal	8009261c <semaphore_release>
+8008cb68:	00000000 	nop
+8008cb6c:	8fbf036c 	lw	ra,876(sp)
+8008cb70:	8fbe0368 	lw	s8,872(sp)
+8008cb74:	8fb70364 	lw	s7,868(sp)
+8008cb78:	8fb60360 	lw	s6,864(sp)
+8008cb7c:	8fb5035c 	lw	s5,860(sp)
+8008cb80:	8fb40358 	lw	s4,856(sp)
+8008cb84:	8fb30354 	lw	s3,852(sp)
+8008cb88:	8fb20350 	lw	s2,848(sp)
+8008cb8c:	8fb1034c 	lw	s1,844(sp)
+8008cb90:	8fb00348 	lw	s0,840(sp)
+8008cb94:	03e00008 	jr	ra
+8008cb98:	27bd0370 	addiu	sp,sp,880
+8008cb9c:	26454ac0 	addiu	a1,s2,19136
+8008cba0:	0c01d534 	jal	800754d0 <strcmp>
+8008cba4:	27a40300 	addiu	a0,sp,768
+8008cba8:	1440000a 	bnez	v0,8008cbd4 <fiiox5_debug_serial_receive+0x37c>
+8008cbac:	3c05800c 	lui	a1,0x800c
+8008cbb0:	3c028020 	lui	v0,0x8020
+8008cbb4:	3c06800c 	lui	a2,0x800c
+8008cbb8:	8c475f04 	lw	a3,24324(v0)
+8008cbbc:	24c635f4 	addiu	a2,a2,13812
+8008cbc0:	240501c0 	li	a1,448
+8008cbc4:	0c01d316 	jal	80074c58 <snprintf>
+8008cbc8:	27a400a0 	addiu	a0,sp,160
+8008cbcc:	1000ff60 	b	8008c950 <fiiox5_debug_serial_receive+0xf8>
+8008cbd0:	27a400a0 	addiu	a0,sp,160
+8008cbd4:	24a53604 	addiu	a1,a1,13828
+8008cbd8:	0c01d534 	jal	800754d0 <strcmp>
+8008cbdc:	27a40300 	addiu	a0,sp,768
+8008cbe0:	1440003e 	bnez	v0,8008ccdc <fiiox5_debug_serial_receive+0x484>
+8008cbe4:	3c05800c 	lui	a1,0x800c
+8008cbe8:	0c023929 	jal	8008e4a4 <fiiox5_lcd_debug_state>
+8008cbec:	27a40320 	addiu	a0,sp,800
+8008cbf0:	0c02393c 	jal	8008e4f0 <fiiox5_lcd_perf_state>
+8008cbf4:	27a40260 	addiu	a0,sp,608
+8008cbf8:	3c028020 	lui	v0,0x8020
+8008cbfc:	8c475f04 	lw	a3,24324(v0)
+8008cc00:	3c02b305 	lui	v0,0xb305
+8008cc04:	8c450000 	lw	a1,0(v0)
+8008cc08:	8c460030 	lw	a2,48(v0)
+8008cc0c:	8c480034 	lw	t0,52(v0)
+8008cc10:	8c4900a0 	lw	t1,160(v0)
+8008cc14:	904300a4 	lbu	v1,164(v0)
+8008cc18:	904400a8 	lbu	a0,168(v0)
+8008cc1c:	3c02b001 	lui	v0,0xb001
+8008cc20:	8c4a0200 	lw	t2,512(v0)
+8008cc24:	8c4b0240 	lw	t3,576(v0)
+8008cc28:	8c4c0250 	lw	t4,592(v0)
+8008cc2c:	8c420260 	lw	v0,608(v0)
+8008cc30:	308400ff 	andi	a0,a0,0xff
+8008cc34:	afa20064 	sw	v0,100(sp)
+8008cc38:	8fa20274 	lw	v0,628(sp)
+8008cc3c:	306300ff 	andi	v1,v1,0xff
+8008cc40:	afa2003c 	sw	v0,60(sp)
+8008cc44:	8fa20270 	lw	v0,624(sp)
+8008cc48:	afa40054 	sw	a0,84(sp)
+8008cc4c:	afa20038 	sw	v0,56(sp)
+8008cc50:	8fa2026c 	lw	v0,620(sp)
+8008cc54:	afa60044 	sw	a2,68(sp)
+8008cc58:	afa20034 	sw	v0,52(sp)
+8008cc5c:	8fa20268 	lw	v0,616(sp)
+8008cc60:	afa50040 	sw	a1,64(sp)
+8008cc64:	afa20030 	sw	v0,48(sp)
+8008cc68:	8fa20264 	lw	v0,612(sp)
+8008cc6c:	afac0060 	sw	t4,96(sp)
+8008cc70:	afa2002c 	sw	v0,44(sp)
+8008cc74:	8fa20260 	lw	v0,608(sp)
+8008cc78:	afab005c 	sw	t3,92(sp)
+8008cc7c:	afaa0058 	sw	t2,88(sp)
+8008cc80:	afa30050 	sw	v1,80(sp)
+8008cc84:	afa9004c 	sw	t1,76(sp)
+8008cc88:	afa80048 	sw	t0,72(sp)
+8008cc8c:	afa20028 	sw	v0,40(sp)
+8008cc90:	8fa20334 	lw	v0,820(sp)
+8008cc94:	3c06800c 	lui	a2,0x800c
+8008cc98:	afa20024 	sw	v0,36(sp)
+8008cc9c:	8fa20330 	lw	v0,816(sp)
+8008cca0:	24c63608 	addiu	a2,a2,13832
+8008cca4:	afa20020 	sw	v0,32(sp)
+8008cca8:	8fa2032c 	lw	v0,812(sp)
+8008ccac:	240501c0 	li	a1,448
+8008ccb0:	afa2001c 	sw	v0,28(sp)
+8008ccb4:	8fa20328 	lw	v0,808(sp)
+8008ccb8:	27a400a0 	addiu	a0,sp,160
+8008ccbc:	afa20018 	sw	v0,24(sp)
+8008ccc0:	8fa20324 	lw	v0,804(sp)
+8008ccc4:	afa20014 	sw	v0,20(sp)
+8008ccc8:	8fa20320 	lw	v0,800(sp)
+8008cccc:	0c01d316 	jal	80074c58 <snprintf>
+8008ccd0:	afa20010 	sw	v0,16(sp)
+8008ccd4:	1000ff1e 	b	8008c950 <fiiox5_debug_serial_receive+0xf8>
+8008ccd8:	27a400a0 	addiu	a0,sp,160
+8008ccdc:	24a53728 	addiu	a1,a1,14120
+8008cce0:	0c01d534 	jal	800754d0 <strcmp>
+8008cce4:	27a40300 	addiu	a0,sp,768
+8008cce8:	1440003b 	bnez	v0,8008cdd8 <fiiox5_debug_serial_receive+0x580>
+8008ccec:	00408025 	move	s0,v0
+8008ccf0:	0c0210bd 	jal	800842f4 <sd_present>
+8008ccf4:	00002025 	move	a0,zero
+8008ccf8:	24040001 	li	a0,1
+8008ccfc:	0c0210bd 	jal	800842f4 <sd_present>
+8008cd00:	afa20340 	sw	v0,832(sp)
+8008cd04:	0c01aa25 	jal	8006a894 <root_realpath>
+8008cd08:	00408825 	move	s1,v0
+8008cd0c:	8fa70340 	lw	a3,832(sp)
+8008cd10:	3c06800c 	lui	a2,0x800c
+8008cd14:	afb10010 	sw	s1,16(sp)
+8008cd18:	afa20014 	sw	v0,20(sp)
+8008cd1c:	24c63730 	addiu	a2,a2,14128
+8008cd20:	240501c0 	li	a1,448
+8008cd24:	0c01d316 	jal	80074c58 <snprintf>
+8008cd28:	27a400a0 	addiu	a0,sp,160
+8008cd2c:	3c12800c 	lui	s2,0x800c
+8008cd30:	00408825 	move	s1,v0
+8008cd34:	241401c0 	li	s4,448
+8008cd38:	26523758 	addiu	s2,s2,14168
+8008cd3c:	24150008 	li	s5,8
+8008cd40:	2a2201a0 	slti	v0,s1,416
+8008cd44:	1040001b 	beqz	v0,8008cdb4 <fiiox5_debug_serial_receive+0x55c>
+8008cd48:	3c06800a 	lui	a2,0x800a
+8008cd4c:	0c01b699 	jal	8006da64 <volume_ismounted>
+8008cd50:	02002025 	move	a0,s0
+8008cd54:	50400014 	beqzl	v0,8008cda8 <fiiox5_debug_serial_receive+0x550>
+8008cd58:	26100001 	addiu	s0,s0,1
+8008cd5c:	27a50260 	addiu	a1,sp,608
+8008cd60:	0c01c4aa 	jal	800712a8 <get_volume_name>
+8008cd64:	02002025 	move	a0,s0
+8008cd68:	0c01b665 	jal	8006d994 <volume_drive>
+8008cd6c:	02002025 	move	a0,s0
+8008cd70:	02002025 	move	a0,s0
+8008cd74:	0c01b67f 	jal	8006d9fc <volume_partition>
+8008cd78:	00409825 	move	s3,v0
+8008cd7c:	afa20018 	sw	v0,24(sp)
+8008cd80:	27a200a0 	addiu	v0,sp,160
+8008cd84:	02912823 	subu	a1,s4,s1
+8008cd88:	00512021 	addu	a0,v0,s1
+8008cd8c:	afb30014 	sw	s3,20(sp)
+8008cd90:	afb00010 	sw	s0,16(sp)
+8008cd94:	27a70260 	addiu	a3,sp,608
+8008cd98:	0c01d316 	jal	80074c58 <snprintf>
+8008cd9c:	02403025 	move	a2,s2
+8008cda0:	02228821 	addu	s1,s1,v0
+8008cda4:	26100001 	addiu	s0,s0,1
+8008cda8:	1615ffe6 	bne	s0,s5,8008cd44 <fiiox5_debug_serial_receive+0x4ec>
+8008cdac:	2a2201a0 	slti	v0,s1,416
+8008cdb0:	3c06800a 	lui	a2,0x800a
+8008cdb4:	240501c0 	li	a1,448
+8008cdb8:	27a200a0 	addiu	v0,sp,160
+8008cdbc:	24c61a90 	addiu	a2,a2,6800
+8008cdc0:	00b12823 	subu	a1,a1,s1
+8008cdc4:	00512021 	addu	a0,v0,s1
+8008cdc8:	0c01d316 	jal	80074c58 <snprintf>
+8008cdcc:	00000000 	nop
+8008cdd0:	1000fedf 	b	8008c950 <fiiox5_debug_serial_receive+0xf8>
+8008cdd4:	27a400a0 	addiu	a0,sp,160
+8008cdd8:	3c05800c 	lui	a1,0x800c
+8008cddc:	24a5376c 	addiu	a1,a1,14188
+8008cde0:	0c01d534 	jal	800754d0 <strcmp>
+8008cde4:	27a40300 	addiu	a0,sp,768
+8008cde8:	14400046 	bnez	v0,8008cf04 <fiiox5_debug_serial_receive+0x6ac>
+8008cdec:	00409025 	move	s2,v0
+8008cdf0:	3c10801c 	lui	s0,0x801c
+8008cdf4:	2607ab80 	addiu	a3,s0,-21632
+8008cdf8:	24060001 	li	a2,1
+8008cdfc:	00002825 	move	a1,zero
+8008ce00:	0c01e945 	jal	8007a514 <storage_read_sectors>
+8008ce04:	00002025 	move	a0,zero
+8008ce08:	3c04801c 	lui	a0,0x801c
+8008ce0c:	2484aba4 	addiu	a0,a0,-21596
+8008ce10:	0c022ceb 	jal	8008b3ac <debug_le32>
+8008ce14:	00403825 	move	a3,v0
+8008ce18:	afa2002c 	sw	v0,44(sp)
+8008ce1c:	2610ab80 	addiu	s0,s0,-21632
+8008ce20:	92030017 	lbu	v1,23(s0)
+8008ce24:	92020016 	lbu	v0,22(s0)
+8008ce28:	00031a00 	sll	v1,v1,0x8
+8008ce2c:	00621825 	or	v1,v1,v0
+8008ce30:	afa30028 	sw	v1,40(sp)
+8008ce34:	92020010 	lbu	v0,16(s0)
+8008ce38:	3c06800c 	lui	a2,0x800c
+8008ce3c:	afa20024 	sw	v0,36(sp)
+8008ce40:	9203000f 	lbu	v1,15(s0)
+8008ce44:	9202000e 	lbu	v0,14(s0)
+8008ce48:	00031a00 	sll	v1,v1,0x8
+8008ce4c:	00621825 	or	v1,v1,v0
+8008ce50:	afa30020 	sw	v1,32(sp)
+8008ce54:	9202000d 	lbu	v0,13(s0)
+8008ce58:	24c63774 	addiu	a2,a2,14196
+8008ce5c:	afa2001c 	sw	v0,28(sp)
+8008ce60:	9203000c 	lbu	v1,12(s0)
+8008ce64:	9202000b 	lbu	v0,11(s0)
+8008ce68:	00031a00 	sll	v1,v1,0x8
+8008ce6c:	00621825 	or	v1,v1,v0
+8008ce70:	afa30018 	sw	v1,24(sp)
+8008ce74:	920201ff 	lbu	v0,511(s0)
+8008ce78:	240501c0 	li	a1,448
+8008ce7c:	afa20014 	sw	v0,20(sp)
+8008ce80:	920201fe 	lbu	v0,510(s0)
+8008ce84:	27a400a0 	addiu	a0,sp,160
+8008ce88:	0c01d316 	jal	80074c58 <snprintf>
+8008ce8c:	afa20010 	sw	v0,16(sp)
+8008ce90:	3c13800c 	lui	s3,0x800c
+8008ce94:	00408825 	move	s1,v0
+8008ce98:	241401c0 	li	s4,448
+8008ce9c:	267337c8 	addiu	s3,s3,14280
+8008cea0:	24150004 	li	s5,4
+8008cea4:	27a200a0 	addiu	v0,sp,160
+8008cea8:	00514021 	addu	t0,v0,s1
+8008ceac:	2a220180 	slti	v0,s1,384
+8008ceb0:	1040ffbf 	beqz	v0,8008cdb0 <fiiox5_debug_serial_receive+0x558>
+8008ceb4:	02912823 	subu	a1,s4,s1
+8008ceb8:	0c022ceb 	jal	8008b3ac <debug_le32>
+8008cebc:	260401c6 	addiu	a0,s0,454
+8008cec0:	260401ca 	addiu	a0,s0,458
+8008cec4:	0c022ceb 	jal	8008b3ac <debug_le32>
+8008cec8:	00401825 	move	v1,v0
+8008cecc:	afa20018 	sw	v0,24(sp)
+8008ced0:	afa30014 	sw	v1,20(sp)
+8008ced4:	920201c2 	lbu	v0,450(s0)
+8008ced8:	02403825 	move	a3,s2
+8008cedc:	afa20010 	sw	v0,16(sp)
+8008cee0:	02603025 	move	a2,s3
+8008cee4:	0c01d316 	jal	80074c58 <snprintf>
+8008cee8:	01002025 	move	a0,t0
+8008ceec:	26520001 	addiu	s2,s2,1
+8008cef0:	02228821 	addu	s1,s1,v0
+8008cef4:	1655ffeb 	bne	s2,s5,8008cea4 <fiiox5_debug_serial_receive+0x64c>
+8008cef8:	26100010 	addiu	s0,s0,16
+8008cefc:	1000ffad 	b	8008cdb4 <fiiox5_debug_serial_receive+0x55c>
+8008cf00:	3c06800a 	lui	a2,0x800a
+8008cf04:	3c05800c 	lui	a1,0x800c
+8008cf08:	24a537dc 	addiu	a1,a1,14300
+8008cf0c:	0c01d534 	jal	800754d0 <strcmp>
+8008cf10:	27a40300 	addiu	a0,sp,768
+8008cf14:	14400054 	bnez	v0,8008d068 <fiiox5_debug_serial_receive+0x810>
+8008cf18:	3c05800c 	lui	a1,0x800c
+8008cf1c:	27a50260 	addiu	a1,sp,608
+8008cf20:	0c020eaa 	jal	80083aa8 <fiiox5_sd_debug_state>
+8008cf24:	00002025 	move	a0,zero
+8008cf28:	8fa202e0 	lw	v0,736(sp)
+8008cf2c:	3c06800c 	lui	a2,0x800c
+8008cf30:	afa2009c 	sw	v0,156(sp)
+8008cf34:	8fa202dc 	lw	v0,732(sp)
+8008cf38:	24c637e4 	addiu	a2,a2,14308
+8008cf3c:	afa20098 	sw	v0,152(sp)
+8008cf40:	8fa202d8 	lw	v0,728(sp)
+8008cf44:	240501c0 	li	a1,448
+8008cf48:	afa20094 	sw	v0,148(sp)
+8008cf4c:	8fa202d4 	lw	v0,724(sp)
+8008cf50:	27a400a0 	addiu	a0,sp,160
+8008cf54:	afa20090 	sw	v0,144(sp)
+8008cf58:	8fa202d0 	lw	v0,720(sp)
+8008cf5c:	afa2008c 	sw	v0,140(sp)
+8008cf60:	8fa202cc 	lw	v0,716(sp)
+8008cf64:	afa20088 	sw	v0,136(sp)
+8008cf68:	8fa202c8 	lw	v0,712(sp)
+8008cf6c:	afa20084 	sw	v0,132(sp)
+8008cf70:	8fa202c4 	lw	v0,708(sp)
+8008cf74:	afa20080 	sw	v0,128(sp)
+8008cf78:	8fa202c0 	lw	v0,704(sp)
+8008cf7c:	afa2007c 	sw	v0,124(sp)
+8008cf80:	8fa202bc 	lw	v0,700(sp)
+8008cf84:	afa20078 	sw	v0,120(sp)
+8008cf88:	8fa202b8 	lw	v0,696(sp)
+8008cf8c:	afa20074 	sw	v0,116(sp)
+8008cf90:	8fa202b4 	lw	v0,692(sp)
+8008cf94:	afa20070 	sw	v0,112(sp)
+8008cf98:	8fa202b0 	lw	v0,688(sp)
+8008cf9c:	afa2006c 	sw	v0,108(sp)
+8008cfa0:	8fa202ac 	lw	v0,684(sp)
+8008cfa4:	afa20068 	sw	v0,104(sp)
+8008cfa8:	8fa202a8 	lw	v0,680(sp)
+8008cfac:	afa20064 	sw	v0,100(sp)
+8008cfb0:	8fa202a4 	lw	v0,676(sp)
+8008cfb4:	afa20060 	sw	v0,96(sp)
+8008cfb8:	8fa202a0 	lw	v0,672(sp)
+8008cfbc:	afa2005c 	sw	v0,92(sp)
+8008cfc0:	8fa202f0 	lw	v0,752(sp)
+8008cfc4:	afa20058 	sw	v0,88(sp)
+8008cfc8:	8fa202ec 	lw	v0,748(sp)
+8008cfcc:	afa20054 	sw	v0,84(sp)
+8008cfd0:	8fa202e8 	lw	v0,744(sp)
+8008cfd4:	afa20050 	sw	v0,80(sp)
+8008cfd8:	8fa202e4 	lw	v0,740(sp)
+8008cfdc:	afa2004c 	sw	v0,76(sp)
+8008cfe0:	8fa2029c 	lw	v0,668(sp)
+8008cfe4:	afa20048 	sw	v0,72(sp)
+8008cfe8:	8fa20298 	lw	v0,664(sp)
+8008cfec:	afa20044 	sw	v0,68(sp)
+8008cff0:	8fa20294 	lw	v0,660(sp)
+8008cff4:	afa20040 	sw	v0,64(sp)
+8008cff8:	8fa20290 	lw	v0,656(sp)
+8008cffc:	afa2003c 	sw	v0,60(sp)
+8008d000:	8fa2028c 	lw	v0,652(sp)
+8008d004:	afa20038 	sw	v0,56(sp)
+8008d008:	8fa20288 	lw	v0,648(sp)
+8008d00c:	afa20034 	sw	v0,52(sp)
+8008d010:	8fa20284 	lw	v0,644(sp)
+8008d014:	afa20030 	sw	v0,48(sp)
+8008d018:	8fa20280 	lw	v0,640(sp)
+8008d01c:	afa2002c 	sw	v0,44(sp)
+8008d020:	8fa2027c 	lw	v0,636(sp)
+8008d024:	afa20028 	sw	v0,40(sp)
+8008d028:	8fa20278 	lw	v0,632(sp)
+8008d02c:	afa20024 	sw	v0,36(sp)
+8008d030:	8fa20274 	lw	v0,628(sp)
+8008d034:	afa20020 	sw	v0,32(sp)
+8008d038:	8fa20270 	lw	v0,624(sp)
+8008d03c:	8fa70260 	lw	a3,608(sp)
+8008d040:	afa2001c 	sw	v0,28(sp)
+8008d044:	8fa2026c 	lw	v0,620(sp)
+8008d048:	afa20018 	sw	v0,24(sp)
+8008d04c:	8fa20268 	lw	v0,616(sp)
+8008d050:	afa20014 	sw	v0,20(sp)
+8008d054:	8fa20264 	lw	v0,612(sp)
+8008d058:	0c01d316 	jal	80074c58 <snprintf>
+8008d05c:	afa20010 	sw	v0,16(sp)
+8008d060:	1000fe3b 	b	8008c950 <fiiox5_debug_serial_receive+0xf8>
+8008d064:	27a400a0 	addiu	a0,sp,160
+8008d068:	24a53940 	addiu	a1,a1,14656
+8008d06c:	0c01d534 	jal	800754d0 <strcmp>
+8008d070:	27a40300 	addiu	a0,sp,768
+8008d074:	14400016 	bnez	v0,8008d0d0 <fiiox5_debug_serial_receive+0x878>
+8008d078:	3c05800c 	lui	a1,0x800c
+8008d07c:	3c02b001 	lui	v0,0xb001
+8008d080:	8c470100 	lw	a3,256(v0)
+8008d084:	8c430500 	lw	v1,1280(v0)
+8008d088:	8c440510 	lw	a0,1296(v0)
+8008d08c:	8c450540 	lw	a1,1344(v0)
+8008d090:	8c460550 	lw	a2,1360(v0)
+8008d094:	8c480560 	lw	t0,1376(v0)
+8008d098:	8c420530 	lw	v0,1328(v0)
+8008d09c:	afa6001c 	sw	a2,28(sp)
+8008d0a0:	3c06800c 	lui	a2,0x800c
+8008d0a4:	afa50018 	sw	a1,24(sp)
+8008d0a8:	afa40014 	sw	a0,20(sp)
+8008d0ac:	afa20024 	sw	v0,36(sp)
+8008d0b0:	afa80020 	sw	t0,32(sp)
+8008d0b4:	afa30010 	sw	v1,16(sp)
+8008d0b8:	24c63948 	addiu	a2,a2,14664
+8008d0bc:	240501c0 	li	a1,448
+8008d0c0:	0c01d316 	jal	80074c58 <snprintf>
+8008d0c4:	27a400a0 	addiu	a0,sp,160
+8008d0c8:	1000fe21 	b	8008c950 <fiiox5_debug_serial_receive+0xf8>
+8008d0cc:	27a400a0 	addiu	a0,sp,160
+8008d0d0:	24a539ac 	addiu	a1,a1,14764
+8008d0d4:	0c01d534 	jal	800754d0 <strcmp>
+8008d0d8:	27a40300 	addiu	a0,sp,768
+8008d0dc:	1440004b 	bnez	v0,8008d20c <fiiox5_debug_serial_receive+0x9b4>
+8008d0e0:	3c05800c 	lui	a1,0x800c
+8008d0e4:	0c020f4b 	jal	80083d2c <fiiox5_sd_debug_trace>
+8008d0e8:	27a40260 	addiu	a0,sp,608
+8008d0ec:	8fa202e0 	lw	v0,736(sp)
+8008d0f0:	3c06800c 	lui	a2,0x800c
+8008d0f4:	afa2008c 	sw	v0,140(sp)
+8008d0f8:	8fa202dc 	lw	v0,732(sp)
+8008d0fc:	24c639b4 	addiu	a2,a2,14772
+8008d100:	afa20088 	sw	v0,136(sp)
+8008d104:	8fa202d8 	lw	v0,728(sp)
+8008d108:	240501c0 	li	a1,448
+8008d10c:	afa20084 	sw	v0,132(sp)
+8008d110:	8fa202d4 	lw	v0,724(sp)
+8008d114:	27a400a0 	addiu	a0,sp,160
+8008d118:	afa20080 	sw	v0,128(sp)
+8008d11c:	8fa202d0 	lw	v0,720(sp)
+8008d120:	afa2007c 	sw	v0,124(sp)
+8008d124:	8fa202cc 	lw	v0,716(sp)
+8008d128:	afa20078 	sw	v0,120(sp)
+8008d12c:	8fa202c8 	lw	v0,712(sp)
+8008d130:	afa20074 	sw	v0,116(sp)
+8008d134:	8fa202c4 	lw	v0,708(sp)
+8008d138:	afa20070 	sw	v0,112(sp)
+8008d13c:	8fa202c0 	lw	v0,704(sp)
+8008d140:	afa2006c 	sw	v0,108(sp)
+8008d144:	8fa202bc 	lw	v0,700(sp)
+8008d148:	afa20068 	sw	v0,104(sp)
+8008d14c:	8fa202b8 	lw	v0,696(sp)
+8008d150:	afa20064 	sw	v0,100(sp)
+8008d154:	8fa202b4 	lw	v0,692(sp)
+8008d158:	afa20060 	sw	v0,96(sp)
+8008d15c:	8fa202b0 	lw	v0,688(sp)
+8008d160:	afa2005c 	sw	v0,92(sp)
+8008d164:	8fa202ac 	lw	v0,684(sp)
+8008d168:	afa20058 	sw	v0,88(sp)
+8008d16c:	8fa202a8 	lw	v0,680(sp)
+8008d170:	afa20054 	sw	v0,84(sp)
+8008d174:	8fa202a4 	lw	v0,676(sp)
+8008d178:	afa20050 	sw	v0,80(sp)
+8008d17c:	8fa202a0 	lw	v0,672(sp)
+8008d180:	afa2004c 	sw	v0,76(sp)
+8008d184:	8fa2029c 	lw	v0,668(sp)
+8008d188:	afa20048 	sw	v0,72(sp)
+8008d18c:	8fa20298 	lw	v0,664(sp)
+8008d190:	afa20044 	sw	v0,68(sp)
+8008d194:	8fa20294 	lw	v0,660(sp)
+8008d198:	afa20040 	sw	v0,64(sp)
+8008d19c:	8fa20290 	lw	v0,656(sp)
+8008d1a0:	afa2003c 	sw	v0,60(sp)
+8008d1a4:	8fa2028c 	lw	v0,652(sp)
+8008d1a8:	afa20038 	sw	v0,56(sp)
+8008d1ac:	8fa20288 	lw	v0,648(sp)
+8008d1b0:	afa20034 	sw	v0,52(sp)
+8008d1b4:	8fa20284 	lw	v0,644(sp)
+8008d1b8:	afa20030 	sw	v0,48(sp)
+8008d1bc:	8fa20280 	lw	v0,640(sp)
+8008d1c0:	afa2002c 	sw	v0,44(sp)
+8008d1c4:	8fa2027c 	lw	v0,636(sp)
+8008d1c8:	afa20028 	sw	v0,40(sp)
+8008d1cc:	8fa20278 	lw	v0,632(sp)
+8008d1d0:	afa20024 	sw	v0,36(sp)
+8008d1d4:	8fa20274 	lw	v0,628(sp)
+8008d1d8:	afa20020 	sw	v0,32(sp)
+8008d1dc:	8fa20270 	lw	v0,624(sp)
+8008d1e0:	afa2001c 	sw	v0,28(sp)
+8008d1e4:	8fa2026c 	lw	v0,620(sp)
+8008d1e8:	afa20018 	sw	v0,24(sp)
+8008d1ec:	8fa20268 	lw	v0,616(sp)
+8008d1f0:	afa20014 	sw	v0,20(sp)
+8008d1f4:	8fa20264 	lw	v0,612(sp)
+8008d1f8:	afa20010 	sw	v0,16(sp)
+8008d1fc:	0c01d316 	jal	80074c58 <snprintf>
+8008d200:	8fa70260 	lw	a3,608(sp)
+8008d204:	1000fdd2 	b	8008c950 <fiiox5_debug_serial_receive+0xf8>
+8008d208:	27a400a0 	addiu	a0,sp,160
+8008d20c:	24a53a88 	addiu	a1,a1,14984
+8008d210:	0c01d534 	jal	800754d0 <strcmp>
+8008d214:	27a40300 	addiu	a0,sp,768
+8008d218:	14400029 	bnez	v0,8008d2c0 <fiiox5_debug_serial_receive+0xa68>
+8008d21c:	3c05800c 	lui	a1,0x800c
+8008d220:	0c020f4f 	jal	80083d3c <fiiox5_sd_bitbang_probe>
+8008d224:	27a40260 	addiu	a0,sp,608
+8008d228:	8fa2029c 	lw	v0,668(sp)
+8008d22c:	8fa70260 	lw	a3,608(sp)
+8008d230:	afa20048 	sw	v0,72(sp)
+8008d234:	8fa20298 	lw	v0,664(sp)
+8008d238:	3c06800c 	lui	a2,0x800c
+8008d23c:	afa20044 	sw	v0,68(sp)
+8008d240:	8fa20294 	lw	v0,660(sp)
+8008d244:	24c63a90 	addiu	a2,a2,14992
+8008d248:	afa20040 	sw	v0,64(sp)
+8008d24c:	8fa20290 	lw	v0,656(sp)
+8008d250:	240501c0 	li	a1,448
+8008d254:	afa2003c 	sw	v0,60(sp)
+8008d258:	8fa2028c 	lw	v0,652(sp)
+8008d25c:	27a400a0 	addiu	a0,sp,160
+8008d260:	afa20038 	sw	v0,56(sp)
+8008d264:	8fa20288 	lw	v0,648(sp)
+8008d268:	afa20034 	sw	v0,52(sp)
+8008d26c:	8fa20284 	lw	v0,644(sp)
+8008d270:	afa20030 	sw	v0,48(sp)
+8008d274:	8fa20280 	lw	v0,640(sp)
+8008d278:	afa2002c 	sw	v0,44(sp)
+8008d27c:	8fa2027c 	lw	v0,636(sp)
+8008d280:	afa20028 	sw	v0,40(sp)
+8008d284:	8fa20278 	lw	v0,632(sp)
+8008d288:	afa20024 	sw	v0,36(sp)
+8008d28c:	8fa20274 	lw	v0,628(sp)
+8008d290:	afa20020 	sw	v0,32(sp)
+8008d294:	8fa20270 	lw	v0,624(sp)
+8008d298:	afa2001c 	sw	v0,28(sp)
+8008d29c:	8fa2026c 	lw	v0,620(sp)
+8008d2a0:	afa20018 	sw	v0,24(sp)
+8008d2a4:	8fa20268 	lw	v0,616(sp)
+8008d2a8:	afa20014 	sw	v0,20(sp)
+8008d2ac:	8fa20264 	lw	v0,612(sp)
+8008d2b0:	0c01d316 	jal	80074c58 <snprintf>
+8008d2b4:	afa20010 	sw	v0,16(sp)
+8008d2b8:	1000fda5 	b	8008c950 <fiiox5_debug_serial_receive+0xf8>
+8008d2bc:	27a400a0 	addiu	a0,sp,160
+8008d2c0:	24a53b28 	addiu	a1,a1,15144
+8008d2c4:	0c01d534 	jal	800754d0 <strcmp>
+8008d2c8:	27a40300 	addiu	a0,sp,768
+8008d2cc:	14400044 	bnez	v0,8008d3e0 <fiiox5_debug_serial_receive+0xb88>
+8008d2d0:	3c05800c 	lui	a1,0x800c
+8008d2d4:	0c023c64 	jal	8008f190 <fiiox5_power_debug_state>
+8008d2d8:	27a40260 	addiu	a0,sp,608
+8008d2dc:	8fb602b4 	lw	s6,692(sp)
+8008d2e0:	2415000a 	li	s5,10
+8008d2e4:	02d5001a 	div	zero,s6,s5
+8008d2e8:	02a001f4 	teq	s5,zero,0x7
+8008d2ec:	2402000a 	li	v0,10
+8008d2f0:	8fa70260 	lw	a3,608(sp)
+8008d2f4:	8fa30264 	lw	v1,612(sp)
+8008d2f8:	8fa40268 	lw	a0,616(sp)
+8008d2fc:	8fa5026c 	lw	a1,620(sp)
+8008d300:	8fa60270 	lw	a2,624(sp)
+8008d304:	8fa80274 	lw	t0,628(sp)
+8008d308:	8fa90278 	lw	t1,632(sp)
+8008d30c:	8faa027c 	lw	t2,636(sp)
+8008d310:	8fab0280 	lw	t3,640(sp)
+8008d314:	8fac0284 	lw	t4,644(sp)
+8008d318:	8fad0288 	lw	t5,648(sp)
+8008d31c:	8fae028c 	lw	t6,652(sp)
+8008d320:	8faf0290 	lw	t7,656(sp)
+8008d324:	8fb80294 	lw	t8,660(sp)
+8008d328:	8fb90298 	lw	t9,664(sp)
+8008d32c:	8fb0029c 	lw	s0,668(sp)
+8008d330:	8fb102a0 	lw	s1,672(sp)
+8008d334:	8fb202a4 	lw	s2,676(sp)
+8008d338:	8fbf02b0 	lw	ra,688(sp)
+8008d33c:	8fb302a8 	lw	s3,680(sp)
+8008d340:	8fb402ac 	lw	s4,684(sp)
+8008d344:	0000a812 	mflo	s5
+8008d348:	02c2001a 	div	zero,s6,v0
+8008d34c:	004001f4 	teq	v0,zero,0x7
+8008d350:	06c10002 	bgez	s6,8008d35c <fiiox5_debug_serial_receive+0xb04>
+8008d354:	00001010 	mfhi	v0
+8008d358:	00021023 	negu	v0,v0
+8008d35c:	8fb602bc 	lw	s6,700(sp)
+8008d360:	afa6001c 	sw	a2,28(sp)
+8008d364:	afb6006c 	sw	s6,108(sp)
+8008d368:	3c06800c 	lui	a2,0x800c
+8008d36c:	8fb602b8 	lw	s6,696(sp)
+8008d370:	afa50018 	sw	a1,24(sp)
+8008d374:	afa40014 	sw	a0,20(sp)
+8008d378:	afa90024 	sw	t1,36(sp)
+8008d37c:	afa80020 	sw	t0,32(sp)
+8008d380:	afa30010 	sw	v1,16(sp)
+8008d384:	24c63b30 	addiu	a2,a2,15152
+8008d388:	240501c0 	li	a1,448
+8008d38c:	27a400a0 	addiu	a0,sp,160
+8008d390:	afb60068 	sw	s6,104(sp)
+8008d394:	afa20064 	sw	v0,100(sp)
+8008d398:	afb50060 	sw	s5,96(sp)
+8008d39c:	afb4005c 	sw	s4,92(sp)
+8008d3a0:	afb30058 	sw	s3,88(sp)
+8008d3a4:	afbf0054 	sw	ra,84(sp)
+8008d3a8:	afb20050 	sw	s2,80(sp)
+8008d3ac:	afb1004c 	sw	s1,76(sp)
+8008d3b0:	afb00048 	sw	s0,72(sp)
+8008d3b4:	afb90044 	sw	t9,68(sp)
+8008d3b8:	afb80040 	sw	t8,64(sp)
+8008d3bc:	afaf003c 	sw	t7,60(sp)
+8008d3c0:	afae0038 	sw	t6,56(sp)
+8008d3c4:	afad0034 	sw	t5,52(sp)
+8008d3c8:	afac0030 	sw	t4,48(sp)
+8008d3cc:	afab002c 	sw	t3,44(sp)
+8008d3d0:	0c01d316 	jal	80074c58 <snprintf>
+8008d3d4:	afaa0028 	sw	t2,40(sp)
+8008d3d8:	1000fd5d 	b	8008c950 <fiiox5_debug_serial_receive+0xf8>
+8008d3dc:	27a400a0 	addiu	a0,sp,160
+8008d3e0:	24a53bfc 	addiu	a1,a1,15356
+8008d3e4:	0c01d534 	jal	800754d0 <strcmp>
+8008d3e8:	27a40300 	addiu	a0,sp,768
+8008d3ec:	1440004c 	bnez	v0,8008d520 <fiiox5_debug_serial_receive+0xcc8>
+8008d3f0:	3c05800c 	lui	a1,0x800c
+8008d3f4:	0c024511 	jal	80091444 <fiiox5_pll172_diag_reserved>
+8008d3f8:	00000000 	nop
+8008d3fc:	5440fd77 	bnezl	v0,8008c9dc <fiiox5_debug_serial_receive+0x184>
+8008d400:	3c04800c 	lui	a0,0x800c
+8008d404:	0c023ca5 	jal	8008f294 <fiiox5_headphone_fingerprint>
+8008d408:	27a40260 	addiu	a0,sp,608
+8008d40c:	8faa027c 	lw	t2,636(sp)
+8008d410:	8fab0280 	lw	t3,640(sp)
+8008d414:	3c028020 	lui	v0,0x8020
+8008d418:	8fa80274 	lw	t0,628(sp)
+8008d41c:	8fa90278 	lw	t1,632(sp)
+8008d420:	8c475f04 	lw	a3,24324(v0)
+8008d424:	316c000f 	andi	t4,t3,0xf
+8008d428:	000a1100 	sll	v0,t2,0x4
+8008d42c:	004c1025 	or	v0,v0,t4
+8008d430:	8fa5026c 	lw	a1,620(sp)
+8008d434:	8fa60270 	lw	a2,624(sp)
+8008d438:	afa20074 	sw	v0,116(sp)
+8008d43c:	312c000f 	andi	t4,t1,0xf
+8008d440:	00081100 	sll	v0,t0,0x4
+8008d444:	004c1025 	or	v0,v0,t4
+8008d448:	8fa40268 	lw	a0,616(sp)
+8008d44c:	8fa30264 	lw	v1,612(sp)
+8008d450:	afa20070 	sw	v0,112(sp)
+8008d454:	30cc000f 	andi	t4,a2,0xf
+8008d458:	00051100 	sll	v0,a1,0x4
+8008d45c:	004c1025 	or	v0,v0,t4
+8008d460:	afa2006c 	sw	v0,108(sp)
+8008d464:	308c000f 	andi	t4,a0,0xf
+8008d468:	00031100 	sll	v0,v1,0x4
+8008d46c:	004c1025 	or	v0,v0,t4
+8008d470:	afa20068 	sw	v0,104(sp)
+8008d474:	8fa202b4 	lw	v0,692(sp)
+8008d478:	afa20064 	sw	v0,100(sp)
+8008d47c:	8fa202b0 	lw	v0,688(sp)
+8008d480:	afa20060 	sw	v0,96(sp)
+8008d484:	8fa202ac 	lw	v0,684(sp)
+8008d488:	afa2005c 	sw	v0,92(sp)
+8008d48c:	8fa202a8 	lw	v0,680(sp)
+8008d490:	afa20058 	sw	v0,88(sp)
+8008d494:	8fa202a4 	lw	v0,676(sp)
+8008d498:	afa20054 	sw	v0,84(sp)
+8008d49c:	8fa202a0 	lw	v0,672(sp)
+8008d4a0:	afa20050 	sw	v0,80(sp)
+8008d4a4:	8fa2029c 	lw	v0,668(sp)
+8008d4a8:	afa2004c 	sw	v0,76(sp)
+8008d4ac:	8fa20298 	lw	v0,664(sp)
+8008d4b0:	afa20048 	sw	v0,72(sp)
+8008d4b4:	8fa20290 	lw	v0,656(sp)
+8008d4b8:	afa20044 	sw	v0,68(sp)
+8008d4bc:	8fa2028c 	lw	v0,652(sp)
+8008d4c0:	afa20040 	sw	v0,64(sp)
+8008d4c4:	8fa20288 	lw	v0,648(sp)
+8008d4c8:	afa60028 	sw	a2,40(sp)
+8008d4cc:	afa2003c 	sw	v0,60(sp)
+8008d4d0:	8fa20294 	lw	v0,660(sp)
+8008d4d4:	3c06800c 	lui	a2,0x800c
+8008d4d8:	afa20018 	sw	v0,24(sp)
+8008d4dc:	8fa20284 	lw	v0,644(sp)
+8008d4e0:	afa50024 	sw	a1,36(sp)
+8008d4e4:	afa20014 	sw	v0,20(sp)
+8008d4e8:	8fa20260 	lw	v0,608(sp)
+8008d4ec:	afa40020 	sw	a0,32(sp)
+8008d4f0:	afab0038 	sw	t3,56(sp)
+8008d4f4:	afaa0034 	sw	t2,52(sp)
+8008d4f8:	afa90030 	sw	t1,48(sp)
+8008d4fc:	afa8002c 	sw	t0,44(sp)
+8008d500:	afa3001c 	sw	v1,28(sp)
+8008d504:	afa20010 	sw	v0,16(sp)
+8008d508:	24c63c04 	addiu	a2,a2,15364
+8008d50c:	240501c0 	li	a1,448
+8008d510:	0c01d316 	jal	80074c58 <snprintf>
+8008d514:	27a400a0 	addiu	a0,sp,160
+8008d518:	1000fd0d 	b	8008c950 <fiiox5_debug_serial_receive+0xf8>
+8008d51c:	27a400a0 	addiu	a0,sp,160
+8008d520:	24a53cac 	addiu	a1,a1,15532
+8008d524:	0c01d534 	jal	800754d0 <strcmp>
+8008d528:	27a40300 	addiu	a0,sp,768
+8008d52c:	1440001d 	bnez	v0,8008d5a4 <fiiox5_debug_serial_receive+0xd4c>
+8008d530:	3c05800c 	lui	a1,0x800c
+8008d534:	0c02195e 	jal	80086578 <fiiox5_cpu_debug_state>
+8008d538:	27a40260 	addiu	a0,sp,608
+8008d53c:	8fa20284 	lw	v0,644(sp)
+8008d540:	8fa70260 	lw	a3,608(sp)
+8008d544:	afa20030 	sw	v0,48(sp)
+8008d548:	8fa20280 	lw	v0,640(sp)
+8008d54c:	3c06800c 	lui	a2,0x800c
+8008d550:	afa2002c 	sw	v0,44(sp)
+8008d554:	8fa2027c 	lw	v0,636(sp)
+8008d558:	24c63cb4 	addiu	a2,a2,15540
+8008d55c:	afa20028 	sw	v0,40(sp)
+8008d560:	8fa20278 	lw	v0,632(sp)
+8008d564:	240501c0 	li	a1,448
+8008d568:	afa20024 	sw	v0,36(sp)
+8008d56c:	8fa20274 	lw	v0,628(sp)
+8008d570:	27a400a0 	addiu	a0,sp,160
+8008d574:	afa20020 	sw	v0,32(sp)
+8008d578:	8fa20270 	lw	v0,624(sp)
+8008d57c:	afa2001c 	sw	v0,28(sp)
+8008d580:	8fa2026c 	lw	v0,620(sp)
+8008d584:	afa20018 	sw	v0,24(sp)
+8008d588:	8fa20268 	lw	v0,616(sp)
+8008d58c:	afa20014 	sw	v0,20(sp)
+8008d590:	8fa20264 	lw	v0,612(sp)
+8008d594:	0c01d316 	jal	80074c58 <snprintf>
+8008d598:	afa20010 	sw	v0,16(sp)
+8008d59c:	1000fcec 	b	8008c950 <fiiox5_debug_serial_receive+0xf8>
+8008d5a0:	27a400a0 	addiu	a0,sp,160
+8008d5a4:	24a53d2c 	addiu	a1,a1,15660
+8008d5a8:	0c01d534 	jal	800754d0 <strcmp>
+8008d5ac:	27a40300 	addiu	a0,sp,768
+8008d5b0:	1440002d 	bnez	v0,8008d668 <fiiox5_debug_serial_receive+0xe10>
+8008d5b4:	3c05800c 	lui	a1,0x800c
+8008d5b8:	0c02012a 	jal	800804a8 <usb_audio_get_debug_snapshot>
+8008d5bc:	27a40260 	addiu	a0,sp,608
+8008d5c0:	8fa202a4 	lw	v0,676(sp)
+8008d5c4:	3c06800c 	lui	a2,0x800c
+8008d5c8:	afa20050 	sw	v0,80(sp)
+8008d5cc:	8fa202a0 	lw	v0,672(sp)
+8008d5d0:	24c63d34 	addiu	a2,a2,15668
+8008d5d4:	afa2004c 	sw	v0,76(sp)
+8008d5d8:	8fa2029c 	lw	v0,668(sp)
+8008d5dc:	240501c0 	li	a1,448
+8008d5e0:	afa20048 	sw	v0,72(sp)
+8008d5e4:	8fa20298 	lw	v0,664(sp)
+8008d5e8:	27a400a0 	addiu	a0,sp,160
+8008d5ec:	afa20044 	sw	v0,68(sp)
+8008d5f0:	8fa20294 	lw	v0,660(sp)
+8008d5f4:	afa20040 	sw	v0,64(sp)
+8008d5f8:	8fa20290 	lw	v0,656(sp)
+8008d5fc:	afa2003c 	sw	v0,60(sp)
+8008d600:	8fa2028c 	lw	v0,652(sp)
+8008d604:	afa20038 	sw	v0,56(sp)
+8008d608:	8fa20288 	lw	v0,648(sp)
+8008d60c:	afa20034 	sw	v0,52(sp)
+8008d610:	8fa20284 	lw	v0,644(sp)
+8008d614:	afa20030 	sw	v0,48(sp)
+8008d618:	8fa20280 	lw	v0,640(sp)
+8008d61c:	afa2002c 	sw	v0,44(sp)
+8008d620:	8fa2027c 	lw	v0,636(sp)
+8008d624:	afa20028 	sw	v0,40(sp)
+8008d628:	8fa20278 	lw	v0,632(sp)
+8008d62c:	afa20024 	sw	v0,36(sp)
+8008d630:	8fa20274 	lw	v0,628(sp)
+8008d634:	afa20020 	sw	v0,32(sp)
+8008d638:	8fa20270 	lw	v0,624(sp)
+8008d63c:	afa2001c 	sw	v0,28(sp)
+8008d640:	8fa2026c 	lw	v0,620(sp)
+8008d644:	afa20018 	sw	v0,24(sp)
+8008d648:	8fa20268 	lw	v0,616(sp)
+8008d64c:	afa20014 	sw	v0,20(sp)
+8008d650:	8fa20264 	lw	v0,612(sp)
+8008d654:	8fa70260 	lw	a3,608(sp)
+8008d658:	0c01d316 	jal	80074c58 <snprintf>
+8008d65c:	afa20010 	sw	v0,16(sp)
+8008d660:	1000fcbb 	b	8008c950 <fiiox5_debug_serial_receive+0xf8>
+8008d664:	27a400a0 	addiu	a0,sp,160
+8008d668:	24a53e18 	addiu	a1,a1,15896
+8008d66c:	0c01d534 	jal	800754d0 <strcmp>
+8008d670:	27a40300 	addiu	a0,sp,768
+8008d674:	14400049 	bnez	v0,8008d79c <fiiox5_debug_serial_receive+0xf44>
+8008d678:	00409825 	move	s3,v0
+8008d67c:	3c10b002 	lui	s0,0xb002
+8008d680:	3c11b000 	lui	s1,0xb000
+8008d684:	8e340030 	lw	s4,48(s1)
+8008d688:	8e350060 	lw	s5,96(s1)
+8008d68c:	8e160010 	lw	s6,16(s0)
+8008d690:	8e1e0030 	lw	s8,48(s0)
+8008d694:	8e170004 	lw	s7,4(s0)
+8008d698:	8e020014 	lw	v0,20(s0)
+8008d69c:	24040064 	li	a0,100
+8008d6a0:	00029202 	srl	s2,v0,0x8
+8008d6a4:	3249003f 	andi	t1,s2,0x3f
+8008d6a8:	0c021d5a 	jal	80087568 <udelay>
+8008d6ac:	afa90340 	sw	t1,832(sp)
+8008d6b0:	8e250030 	lw	a1,48(s1)
+8008d6b4:	8e260060 	lw	a2,96(s1)
+8008d6b8:	8e070010 	lw	a3,16(s0)
+8008d6bc:	8e080030 	lw	t0,48(s0)
+8008d6c0:	8e0a0004 	lw	t2,4(s0)
+8008d6c4:	8e030014 	lw	v1,20(s0)
+8008d6c8:	3c044809 	lui	a0,0x4809
+8008d6cc:	00031a02 	srl	v1,v1,0x8
+8008d6d0:	248400c5 	addiu	a0,a0,197
+8008d6d4:	8fa90340 	lw	t1,832(sp)
+8008d6d8:	1684001c 	bne	s4,a0,8008d74c <fiiox5_debug_serial_receive+0xef4>
+8008d6dc:	306b003f 	andi	t3,v1,0x3f
+8008d6e0:	54b4001b 	bnel	a1,s4,8008d750 <fiiox5_debug_serial_receive+0xef8>
+8008d6e4:	afa60018 	sw	a2,24(sp)
+8008d6e8:	3c04c000 	lui	a0,0xc000
+8008d6ec:	2484000e 	addiu	a0,a0,14
+8008d6f0:	56a40017 	bnel	s5,a0,8008d750 <fiiox5_debug_serial_receive+0xef8>
+8008d6f4:	afa60018 	sw	a2,24(sp)
+8008d6f8:	54d50015 	bnel	a2,s5,8008d750 <fiiox5_debug_serial_receive+0xef8>
+8008d6fc:	afa60018 	sw	a2,24(sp)
+8008d700:	24020010 	li	v0,16
+8008d704:	56c20012 	bnel	s6,v0,8008d750 <fiiox5_debug_serial_receive+0xef8>
+8008d708:	afa60018 	sw	a2,24(sp)
+8008d70c:	54f60010 	bnel	a3,s6,8008d750 <fiiox5_debug_serial_receive+0xef8>
+8008d710:	afa60018 	sw	a2,24(sp)
+8008d714:	24020003 	li	v0,3
+8008d718:	57c2000d 	bnel	s8,v0,8008d750 <fiiox5_debug_serial_receive+0xef8>
+8008d71c:	afa60018 	sw	a2,24(sp)
+8008d720:	5502000b 	bnel	t0,v0,8008d750 <fiiox5_debug_serial_receive+0xef8>
+8008d724:	afa60018 	sw	a2,24(sp)
+8008d728:	3c04010c 	lui	a0,0x10c
+8008d72c:	24844000 	addiu	a0,a0,16384
+8008d730:	56e40007 	bnel	s7,a0,8008d750 <fiiox5_debug_serial_receive+0xef8>
+8008d734:	afa60018 	sw	a2,24(sp)
+8008d738:	55570005 	bnel	t2,s7,8008d750 <fiiox5_debug_serial_receive+0xef8>
+8008d73c:	afa60018 	sw	a2,24(sp)
+8008d740:	02431025 	or	v0,s2,v1
+8008d744:	3042003f 	andi	v0,v0,0x3f
+8008d748:	2c530001 	sltiu	s3,v0,1
+8008d74c:	afa60018 	sw	a2,24(sp)
+8008d750:	3c06800c 	lui	a2,0x800c
+8008d754:	afa70020 	sw	a3,32(sp)
+8008d758:	afa50010 	sw	a1,16(sp)
+8008d75c:	afb3003c 	sw	s3,60(sp)
+8008d760:	afab0038 	sw	t3,56(sp)
+8008d764:	afa90034 	sw	t1,52(sp)
+8008d768:	afaa0030 	sw	t2,48(sp)
+8008d76c:	afb7002c 	sw	s7,44(sp)
+8008d770:	afa80028 	sw	t0,40(sp)
+8008d774:	afbe0024 	sw	s8,36(sp)
+8008d778:	afb6001c 	sw	s6,28(sp)
+8008d77c:	afb50014 	sw	s5,20(sp)
+8008d780:	02803825 	move	a3,s4
+8008d784:	24c63e2c 	addiu	a2,a2,15916
+8008d788:	240501c0 	li	a1,448
+8008d78c:	0c01d316 	jal	80074c58 <snprintf>
+8008d790:	27a400a0 	addiu	a0,sp,160
+8008d794:	1000fc6e 	b	8008c950 <fiiox5_debug_serial_receive+0xf8>
+8008d798:	27a400a0 	addiu	a0,sp,160
+8008d79c:	3c05800c 	lui	a1,0x800c
+8008d7a0:	24a53eb8 	addiu	a1,a1,16056
+8008d7a4:	0c01d534 	jal	800754d0 <strcmp>
+8008d7a8:	27a40300 	addiu	a0,sp,768
+8008d7ac:	14400013 	bnez	v0,8008d7fc <fiiox5_debug_serial_receive+0xfa4>
+8008d7b0:	3c05800c 	lui	a1,0x800c
+8008d7b4:	27a50260 	addiu	a1,sp,608
+8008d7b8:	0c024463 	jal	8009118c <fiiox5_pll172_diag_arm>
+8008d7bc:	27a40320 	addiu	a0,sp,800
+8008d7c0:	1040000b 	beqz	v0,8008d7f0 <fiiox5_debug_serial_receive+0xf98>
+8008d7c4:	3c06800c 	lui	a2,0x800c
+8008d7c8:	8fa70320 	lw	a3,800(sp)
+8008d7cc:	240201f4 	li	v0,500
+8008d7d0:	3c06800c 	lui	a2,0x800c
+8008d7d4:	afa20010 	sw	v0,16(sp)
+8008d7d8:	24c63ec8 	addiu	a2,a2,16072
+8008d7dc:	240501c0 	li	a1,448
+8008d7e0:	0c01d316 	jal	80074c58 <snprintf>
+8008d7e4:	27a400a0 	addiu	a0,sp,160
+8008d7e8:	1000fc59 	b	8008c950 <fiiox5_debug_serial_receive+0xf8>
+8008d7ec:	27a400a0 	addiu	a0,sp,160
+8008d7f0:	8fa70260 	lw	a3,608(sp)
+8008d7f4:	1000fcf2 	b	8008cbc0 <fiiox5_debug_serial_receive+0x368>
+8008d7f8:	24c63ef4 	addiu	a2,a2,16116
+8008d7fc:	2406000c 	li	a2,12
+8008d800:	24a53f14 	addiu	a1,a1,16148
+8008d804:	0c01d555 	jal	80075554 <strncmp>
+8008d808:	27a40300 	addiu	a0,sp,768
+8008d80c:	14400014 	bnez	v0,8008d860 <fiiox5_debug_serial_receive+0x1008>
+8008d810:	3c05800c 	lui	a1,0x800c
+8008d814:	3c05800c 	lui	a1,0x800c
+8008d818:	27a70338 	addiu	a3,sp,824
+8008d81c:	27a60320 	addiu	a2,sp,800
+8008d820:	24a53f24 	addiu	a1,a1,16164
+8008d824:	0c0260f4 	jal	800983d0 <sscanf>
+8008d828:	27a4030c 	addiu	a0,sp,780
+8008d82c:	24030001 	li	v1,1
+8008d830:	10430003 	beq	v0,v1,8008d840 <fiiox5_debug_serial_receive+0xfe8>
+8008d834:	3c04800c 	lui	a0,0x800c
+8008d838:	1000fc45 	b	8008c950 <fiiox5_debug_serial_receive+0xf8>
+8008d83c:	24843f2c 	addiu	a0,a0,16172
+8008d840:	8fa40320 	lw	a0,800(sp)
+8008d844:	0c0244da 	jal	80091368 <fiiox5_pll172_diag_go>
+8008d848:	27a50260 	addiu	a1,sp,608
+8008d84c:	1040ffe8 	beqz	v0,8008d7f0 <fiiox5_debug_serial_receive+0xf98>
+8008d850:	3c06800c 	lui	a2,0x800c
+8008d854:	3c04800c 	lui	a0,0x800c
+8008d858:	1000fc3d 	b	8008c950 <fiiox5_debug_serial_receive+0xf8>
+8008d85c:	24843f4c 	addiu	a0,a0,16204
+8008d860:	24a53f7c 	addiu	a1,a1,16252
+8008d864:	0c01d534 	jal	800754d0 <strcmp>
+8008d868:	27a40300 	addiu	a0,sp,768
+8008d86c:	14400006 	bnez	v0,8008d888 <fiiox5_debug_serial_receive+0x1030>
+8008d870:	3c05800c 	lui	a1,0x800c
+8008d874:	240501c0 	li	a1,448
+8008d878:	0c024548 	jal	80091520 <fiiox5_pll172_diag_status>
+8008d87c:	27a400a0 	addiu	a0,sp,160
+8008d880:	1000fc33 	b	8008c950 <fiiox5_debug_serial_receive+0xf8>
+8008d884:	27a400a0 	addiu	a0,sp,160
+8008d888:	2406000d 	li	a2,13
+8008d88c:	24a53f8c 	addiu	a1,a1,16268
+8008d890:	0c01d555 	jal	80075554 <strncmp>
+8008d894:	27a40300 	addiu	a0,sp,768
+8008d898:	14400066 	bnez	v0,8008da34 <fiiox5_debug_serial_receive+0x11dc>
+8008d89c:	3c05800c 	lui	a1,0x800c
+8008d8a0:	afa000a0 	sw	zero,160(sp)
+8008d8a4:	afa000a4 	sw	zero,164(sp)
+8008d8a8:	27a200a0 	addiu	v0,sp,160
+8008d8ac:	00003825 	move	a3,zero
+8008d8b0:	27a3030d 	addiu	v1,sp,781
+8008d8b4:	2408000a 	li	t0,10
+8008d8b8:	24090020 	li	t1,32
+8008d8bc:	240a0001 	li	t2,1
+8008d8c0:	90640000 	lbu	a0,0(v1)
+8008d8c4:	2484ffd0 	addiu	a0,a0,-48
+8008d8c8:	308400ff 	andi	a0,a0,0xff
+8008d8cc:	2c84000a 	sltiu	a0,a0,10
+8008d8d0:	1080002c 	beqz	a0,8008d984 <fiiox5_debug_serial_receive+0x112c>
+8008d8d4:	3c04800c 	lui	a0,0x800c
+8008d8d8:	80650000 	lb	a1,0(v1)
+8008d8dc:	24a6ffd0 	addiu	a2,a1,-48
+8008d8e0:	00062027 	nor	a0,zero,a2
+8008d8e4:	0088001b 	divu	zero,a0,t0
+8008d8e8:	010001f4 	teq	t0,zero,0x7
+8008d8ec:	8c450000 	lw	a1,0(v0)
+8008d8f0:	00002012 	mflo	a0
+8008d8f4:	0085202b 	sltu	a0,a0,a1
+8008d8f8:	14800021 	bnez	a0,8008d980 <fiiox5_debug_serial_receive+0x1128>
+8008d8fc:	24630001 	addiu	v1,v1,1
+8008d900:	70a82002 	mul	a0,a1,t0
+8008d904:	00862821 	addu	a1,a0,a2
+8008d908:	ac450000 	sw	a1,0(v0)
+8008d90c:	80650000 	lb	a1,0(v1)
+8008d910:	24a4ffd0 	addiu	a0,a1,-48
+8008d914:	308400ff 	andi	a0,a0,0xff
+8008d918:	2c84000a 	sltiu	a0,a0,10
+8008d91c:	5480fff0 	bnezl	a0,8008d8e0 <fiiox5_debug_serial_receive+0x1088>
+8008d920:	24a6ffd0 	addiu	a2,a1,-48
+8008d924:	14e00006 	bnez	a3,8008d940 <fiiox5_debug_serial_receive+0x10e8>
+8008d928:	00000000 	nop
+8008d92c:	14a90015 	bne	a1,t1,8008d984 <fiiox5_debug_serial_receive+0x112c>
+8008d930:	3c04800c 	lui	a0,0x800c
+8008d934:	80640001 	lb	a0,1(v1)
+8008d938:	1089fffe 	beq	a0,t1,8008d934 <fiiox5_debug_serial_receive+0x10dc>
+8008d93c:	24630001 	addiu	v1,v1,1
+8008d940:	14ea0012 	bne	a3,t2,8008d98c <fiiox5_debug_serial_receive+0x1134>
+8008d944:	24420004 	addiu	v0,v0,4
+8008d948:	80620000 	lb	v0,0(v1)
+8008d94c:	1440000c 	bnez	v0,8008d980 <fiiox5_debug_serial_receive+0x1128>
+8008d950:	8fb300a4 	lw	s3,164(sp)
+8008d954:	2662ffff 	addiu	v0,s3,-1
+8008d958:	2c420008 	sltiu	v0,v0,8
+8008d95c:	10400008 	beqz	v0,8008d980 <fiiox5_debug_serial_receive+0x1128>
+8008d960:	8fa700a0 	lw	a3,160(sp)
+8008d964:	00e02025 	move	a0,a3
+8008d968:	02603025 	move	a2,s3
+8008d96c:	27a50260 	addiu	a1,sp,608
+8008d970:	0c024515 	jal	80091454 <fiiox5_pll172_diag_record>
+8008d974:	afa70340 	sw	a3,832(sp)
+8008d978:	14400006 	bnez	v0,8008d994 <fiiox5_debug_serial_receive+0x113c>
+8008d97c:	8fa70340 	lw	a3,832(sp)
+8008d980:	3c04800c 	lui	a0,0x800c
+8008d984:	1000fbf2 	b	8008c950 <fiiox5_debug_serial_receive+0xf8>
+8008d988:	24843f9c 	addiu	a0,a0,16284
+8008d98c:	1000ffcc 	b	8008d8c0 <fiiox5_debug_serial_receive+0x1068>
+8008d990:	24070001 	li	a3,1
+8008d994:	3c06800c 	lui	a2,0x800c
+8008d998:	24c63fb4 	addiu	a2,a2,16308
+8008d99c:	240501c0 	li	a1,448
+8008d9a0:	0c01d316 	jal	80074c58 <snprintf>
+8008d9a4:	27a400a0 	addiu	a0,sp,160
+8008d9a8:	3c14800c 	lui	s4,0x800c
+8008d9ac:	00408025 	move	s0,v0
+8008d9b0:	27b10260 	addiu	s1,sp,608
+8008d9b4:	00009025 	move	s2,zero
+8008d9b8:	241501c0 	li	s5,448
+8008d9bc:	26943fc8 	addiu	s4,s4,16328
+8008d9c0:	1a00001a 	blez	s0,8008da2c <fiiox5_debug_serial_receive+0x11d4>
+8008d9c4:	2a0201c0 	slti	v0,s0,448
+8008d9c8:	1040000d 	beqz	v0,8008da00 <fiiox5_debug_serial_receive+0x11a8>
+8008d9cc:	27a200a0 	addiu	v0,sp,160
+8008d9d0:	8e270000 	lw	a3,0(s1)
+8008d9d4:	02b02823 	subu	a1,s5,s0
+8008d9d8:	00502021 	addu	a0,v0,s0
+8008d9dc:	0c01d316 	jal	80074c58 <snprintf>
+8008d9e0:	02803025 	move	a2,s4
+8008d9e4:	26520001 	addiu	s2,s2,1
+8008d9e8:	02028021 	addu	s0,s0,v0
+8008d9ec:	1653fff4 	bne	s2,s3,8008d9c0 <fiiox5_debug_serial_receive+0x1168>
+8008d9f0:	26310004 	addiu	s1,s1,4
+8008d9f4:	2a0201bd 	slti	v0,s0,445
+8008d9f8:	14400002 	bnez	v0,8008da04 <fiiox5_debug_serial_receive+0x11ac>
+8008d9fc:	02002025 	move	a0,s0
+8008da00:	240401bd 	li	a0,445
+8008da04:	27a200a0 	addiu	v0,sp,160
+8008da08:	00442021 	addu	a0,v0,a0
+8008da0c:	2a0201bd 	slti	v0,s0,445
+8008da10:	10400003 	beqz	v0,8008da20 <fiiox5_debug_serial_receive+0x11c8>
+8008da14:	24050003 	li	a1,3
+8008da18:	240501c0 	li	a1,448
+8008da1c:	00b02823 	subu	a1,a1,s0
+8008da20:	3c06800a 	lui	a2,0x800a
+8008da24:	1000fce8 	b	8008cdc8 <fiiox5_debug_serial_receive+0x570>
+8008da28:	24c61a90 	addiu	a2,a2,6800
+8008da2c:	1000fff5 	b	8008da04 <fiiox5_debug_serial_receive+0x11ac>
+8008da30:	02002025 	move	a0,s0
+8008da34:	24a53fd0 	addiu	a1,a1,16336
+8008da38:	0c01d534 	jal	800754d0 <strcmp>
+8008da3c:	27a40300 	addiu	a0,sp,768
+8008da40:	14400006 	bnez	v0,8008da5c <fiiox5_debug_serial_receive+0x1204>
+8008da44:	3c05800c 	lui	a1,0x800c
+8008da48:	0c0238f4 	jal	8008e3d0 <fiiox5_lcd_enable_fast_pio>
+8008da4c:	00000000 	nop
+8008da50:	3c04800c 	lui	a0,0x800c
+8008da54:	1000fbbe 	b	8008c950 <fiiox5_debug_serial_receive+0xf8>
+8008da58:	24843fd8 	addiu	a0,a0,16344
+8008da5c:	24a53fe8 	addiu	a1,a1,16360
+8008da60:	0c01d534 	jal	800754d0 <strcmp>
+8008da64:	27a40300 	addiu	a0,sp,768
+8008da68:	14400006 	bnez	v0,8008da84 <fiiox5_debug_serial_receive+0x122c>
+8008da6c:	3c05800c 	lui	a1,0x800c
+8008da70:	0c023922 	jal	8008e488 <fiiox5_lcd_disable_fast_pio>
+8008da74:	00000000 	nop
+8008da78:	3c04800c 	lui	a0,0x800c
+8008da7c:	1000fbb4 	b	8008c950 <fiiox5_debug_serial_receive+0xf8>
+8008da80:	24843ff4 	addiu	a0,a0,16372
+8008da84:	24a54004 	addiu	a1,a1,16388
+8008da88:	0c01d534 	jal	800754d0 <strcmp>
+8008da8c:	27a40300 	addiu	a0,sp,768
+8008da90:	14400006 	bnez	v0,8008daac <fiiox5_debug_serial_receive+0x1254>
+8008da94:	3c05800c 	lui	a1,0x800c
+8008da98:	0c022d57 	jal	8008b55c <debug_post_key>
+8008da9c:	24040200 	li	a0,512
+8008daa0:	3c04800c 	lui	a0,0x800c
+8008daa4:	1000fbaa 	b	8008c950 <fiiox5_debug_serial_receive+0xf8>
+8008daa8:	2484400c 	addiu	a0,a0,16396
+8008daac:	24a54018 	addiu	a1,a1,16408
+8008dab0:	0c01d534 	jal	800754d0 <strcmp>
+8008dab4:	27a40300 	addiu	a0,sp,768
+8008dab8:	14400006 	bnez	v0,8008dad4 <fiiox5_debug_serial_receive+0x127c>
+8008dabc:	3c05800c 	lui	a1,0x800c
+8008dac0:	0c022d57 	jal	8008b55c <debug_post_key>
+8008dac4:	24040100 	li	a0,256
+8008dac8:	3c04800c 	lui	a0,0x800c
+8008dacc:	1000fba0 	b	8008c950 <fiiox5_debug_serial_receive+0xf8>
+8008dad0:	24844024 	addiu	a0,a0,16420
+8008dad4:	24a54034 	addiu	a1,a1,16436
+8008dad8:	0c01d534 	jal	800754d0 <strcmp>
+8008dadc:	27a40300 	addiu	a0,sp,768
+8008dae0:	14400006 	bnez	v0,8008dafc <fiiox5_debug_serial_receive+0x12a4>
+8008dae4:	3c05800c 	lui	a1,0x800c
+8008dae8:	0c022d57 	jal	8008b55c <debug_post_key>
+8008daec:	24040002 	li	a0,2
+8008daf0:	3c04800c 	lui	a0,0x800c
+8008daf4:	1000fb96 	b	8008c950 <fiiox5_debug_serial_receive+0xf8>
+8008daf8:	24844040 	addiu	a0,a0,16448
+8008dafc:	24a54050 	addiu	a1,a1,16464
+8008db00:	0c01d534 	jal	800754d0 <strcmp>
+8008db04:	27a40300 	addiu	a0,sp,768
+8008db08:	14400006 	bnez	v0,8008db24 <fiiox5_debug_serial_receive+0x12cc>
+8008db0c:	3c05800c 	lui	a1,0x800c
+8008db10:	0c022d57 	jal	8008b55c <debug_post_key>
+8008db14:	24040008 	li	a0,8
+8008db18:	3c04800c 	lui	a0,0x800c
+8008db1c:	1000fb8c 	b	8008c950 <fiiox5_debug_serial_receive+0xf8>
+8008db20:	2484405c 	addiu	a0,a0,16476
+8008db24:	24a5406c 	addiu	a1,a1,16492
+8008db28:	0c01d534 	jal	800754d0 <strcmp>
+8008db2c:	27a40300 	addiu	a0,sp,768
+8008db30:	14400006 	bnez	v0,8008db4c <fiiox5_debug_serial_receive+0x12f4>
+8008db34:	3c05800c 	lui	a1,0x800c
+8008db38:	0c022d57 	jal	8008b55c <debug_post_key>
+8008db3c:	24040004 	li	a0,4
+8008db40:	3c04800c 	lui	a0,0x800c
+8008db44:	1000fb82 	b	8008c950 <fiiox5_debug_serial_receive+0xf8>
+8008db48:	2484407c 	addiu	a0,a0,16508
+8008db4c:	24a54090 	addiu	a1,a1,16528
+8008db50:	0c01d534 	jal	800754d0 <strcmp>
+8008db54:	27a40300 	addiu	a0,sp,768
+8008db58:	14400006 	bnez	v0,8008db74 <fiiox5_debug_serial_receive+0x131c>
+8008db5c:	3c05800c 	lui	a1,0x800c
+8008db60:	0c022d57 	jal	8008b55c <debug_post_key>
+8008db64:	24040010 	li	a0,16
+8008db68:	3c04800c 	lui	a0,0x800c
+8008db6c:	1000fb78 	b	8008c950 <fiiox5_debug_serial_receive+0xf8>
+8008db70:	2484409c 	addiu	a0,a0,16540
+8008db74:	24a540ac 	addiu	a1,a1,16556
+8008db78:	0c01d534 	jal	800754d0 <strcmp>
+8008db7c:	27a40300 	addiu	a0,sp,768
+8008db80:	14400006 	bnez	v0,8008db9c <fiiox5_debug_serial_receive+0x1344>
+8008db84:	3c05800c 	lui	a1,0x800c
+8008db88:	0c022d57 	jal	8008b55c <debug_post_key>
+8008db8c:	24040020 	li	a0,32
+8008db90:	3c04800c 	lui	a0,0x800c
+8008db94:	1000fb6e 	b	8008c950 <fiiox5_debug_serial_receive+0xf8>
+8008db98:	248440b8 	addiu	a0,a0,16568
+8008db9c:	24a540c8 	addiu	a1,a1,16584
+8008dba0:	0c01d534 	jal	800754d0 <strcmp>
+8008dba4:	27a40300 	addiu	a0,sp,768
+8008dba8:	1440000d 	bnez	v0,8008dbe0 <fiiox5_debug_serial_receive+0x1388>
+8008dbac:	3c05800c 	lui	a1,0x800c
+8008dbb0:	24020050 	li	v0,80
+8008dbb4:	afa20014 	sw	v0,20(sp)
+8008dbb8:	3c06800c 	lui	a2,0x800c
+8008dbbc:	24020168 	li	v0,360
+8008dbc0:	afa20010 	sw	v0,16(sp)
+8008dbc4:	24070190 	li	a3,400
+8008dbc8:	24c640d0 	addiu	a2,a2,16592
+8008dbcc:	240501c0 	li	a1,448
+8008dbd0:	0c01d316 	jal	80074c58 <snprintf>
+8008dbd4:	27a400a0 	addiu	a0,sp,160
+8008dbd8:	1000fb5d 	b	8008c950 <fiiox5_debug_serial_receive+0xf8>
+8008dbdc:	27a400a0 	addiu	a0,sp,160
+8008dbe0:	24060003 	li	a2,3
+8008dbe4:	24a54104 	addiu	a1,a1,16644
+8008dbe8:	0c01d555 	jal	80075554 <strncmp>
+8008dbec:	27a40300 	addiu	a0,sp,768
+8008dbf0:	1440003d 	bnez	v0,8008dce8 <fiiox5_debug_serial_receive+0x1490>
+8008dbf4:	93a20303 	lbu	v0,771(sp)
+8008dbf8:	2442ffd0 	addiu	v0,v0,-48
+8008dbfc:	304200ff 	andi	v0,v0,0xff
+8008dc00:	2c42000a 	sltiu	v0,v0,10
+8008dc04:	10400038 	beqz	v0,8008dce8 <fiiox5_debug_serial_receive+0x1490>
+8008dc08:	3c050002 	lui	a1,0x2
+8008dc0c:	00008825 	move	s1,zero
+8008dc10:	27a40303 	addiu	a0,sp,771
+8008dc14:	24a53280 	addiu	a1,a1,12928
+8008dc18:	2406000a 	li	a2,10
+8008dc1c:	80870000 	lb	a3,0(a0)
+8008dc20:	24e3ffd0 	addiu	v1,a3,-48
+8008dc24:	306200ff 	andi	v0,v1,0xff
+8008dc28:	2c42000a 	sltiu	v0,v0,10
+8008dc2c:	14400025 	bnez	v0,8008dcc4 <fiiox5_debug_serial_receive+0x146c>
+8008dc30:	00a31023 	subu	v0,a1,v1
+8008dc34:	14e0002c 	bnez	a3,8008dce8 <fiiox5_debug_serial_receive+0x1490>
+8008dc38:	3c100002 	lui	s0,0x2
+8008dc3c:	26103280 	addiu	s0,s0,12928
+8008dc40:	0230102b 	sltu	v0,s1,s0
+8008dc44:	10400028 	beqz	v0,8008dce8 <fiiox5_debug_serial_receive+0x1490>
+8008dc48:	02118023 	subu	s0,s0,s1
+8008dc4c:	3c04801c 	lui	a0,0x801c
+8008dc50:	2e030051 	sltiu	v1,s0,81
+8008dc54:	24020050 	li	v0,80
+8008dc58:	3c158012 	lui	s5,0x8012
+8008dc5c:	0043800a 	movz	s0,v0,v1
+8008dc60:	2494ad80 	addiu	s4,a0,-21120
+8008dc64:	00009825 	move	s3,zero
+8008dc68:	00809025 	move	s2,a0
+8008dc6c:	24160190 	li	s6,400
+8008dc70:	26b5bb3c 	addiu	s5,s5,-17604
+8008dc74:	02332821 	addu	a1,s1,s3
+8008dc78:	00b6001b 	divu	zero,a1,s6
+8008dc7c:	02c001f4 	teq	s6,zero,0x7
+8008dc80:	8ea20004 	lw	v0,4(s5)
+8008dc84:	26730001 	addiu	s3,s3,1
+8008dc88:	26940002 	addiu	s4,s4,2
+8008dc8c:	00002010 	mfhi	a0
+8008dc90:	0040f809 	jalr	v0
+8008dc94:	00002812 	mflo	a1
+8008dc98:	94430000 	lhu	v1,0(v0)
+8008dc9c:	a283fffe 	sb	v1,-2(s4)
+8008dca0:	94420000 	lhu	v0,0(v0)
+8008dca4:	00021202 	srl	v0,v0,0x8
+8008dca8:	1613fff2 	bne	s0,s3,8008dc74 <fiiox5_debug_serial_receive+0x141c>
+8008dcac:	a282ffff 	sb	v0,-1(s4)
+8008dcb0:	00102840 	sll	a1,s0,0x1
+8008dcb4:	0c01fdfd 	jal	8007f7f4 <usb_serial_send>
+8008dcb8:	2644ad80 	addiu	a0,s2,-21120
+8008dcbc:	1000fbac 	b	8008cb70 <fiiox5_debug_serial_receive+0x318>
+8008dcc0:	8fbf036c 	lw	ra,876(sp)
+8008dcc4:	0046001b 	divu	zero,v0,a2
+8008dcc8:	00c001f4 	teq	a2,zero,0x7
+8008dccc:	00001012 	mflo	v0
+8008dcd0:	0051102b 	sltu	v0,v0,s1
+8008dcd4:	14400004 	bnez	v0,8008dce8 <fiiox5_debug_serial_receive+0x1490>
+8008dcd8:	24840001 	addiu	a0,a0,1
+8008dcdc:	72261002 	mul	v0,s1,a2
+8008dce0:	1000ffce 	b	8008dc1c <fiiox5_debug_serial_receive+0x13c4>
+8008dce4:	00438821 	addu	s1,v0,v1
+8008dce8:	3c05800c 	lui	a1,0x800c
+8008dcec:	24a535a8 	addiu	a1,a1,13736
+8008dcf0:	0c01d534 	jal	800754d0 <strcmp>
+8008dcf4:	27a40300 	addiu	a0,sp,768
+8008dcf8:	1440000b 	bnez	v0,8008dd28 <fiiox5_debug_serial_receive+0x14d0>
+8008dcfc:	3c05800c 	lui	a1,0x800c
+8008dd00:	0c0244fd 	jal	800913f4 <fiiox5_pll172_diag_active>
+8008dd04:	00000000 	nop
+8008dd08:	10400003 	beqz	v0,8008dd18 <fiiox5_debug_serial_receive+0x14c0>
+8008dd0c:	3c04800c 	lui	a0,0x800c
+8008dd10:	1000fb0f 	b	8008c950 <fiiox5_debug_serial_receive+0xf8>
+8008dd14:	24844108 	addiu	a0,a0,16648
+8008dd18:	0c022e69 	jal	8008b9a4 <fiiox5_return_to_hwstub>
+8008dd1c:	00000000 	nop
+8008dd20:	1000fb93 	b	8008cb70 <fiiox5_debug_serial_receive+0x318>
+8008dd24:	8fbf036c 	lw	ra,876(sp)
+8008dd28:	24a535a0 	addiu	a1,a1,13728
+8008dd2c:	0c01d534 	jal	800754d0 <strcmp>
+8008dd30:	27a40300 	addiu	a0,sp,768
+8008dd34:	54400004 	bnezl	v0,8008dd48 <fiiox5_debug_serial_receive+0x14f0>
+8008dd38:	3c04800c 	lui	a0,0x800c
+8008dd3c:	3c04800c 	lui	a0,0x800c
+8008dd40:	1000fb03 	b	8008c950 <fiiox5_debug_serial_receive+0xf8>
+8008dd44:	2484411c 	addiu	a0,a0,16668
+8008dd48:	1000fb01 	b	8008c950 <fiiox5_debug_serial_receive+0xf8>
+8008dd4c:	24844184 	addiu	a0,a0,16772
+
+Disassembly of section .iram:

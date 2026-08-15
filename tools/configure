@@ -1731,7 +1731,7 @@ cat <<EOF
  ==FiiO==                  251) DX90             248) Eros Q / K native
  244) M3K Linux                                        (hw3 bl only)
  246) M3K baremetal        ==xDuoo==             249) Eros Q / K native
-                           241) X3                     (hw4 bl only)
+ 302) X5 1st gen (WIP)     241) X3                     (hw4 bl only)
  ==Shanling==              242) X3II
  260) Q1                   243) X20              ==HiBy==
                                                  300) R3 Pro II
@@ -3805,6 +3805,27 @@ fi
     t_manufacturer="ingenic_jz47xx"
     t_model="xduoo_x3"
     sysfont="08-Rockfont"
+    ;;
+
+   302|fiiox5)
+    target_id=125
+    modelname="fiiox5"
+    target="FIIO_X5"
+    memory=64
+    mipselcc
+    tool="cp"
+    bmp2rb_mono="$rootdir/tools/bmp2rb -f 0"
+    bmp2rb_native="$rootdir/tools/bmp2rb -f 4"
+    output="rockbox.x5"
+    appextra="recorder:gui"
+    plugins="no"
+    toolset=$genericbitmaptools
+    boottool="cp"
+    bootoutput="bootloader-x5.bin"
+    t_cpu="mips"
+    t_manufacturer="ingenic_jz47xx"
+    t_model="fiio_x5"
+    sysfont="20-Terminus"
     ;;
 
    242|xduoox3ii)

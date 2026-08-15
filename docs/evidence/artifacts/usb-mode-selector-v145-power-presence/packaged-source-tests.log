@@ -1,0 +1,6 @@
+v145 packaged-source focused tests
+classifier unknown=62 absent=2 present=192 allowed=2 record_calls=19 transitions=15 dropped=8 last_absent=7
+V145_POWER_PRESENCE_OK
+v145 power-presence focused tests: PASS
+V144_FILES_EXIT_OK
+v142 Files ACK source/model checks passed

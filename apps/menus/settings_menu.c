@@ -57,6 +57,9 @@
 #include "plugin.h"
 #include "onplay.h"
 #include "misc.h"
+#ifdef FIIO_X5_USB_MODE_SELECTOR
+#include "fiiox5_usb_ui.h"
+#endif
 
 #if !defined(SIMULATOR) && !defined(USB_NONE) && (defined(HAVE_USB_ADB) || defined(HAVE_USB_POWER))
 #define HAVE_USB_MODE
@@ -277,7 +280,36 @@ MAKE_MENU(battery_menu, ID2P(LANG_BATTERY_MENU), 0, Icon_NOICON,
 #endif
          );
 #ifdef HAVE_USB_MODE
+#ifdef FIIO_X5_USB_MODE_SELECTOR
+static int fiiox5_usb_mode_callback(int action,
+                                    const struct menu_item_ex *this_item,
+                                    struct gui_synclist *this_list)
+{
+    (void)this_item;
+    (void)this_list;
+    if (action == ACTION_EXIT_MENUITEM)
+    {
+        usb_set_mode(global_settings.usb_mode);
+        settings_save();
+    }
+    return action;
+}
+MENUITEM_SETTING(usb_mode, &global_settings.usb_mode,
+                 fiiox5_usb_mode_callback);
+int fiiox5_usb_mode_menu(void)
+{
+    do_setting_from_menu(&usb_mode, NULL);
+    fiiox5_usb_mode_callback(ACTION_EXIT_MENUITEM, &usb_mode, NULL);
+    if (global_settings.usb_mode == USB_MODE_DAC)
+        fiiox5_usb_dac_screen();
+    else
+        splashf(HZ / 2, "USB MODE\n%s",
+                fiiox5_usb_mode_name(global_settings.usb_mode));
+    return 0;
+}
+#else
 MENUITEM_SETTING(usb_mode, &global_settings.usb_mode, NULL);
+#endif
 #endif
 #if defined(HAVE_GENERAL_PURPOSE_LED)
 MENUITEM_SETTING(use_led_indicators, &global_settings.use_led_indicators, NULL);

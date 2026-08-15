@@ -1,0 +1,54 @@
+V137_FULL_OFFLINE_AUDIT_BEGIN
+== hashes and sizes ==
+69eb831b73bd2efa0d28b7a4a7ec889f55745e0ae75360df2588158a67b7a2da  build/usb-mode-selector-v137-mclk/rockbox.elf
+b4a9b462fdcccfcbc415e5b7a0bc18f9fe0b48dc8a90997faf2483cf8ab1bd8d  build/usb-mode-selector-v137-mclk/rockbox.bin
+b4a9b462fdcccfcbc415e5b7a0bc18f9fe0b48dc8a90997faf2483cf8ab1bd8d  build/usb-mode-selector-v137-mclk/rockbox.x5
+cc3fff9dd92ad577261b317c2f4fb7b1e53238afcd8976b71d7d0d04be838988  build/usb-mode-selector-v137-mclk/rockbox.zip
+1d2110d2d59c601fb11cbb9308199519d4d422e87c1fb2eb3002f5db01a96810  build/usb-mode-selector-v137-mclk-bootloader/bootloader.elf
+c7677acbe0b99b00804ddef00c4cd6ce1a5b95fa2f530008866ff6f139c22053  build/usb-mode-selector-v137-mclk-bootloader/bootloader.bin
+1385088 build/usb-mode-selector-v137-mclk/rockbox.elf
+1151176 build/usb-mode-selector-v137-mclk/rockbox.bin
+1151176 build/usb-mode-selector-v137-mclk/rockbox.x5
+3064648 build/usb-mode-selector-v137-mclk/rockbox.zip
+ 160668 build/usb-mode-selector-v137-mclk-bootloader/bootloader.elf
+ 130120 build/usb-mode-selector-v137-mclk-bootloader/bootloader.bin
+7042876 total
+== entry/abi ==
+  Class:                             ELF32
+  Data:                              2's complement, little endian
+  Machine:                           MIPS R3000
+  Entry point address:               0x80004000
+  Flags:                             0x50001001, noreorder, o32, mips32
+Attribute Section: gnu
+File Attributes
+  Tag_GNU_MIPS_ABI_FP: Soft float
+== undefined ==
+== nand destructive names ==
+== ELF sections ==
+   text	   data	    bss	    dec	    hex	filename
+1141952	   9196	1239480	2390628	 247a64	build/usb-mode-selector-v137-mclk/rockbox.elf
+ 130044	     76	 665532	 795652	  c2404	build/usb-mode-selector-v137-mclk-bootloader/bootloader.elf
+== image zip equality ==
+b4a9b462fdcccfcbc415e5b7a0bc18f9fe0b48dc8a90997faf2483cf8ab1bd8d  -
+zip-member-cmp=OK
+== object comparison v136->v137 ==
+non_diagnostic_object_differences=0
+== critical object hashes ==
+bd670033e0c1ffd58c96a4c0781da5bcc4d226313336cded6454cf50576236bd  build/usb-mode-selector-v136-mclk/firmware/target/mips/ingenic_jz47xx/fiio_x5/pll172-diag-fiio-x5.o
+29f56b23e39c44ffb965bc1f43cedb826840fa887099f382e0a125abf34ceb9d  build/usb-mode-selector-v137-mclk/firmware/target/mips/ingenic_jz47xx/fiio_x5/pll172-diag-fiio-x5.o
+e12b9fcff65b7f62c58c335104306e10a4c1c86eb47fbdceed1371f81482b685  build/usb-mode-selector-v136-mclk/firmware/target/mips/ingenic_jz47xx/fiio_x5/debug-fiio_x5.o
+e12b9fcff65b7f62c58c335104306e10a4c1c86eb47fbdceed1371f81482b685  build/usb-mode-selector-v137-mclk/firmware/target/mips/ingenic_jz47xx/fiio_x5/debug-fiio_x5.o
+f7336347e61df40ade0a6fa3cc2d41d7d4266aebcd93231dba92cfe7de906433  build/usb-mode-selector-v137-mclk/firmware/target/mips/ingenic_jz47xx/usb-jz4760.o
+311ccece81a59f718aed37a9ae60f4502c5696ee5df9ffe0e071113b708c043e  build/usb-mode-selector-v137-mclk/firmware/usb.o
+7ef1abd7a6ad0fdbe070fde7d6f9d8eb5951d3db258f43c3967a4b82518fbd14  build/usb-mode-selector-v137-mclk/firmware/target/mips/ingenic_jz47xx/pcm-jz4760.o
+206d6d3b0d9ea205dc9d5daf8896a614abc559d742876048afa4d55a02f067bc  build/usb-mode-selector-v137-mclk/firmware/target/mips/ingenic_jz47xx/fiio_x5/audiohw-fiio_x5.o
+== v137 test suite ==
+MCLK_COMPILED_DEV_SERIAL_ONLY_OK
+PLL172_RECORD_PARSER_TESTS_OK
+MCLK172_PREFLIGHT_TESTS_OK
+MCLK172_RECORD_DECODER_TESTS_OK
+MCLK172_DIAGNOSTIC_MODEL_TESTS_OK
+MCLK172_DIAGNOSTIC_TESTS_OK
+PLL172_PREFLIGHT_TESTS_OK
+PLL172_DIAGNOSTIC_TESTS_OK
+V137_FULL_OFFLINE_AUDIT_OK

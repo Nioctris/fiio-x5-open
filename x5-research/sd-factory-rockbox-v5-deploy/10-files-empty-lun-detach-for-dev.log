@@ -1,0 +1,39 @@
+Connected:
+BUSID  VID:PID    DEVICE                                                        STATE
+<BUSID>    152d:0562  USB Attached SCSI (UAS) Mass Storage Device                   Not shared
+<BUSID>    0525:a4af  USB Mass Storage Device                                       Shared
+<BUSID>    05e3:0749  USB Mass Storage Device                                       Not shared
+<BUSID>    1d5c:5100  Generic Billboard Device                                      Not shared
+
+Persisted:
+GUID                                  DEVICE
+<GUID>  JZ4760 USB Boot Device
+<GUID>  USB Mass Storage Device
+<GUID>  USB Input Device, Rockbox media player
+<GUID>  Unknown USB Device (Device Descriptor Request Failed)
+<GUID>  Rockbox hardware stub
+<GUID>  Rockbox media player
+<GUID>  USB Serial Device (COM<n>)
+<GUID>  USB Serial Device (COM<n>)
+<GUID>  Rockbox hardware stub
+<GUID>  USB Serial Device
+<GUID>  Rockbox media player
+<GUID>  USB Serial Device (COM<n>)
+<GUID>  Rockbox hardware stub
+<GUID>  JZ4760 USB Boot Device
+<GUID>  Rockbox media player
+<GUID>  JZ4760 USB Boot Device
+<GUID>  USB Input Device, Rockbox media player
+<GUID>  JZ4760 USB Boot Device
+<GUID>  USB Serial Device (COM<n>)
+<GUID>  USB Input Device, Rockbox media player
+<GUID>  USB Serial Device (COM<n>)
+<GUID>  USB Mass Storage Device
+<GUID>  Rockbox hardware stub
+<GUID>  Rockbox hardware stub
+<GUID>  Rockbox hardware stub
+<GUID>  Rockbox media player
+<GUID>  USB Input Device, Rockbox media player
+<GUID>  JZ4760 USB Boot Device
+<GUID>  JZ4760 USB Boot Device
+

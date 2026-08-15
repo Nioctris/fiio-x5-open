@@ -1,0 +1,7 @@
+v144 -> v145 normal object comparison (SHA-256 by relative path)
+baseline_objects=615 candidate_objects=615 common=615
+only_baseline=[]
+only_candidate=[]
+changed_count=2
+CHANGED firmware/target/mips/ingenic_jz47xx/fiio_x5/debug-fiio_x5.o a45b53acf3ab0fe10c43776ab12e0355fcdba37ef9077458a571a0f56ad2e8c9 -> ba53ce1fbc705dc91ab5d24e932b4debc78f9c2df11f13cd01ae3dd9498df3c2
+CHANGED firmware/target/mips/ingenic_jz47xx/fiio_x5/power-fiio_x5.o 5299a3bf21ae1e923b1777a8000913428189d92e6161993940f14b7f0e76fd1f -> 7c9f5efb1158a6ccc84f6b4a042d3d74a8abae4210d288562c86dbf2cb094aba

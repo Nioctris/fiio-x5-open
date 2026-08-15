@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "<WSL_PATH>", line 804, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "<WSL_PATH>", line 773, in main
+    with X5LinkDevice() as link:
+  File "<WSL_PATH>", line 420, in __enter__
+    self.open()
+  File "<WSL_PATH>", line 412, in open
+    raise RuntimeError("X5 Link HID collection not usable: " + "; ".join(errors))
+RuntimeError: X5 Link HID collection not usable: read error; read error

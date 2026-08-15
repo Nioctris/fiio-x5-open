@@ -1,0 +1,15 @@
+v139 -> v140 normal object comparison
+common_object_paths=616
+only_v139=0
+only_v140=0
+DIFF firmware/target/mips/ingenic_jz47xx/fiio_x5/debug-fiio_x5.o
+DIFF firmware/target/mips/ingenic_jz47xx/fiio_x5/pll172-diag-fiio-x5.o
+object_differences=2
+090b8ec3dede9fa7c686a341711aa7dd9d8a21208c0b5592375892f26b4bd758  v139/firmware/target/mips/ingenic_jz47xx/fiio_x5/debug-fiio_x5.o
+e4f906c3963707f87c7d953546ce275a80e16be995f4da81f319e7c8ba127701  v140/firmware/target/mips/ingenic_jz47xx/fiio_x5/debug-fiio_x5.o
+314fed7e5a89fa9ad0b2d4b3bb1ed4776c065d914c3e515fbc7f8a51519a2728  v139/firmware/target/mips/ingenic_jz47xx/fiio_x5/pll172-diag-fiio-x5.o
+b87ed05d78db851205f6f1979cbd0f7cebc833a4cd7212001bdc6c380796e3ad  v140/firmware/target/mips/ingenic_jz47xx/fiio_x5/pll172-diag-fiio-x5.o
+311ccece81a59f718aed37a9ae60f4502c5696ee5df9ffe0e071113b708c043e  unchanged firmware/usb.o
+7ef1abd7a6ad0fdbe070fde7d6f9d8eb5951d3db258f43c3967a4b82518fbd14  unchanged firmware/target/mips/ingenic_jz47xx/pcm-jz4760.o
+206d6d3b0d9ea205dc9d5daf8896a614abc559d742876048afa4d55a02f067bc  unchanged firmware/target/mips/ingenic_jz47xx/fiio_x5/audiohw-fiio_x5.o
+OBJECT_DELTA_EXACTLY_DIAG_AND_DEBUG_OK

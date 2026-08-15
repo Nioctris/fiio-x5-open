@@ -1,0 +1,2195 @@
+--- build/usb-mode-selector-v145-power-presence/debug-fiio_x5-v144.dis	2026-07-25 16:20:52.162437637 +0300
++++ build/usb-mode-selector-v145-power-presence/debug-fiio_x5-v145.dis	2026-07-25 16:20:52.166298636 +0300
+@@ -1,5 +1,5 @@
+ 
+-build/usb-mode-selector-v144-files-exit/firmware/target/mips/ingenic_jz47xx/fiio_x5/debug-fiio_x5.o:     file format elf32-littlemips
++build/usb-mode-selector-v145-power-presence/firmware/target/mips/ingenic_jz47xx/fiio_x5/debug-fiio_x5.o:     file format elf32-littlemips
+ 
+ 
+ Disassembly of section .text.debug_le32:
+@@ -1716,17 +1716,17 @@
+ 			0: R_MIPS_HI16	.bss
+        4:	90430003 	lbu	v1,3(v0)
+ 			4: R_MIPS_LO16	.bss
+-       8:	27bdfca0 	addiu	sp,sp,-864
++       8:	27bdfc60 	addiu	sp,sp,-928
+        c:	306300ff 	andi	v1,v1,0xff
+-      10:	afbf035c 	sw	ra,860(sp)
+-      14:	afb60358 	sw	s6,856(sp)
+-      18:	afb50354 	sw	s5,852(sp)
+-      1c:	afb40350 	sw	s4,848(sp)
+-      20:	afb3034c 	sw	s3,844(sp)
+-      24:	afb20348 	sw	s2,840(sp)
+-      28:	afb10344 	sw	s1,836(sp)
++      10:	afbf039c 	sw	ra,924(sp)
++      14:	afb60398 	sw	s6,920(sp)
++      18:	afb50394 	sw	s5,916(sp)
++      1c:	afb40390 	sw	s4,912(sp)
++      20:	afb3038c 	sw	s3,908(sp)
++      24:	afb20388 	sw	s2,904(sp)
++      28:	afb10384 	sw	s1,900(sp)
+       2c:	14600014 	bnez	v1,80 <fiiox5_debug_serial_receive+0x80>
+-      30:	afb00340 	sw	s0,832(sp)
++      30:	afb00380 	sw	s0,896(sp)
+       34:	3c030000 	lui	v1,0x0
+ 			34: R_MIPS_HI16	.bss
+       38:	90630002 	lbu	v1,2(v1)
+@@ -1808,7 +1808,7 @@
+ 			114: R_MIPS_26	.text.debug_send
+      118:	00000000 	nop
+      11c:	10000029 	b	1c4 <fiiox5_debug_serial_receive+0x1c4>
+-     120:	8fbf035c 	lw	ra,860(sp)
++     120:	8fbf039c 	lw	ra,924(sp)
+      124:	14e00030 	bnez	a3,1e8 <fiiox5_debug_serial_receive+0x1e8>
+      128:	24070068 	li	a3,104
+      12c:	1467002f 	bne	v1,a3,1ec <fiiox5_debug_serial_receive+0x1ec>
+@@ -1855,29 +1855,29 @@
+      1b8:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
+ 			1b8: R_MIPS_26	semaphore_release
+      1bc:	00000000 	nop
+-     1c0:	8fbf035c 	lw	ra,860(sp)
+-     1c4:	8fb60358 	lw	s6,856(sp)
+-     1c8:	8fb50354 	lw	s5,852(sp)
+-     1cc:	8fb40350 	lw	s4,848(sp)
+-     1d0:	8fb3034c 	lw	s3,844(sp)
+-     1d4:	8fb20348 	lw	s2,840(sp)
+-     1d8:	8fb10344 	lw	s1,836(sp)
+-     1dc:	8fb00340 	lw	s0,832(sp)
++     1c0:	8fbf039c 	lw	ra,924(sp)
++     1c4:	8fb60398 	lw	s6,920(sp)
++     1c8:	8fb50394 	lw	s5,916(sp)
++     1cc:	8fb40390 	lw	s4,912(sp)
++     1d0:	8fb3038c 	lw	s3,908(sp)
++     1d4:	8fb20388 	lw	s2,904(sp)
++     1d8:	8fb10384 	lw	s1,900(sp)
++     1dc:	8fb00380 	lw	s0,896(sp)
+      1e0:	03e00008 	jr	ra
+-     1e4:	27bd0360 	addiu	sp,sp,864
++     1e4:	27bd03a0 	addiu	sp,sp,928
+      1e8:	28b00020 	slti	s0,a1,32
+      1ec:	2406001f 	li	a2,31
+      1f0:	00b0300b 	movn	a2,a1,s0
+      1f4:	00802825 	move	a1,a0
+-     1f8:	27a40300 	addiu	a0,sp,768
++     1f8:	27a4033c 	addiu	a0,sp,828
+      1fc:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
+ 			1fc: R_MIPS_26	memcpy
+      200:	00c08025 	move	s0,a2
+      204:	27a200a0 	addiu	v0,sp,160
+      208:	00501021 	addu	v0,v0,s0
+-     20c:	a0400260 	sb	zero,608(v0)
++     20c:	a040029c 	sb	zero,668(v0)
+      210:	3c040080 	lui	a0,0x80
+-     214:	27a20300 	addiu	v0,sp,768
++     214:	27a2033c 	addiu	v0,sp,828
+      218:	00501821 	addu	v1,v0,s0
+      21c:	24840013 	addiu	a0,a0,19
+      220:	1a00000c 	blez	s0,254 <fiiox5_debug_serial_receive+0x254>
+@@ -1899,7 +1899,7 @@
+ 			254: R_MIPS_LO16	$LC48
+      258:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
+ 			258: R_MIPS_26	strcmp
+-     25c:	27a40300 	addiu	a0,sp,768
++     25c:	27a4033c 	addiu	a0,sp,828
+      260:	5440000c 	bnezl	v0,294 <fiiox5_debug_serial_receive+0x294>
+      264:	3c050000 	lui	a1,0x0
+ 			264: R_MIPS_HI16	$LC50
+@@ -1923,13 +1923,13 @@
+ 			294: R_MIPS_LO16	$LC50
+      298:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
+ 			298: R_MIPS_26	strcmp
+-     29c:	27a40300 	addiu	a0,sp,768
++     29c:	27a4033c 	addiu	a0,sp,828
+      2a0:	5440003e 	bnezl	v0,39c <fiiox5_debug_serial_receive+0x39c>
+      2a4:	3c050000 	lui	a1,0x0
+ 			2a4: R_MIPS_HI16	$LC52
+      2a8:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
+ 			2a8: R_MIPS_26	fiiox5_lcd_debug_state
+-     2ac:	27a40320 	addiu	a0,sp,800
++     2ac:	27a4035c 	addiu	a0,sp,860
+      2b0:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
+ 			2b0: R_MIPS_26	fiiox5_lcd_perf_state
+      2b4:	27a40260 	addiu	a0,sp,608
+@@ -1973,23 +1973,23 @@
+      344:	afa9004c 	sw	t1,76(sp)
+      348:	afa80048 	sw	t0,72(sp)
+      34c:	afa20028 	sw	v0,40(sp)
+-     350:	8fa20334 	lw	v0,820(sp)
++     350:	8fa20370 	lw	v0,880(sp)
+      354:	3c060000 	lui	a2,0x0
+ 			354: R_MIPS_HI16	$LC51
+      358:	afa20024 	sw	v0,36(sp)
+-     35c:	8fa20330 	lw	v0,816(sp)
++     35c:	8fa2036c 	lw	v0,876(sp)
+      360:	24c60000 	addiu	a2,a2,0
+ 			360: R_MIPS_LO16	$LC51
+      364:	afa20020 	sw	v0,32(sp)
+-     368:	8fa2032c 	lw	v0,812(sp)
++     368:	8fa20368 	lw	v0,872(sp)
+      36c:	240501c0 	li	a1,448
+      370:	afa2001c 	sw	v0,28(sp)
+-     374:	8fa20328 	lw	v0,808(sp)
++     374:	8fa20364 	lw	v0,868(sp)
+      378:	27a400a0 	addiu	a0,sp,160
+      37c:	afa20018 	sw	v0,24(sp)
+-     380:	8fa20324 	lw	v0,804(sp)
++     380:	8fa20360 	lw	v0,864(sp)
+      384:	afa20014 	sw	v0,20(sp)
+-     388:	8fa20320 	lw	v0,800(sp)
++     388:	8fa2035c 	lw	v0,860(sp)
+      38c:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
+ 			38c: R_MIPS_26	snprintf
+      390:	afa20010 	sw	v0,16(sp)
+@@ -1999,8 +1999,8 @@
+ 			39c: R_MIPS_LO16	$LC52
+      3a0:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
+ 			3a0: R_MIPS_26	strcmp
+-     3a4:	27a40300 	addiu	a0,sp,768
+-     3a8:	1440003a 	bnez	v0,494 <fiiox5_debug_serial_receive+0x494>
++     3a4:	27a4033c 	addiu	a0,sp,828
++     3a8:	1440003b 	bnez	v0,498 <fiiox5_debug_serial_receive+0x498>
+      3ac:	00408025 	move	s0,v0
+      3b0:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
+ 			3b0: R_MIPS_26	sd_present
+@@ -2008,11 +2008,11 @@
+      3b8:	24040001 	li	a0,1
+      3bc:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
+ 			3bc: R_MIPS_26	sd_present
+-     3c0:	afa20338 	sw	v0,824(sp)
++     3c0:	afa20378 	sw	v0,888(sp)
+      3c4:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
+ 			3c4: R_MIPS_26	root_realpath
+      3c8:	00408825 	move	s1,v0
+-     3cc:	8fa70338 	lw	a3,824(sp)
++     3cc:	8fa70378 	lw	a3,888(sp)
+      3d0:	3c060000 	lui	a2,0x0
+ 			3d0: R_MIPS_HI16	$LC53
+      3d4:	afb10010 	sw	s1,16(sp)
+@@ -2032,7 +2032,8 @@
+      3fc:	24150008 	li	s5,8
+      400:	2a2201a0 	slti	v0,s1,416
+      404:	1040001b 	beqz	v0,474 <fiiox5_debug_serial_receive+0x474>
+-     408:	27a200a0 	addiu	v0,sp,160
++     408:	3c060000 	lui	a2,0x0
++			408: R_MIPS_HI16	$LC15
+      40c:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
+ 			40c: R_MIPS_26	volume_ismounted
+      410:	02002025 	move	a0,s0
+@@ -2063,909 +2064,1117 @@
+      464:	26100001 	addiu	s0,s0,1
+      468:	5615ffe6 	bnel	s0,s5,404 <fiiox5_debug_serial_receive+0x404>
+      46c:	2a2201a0 	slti	v0,s1,416
+-     470:	27a200a0 	addiu	v0,sp,160
+-     474:	3c060000 	lui	a2,0x0
+-			474: R_MIPS_HI16	$LC15
+-     478:	240501c0 	li	a1,448
++     470:	3c060000 	lui	a2,0x0
++			470: R_MIPS_HI16	$LC15
++     474:	240501c0 	li	a1,448
++     478:	27a200a0 	addiu	v0,sp,160
+      47c:	24c60000 	addiu	a2,a2,0
+ 			47c: R_MIPS_LO16	$LC15
+      480:	00b12823 	subu	a1,a1,s1
+-     484:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
+-			484: R_MIPS_26	snprintf
+-     488:	00512021 	addu	a0,v0,s1
+-     48c:	1000ff21 	b	114 <fiiox5_debug_serial_receive+0x114>
+-     490:	27a400a0 	addiu	a0,sp,160
+-     494:	3c050000 	lui	a1,0x0
+-			494: R_MIPS_HI16	$LC55
+-     498:	24a50000 	addiu	a1,a1,0
+-			498: R_MIPS_LO16	$LC55
+-     49c:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
+-			49c: R_MIPS_26	strcmp
+-     4a0:	27a40300 	addiu	a0,sp,768
+-     4a4:	14400046 	bnez	v0,5c0 <fiiox5_debug_serial_receive+0x5c0>
+-     4a8:	00409025 	move	s2,v0
+-     4ac:	3c100000 	lui	s0,0x0
+-			4ac: R_MIPS_HI16	.bss
+-     4b0:	260736c0 	addiu	a3,s0,14016
+-			4b0: R_MIPS_LO16	.bss
+-     4b4:	24060001 	li	a2,1
+-     4b8:	00002825 	move	a1,zero
+-     4bc:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
+-			4bc: R_MIPS_26	storage_read_sectors
+-     4c0:	00002025 	move	a0,zero
+-     4c4:	3c040000 	lui	a0,0x0
+-			4c4: R_MIPS_HI16	.bss
+-     4c8:	248436e4 	addiu	a0,a0,14052
+-			4c8: R_MIPS_LO16	.bss
+-     4cc:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
+-			4cc: R_MIPS_26	.text.debug_le32
+-     4d0:	00403825 	move	a3,v0
+-     4d4:	afa2002c 	sw	v0,44(sp)
+-     4d8:	261036c0 	addiu	s0,s0,14016
+-			4d8: R_MIPS_LO16	.bss
+-     4dc:	92030017 	lbu	v1,23(s0)
+-     4e0:	92020016 	lbu	v0,22(s0)
+-     4e4:	00031a00 	sll	v1,v1,0x8
+-     4e8:	00621825 	or	v1,v1,v0
+-     4ec:	afa30028 	sw	v1,40(sp)
+-     4f0:	92020010 	lbu	v0,16(s0)
+-     4f4:	3c060000 	lui	a2,0x0
+-			4f4: R_MIPS_HI16	$LC56
+-     4f8:	afa20024 	sw	v0,36(sp)
+-     4fc:	9203000f 	lbu	v1,15(s0)
+-     500:	9202000e 	lbu	v0,14(s0)
+-     504:	00031a00 	sll	v1,v1,0x8
+-     508:	00621825 	or	v1,v1,v0
+-     50c:	afa30020 	sw	v1,32(sp)
+-     510:	9202000d 	lbu	v0,13(s0)
+-     514:	24c60000 	addiu	a2,a2,0
+-			514: R_MIPS_LO16	$LC56
+-     518:	afa2001c 	sw	v0,28(sp)
+-     51c:	9203000c 	lbu	v1,12(s0)
+-     520:	9202000b 	lbu	v0,11(s0)
+-     524:	00031a00 	sll	v1,v1,0x8
+-     528:	00621825 	or	v1,v1,v0
+-     52c:	afa30018 	sw	v1,24(sp)
+-     530:	920201ff 	lbu	v0,511(s0)
+-     534:	240501c0 	li	a1,448
+-     538:	afa20014 	sw	v0,20(sp)
+-     53c:	920201fe 	lbu	v0,510(s0)
+-     540:	27a400a0 	addiu	a0,sp,160
+-     544:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
+-			544: R_MIPS_26	snprintf
+-     548:	afa20010 	sw	v0,16(sp)
+-     54c:	3c130000 	lui	s3,0x0
+-			54c: R_MIPS_HI16	$LC57
+-     550:	00408825 	move	s1,v0
+-     554:	241401c0 	li	s4,448
+-     558:	26730000 	addiu	s3,s3,0
+-			558: R_MIPS_LO16	$LC57
+-     55c:	24150004 	li	s5,4
+-     560:	27a200a0 	addiu	v0,sp,160
+-     564:	00514021 	addu	t0,v0,s1
+-     568:	2a220180 	slti	v0,s1,384
+-     56c:	1040ffc0 	beqz	v0,470 <fiiox5_debug_serial_receive+0x470>
+-     570:	02912823 	subu	a1,s4,s1
+-     574:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
+-			574: R_MIPS_26	.text.debug_le32
+-     578:	260401c6 	addiu	a0,s0,454
+-     57c:	260401ca 	addiu	a0,s0,458
+-     580:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
+-			580: R_MIPS_26	.text.debug_le32
+-     584:	00401825 	move	v1,v0
+-     588:	afa20018 	sw	v0,24(sp)
+-     58c:	afa30014 	sw	v1,20(sp)
+-     590:	920201c2 	lbu	v0,450(s0)
+-     594:	02403825 	move	a3,s2
+-     598:	afa20010 	sw	v0,16(sp)
+-     59c:	02603025 	move	a2,s3
+-     5a0:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
+-			5a0: R_MIPS_26	snprintf
+-     5a4:	01002025 	move	a0,t0
+-     5a8:	26520001 	addiu	s2,s2,1
+-     5ac:	02228821 	addu	s1,s1,v0
+-     5b0:	1655ffeb 	bne	s2,s5,560 <fiiox5_debug_serial_receive+0x560>
+-     5b4:	26100010 	addiu	s0,s0,16
+-     5b8:	1000ffae 	b	474 <fiiox5_debug_serial_receive+0x474>
+-     5bc:	27a200a0 	addiu	v0,sp,160
+-     5c0:	3c050000 	lui	a1,0x0
+-			5c0: R_MIPS_HI16	$LC58
+-     5c4:	24a50000 	addiu	a1,a1,0
+-			5c4: R_MIPS_LO16	$LC58
+-     5c8:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
+-			5c8: R_MIPS_26	strcmp
+-     5cc:	27a40300 	addiu	a0,sp,768
+-     5d0:	54400054 	bnezl	v0,724 <fiiox5_debug_serial_receive+0x724>
+-     5d4:	3c050000 	lui	a1,0x0
+-			5d4: R_MIPS_HI16	$LC60
+-     5d8:	27a50260 	addiu	a1,sp,608
+-     5dc:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
+-			5dc: R_MIPS_26	fiiox5_sd_debug_state
+-     5e0:	00002025 	move	a0,zero
+-     5e4:	8fa202e0 	lw	v0,736(sp)
+-     5e8:	3c060000 	lui	a2,0x0
+-			5e8: R_MIPS_HI16	$LC59
+-     5ec:	afa2009c 	sw	v0,156(sp)
+-     5f0:	8fa202dc 	lw	v0,732(sp)
+-     5f4:	24c60000 	addiu	a2,a2,0
+-			5f4: R_MIPS_LO16	$LC59
+-     5f8:	afa20098 	sw	v0,152(sp)
+-     5fc:	8fa202d8 	lw	v0,728(sp)
+-     600:	240501c0 	li	a1,448
+-     604:	afa20094 	sw	v0,148(sp)
+-     608:	8fa202d4 	lw	v0,724(sp)
+-     60c:	27a400a0 	addiu	a0,sp,160
+-     610:	afa20090 	sw	v0,144(sp)
+-     614:	8fa202d0 	lw	v0,720(sp)
+-     618:	afa2008c 	sw	v0,140(sp)
+-     61c:	8fa202cc 	lw	v0,716(sp)
+-     620:	afa20088 	sw	v0,136(sp)
+-     624:	8fa202c8 	lw	v0,712(sp)
+-     628:	afa20084 	sw	v0,132(sp)
+-     62c:	8fa202c4 	lw	v0,708(sp)
+-     630:	afa20080 	sw	v0,128(sp)
+-     634:	8fa202c0 	lw	v0,704(sp)
+-     638:	afa2007c 	sw	v0,124(sp)
+-     63c:	8fa202bc 	lw	v0,700(sp)
+-     640:	afa20078 	sw	v0,120(sp)
+-     644:	8fa202b8 	lw	v0,696(sp)
+-     648:	afa20074 	sw	v0,116(sp)
+-     64c:	8fa202b4 	lw	v0,692(sp)
+-     650:	afa20070 	sw	v0,112(sp)
+-     654:	8fa202b0 	lw	v0,688(sp)
+-     658:	afa2006c 	sw	v0,108(sp)
+-     65c:	8fa202ac 	lw	v0,684(sp)
+-     660:	afa20068 	sw	v0,104(sp)
+-     664:	8fa202a8 	lw	v0,680(sp)
+-     668:	afa20064 	sw	v0,100(sp)
+-     66c:	8fa202a4 	lw	v0,676(sp)
+-     670:	afa20060 	sw	v0,96(sp)
+-     674:	8fa202a0 	lw	v0,672(sp)
+-     678:	afa2005c 	sw	v0,92(sp)
+-     67c:	8fa202f0 	lw	v0,752(sp)
+-     680:	afa20058 	sw	v0,88(sp)
+-     684:	8fa202ec 	lw	v0,748(sp)
+-     688:	afa20054 	sw	v0,84(sp)
+-     68c:	8fa202e8 	lw	v0,744(sp)
+-     690:	afa20050 	sw	v0,80(sp)
+-     694:	8fa202e4 	lw	v0,740(sp)
+-     698:	afa2004c 	sw	v0,76(sp)
+-     69c:	8fa2029c 	lw	v0,668(sp)
+-     6a0:	afa20048 	sw	v0,72(sp)
+-     6a4:	8fa20298 	lw	v0,664(sp)
+-     6a8:	afa20044 	sw	v0,68(sp)
+-     6ac:	8fa20294 	lw	v0,660(sp)
+-     6b0:	afa20040 	sw	v0,64(sp)
+-     6b4:	8fa20290 	lw	v0,656(sp)
+-     6b8:	afa2003c 	sw	v0,60(sp)
+-     6bc:	8fa2028c 	lw	v0,652(sp)
+-     6c0:	afa20038 	sw	v0,56(sp)
+-     6c4:	8fa20288 	lw	v0,648(sp)
+-     6c8:	afa20034 	sw	v0,52(sp)
+-     6cc:	8fa20284 	lw	v0,644(sp)
+-     6d0:	afa20030 	sw	v0,48(sp)
+-     6d4:	8fa20280 	lw	v0,640(sp)
+-     6d8:	afa2002c 	sw	v0,44(sp)
+-     6dc:	8fa2027c 	lw	v0,636(sp)
+-     6e0:	afa20028 	sw	v0,40(sp)
+-     6e4:	8fa20278 	lw	v0,632(sp)
+-     6e8:	afa20024 	sw	v0,36(sp)
+-     6ec:	8fa20274 	lw	v0,628(sp)
+-     6f0:	afa20020 	sw	v0,32(sp)
+-     6f4:	8fa20270 	lw	v0,624(sp)
+-     6f8:	8fa70260 	lw	a3,608(sp)
+-     6fc:	afa2001c 	sw	v0,28(sp)
+-     700:	8fa2026c 	lw	v0,620(sp)
+-     704:	afa20018 	sw	v0,24(sp)
+-     708:	8fa20268 	lw	v0,616(sp)
+-     70c:	afa20014 	sw	v0,20(sp)
+-     710:	8fa20264 	lw	v0,612(sp)
+-     714:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
+-			714: R_MIPS_26	snprintf
+-     718:	afa20010 	sw	v0,16(sp)
+-     71c:	1000fe7d 	b	114 <fiiox5_debug_serial_receive+0x114>
+-     720:	27a400a0 	addiu	a0,sp,160
+-     724:	24a50000 	addiu	a1,a1,0
+-			724: R_MIPS_LO16	$LC60
+-     728:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
+-			728: R_MIPS_26	strcmp
+-     72c:	27a40300 	addiu	a0,sp,768
+-     730:	54400016 	bnezl	v0,78c <fiiox5_debug_serial_receive+0x78c>
+-     734:	3c050000 	lui	a1,0x0
+-			734: R_MIPS_HI16	$LC62
+-     738:	3c02b001 	lui	v0,0xb001
+-     73c:	8c470100 	lw	a3,256(v0)
+-     740:	8c430500 	lw	v1,1280(v0)
+-     744:	8c440510 	lw	a0,1296(v0)
+-     748:	8c450540 	lw	a1,1344(v0)
+-     74c:	8c460550 	lw	a2,1360(v0)
+-     750:	8c480560 	lw	t0,1376(v0)
+-     754:	8c420530 	lw	v0,1328(v0)
+-     758:	afa6001c 	sw	a2,28(sp)
+-     75c:	3c060000 	lui	a2,0x0
+-			75c: R_MIPS_HI16	$LC61
+-     760:	afa50018 	sw	a1,24(sp)
+-     764:	afa40014 	sw	a0,20(sp)
+-     768:	afa20024 	sw	v0,36(sp)
+-     76c:	afa80020 	sw	t0,32(sp)
+-     770:	afa30010 	sw	v1,16(sp)
+-     774:	24c60000 	addiu	a2,a2,0
+-			774: R_MIPS_LO16	$LC61
+-     778:	240501c0 	li	a1,448
+-     77c:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
+-			77c: R_MIPS_26	snprintf
+-     780:	27a400a0 	addiu	a0,sp,160
+-     784:	1000fe63 	b	114 <fiiox5_debug_serial_receive+0x114>
+-     788:	27a400a0 	addiu	a0,sp,160
+-     78c:	24a50000 	addiu	a1,a1,0
+-			78c: R_MIPS_LO16	$LC62
+-     790:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
+-			790: R_MIPS_26	strcmp
+-     794:	27a40300 	addiu	a0,sp,768
+-     798:	5440004b 	bnezl	v0,8c8 <fiiox5_debug_serial_receive+0x8c8>
+-     79c:	3c050000 	lui	a1,0x0
+-			79c: R_MIPS_HI16	$LC64
+-     7a0:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
+-			7a0: R_MIPS_26	fiiox5_sd_debug_trace
+-     7a4:	27a40260 	addiu	a0,sp,608
+-     7a8:	8fa202e0 	lw	v0,736(sp)
+-     7ac:	3c060000 	lui	a2,0x0
+-			7ac: R_MIPS_HI16	$LC63
+-     7b0:	afa2008c 	sw	v0,140(sp)
+-     7b4:	8fa202dc 	lw	v0,732(sp)
+-     7b8:	24c60000 	addiu	a2,a2,0
+-			7b8: R_MIPS_LO16	$LC63
+-     7bc:	afa20088 	sw	v0,136(sp)
+-     7c0:	8fa202d8 	lw	v0,728(sp)
+-     7c4:	240501c0 	li	a1,448
+-     7c8:	afa20084 	sw	v0,132(sp)
+-     7cc:	8fa202d4 	lw	v0,724(sp)
+-     7d0:	27a400a0 	addiu	a0,sp,160
+-     7d4:	afa20080 	sw	v0,128(sp)
+-     7d8:	8fa202d0 	lw	v0,720(sp)
+-     7dc:	afa2007c 	sw	v0,124(sp)
+-     7e0:	8fa202cc 	lw	v0,716(sp)
+-     7e4:	afa20078 	sw	v0,120(sp)
+-     7e8:	8fa202c8 	lw	v0,712(sp)
+-     7ec:	afa20074 	sw	v0,116(sp)
+-     7f0:	8fa202c4 	lw	v0,708(sp)
+-     7f4:	afa20070 	sw	v0,112(sp)
+-     7f8:	8fa202c0 	lw	v0,704(sp)
+-     7fc:	afa2006c 	sw	v0,108(sp)
+-     800:	8fa202bc 	lw	v0,700(sp)
+-     804:	afa20068 	sw	v0,104(sp)
+-     808:	8fa202b8 	lw	v0,696(sp)
+-     80c:	afa20064 	sw	v0,100(sp)
+-     810:	8fa202b4 	lw	v0,692(sp)
+-     814:	afa20060 	sw	v0,96(sp)
+-     818:	8fa202b0 	lw	v0,688(sp)
+-     81c:	afa2005c 	sw	v0,92(sp)
+-     820:	8fa202ac 	lw	v0,684(sp)
+-     824:	afa20058 	sw	v0,88(sp)
+-     828:	8fa202a8 	lw	v0,680(sp)
+-     82c:	afa20054 	sw	v0,84(sp)
+-     830:	8fa202a4 	lw	v0,676(sp)
+-     834:	afa20050 	sw	v0,80(sp)
+-     838:	8fa202a0 	lw	v0,672(sp)
+-     83c:	afa2004c 	sw	v0,76(sp)
+-     840:	8fa2029c 	lw	v0,668(sp)
+-     844:	afa20048 	sw	v0,72(sp)
+-     848:	8fa20298 	lw	v0,664(sp)
+-     84c:	afa20044 	sw	v0,68(sp)
+-     850:	8fa20294 	lw	v0,660(sp)
+-     854:	afa20040 	sw	v0,64(sp)
+-     858:	8fa20290 	lw	v0,656(sp)
+-     85c:	afa2003c 	sw	v0,60(sp)
+-     860:	8fa2028c 	lw	v0,652(sp)
+-     864:	afa20038 	sw	v0,56(sp)
+-     868:	8fa20288 	lw	v0,648(sp)
+-     86c:	afa20034 	sw	v0,52(sp)
+-     870:	8fa20284 	lw	v0,644(sp)
+-     874:	afa20030 	sw	v0,48(sp)
+-     878:	8fa20280 	lw	v0,640(sp)
+-     87c:	afa2002c 	sw	v0,44(sp)
+-     880:	8fa2027c 	lw	v0,636(sp)
+-     884:	afa20028 	sw	v0,40(sp)
+-     888:	8fa20278 	lw	v0,632(sp)
+-     88c:	afa20024 	sw	v0,36(sp)
+-     890:	8fa20274 	lw	v0,628(sp)
+-     894:	afa20020 	sw	v0,32(sp)
+-     898:	8fa20270 	lw	v0,624(sp)
+-     89c:	afa2001c 	sw	v0,28(sp)
+-     8a0:	8fa2026c 	lw	v0,620(sp)
+-     8a4:	afa20018 	sw	v0,24(sp)
+-     8a8:	8fa20268 	lw	v0,616(sp)
+-     8ac:	afa20014 	sw	v0,20(sp)
+-     8b0:	8fa20264 	lw	v0,612(sp)
+-     8b4:	afa20010 	sw	v0,16(sp)
+-     8b8:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
+-			8b8: R_MIPS_26	snprintf
+-     8bc:	8fa70260 	lw	a3,608(sp)
+-     8c0:	1000fe14 	b	114 <fiiox5_debug_serial_receive+0x114>
+-     8c4:	27a400a0 	addiu	a0,sp,160
+-     8c8:	24a50000 	addiu	a1,a1,0
+-			8c8: R_MIPS_LO16	$LC64
+-     8cc:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
+-			8cc: R_MIPS_26	strcmp
+-     8d0:	27a40300 	addiu	a0,sp,768
+-     8d4:	54400029 	bnezl	v0,97c <fiiox5_debug_serial_receive+0x97c>
+-     8d8:	3c050000 	lui	a1,0x0
+-			8d8: R_MIPS_HI16	$LC66
+-     8dc:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
+-			8dc: R_MIPS_26	fiiox5_sd_bitbang_probe
+-     8e0:	27a40260 	addiu	a0,sp,608
+-     8e4:	8fa2029c 	lw	v0,668(sp)
+-     8e8:	8fa70260 	lw	a3,608(sp)
+-     8ec:	afa20048 	sw	v0,72(sp)
+-     8f0:	8fa20298 	lw	v0,664(sp)
+-     8f4:	3c060000 	lui	a2,0x0
+-			8f4: R_MIPS_HI16	$LC65
+-     8f8:	afa20044 	sw	v0,68(sp)
+-     8fc:	8fa20294 	lw	v0,660(sp)
+-     900:	24c60000 	addiu	a2,a2,0
+-			900: R_MIPS_LO16	$LC65
+-     904:	afa20040 	sw	v0,64(sp)
+-     908:	8fa20290 	lw	v0,656(sp)
+-     90c:	240501c0 	li	a1,448
+-     910:	afa2003c 	sw	v0,60(sp)
+-     914:	8fa2028c 	lw	v0,652(sp)
+-     918:	27a400a0 	addiu	a0,sp,160
+-     91c:	afa20038 	sw	v0,56(sp)
+-     920:	8fa20288 	lw	v0,648(sp)
+-     924:	afa20034 	sw	v0,52(sp)
+-     928:	8fa20284 	lw	v0,644(sp)
+-     92c:	afa20030 	sw	v0,48(sp)
+-     930:	8fa20280 	lw	v0,640(sp)
+-     934:	afa2002c 	sw	v0,44(sp)
+-     938:	8fa2027c 	lw	v0,636(sp)
+-     93c:	afa20028 	sw	v0,40(sp)
+-     940:	8fa20278 	lw	v0,632(sp)
+-     944:	afa20024 	sw	v0,36(sp)
+-     948:	8fa20274 	lw	v0,628(sp)
+-     94c:	afa20020 	sw	v0,32(sp)
+-     950:	8fa20270 	lw	v0,624(sp)
+-     954:	afa2001c 	sw	v0,28(sp)
+-     958:	8fa2026c 	lw	v0,620(sp)
+-     95c:	afa20018 	sw	v0,24(sp)
+-     960:	8fa20268 	lw	v0,616(sp)
+-     964:	afa20014 	sw	v0,20(sp)
+-     968:	8fa20264 	lw	v0,612(sp)
+-     96c:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
+-			96c: R_MIPS_26	snprintf
+-     970:	afa20010 	sw	v0,16(sp)
+-     974:	1000fde7 	b	114 <fiiox5_debug_serial_receive+0x114>
+-     978:	27a400a0 	addiu	a0,sp,160
+-     97c:	24a50000 	addiu	a1,a1,0
+-			97c: R_MIPS_LO16	$LC66
+-     980:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
+-			980: R_MIPS_26	strcmp
+-     984:	27a40300 	addiu	a0,sp,768
+-     988:	14400046 	bnez	v0,aa4 <fiiox5_debug_serial_receive+0xaa4>
+-     98c:	3c050000 	lui	a1,0x0
+-			98c: R_MIPS_HI16	$LC68
+-     990:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
+-			990: R_MIPS_26	fiiox5_power_debug_state
+-     994:	27a40260 	addiu	a0,sp,608
+-     998:	8fa202b4 	lw	v0,692(sp)
+-     99c:	2416000a 	li	s6,10
+-     9a0:	0056001a 	div	zero,v0,s6
+-     9a4:	02c001f4 	teq	s6,zero,0x7
+-     9a8:	2403000a 	li	v1,10
+-     9ac:	8fa70260 	lw	a3,608(sp)
+-     9b0:	8fa40264 	lw	a0,612(sp)
+-     9b4:	8fa50268 	lw	a1,616(sp)
+-     9b8:	8fa6026c 	lw	a2,620(sp)
+-     9bc:	8fa80270 	lw	t0,624(sp)
+-     9c0:	8fa90274 	lw	t1,628(sp)
+-     9c4:	8faa0278 	lw	t2,632(sp)
+-     9c8:	8fab027c 	lw	t3,636(sp)
+-     9cc:	8fac0280 	lw	t4,640(sp)
+-     9d0:	8fad0284 	lw	t5,644(sp)
+-     9d4:	8fae0288 	lw	t6,648(sp)
+-     9d8:	8faf028c 	lw	t7,652(sp)
+-     9dc:	8fb80290 	lw	t8,656(sp)
+-     9e0:	8fb90294 	lw	t9,660(sp)
+-     9e4:	8fb00298 	lw	s0,664(sp)
+-     9e8:	8fb1029c 	lw	s1,668(sp)
+-     9ec:	8fbf02a0 	lw	ra,672(sp)
+-     9f0:	8fb202a4 	lw	s2,676(sp)
+-     9f4:	8fb302b0 	lw	s3,688(sp)
+-     9f8:	8fb402a8 	lw	s4,680(sp)
+-     9fc:	0000b012 	mflo	s6
+-     a00:	0043001a 	div	zero,v0,v1
+-     a04:	006001f4 	teq	v1,zero,0x7
+-     a08:	04410024 	bgez	v0,a9c <fiiox5_debug_serial_receive+0xa9c>
+-     a0c:	8fb502ac 	lw	s5,684(sp)
+-     a10:	00001010 	mfhi	v0
+-     a14:	00021023 	negu	v0,v0
+-     a18:	8fa302bc 	lw	v1,700(sp)
+-     a1c:	afa60018 	sw	a2,24(sp)
+-     a20:	afa3006c 	sw	v1,108(sp)
+-     a24:	3c060000 	lui	a2,0x0
+-			a24: R_MIPS_HI16	$LC67
+-     a28:	8fa302b8 	lw	v1,696(sp)
+-     a2c:	afa50014 	sw	a1,20(sp)
+-     a30:	afa40010 	sw	a0,16(sp)
+-     a34:	afaa0024 	sw	t2,36(sp)
+-     a38:	afa90020 	sw	t1,32(sp)
+-     a3c:	afa8001c 	sw	t0,28(sp)
+-     a40:	24c60000 	addiu	a2,a2,0
+-			a40: R_MIPS_LO16	$LC67
+-     a44:	240501c0 	li	a1,448
+-     a48:	27a400a0 	addiu	a0,sp,160
+-     a4c:	afa30068 	sw	v1,104(sp)
+-     a50:	afa20064 	sw	v0,100(sp)
+-     a54:	afb60060 	sw	s6,96(sp)
+-     a58:	afb5005c 	sw	s5,92(sp)
+-     a5c:	afb40058 	sw	s4,88(sp)
+-     a60:	afb30054 	sw	s3,84(sp)
+-     a64:	afb20050 	sw	s2,80(sp)
+-     a68:	afbf004c 	sw	ra,76(sp)
+-     a6c:	afb10048 	sw	s1,72(sp)
+-     a70:	afb00044 	sw	s0,68(sp)
+-     a74:	afb90040 	sw	t9,64(sp)
+-     a78:	afb8003c 	sw	t8,60(sp)
+-     a7c:	afaf0038 	sw	t7,56(sp)
+-     a80:	afae0034 	sw	t6,52(sp)
+-     a84:	afad0030 	sw	t5,48(sp)
+-     a88:	afac002c 	sw	t4,44(sp)
+-     a8c:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
+-			a8c: R_MIPS_26	snprintf
+-     a90:	afab0028 	sw	t3,40(sp)
+-     a94:	1000fd9f 	b	114 <fiiox5_debug_serial_receive+0x114>
+-     a98:	27a400a0 	addiu	a0,sp,160
+-     a9c:	1000ffde 	b	a18 <fiiox5_debug_serial_receive+0xa18>
+-     aa0:	00001010 	mfhi	v0
+-     aa4:	24a50000 	addiu	a1,a1,0
+-			aa4: R_MIPS_LO16	$LC68
+-     aa8:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
+-			aa8: R_MIPS_26	strcmp
+-     aac:	27a40300 	addiu	a0,sp,768
+-     ab0:	54400048 	bnezl	v0,bd4 <fiiox5_debug_serial_receive+0xbd4>
+-     ab4:	3c050000 	lui	a1,0x0
+-			ab4: R_MIPS_HI16	$LC70
+-     ab8:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
+-			ab8: R_MIPS_26	fiiox5_headphone_fingerprint
+-     abc:	27a40260 	addiu	a0,sp,608
+-     ac0:	8faa027c 	lw	t2,636(sp)
+-     ac4:	8fab0280 	lw	t3,640(sp)
+-     ac8:	3c020000 	lui	v0,0x0
+-			ac8: R_MIPS_HI16	current_tick
+-     acc:	8fa80274 	lw	t0,628(sp)
+-     ad0:	8fa90278 	lw	t1,632(sp)
+-     ad4:	8c470000 	lw	a3,0(v0)
+-			ad4: R_MIPS_LO16	current_tick
+-     ad8:	316c000f 	andi	t4,t3,0xf
+-     adc:	000a1100 	sll	v0,t2,0x4
+-     ae0:	004c1025 	or	v0,v0,t4
+-     ae4:	8fa5026c 	lw	a1,620(sp)
+-     ae8:	8fa60270 	lw	a2,624(sp)
+-     aec:	afa20074 	sw	v0,116(sp)
+-     af0:	312c000f 	andi	t4,t1,0xf
+-     af4:	00081100 	sll	v0,t0,0x4
+-     af8:	004c1025 	or	v0,v0,t4
+-     afc:	8fa40268 	lw	a0,616(sp)
+-     b00:	8fa30264 	lw	v1,612(sp)
+-     b04:	afa20070 	sw	v0,112(sp)
+-     b08:	30cc000f 	andi	t4,a2,0xf
+-     b0c:	00051100 	sll	v0,a1,0x4
+-     b10:	004c1025 	or	v0,v0,t4
+-     b14:	afa2006c 	sw	v0,108(sp)
+-     b18:	308c000f 	andi	t4,a0,0xf
+-     b1c:	00031100 	sll	v0,v1,0x4
+-     b20:	004c1025 	or	v0,v0,t4
+-     b24:	afa20068 	sw	v0,104(sp)
+-     b28:	8fa202b4 	lw	v0,692(sp)
+-     b2c:	afa20064 	sw	v0,100(sp)
+-     b30:	8fa202b0 	lw	v0,688(sp)
+-     b34:	afa20060 	sw	v0,96(sp)
+-     b38:	8fa202ac 	lw	v0,684(sp)
+-     b3c:	afa2005c 	sw	v0,92(sp)
+-     b40:	8fa202a8 	lw	v0,680(sp)
+-     b44:	afa20058 	sw	v0,88(sp)
+-     b48:	8fa202a4 	lw	v0,676(sp)
+-     b4c:	afa20054 	sw	v0,84(sp)
+-     b50:	8fa202a0 	lw	v0,672(sp)
+-     b54:	afa20050 	sw	v0,80(sp)
+-     b58:	8fa2029c 	lw	v0,668(sp)
+-     b5c:	afa2004c 	sw	v0,76(sp)
+-     b60:	8fa20298 	lw	v0,664(sp)
+-     b64:	afa20048 	sw	v0,72(sp)
+-     b68:	8fa20290 	lw	v0,656(sp)
+-     b6c:	afa20044 	sw	v0,68(sp)
+-     b70:	8fa2028c 	lw	v0,652(sp)
+-     b74:	afa20040 	sw	v0,64(sp)
+-     b78:	8fa20288 	lw	v0,648(sp)
+-     b7c:	afa60028 	sw	a2,40(sp)
+-     b80:	afa2003c 	sw	v0,60(sp)
+-     b84:	8fa20294 	lw	v0,660(sp)
++     484:	00512021 	addu	a0,v0,s1
++     488:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
++			488: R_MIPS_26	snprintf
++     48c:	00000000 	nop
++     490:	1000ff20 	b	114 <fiiox5_debug_serial_receive+0x114>
++     494:	27a400a0 	addiu	a0,sp,160
++     498:	3c050000 	lui	a1,0x0
++			498: R_MIPS_HI16	$LC55
++     49c:	24a50000 	addiu	a1,a1,0
++			49c: R_MIPS_LO16	$LC55
++     4a0:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
++			4a0: R_MIPS_26	strcmp
++     4a4:	27a4033c 	addiu	a0,sp,828
++     4a8:	14400046 	bnez	v0,5c4 <fiiox5_debug_serial_receive+0x5c4>
++     4ac:	00409025 	move	s2,v0
++     4b0:	3c100000 	lui	s0,0x0
++			4b0: R_MIPS_HI16	.bss
++     4b4:	260736c0 	addiu	a3,s0,14016
++			4b4: R_MIPS_LO16	.bss
++     4b8:	24060001 	li	a2,1
++     4bc:	00002825 	move	a1,zero
++     4c0:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
++			4c0: R_MIPS_26	storage_read_sectors
++     4c4:	00002025 	move	a0,zero
++     4c8:	3c040000 	lui	a0,0x0
++			4c8: R_MIPS_HI16	.bss
++     4cc:	248436e4 	addiu	a0,a0,14052
++			4cc: R_MIPS_LO16	.bss
++     4d0:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
++			4d0: R_MIPS_26	.text.debug_le32
++     4d4:	00403825 	move	a3,v0
++     4d8:	afa2002c 	sw	v0,44(sp)
++     4dc:	261036c0 	addiu	s0,s0,14016
++			4dc: R_MIPS_LO16	.bss
++     4e0:	92030017 	lbu	v1,23(s0)
++     4e4:	92020016 	lbu	v0,22(s0)
++     4e8:	00031a00 	sll	v1,v1,0x8
++     4ec:	00621825 	or	v1,v1,v0
++     4f0:	afa30028 	sw	v1,40(sp)
++     4f4:	92020010 	lbu	v0,16(s0)
++     4f8:	3c060000 	lui	a2,0x0
++			4f8: R_MIPS_HI16	$LC56
++     4fc:	afa20024 	sw	v0,36(sp)
++     500:	9203000f 	lbu	v1,15(s0)
++     504:	9202000e 	lbu	v0,14(s0)
++     508:	00031a00 	sll	v1,v1,0x8
++     50c:	00621825 	or	v1,v1,v0
++     510:	afa30020 	sw	v1,32(sp)
++     514:	9202000d 	lbu	v0,13(s0)
++     518:	24c60000 	addiu	a2,a2,0
++			518: R_MIPS_LO16	$LC56
++     51c:	afa2001c 	sw	v0,28(sp)
++     520:	9203000c 	lbu	v1,12(s0)
++     524:	9202000b 	lbu	v0,11(s0)
++     528:	00031a00 	sll	v1,v1,0x8
++     52c:	00621825 	or	v1,v1,v0
++     530:	afa30018 	sw	v1,24(sp)
++     534:	920201ff 	lbu	v0,511(s0)
++     538:	240501c0 	li	a1,448
++     53c:	afa20014 	sw	v0,20(sp)
++     540:	920201fe 	lbu	v0,510(s0)
++     544:	27a400a0 	addiu	a0,sp,160
++     548:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
++			548: R_MIPS_26	snprintf
++     54c:	afa20010 	sw	v0,16(sp)
++     550:	3c130000 	lui	s3,0x0
++			550: R_MIPS_HI16	$LC57
++     554:	00408825 	move	s1,v0
++     558:	241401c0 	li	s4,448
++     55c:	26730000 	addiu	s3,s3,0
++			55c: R_MIPS_LO16	$LC57
++     560:	24150004 	li	s5,4
++     564:	27a200a0 	addiu	v0,sp,160
++     568:	00514021 	addu	t0,v0,s1
++     56c:	2a220180 	slti	v0,s1,384
++     570:	1040ffbf 	beqz	v0,470 <fiiox5_debug_serial_receive+0x470>
++     574:	02912823 	subu	a1,s4,s1
++     578:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
++			578: R_MIPS_26	.text.debug_le32
++     57c:	260401c6 	addiu	a0,s0,454
++     580:	260401ca 	addiu	a0,s0,458
++     584:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
++			584: R_MIPS_26	.text.debug_le32
++     588:	00401825 	move	v1,v0
++     58c:	afa20018 	sw	v0,24(sp)
++     590:	afa30014 	sw	v1,20(sp)
++     594:	920201c2 	lbu	v0,450(s0)
++     598:	02403825 	move	a3,s2
++     59c:	afa20010 	sw	v0,16(sp)
++     5a0:	02603025 	move	a2,s3
++     5a4:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
++			5a4: R_MIPS_26	snprintf
++     5a8:	01002025 	move	a0,t0
++     5ac:	26520001 	addiu	s2,s2,1
++     5b0:	02228821 	addu	s1,s1,v0
++     5b4:	1655ffeb 	bne	s2,s5,564 <fiiox5_debug_serial_receive+0x564>
++     5b8:	26100010 	addiu	s0,s0,16
++     5bc:	1000ffad 	b	474 <fiiox5_debug_serial_receive+0x474>
++     5c0:	3c060000 	lui	a2,0x0
++			5c0: R_MIPS_HI16	$LC15
++     5c4:	3c050000 	lui	a1,0x0
++			5c4: R_MIPS_HI16	$LC58
++     5c8:	24a50000 	addiu	a1,a1,0
++			5c8: R_MIPS_LO16	$LC58
++     5cc:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
++			5cc: R_MIPS_26	strcmp
++     5d0:	27a4033c 	addiu	a0,sp,828
++     5d4:	54400054 	bnezl	v0,728 <fiiox5_debug_serial_receive+0x728>
++     5d8:	3c050000 	lui	a1,0x0
++			5d8: R_MIPS_HI16	$LC60
++     5dc:	27a50260 	addiu	a1,sp,608
++     5e0:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
++			5e0: R_MIPS_26	fiiox5_sd_debug_state
++     5e4:	00002025 	move	a0,zero
++     5e8:	8fa202e0 	lw	v0,736(sp)
++     5ec:	3c060000 	lui	a2,0x0
++			5ec: R_MIPS_HI16	$LC59
++     5f0:	afa2009c 	sw	v0,156(sp)
++     5f4:	8fa202dc 	lw	v0,732(sp)
++     5f8:	24c60000 	addiu	a2,a2,0
++			5f8: R_MIPS_LO16	$LC59
++     5fc:	afa20098 	sw	v0,152(sp)
++     600:	8fa202d8 	lw	v0,728(sp)
++     604:	240501c0 	li	a1,448
++     608:	afa20094 	sw	v0,148(sp)
++     60c:	8fa202d4 	lw	v0,724(sp)
++     610:	27a400a0 	addiu	a0,sp,160
++     614:	afa20090 	sw	v0,144(sp)
++     618:	8fa202d0 	lw	v0,720(sp)
++     61c:	afa2008c 	sw	v0,140(sp)
++     620:	8fa202cc 	lw	v0,716(sp)
++     624:	afa20088 	sw	v0,136(sp)
++     628:	8fa202c8 	lw	v0,712(sp)
++     62c:	afa20084 	sw	v0,132(sp)
++     630:	8fa202c4 	lw	v0,708(sp)
++     634:	afa20080 	sw	v0,128(sp)
++     638:	8fa202c0 	lw	v0,704(sp)
++     63c:	afa2007c 	sw	v0,124(sp)
++     640:	8fa202bc 	lw	v0,700(sp)
++     644:	afa20078 	sw	v0,120(sp)
++     648:	8fa202b8 	lw	v0,696(sp)
++     64c:	afa20074 	sw	v0,116(sp)
++     650:	8fa202b4 	lw	v0,692(sp)
++     654:	afa20070 	sw	v0,112(sp)
++     658:	8fa202b0 	lw	v0,688(sp)
++     65c:	afa2006c 	sw	v0,108(sp)
++     660:	8fa202ac 	lw	v0,684(sp)
++     664:	afa20068 	sw	v0,104(sp)
++     668:	8fa202a8 	lw	v0,680(sp)
++     66c:	afa20064 	sw	v0,100(sp)
++     670:	8fa202a4 	lw	v0,676(sp)
++     674:	afa20060 	sw	v0,96(sp)
++     678:	8fa202a0 	lw	v0,672(sp)
++     67c:	afa2005c 	sw	v0,92(sp)
++     680:	8fa202f0 	lw	v0,752(sp)
++     684:	afa20058 	sw	v0,88(sp)
++     688:	8fa202ec 	lw	v0,748(sp)
++     68c:	afa20054 	sw	v0,84(sp)
++     690:	8fa202e8 	lw	v0,744(sp)
++     694:	afa20050 	sw	v0,80(sp)
++     698:	8fa202e4 	lw	v0,740(sp)
++     69c:	afa2004c 	sw	v0,76(sp)
++     6a0:	8fa2029c 	lw	v0,668(sp)
++     6a4:	afa20048 	sw	v0,72(sp)
++     6a8:	8fa20298 	lw	v0,664(sp)
++     6ac:	afa20044 	sw	v0,68(sp)
++     6b0:	8fa20294 	lw	v0,660(sp)
++     6b4:	afa20040 	sw	v0,64(sp)
++     6b8:	8fa20290 	lw	v0,656(sp)
++     6bc:	afa2003c 	sw	v0,60(sp)
++     6c0:	8fa2028c 	lw	v0,652(sp)
++     6c4:	afa20038 	sw	v0,56(sp)
++     6c8:	8fa20288 	lw	v0,648(sp)
++     6cc:	afa20034 	sw	v0,52(sp)
++     6d0:	8fa20284 	lw	v0,644(sp)
++     6d4:	afa20030 	sw	v0,48(sp)
++     6d8:	8fa20280 	lw	v0,640(sp)
++     6dc:	afa2002c 	sw	v0,44(sp)
++     6e0:	8fa2027c 	lw	v0,636(sp)
++     6e4:	afa20028 	sw	v0,40(sp)
++     6e8:	8fa20278 	lw	v0,632(sp)
++     6ec:	afa20024 	sw	v0,36(sp)
++     6f0:	8fa20274 	lw	v0,628(sp)
++     6f4:	afa20020 	sw	v0,32(sp)
++     6f8:	8fa20270 	lw	v0,624(sp)
++     6fc:	8fa70260 	lw	a3,608(sp)
++     700:	afa2001c 	sw	v0,28(sp)
++     704:	8fa2026c 	lw	v0,620(sp)
++     708:	afa20018 	sw	v0,24(sp)
++     70c:	8fa20268 	lw	v0,616(sp)
++     710:	afa20014 	sw	v0,20(sp)
++     714:	8fa20264 	lw	v0,612(sp)
++     718:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
++			718: R_MIPS_26	snprintf
++     71c:	afa20010 	sw	v0,16(sp)
++     720:	1000fe7c 	b	114 <fiiox5_debug_serial_receive+0x114>
++     724:	27a400a0 	addiu	a0,sp,160
++     728:	24a50000 	addiu	a1,a1,0
++			728: R_MIPS_LO16	$LC60
++     72c:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
++			72c: R_MIPS_26	strcmp
++     730:	27a4033c 	addiu	a0,sp,828
++     734:	54400016 	bnezl	v0,790 <fiiox5_debug_serial_receive+0x790>
++     738:	3c050000 	lui	a1,0x0
++			738: R_MIPS_HI16	$LC62
++     73c:	3c02b001 	lui	v0,0xb001
++     740:	8c470100 	lw	a3,256(v0)
++     744:	8c430500 	lw	v1,1280(v0)
++     748:	8c440510 	lw	a0,1296(v0)
++     74c:	8c450540 	lw	a1,1344(v0)
++     750:	8c460550 	lw	a2,1360(v0)
++     754:	8c480560 	lw	t0,1376(v0)
++     758:	8c420530 	lw	v0,1328(v0)
++     75c:	afa6001c 	sw	a2,28(sp)
++     760:	3c060000 	lui	a2,0x0
++			760: R_MIPS_HI16	$LC61
++     764:	afa50018 	sw	a1,24(sp)
++     768:	afa40014 	sw	a0,20(sp)
++     76c:	afa20024 	sw	v0,36(sp)
++     770:	afa80020 	sw	t0,32(sp)
++     774:	afa30010 	sw	v1,16(sp)
++     778:	24c60000 	addiu	a2,a2,0
++			778: R_MIPS_LO16	$LC61
++     77c:	240501c0 	li	a1,448
++     780:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
++			780: R_MIPS_26	snprintf
++     784:	27a400a0 	addiu	a0,sp,160
++     788:	1000fe62 	b	114 <fiiox5_debug_serial_receive+0x114>
++     78c:	27a400a0 	addiu	a0,sp,160
++     790:	24a50000 	addiu	a1,a1,0
++			790: R_MIPS_LO16	$LC62
++     794:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
++			794: R_MIPS_26	strcmp
++     798:	27a4033c 	addiu	a0,sp,828
++     79c:	5440004b 	bnezl	v0,8cc <fiiox5_debug_serial_receive+0x8cc>
++     7a0:	3c050000 	lui	a1,0x0
++			7a0: R_MIPS_HI16	$LC64
++     7a4:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
++			7a4: R_MIPS_26	fiiox5_sd_debug_trace
++     7a8:	27a40260 	addiu	a0,sp,608
++     7ac:	8fa202e0 	lw	v0,736(sp)
++     7b0:	3c060000 	lui	a2,0x0
++			7b0: R_MIPS_HI16	$LC63
++     7b4:	afa2008c 	sw	v0,140(sp)
++     7b8:	8fa202dc 	lw	v0,732(sp)
++     7bc:	24c60000 	addiu	a2,a2,0
++			7bc: R_MIPS_LO16	$LC63
++     7c0:	afa20088 	sw	v0,136(sp)
++     7c4:	8fa202d8 	lw	v0,728(sp)
++     7c8:	240501c0 	li	a1,448
++     7cc:	afa20084 	sw	v0,132(sp)
++     7d0:	8fa202d4 	lw	v0,724(sp)
++     7d4:	27a400a0 	addiu	a0,sp,160
++     7d8:	afa20080 	sw	v0,128(sp)
++     7dc:	8fa202d0 	lw	v0,720(sp)
++     7e0:	afa2007c 	sw	v0,124(sp)
++     7e4:	8fa202cc 	lw	v0,716(sp)
++     7e8:	afa20078 	sw	v0,120(sp)
++     7ec:	8fa202c8 	lw	v0,712(sp)
++     7f0:	afa20074 	sw	v0,116(sp)
++     7f4:	8fa202c4 	lw	v0,708(sp)
++     7f8:	afa20070 	sw	v0,112(sp)
++     7fc:	8fa202c0 	lw	v0,704(sp)
++     800:	afa2006c 	sw	v0,108(sp)
++     804:	8fa202bc 	lw	v0,700(sp)
++     808:	afa20068 	sw	v0,104(sp)
++     80c:	8fa202b8 	lw	v0,696(sp)
++     810:	afa20064 	sw	v0,100(sp)
++     814:	8fa202b4 	lw	v0,692(sp)
++     818:	afa20060 	sw	v0,96(sp)
++     81c:	8fa202b0 	lw	v0,688(sp)
++     820:	afa2005c 	sw	v0,92(sp)
++     824:	8fa202ac 	lw	v0,684(sp)
++     828:	afa20058 	sw	v0,88(sp)
++     82c:	8fa202a8 	lw	v0,680(sp)
++     830:	afa20054 	sw	v0,84(sp)
++     834:	8fa202a4 	lw	v0,676(sp)
++     838:	afa20050 	sw	v0,80(sp)
++     83c:	8fa202a0 	lw	v0,672(sp)
++     840:	afa2004c 	sw	v0,76(sp)
++     844:	8fa2029c 	lw	v0,668(sp)
++     848:	afa20048 	sw	v0,72(sp)
++     84c:	8fa20298 	lw	v0,664(sp)
++     850:	afa20044 	sw	v0,68(sp)
++     854:	8fa20294 	lw	v0,660(sp)
++     858:	afa20040 	sw	v0,64(sp)
++     85c:	8fa20290 	lw	v0,656(sp)
++     860:	afa2003c 	sw	v0,60(sp)
++     864:	8fa2028c 	lw	v0,652(sp)
++     868:	afa20038 	sw	v0,56(sp)
++     86c:	8fa20288 	lw	v0,648(sp)
++     870:	afa20034 	sw	v0,52(sp)
++     874:	8fa20284 	lw	v0,644(sp)
++     878:	afa20030 	sw	v0,48(sp)
++     87c:	8fa20280 	lw	v0,640(sp)
++     880:	afa2002c 	sw	v0,44(sp)
++     884:	8fa2027c 	lw	v0,636(sp)
++     888:	afa20028 	sw	v0,40(sp)
++     88c:	8fa20278 	lw	v0,632(sp)
++     890:	afa20024 	sw	v0,36(sp)
++     894:	8fa20274 	lw	v0,628(sp)
++     898:	afa20020 	sw	v0,32(sp)
++     89c:	8fa20270 	lw	v0,624(sp)
++     8a0:	afa2001c 	sw	v0,28(sp)
++     8a4:	8fa2026c 	lw	v0,620(sp)
++     8a8:	afa20018 	sw	v0,24(sp)
++     8ac:	8fa20268 	lw	v0,616(sp)
++     8b0:	afa20014 	sw	v0,20(sp)
++     8b4:	8fa20264 	lw	v0,612(sp)
++     8b8:	afa20010 	sw	v0,16(sp)
++     8bc:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
++			8bc: R_MIPS_26	snprintf
++     8c0:	8fa70260 	lw	a3,608(sp)
++     8c4:	1000fe13 	b	114 <fiiox5_debug_serial_receive+0x114>
++     8c8:	27a400a0 	addiu	a0,sp,160
++     8cc:	24a50000 	addiu	a1,a1,0
++			8cc: R_MIPS_LO16	$LC64
++     8d0:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
++			8d0: R_MIPS_26	strcmp
++     8d4:	27a4033c 	addiu	a0,sp,828
++     8d8:	54400029 	bnezl	v0,980 <fiiox5_debug_serial_receive+0x980>
++     8dc:	3c050000 	lui	a1,0x0
++			8dc: R_MIPS_HI16	$LC66
++     8e0:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
++			8e0: R_MIPS_26	fiiox5_sd_bitbang_probe
++     8e4:	27a40260 	addiu	a0,sp,608
++     8e8:	8fa2029c 	lw	v0,668(sp)
++     8ec:	8fa70260 	lw	a3,608(sp)
++     8f0:	afa20048 	sw	v0,72(sp)
++     8f4:	8fa20298 	lw	v0,664(sp)
++     8f8:	3c060000 	lui	a2,0x0
++			8f8: R_MIPS_HI16	$LC65
++     8fc:	afa20044 	sw	v0,68(sp)
++     900:	8fa20294 	lw	v0,660(sp)
++     904:	24c60000 	addiu	a2,a2,0
++			904: R_MIPS_LO16	$LC65
++     908:	afa20040 	sw	v0,64(sp)
++     90c:	8fa20290 	lw	v0,656(sp)
++     910:	240501c0 	li	a1,448
++     914:	afa2003c 	sw	v0,60(sp)
++     918:	8fa2028c 	lw	v0,652(sp)
++     91c:	27a400a0 	addiu	a0,sp,160
++     920:	afa20038 	sw	v0,56(sp)
++     924:	8fa20288 	lw	v0,648(sp)
++     928:	afa20034 	sw	v0,52(sp)
++     92c:	8fa20284 	lw	v0,644(sp)
++     930:	afa20030 	sw	v0,48(sp)
++     934:	8fa20280 	lw	v0,640(sp)
++     938:	afa2002c 	sw	v0,44(sp)
++     93c:	8fa2027c 	lw	v0,636(sp)
++     940:	afa20028 	sw	v0,40(sp)
++     944:	8fa20278 	lw	v0,632(sp)
++     948:	afa20024 	sw	v0,36(sp)
++     94c:	8fa20274 	lw	v0,628(sp)
++     950:	afa20020 	sw	v0,32(sp)
++     954:	8fa20270 	lw	v0,624(sp)
++     958:	afa2001c 	sw	v0,28(sp)
++     95c:	8fa2026c 	lw	v0,620(sp)
++     960:	afa20018 	sw	v0,24(sp)
++     964:	8fa20268 	lw	v0,616(sp)
++     968:	afa20014 	sw	v0,20(sp)
++     96c:	8fa20264 	lw	v0,612(sp)
++     970:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
++			970: R_MIPS_26	snprintf
++     974:	afa20010 	sw	v0,16(sp)
++     978:	1000fde6 	b	114 <fiiox5_debug_serial_receive+0x114>
++     97c:	27a400a0 	addiu	a0,sp,160
++     980:	24a50000 	addiu	a1,a1,0
++			980: R_MIPS_LO16	$LC66
++     984:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
++			984: R_MIPS_26	strcmp
++     988:	27a4033c 	addiu	a0,sp,828
++     98c:	14400046 	bnez	v0,aa8 <fiiox5_debug_serial_receive+0xaa8>
++     990:	3c050000 	lui	a1,0x0
++			990: R_MIPS_HI16	$LC68
++     994:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
++			994: R_MIPS_26	fiiox5_power_debug_state
++     998:	27a40260 	addiu	a0,sp,608
++     99c:	8fa202b4 	lw	v0,692(sp)
++     9a0:	2416000a 	li	s6,10
++     9a4:	0056001a 	div	zero,v0,s6
++     9a8:	02c001f4 	teq	s6,zero,0x7
++     9ac:	2403000a 	li	v1,10
++     9b0:	8fa70260 	lw	a3,608(sp)
++     9b4:	8fa40264 	lw	a0,612(sp)
++     9b8:	8fa50268 	lw	a1,616(sp)
++     9bc:	8fa6026c 	lw	a2,620(sp)
++     9c0:	8fa80270 	lw	t0,624(sp)
++     9c4:	8fa90274 	lw	t1,628(sp)
++     9c8:	8faa0278 	lw	t2,632(sp)
++     9cc:	8fab027c 	lw	t3,636(sp)
++     9d0:	8fac0280 	lw	t4,640(sp)
++     9d4:	8fad0284 	lw	t5,644(sp)
++     9d8:	8fae0288 	lw	t6,648(sp)
++     9dc:	8faf028c 	lw	t7,652(sp)
++     9e0:	8fb80290 	lw	t8,656(sp)
++     9e4:	8fb90294 	lw	t9,660(sp)
++     9e8:	8fb00298 	lw	s0,664(sp)
++     9ec:	8fb1029c 	lw	s1,668(sp)
++     9f0:	8fbf02a0 	lw	ra,672(sp)
++     9f4:	8fb202a4 	lw	s2,676(sp)
++     9f8:	8fb302b0 	lw	s3,688(sp)
++     9fc:	8fb402a8 	lw	s4,680(sp)
++     a00:	0000b012 	mflo	s6
++     a04:	0043001a 	div	zero,v0,v1
++     a08:	006001f4 	teq	v1,zero,0x7
++     a0c:	04410024 	bgez	v0,aa0 <fiiox5_debug_serial_receive+0xaa0>
++     a10:	8fb502ac 	lw	s5,684(sp)
++     a14:	00001010 	mfhi	v0
++     a18:	00021023 	negu	v0,v0
++     a1c:	8fa302bc 	lw	v1,700(sp)
++     a20:	afa60018 	sw	a2,24(sp)
++     a24:	afa3006c 	sw	v1,108(sp)
++     a28:	3c060000 	lui	a2,0x0
++			a28: R_MIPS_HI16	$LC67
++     a2c:	8fa302b8 	lw	v1,696(sp)
++     a30:	afa50014 	sw	a1,20(sp)
++     a34:	afa40010 	sw	a0,16(sp)
++     a38:	afaa0024 	sw	t2,36(sp)
++     a3c:	afa90020 	sw	t1,32(sp)
++     a40:	afa8001c 	sw	t0,28(sp)
++     a44:	24c60000 	addiu	a2,a2,0
++			a44: R_MIPS_LO16	$LC67
++     a48:	240501c0 	li	a1,448
++     a4c:	27a400a0 	addiu	a0,sp,160
++     a50:	afa30068 	sw	v1,104(sp)
++     a54:	afa20064 	sw	v0,100(sp)
++     a58:	afb60060 	sw	s6,96(sp)
++     a5c:	afb5005c 	sw	s5,92(sp)
++     a60:	afb40058 	sw	s4,88(sp)
++     a64:	afb30054 	sw	s3,84(sp)
++     a68:	afb20050 	sw	s2,80(sp)
++     a6c:	afbf004c 	sw	ra,76(sp)
++     a70:	afb10048 	sw	s1,72(sp)
++     a74:	afb00044 	sw	s0,68(sp)
++     a78:	afb90040 	sw	t9,64(sp)
++     a7c:	afb8003c 	sw	t8,60(sp)
++     a80:	afaf0038 	sw	t7,56(sp)
++     a84:	afae0034 	sw	t6,52(sp)
++     a88:	afad0030 	sw	t5,48(sp)
++     a8c:	afac002c 	sw	t4,44(sp)
++     a90:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
++			a90: R_MIPS_26	snprintf
++     a94:	afab0028 	sw	t3,40(sp)
++     a98:	1000fd9e 	b	114 <fiiox5_debug_serial_receive+0x114>
++     a9c:	27a400a0 	addiu	a0,sp,160
++     aa0:	1000ffde 	b	a1c <fiiox5_debug_serial_receive+0xa1c>
++     aa4:	00001010 	mfhi	v0
++     aa8:	24a50000 	addiu	a1,a1,0
++			aa8: R_MIPS_LO16	$LC68
++     aac:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
++			aac: R_MIPS_26	strcmp
++     ab0:	27a4033c 	addiu	a0,sp,828
++     ab4:	14400062 	bnez	v0,c40 <fiiox5_debug_serial_receive+0xc40>
++     ab8:	3c050000 	lui	a1,0x0
++			ab8: R_MIPS_HI16	$LC70
++     abc:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
++			abc: R_MIPS_26	fiiox5_power_presence_get
++     ac0:	27a40260 	addiu	a0,sp,608
++     ac4:	8fa802b4 	lw	t0,692(sp)
++     ac8:	11000008 	beqz	t0,aec <fiiox5_debug_serial_receive+0xaec>
++     acc:	27a202a4 	addiu	v0,sp,676
++     ad0:	8fa202b8 	lw	v0,696(sp)
++     ad4:	27a30260 	addiu	v1,sp,608
++     ad8:	24420007 	addiu	v0,v0,7
++     adc:	30420007 	andi	v0,v0,0x7
++     ae0:	00021100 	sll	v0,v0,0x4
++     ae4:	2442005c 	addiu	v0,v0,92
++     ae8:	00621021 	addu	v0,v1,v0
++     aec:	8fa30294 	lw	v1,660(sp)
++     af0:	241f0003 	li	ra,3
++     af4:	00032882 	srl	a1,v1,0x2
++     af8:	30640003 	andi	a0,v1,0x3
++     afc:	8fa70268 	lw	a3,616(sp)
++     b00:	8fa9026c 	lw	t1,620(sp)
++     b04:	8faa0270 	lw	t2,624(sp)
++     b08:	8fab0274 	lw	t3,628(sp)
++     b0c:	8fac0278 	lw	t4,632(sp)
++     b10:	8fad027c 	lw	t5,636(sp)
++     b14:	8fae0280 	lw	t6,640(sp)
++     b18:	8faf0284 	lw	t7,644(sp)
++     b1c:	8fb80288 	lw	t8,648(sp)
++     b20:	8fb9028c 	lw	t9,652(sp)
++     b24:	30a50001 	andi	a1,a1,0x1
++     b28:	00031e02 	srl	v1,v1,0x18
++     b2c:	109f0005 	beq	a0,ra,b44 <fiiox5_debug_serial_receive+0xb44>
++     b30:	2406003f 	li	a2,63
++     b34:	3c060000 	lui	a2,0x0
++			b34: R_MIPS_HI16	.rodata
++     b38:	24c60000 	addiu	a2,a2,0
++			b38: R_MIPS_LO16	.rodata
++     b3c:	00862021 	addu	a0,a0,a2
++     b40:	80860000 	lb	a2,0(a0)
++     b44:	8c500000 	lw	s0,0(v0)
++     b48:	8c510004 	lw	s1,4(v0)
++     b4c:	8c520008 	lw	s2,8(v0)
++     b50:	8c42000c 	lw	v0,12(v0)
++     b54:	24140003 	li	s4,3
++     b58:	30440003 	andi	a0,v0,0x3
++     b5c:	8fbf0290 	lw	ra,656(sp)
++     b60:	10940005 	beq	a0,s4,b78 <fiiox5_debug_serial_receive+0xb78>
++     b64:	2413003f 	li	s3,63
++     b68:	3c130000 	lui	s3,0x0
++			b68: R_MIPS_HI16	.rodata
++     b6c:	26730000 	addiu	s3,s3,0
++			b6c: R_MIPS_LO16	.rodata
++     b70:	00932021 	addu	a0,a0,s3
++     b74:	80930000 	lb	s3,0(a0)
++     b78:	8fa4029c 	lw	a0,668(sp)
++     b7c:	afa6003c 	sw	a2,60(sp)
++     b80:	afa4007c 	sw	a0,124(sp)
++     b84:	8fa40298 	lw	a0,664(sp)
+      b88:	3c060000 	lui	a2,0x0
+ 			b88: R_MIPS_HI16	$LC69
+-     b8c:	afa20018 	sw	v0,24(sp)
+-     b90:	8fa20284 	lw	v0,644(sp)
+-     b94:	afa50024 	sw	a1,36(sp)
+-     b98:	afa20014 	sw	v0,20(sp)
+-     b9c:	8fa20260 	lw	v0,608(sp)
+-     ba0:	afa40020 	sw	a0,32(sp)
+-     ba4:	afab0038 	sw	t3,56(sp)
+-     ba8:	afaa0034 	sw	t2,52(sp)
+-     bac:	afa90030 	sw	t1,48(sp)
+-     bb0:	afa8002c 	sw	t0,44(sp)
+-     bb4:	afa3001c 	sw	v1,28(sp)
+-     bb8:	afa20010 	sw	v0,16(sp)
+-     bbc:	24c60000 	addiu	a2,a2,0
+-			bbc: R_MIPS_LO16	$LC69
+-     bc0:	240501c0 	li	a1,448
+-     bc4:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
+-			bc4: R_MIPS_26	snprintf
+-     bc8:	27a400a0 	addiu	a0,sp,160
+-     bcc:	1000fd51 	b	114 <fiiox5_debug_serial_receive+0x114>
+-     bd0:	27a400a0 	addiu	a0,sp,160
+-     bd4:	24a50000 	addiu	a1,a1,0
+-			bd4: R_MIPS_LO16	$LC70
+-     bd8:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
+-			bd8: R_MIPS_26	strcmp
+-     bdc:	27a40300 	addiu	a0,sp,768
+-     be0:	5440001d 	bnezl	v0,c58 <fiiox5_debug_serial_receive+0xc58>
+-     be4:	3c050000 	lui	a1,0x0
+-			be4: R_MIPS_HI16	$LC72
+-     be8:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
+-			be8: R_MIPS_26	fiiox5_cpu_debug_state
+-     bec:	27a40260 	addiu	a0,sp,608
+-     bf0:	8fa20284 	lw	v0,644(sp)
+-     bf4:	8fa70260 	lw	a3,608(sp)
+-     bf8:	afa20030 	sw	v0,48(sp)
+-     bfc:	8fa20280 	lw	v0,640(sp)
+-     c00:	3c060000 	lui	a2,0x0
+-			c00: R_MIPS_HI16	$LC71
+-     c04:	afa2002c 	sw	v0,44(sp)
+-     c08:	8fa2027c 	lw	v0,636(sp)
+-     c0c:	24c60000 	addiu	a2,a2,0
+-			c0c: R_MIPS_LO16	$LC71
+-     c10:	afa20028 	sw	v0,40(sp)
+-     c14:	8fa20278 	lw	v0,632(sp)
+-     c18:	240501c0 	li	a1,448
+-     c1c:	afa20024 	sw	v0,36(sp)
+-     c20:	8fa20274 	lw	v0,628(sp)
+-     c24:	27a400a0 	addiu	a0,sp,160
+-     c28:	afa20020 	sw	v0,32(sp)
+-     c2c:	8fa20270 	lw	v0,624(sp)
+-     c30:	afa2001c 	sw	v0,28(sp)
+-     c34:	8fa2026c 	lw	v0,620(sp)
+-     c38:	afa20018 	sw	v0,24(sp)
+-     c3c:	8fa20268 	lw	v0,616(sp)
+-     c40:	afa20014 	sw	v0,20(sp)
+-     c44:	8fa20264 	lw	v0,612(sp)
+-     c48:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
+-			c48: R_MIPS_26	snprintf
+-     c4c:	afa20010 	sw	v0,16(sp)
+-     c50:	1000fd30 	b	114 <fiiox5_debug_serial_receive+0x114>
+-     c54:	27a400a0 	addiu	a0,sp,160
+-     c58:	24a50000 	addiu	a1,a1,0
+-			c58: R_MIPS_LO16	$LC72
+-     c5c:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
+-			c5c: R_MIPS_26	strcmp
+-     c60:	27a40300 	addiu	a0,sp,768
+-     c64:	5440002d 	bnezl	v0,d1c <fiiox5_debug_serial_receive+0xd1c>
+-     c68:	3c050000 	lui	a1,0x0
+-			c68: R_MIPS_HI16	$LC74
+-     c6c:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
+-			c6c: R_MIPS_26	usb_audio_get_debug_snapshot
+-     c70:	27a40260 	addiu	a0,sp,608
+-     c74:	8fa202a4 	lw	v0,676(sp)
+-     c78:	3c060000 	lui	a2,0x0
+-			c78: R_MIPS_HI16	$LC73
+-     c7c:	afa20050 	sw	v0,80(sp)
+-     c80:	8fa202a0 	lw	v0,672(sp)
+-     c84:	24c60000 	addiu	a2,a2,0
+-			c84: R_MIPS_LO16	$LC73
+-     c88:	afa2004c 	sw	v0,76(sp)
+-     c8c:	8fa2029c 	lw	v0,668(sp)
+-     c90:	240501c0 	li	a1,448
+-     c94:	afa20048 	sw	v0,72(sp)
+-     c98:	8fa20298 	lw	v0,664(sp)
+-     c9c:	27a400a0 	addiu	a0,sp,160
+-     ca0:	afa20044 	sw	v0,68(sp)
+-     ca4:	8fa20294 	lw	v0,660(sp)
+-     ca8:	afa20040 	sw	v0,64(sp)
+-     cac:	8fa20290 	lw	v0,656(sp)
+-     cb0:	afa2003c 	sw	v0,60(sp)
+-     cb4:	8fa2028c 	lw	v0,652(sp)
+-     cb8:	afa20038 	sw	v0,56(sp)
+-     cbc:	8fa20288 	lw	v0,648(sp)
+-     cc0:	afa20034 	sw	v0,52(sp)
+-     cc4:	8fa20284 	lw	v0,644(sp)
+-     cc8:	afa20030 	sw	v0,48(sp)
+-     ccc:	8fa20280 	lw	v0,640(sp)
+-     cd0:	afa2002c 	sw	v0,44(sp)
+-     cd4:	8fa2027c 	lw	v0,636(sp)
+-     cd8:	afa20028 	sw	v0,40(sp)
+-     cdc:	8fa20278 	lw	v0,632(sp)
+-     ce0:	afa20024 	sw	v0,36(sp)
+-     ce4:	8fa20274 	lw	v0,628(sp)
+-     ce8:	afa20020 	sw	v0,32(sp)
+-     cec:	8fa20270 	lw	v0,624(sp)
+-     cf0:	afa2001c 	sw	v0,28(sp)
+-     cf4:	8fa2026c 	lw	v0,620(sp)
+-     cf8:	afa20018 	sw	v0,24(sp)
+-     cfc:	8fa20268 	lw	v0,616(sp)
+-     d00:	afa20014 	sw	v0,20(sp)
+-     d04:	8fa20264 	lw	v0,612(sp)
+-     d08:	8fa70260 	lw	a3,608(sp)
+-     d0c:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
+-			d0c: R_MIPS_26	snprintf
+-     d10:	afa20010 	sw	v0,16(sp)
+-     d14:	1000fcff 	b	114 <fiiox5_debug_serial_receive+0x114>
+-     d18:	27a400a0 	addiu	a0,sp,160
+-     d1c:	24a50000 	addiu	a1,a1,0
+-			d1c: R_MIPS_LO16	$LC74
+-     d20:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
+-			d20: R_MIPS_26	strcmp
+-     d24:	27a40300 	addiu	a0,sp,768
+-     d28:	54400006 	bnezl	v0,d44 <fiiox5_debug_serial_receive+0xd44>
+-     d2c:	3c050000 	lui	a1,0x0
+-			d2c: R_MIPS_HI16	$LC76
+-     d30:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
+-			d30: R_MIPS_26	fiiox5_lcd_enable_fast_pio
+-     d34:	00000000 	nop
+-     d38:	3c040000 	lui	a0,0x0
+-			d38: R_MIPS_HI16	$LC75
+-     d3c:	1000fcf5 	b	114 <fiiox5_debug_serial_receive+0x114>
+-     d40:	24840000 	addiu	a0,a0,0
+-			d40: R_MIPS_LO16	$LC75
+-     d44:	24a50000 	addiu	a1,a1,0
+-			d44: R_MIPS_LO16	$LC76
+-     d48:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
+-			d48: R_MIPS_26	strcmp
+-     d4c:	27a40300 	addiu	a0,sp,768
+-     d50:	54400006 	bnezl	v0,d6c <fiiox5_debug_serial_receive+0xd6c>
+-     d54:	3c050000 	lui	a1,0x0
+-			d54: R_MIPS_HI16	$LC78
+-     d58:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
+-			d58: R_MIPS_26	fiiox5_lcd_disable_fast_pio
+-     d5c:	00000000 	nop
+-     d60:	3c040000 	lui	a0,0x0
+-			d60: R_MIPS_HI16	$LC77
+-     d64:	1000fceb 	b	114 <fiiox5_debug_serial_receive+0x114>
+-     d68:	24840000 	addiu	a0,a0,0
+-			d68: R_MIPS_LO16	$LC77
+-     d6c:	24a50000 	addiu	a1,a1,0
+-			d6c: R_MIPS_LO16	$LC78
+-     d70:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
+-			d70: R_MIPS_26	strcmp
+-     d74:	27a40300 	addiu	a0,sp,768
+-     d78:	54400006 	bnezl	v0,d94 <fiiox5_debug_serial_receive+0xd94>
+-     d7c:	3c050000 	lui	a1,0x0
+-			d7c: R_MIPS_HI16	$LC80
++     b8c:	afa40078 	sw	a0,120(sp)
++     b90:	93a402b2 	lbu	a0,690(sp)
++     b94:	afa50034 	sw	a1,52(sp)
++     b98:	afa40074 	sw	a0,116(sp)
++     b9c:	93a402b1 	lbu	a0,689(sp)
++     ba0:	afa80080 	sw	t0,128(sp)
++     ba4:	afa40070 	sw	a0,112(sp)
++     ba8:	8fa402ac 	lw	a0,684(sp)
++     bac:	afb30050 	sw	s3,80(sp)
++     bb0:	afa4006c 	sw	a0,108(sp)
++     bb4:	8fa402a8 	lw	a0,680(sp)
++     bb8:	afb2004c 	sw	s2,76(sp)
++     bbc:	afa40068 	sw	a0,104(sp)
++     bc0:	8fa402a4 	lw	a0,676(sp)
++     bc4:	afb10048 	sw	s1,72(sp)
++     bc8:	afa40064 	sw	a0,100(sp)
++     bcc:	8fa402a0 	lw	a0,672(sp)
++     bd0:	afb00044 	sw	s0,68(sp)
++     bd4:	afa40060 	sw	a0,96(sp)
++     bd8:	00022402 	srl	a0,v0,0x10
++     bdc:	308400ff 	andi	a0,a0,0xff
++     be0:	afa4005c 	sw	a0,92(sp)
++     be4:	00022202 	srl	a0,v0,0x8
++     be8:	00021082 	srl	v0,v0,0x2
++     bec:	308400ff 	andi	a0,a0,0xff
++     bf0:	30420001 	andi	v0,v0,0x1
++     bf4:	afa40058 	sw	a0,88(sp)
++     bf8:	afa20054 	sw	v0,84(sp)
++     bfc:	afbf0040 	sw	ra,64(sp)
++     c00:	afa30038 	sw	v1,56(sp)
++     c04:	afb90030 	sw	t9,48(sp)
++     c08:	afb8002c 	sw	t8,44(sp)
++     c0c:	afaf0028 	sw	t7,40(sp)
++     c10:	afae0024 	sw	t6,36(sp)
++     c14:	24c60000 	addiu	a2,a2,0
++			c14: R_MIPS_LO16	$LC69
++     c18:	afad0020 	sw	t5,32(sp)
++     c1c:	240501c0 	li	a1,448
++     c20:	afac001c 	sw	t4,28(sp)
++     c24:	afab0018 	sw	t3,24(sp)
++     c28:	afaa0014 	sw	t2,20(sp)
++     c2c:	afa90010 	sw	t1,16(sp)
++     c30:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
++			c30: R_MIPS_26	snprintf
++     c34:	27a400a0 	addiu	a0,sp,160
++     c38:	1000fd36 	b	114 <fiiox5_debug_serial_receive+0x114>
++     c3c:	27a400a0 	addiu	a0,sp,160
++     c40:	24a50000 	addiu	a1,a1,0
++			c40: R_MIPS_LO16	$LC70
++     c44:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
++			c44: R_MIPS_26	strcmp
++     c48:	27a4033c 	addiu	a0,sp,828
++     c4c:	5440004b 	bnezl	v0,d7c <fiiox5_debug_serial_receive+0xd7c>
++     c50:	3c050000 	lui	a1,0x0
++			c50: R_MIPS_HI16	$LC73
++     c54:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
++			c54: R_MIPS_26	fiiox5_power_presence_get
++     c58:	27a40260 	addiu	a0,sp,608
++     c5c:	8fa20284 	lw	v0,644(sp)
++     c60:	8fa702b4 	lw	a3,692(sp)
++     c64:	8fa30280 	lw	v1,640(sp)
++     c68:	afa20014 	sw	v0,20(sp)
++     c6c:	0007102b 	sltu	v0,zero,a3
++     c70:	00431021 	addu	v0,v0,v1
++     c74:	3c060000 	lui	a2,0x0
++			c74: R_MIPS_HI16	$LC71
++     c78:	afa20010 	sw	v0,16(sp)
++     c7c:	24c60000 	addiu	a2,a2,0
++			c7c: R_MIPS_LO16	$LC71
++     c80:	240501c0 	li	a1,448
++     c84:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
++			c84: R_MIPS_26	snprintf
++     c88:	27a400a0 	addiu	a0,sp,160
++     c8c:	00408025 	move	s0,v0
++     c90:	8fb202b8 	lw	s2,696(sp)
++     c94:	8fa202b4 	lw	v0,692(sp)
++     c98:	3c130000 	lui	s3,0x0
++			c98: R_MIPS_HI16	.rodata
++     c9c:	3c140000 	lui	s4,0x0
++			c9c: R_MIPS_HI16	$LC72
++     ca0:	02429023 	subu	s2,s2,v0
++     ca4:	00008825 	move	s1,zero
++     ca8:	241501c0 	li	s5,448
++     cac:	26730000 	addiu	s3,s3,0
++			cac: R_MIPS_LO16	.rodata
++     cb0:	26940000 	addiu	s4,s4,0
++			cb0: R_MIPS_LO16	$LC72
++     cb4:	27a200a0 	addiu	v0,sp,160
++     cb8:	00502021 	addu	a0,v0,s0
++     cbc:	8fa202b4 	lw	v0,692(sp)
++     cc0:	0222102b 	sltu	v0,s1,v0
++     cc4:	10400004 	beqz	v0,cd8 <fiiox5_debug_serial_receive+0xcd8>
++     cc8:	02b02823 	subu	a1,s5,s0
++     ccc:	2a020190 	slti	v0,s0,400
++     cd0:	54400004 	bnezl	v0,ce4 <fiiox5_debug_serial_receive+0xce4>
++     cd4:	02511821 	addu	v1,s2,s1
++     cd8:	3c060000 	lui	a2,0x0
++			cd8: R_MIPS_HI16	$LC15
++     cdc:	1000fdea 	b	488 <fiiox5_debug_serial_receive+0x488>
++     ce0:	24c60000 	addiu	a2,a2,0
++			ce0: R_MIPS_LO16	$LC15
++     ce4:	30630007 	andi	v1,v1,0x7
++     ce8:	00031100 	sll	v0,v1,0x4
++     cec:	27a600a0 	addiu	a2,sp,160
++     cf0:	00c21021 	addu	v0,a2,v0
++     cf4:	8c48021c 	lw	t0,540(v0)
++     cf8:	8c490220 	lw	t1,544(v0)
++     cfc:	24630006 	addiu	v1,v1,6
++     d00:	8c420228 	lw	v0,552(v0)
++     d04:	27a700a0 	addiu	a3,sp,160
++     d08:	00033100 	sll	a2,v1,0x4
++     d0c:	00e63021 	addu	a2,a3,a2
++     d10:	240b0003 	li	t3,3
++     d14:	30470003 	andi	a3,v0,0x3
++     d18:	8cca01c4 	lw	t2,452(a2)
++     d1c:	10eb0003 	beq	a3,t3,d2c <fiiox5_debug_serial_receive+0xd2c>
++     d20:	2406003f 	li	a2,63
++     d24:	00f33821 	addu	a3,a3,s3
++     d28:	80e60000 	lb	a2,0(a3)
++     d2c:	27a700a0 	addiu	a3,sp,160
++     d30:	00031900 	sll	v1,v1,0x4
++     d34:	00e31821 	addu	v1,a3,v1
++     d38:	906701ca 	lbu	a3,458(v1)
++     d3c:	00021082 	srl	v0,v0,0x2
++     d40:	afa70028 	sw	a3,40(sp)
++     d44:	906301c9 	lbu	v1,457(v1)
++     d48:	30420001 	andi	v0,v0,0x1
++     d4c:	afa6001c 	sw	a2,28(sp)
++     d50:	02203825 	move	a3,s1
++     d54:	afa30024 	sw	v1,36(sp)
++     d58:	afa20020 	sw	v0,32(sp)
++     d5c:	afaa0018 	sw	t2,24(sp)
++     d60:	afa90014 	sw	t1,20(sp)
++     d64:	afa80010 	sw	t0,16(sp)
++     d68:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
++			d68: R_MIPS_26	snprintf
++     d6c:	02803025 	move	a2,s4
++     d70:	02028021 	addu	s0,s0,v0
++     d74:	1000ffcf 	b	cb4 <fiiox5_debug_serial_receive+0xcb4>
++     d78:	26310001 	addiu	s1,s1,1
++     d7c:	24a50000 	addiu	a1,a1,0
++			d7c: R_MIPS_LO16	$LC73
+      d80:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
+-			d80: R_MIPS_26	.text.debug_post_key
+-     d84:	24040200 	li	a0,512
+-     d88:	3c040000 	lui	a0,0x0
+-			d88: R_MIPS_HI16	$LC79
+-     d8c:	1000fce1 	b	114 <fiiox5_debug_serial_receive+0x114>
+-     d90:	24840000 	addiu	a0,a0,0
+-			d90: R_MIPS_LO16	$LC79
+-     d94:	24a50000 	addiu	a1,a1,0
+-			d94: R_MIPS_LO16	$LC80
+-     d98:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
+-			d98: R_MIPS_26	strcmp
+-     d9c:	27a40300 	addiu	a0,sp,768
+-     da0:	54400006 	bnezl	v0,dbc <fiiox5_debug_serial_receive+0xdbc>
+-     da4:	3c050000 	lui	a1,0x0
+-			da4: R_MIPS_HI16	$LC82
+-     da8:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
+-			da8: R_MIPS_26	.text.debug_post_key
+-     dac:	24040100 	li	a0,256
+-     db0:	3c040000 	lui	a0,0x0
+-			db0: R_MIPS_HI16	$LC81
+-     db4:	1000fcd7 	b	114 <fiiox5_debug_serial_receive+0x114>
+-     db8:	24840000 	addiu	a0,a0,0
+-			db8: R_MIPS_LO16	$LC81
+-     dbc:	24a50000 	addiu	a1,a1,0
+-			dbc: R_MIPS_LO16	$LC82
+-     dc0:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
+-			dc0: R_MIPS_26	strcmp
+-     dc4:	27a40300 	addiu	a0,sp,768
+-     dc8:	54400006 	bnezl	v0,de4 <fiiox5_debug_serial_receive+0xde4>
+-     dcc:	3c050000 	lui	a1,0x0
+-			dcc: R_MIPS_HI16	$LC84
+-     dd0:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
+-			dd0: R_MIPS_26	.text.debug_post_key
+-     dd4:	24040002 	li	a0,2
+-     dd8:	3c040000 	lui	a0,0x0
+-			dd8: R_MIPS_HI16	$LC83
+-     ddc:	1000fccd 	b	114 <fiiox5_debug_serial_receive+0x114>
+-     de0:	24840000 	addiu	a0,a0,0
+-			de0: R_MIPS_LO16	$LC83
+-     de4:	24a50000 	addiu	a1,a1,0
+-			de4: R_MIPS_LO16	$LC84
+-     de8:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
+-			de8: R_MIPS_26	strcmp
+-     dec:	27a40300 	addiu	a0,sp,768
+-     df0:	54400006 	bnezl	v0,e0c <fiiox5_debug_serial_receive+0xe0c>
+-     df4:	3c050000 	lui	a1,0x0
+-			df4: R_MIPS_HI16	$LC86
+-     df8:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
+-			df8: R_MIPS_26	.text.debug_post_key
+-     dfc:	24040008 	li	a0,8
+-     e00:	3c040000 	lui	a0,0x0
+-			e00: R_MIPS_HI16	$LC85
+-     e04:	1000fcc3 	b	114 <fiiox5_debug_serial_receive+0x114>
+-     e08:	24840000 	addiu	a0,a0,0
+-			e08: R_MIPS_LO16	$LC85
+-     e0c:	24a50000 	addiu	a1,a1,0
+-			e0c: R_MIPS_LO16	$LC86
+-     e10:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
+-			e10: R_MIPS_26	strcmp
+-     e14:	27a40300 	addiu	a0,sp,768
+-     e18:	54400006 	bnezl	v0,e34 <fiiox5_debug_serial_receive+0xe34>
+-     e1c:	3c050000 	lui	a1,0x0
+-			e1c: R_MIPS_HI16	$LC88
+-     e20:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
+-			e20: R_MIPS_26	.text.debug_post_key
+-     e24:	24040004 	li	a0,4
+-     e28:	3c040000 	lui	a0,0x0
+-			e28: R_MIPS_HI16	$LC87
+-     e2c:	1000fcb9 	b	114 <fiiox5_debug_serial_receive+0x114>
+-     e30:	24840000 	addiu	a0,a0,0
+-			e30: R_MIPS_LO16	$LC87
+-     e34:	24a50000 	addiu	a1,a1,0
+-			e34: R_MIPS_LO16	$LC88
+-     e38:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
+-			e38: R_MIPS_26	strcmp
+-     e3c:	27a40300 	addiu	a0,sp,768
+-     e40:	54400006 	bnezl	v0,e5c <fiiox5_debug_serial_receive+0xe5c>
+-     e44:	3c050000 	lui	a1,0x0
+-			e44: R_MIPS_HI16	$LC90
+-     e48:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
+-			e48: R_MIPS_26	.text.debug_post_key
+-     e4c:	24040010 	li	a0,16
+-     e50:	3c040000 	lui	a0,0x0
+-			e50: R_MIPS_HI16	$LC89
+-     e54:	1000fcaf 	b	114 <fiiox5_debug_serial_receive+0x114>
+-     e58:	24840000 	addiu	a0,a0,0
+-			e58: R_MIPS_LO16	$LC89
+-     e5c:	24a50000 	addiu	a1,a1,0
+-			e5c: R_MIPS_LO16	$LC90
+-     e60:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
+-			e60: R_MIPS_26	strcmp
+-     e64:	27a40300 	addiu	a0,sp,768
+-     e68:	54400006 	bnezl	v0,e84 <fiiox5_debug_serial_receive+0xe84>
+-     e6c:	3c050000 	lui	a1,0x0
+-			e6c: R_MIPS_HI16	$LC92
+-     e70:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
+-			e70: R_MIPS_26	.text.debug_post_key
+-     e74:	24040020 	li	a0,32
+-     e78:	3c040000 	lui	a0,0x0
+-			e78: R_MIPS_HI16	$LC91
+-     e7c:	1000fca5 	b	114 <fiiox5_debug_serial_receive+0x114>
+-     e80:	24840000 	addiu	a0,a0,0
+-			e80: R_MIPS_LO16	$LC91
+-     e84:	24a50000 	addiu	a1,a1,0
+-			e84: R_MIPS_LO16	$LC92
+-     e88:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
+-			e88: R_MIPS_26	strcmp
+-     e8c:	27a40300 	addiu	a0,sp,768
+-     e90:	5440000d 	bnezl	v0,ec8 <fiiox5_debug_serial_receive+0xec8>
+-     e94:	3c050000 	lui	a1,0x0
+-			e94: R_MIPS_HI16	$LC94
+-     e98:	24020050 	li	v0,80
+-     e9c:	afa20014 	sw	v0,20(sp)
+-     ea0:	3c060000 	lui	a2,0x0
+-			ea0: R_MIPS_HI16	$LC93
+-     ea4:	24020168 	li	v0,360
+-     ea8:	afa20010 	sw	v0,16(sp)
+-     eac:	24070190 	li	a3,400
+-     eb0:	24c60000 	addiu	a2,a2,0
+-			eb0: R_MIPS_LO16	$LC93
+-     eb4:	240501c0 	li	a1,448
+-     eb8:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
+-			eb8: R_MIPS_26	snprintf
+-     ebc:	27a400a0 	addiu	a0,sp,160
+-     ec0:	1000fc94 	b	114 <fiiox5_debug_serial_receive+0x114>
+-     ec4:	27a400a0 	addiu	a0,sp,160
+-     ec8:	24060003 	li	a2,3
+-     ecc:	24a50000 	addiu	a1,a1,0
+-			ecc: R_MIPS_LO16	$LC94
+-     ed0:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
+-			ed0: R_MIPS_26	strncmp
+-     ed4:	27a40300 	addiu	a0,sp,768
+-     ed8:	1440003d 	bnez	v0,fd0 <fiiox5_debug_serial_receive+0xfd0>
+-     edc:	93a20303 	lbu	v0,771(sp)
+-     ee0:	2442ffd0 	addiu	v0,v0,-48
+-     ee4:	304200ff 	andi	v0,v0,0xff
+-     ee8:	2c42000a 	sltiu	v0,v0,10
+-     eec:	10400038 	beqz	v0,fd0 <fiiox5_debug_serial_receive+0xfd0>
+-     ef0:	3c050002 	lui	a1,0x2
+-     ef4:	00008825 	move	s1,zero
+-     ef8:	27a40303 	addiu	a0,sp,771
+-     efc:	24a53280 	addiu	a1,a1,12928
+-     f00:	2406000a 	li	a2,10
+-     f04:	80870000 	lb	a3,0(a0)
+-     f08:	24e3ffd0 	addiu	v1,a3,-48
+-     f0c:	306200ff 	andi	v0,v1,0xff
+-     f10:	2c42000a 	sltiu	v0,v0,10
+-     f14:	14400025 	bnez	v0,fac <fiiox5_debug_serial_receive+0xfac>
+-     f18:	00a31023 	subu	v0,a1,v1
+-     f1c:	14e0002c 	bnez	a3,fd0 <fiiox5_debug_serial_receive+0xfd0>
+-     f20:	3c100002 	lui	s0,0x2
+-     f24:	26103280 	addiu	s0,s0,12928
+-     f28:	0230102b 	sltu	v0,s1,s0
+-     f2c:	10400028 	beqz	v0,fd0 <fiiox5_debug_serial_receive+0xfd0>
+-     f30:	02118023 	subu	s0,s0,s1
+-     f34:	3c040000 	lui	a0,0x0
+-			f34: R_MIPS_HI16	.bss
+-     f38:	2e030051 	sltiu	v1,s0,81
+-     f3c:	24020050 	li	v0,80
+-     f40:	3c150000 	lui	s5,0x0
+-			f40: R_MIPS_HI16	lcd_framebuffer_default
+-     f44:	0043800a 	movz	s0,v0,v1
+-     f48:	249438c0 	addiu	s4,a0,14528
+-			f48: R_MIPS_LO16	.bss
+-     f4c:	00009825 	move	s3,zero
+-     f50:	00809025 	move	s2,a0
+-     f54:	24160190 	li	s6,400
+-     f58:	26b50000 	addiu	s5,s5,0
+-			f58: R_MIPS_LO16	lcd_framebuffer_default
+-     f5c:	02332821 	addu	a1,s1,s3
+-     f60:	00b6001b 	divu	zero,a1,s6
+-     f64:	02c001f4 	teq	s6,zero,0x7
+-     f68:	8ea20004 	lw	v0,4(s5)
+-     f6c:	26730001 	addiu	s3,s3,1
+-     f70:	26940002 	addiu	s4,s4,2
+-     f74:	00002010 	mfhi	a0
+-     f78:	0040f809 	jalr	v0
+-     f7c:	00002812 	mflo	a1
+-     f80:	94430000 	lhu	v1,0(v0)
+-     f84:	a283fffe 	sb	v1,-2(s4)
+-     f88:	94420000 	lhu	v0,0(v0)
+-     f8c:	00021202 	srl	v0,v0,0x8
+-     f90:	1613fff2 	bne	s0,s3,f5c <fiiox5_debug_serial_receive+0xf5c>
+-     f94:	a282ffff 	sb	v0,-1(s4)
+-     f98:	00102840 	sll	a1,s0,0x1
+-     f9c:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
+-			f9c: R_MIPS_26	usb_serial_send
+-     fa0:	264438c0 	addiu	a0,s2,14528
+-			fa0: R_MIPS_LO16	.bss
+-     fa4:	1000fc87 	b	1c4 <fiiox5_debug_serial_receive+0x1c4>
+-     fa8:	8fbf035c 	lw	ra,860(sp)
+-     fac:	0046001b 	divu	zero,v0,a2
+-     fb0:	00c001f4 	teq	a2,zero,0x7
+-     fb4:	00001012 	mflo	v0
+-     fb8:	0051102b 	sltu	v0,v0,s1
+-     fbc:	14400004 	bnez	v0,fd0 <fiiox5_debug_serial_receive+0xfd0>
+-     fc0:	24840001 	addiu	a0,a0,1
+-     fc4:	72261002 	mul	v0,s1,a2
+-     fc8:	1000ffce 	b	f04 <fiiox5_debug_serial_receive+0xf04>
+-     fcc:	00438821 	addu	s1,v0,v1
+-     fd0:	3c050000 	lui	a1,0x0
+-			fd0: R_MIPS_HI16	$LC95
+-     fd4:	24a50000 	addiu	a1,a1,0
+-			fd4: R_MIPS_LO16	$LC95
+-     fd8:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
+-			fd8: R_MIPS_26	strcmp
+-     fdc:	27a40300 	addiu	a0,sp,768
+-     fe0:	54400005 	bnezl	v0,ff8 <fiiox5_debug_serial_receive+0xff8>
+-     fe4:	3c050000 	lui	a1,0x0
+-			fe4: R_MIPS_HI16	$LC96
+-     fe8:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
+-			fe8: R_MIPS_26	fiiox5_return_to_hwstub
+-     fec:	00000000 	nop
+-     ff0:	1000fc74 	b	1c4 <fiiox5_debug_serial_receive+0x1c4>
+-     ff4:	8fbf035c 	lw	ra,860(sp)
+-     ff8:	24a50000 	addiu	a1,a1,0
+-			ff8: R_MIPS_LO16	$LC96
+-     ffc:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
+-			ffc: R_MIPS_26	strcmp
+-    1000:	27a40300 	addiu	a0,sp,768
+-    1004:	54400004 	bnezl	v0,1018 <fiiox5_debug_serial_receive+0x1018>
+-    1008:	3c040000 	lui	a0,0x0
+-			1008: R_MIPS_HI16	$LC98
+-    100c:	3c040000 	lui	a0,0x0
+-			100c: R_MIPS_HI16	$LC97
+-    1010:	1000fc40 	b	114 <fiiox5_debug_serial_receive+0x114>
+-    1014:	24840000 	addiu	a0,a0,0
+-			1014: R_MIPS_LO16	$LC97
+-    1018:	1000fc3e 	b	114 <fiiox5_debug_serial_receive+0x114>
+-    101c:	24840000 	addiu	a0,a0,0
+-			101c: R_MIPS_LO16	$LC98
++			d80: R_MIPS_26	strcmp
++     d84:	27a4033c 	addiu	a0,sp,828
++     d88:	54400048 	bnezl	v0,eac <fiiox5_debug_serial_receive+0xeac>
++     d8c:	3c050000 	lui	a1,0x0
++			d8c: R_MIPS_HI16	$LC75
++     d90:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
++			d90: R_MIPS_26	fiiox5_headphone_fingerprint
++     d94:	27a40260 	addiu	a0,sp,608
++     d98:	8faa027c 	lw	t2,636(sp)
++     d9c:	8fab0280 	lw	t3,640(sp)
++     da0:	3c020000 	lui	v0,0x0
++			da0: R_MIPS_HI16	current_tick
++     da4:	8fa80274 	lw	t0,628(sp)
++     da8:	8fa90278 	lw	t1,632(sp)
++     dac:	8c470000 	lw	a3,0(v0)
++			dac: R_MIPS_LO16	current_tick
++     db0:	316c000f 	andi	t4,t3,0xf
++     db4:	000a1100 	sll	v0,t2,0x4
++     db8:	004c1025 	or	v0,v0,t4
++     dbc:	8fa5026c 	lw	a1,620(sp)
++     dc0:	8fa60270 	lw	a2,624(sp)
++     dc4:	afa20074 	sw	v0,116(sp)
++     dc8:	312c000f 	andi	t4,t1,0xf
++     dcc:	00081100 	sll	v0,t0,0x4
++     dd0:	004c1025 	or	v0,v0,t4
++     dd4:	8fa40268 	lw	a0,616(sp)
++     dd8:	8fa30264 	lw	v1,612(sp)
++     ddc:	afa20070 	sw	v0,112(sp)
++     de0:	30cc000f 	andi	t4,a2,0xf
++     de4:	00051100 	sll	v0,a1,0x4
++     de8:	004c1025 	or	v0,v0,t4
++     dec:	afa2006c 	sw	v0,108(sp)
++     df0:	308c000f 	andi	t4,a0,0xf
++     df4:	00031100 	sll	v0,v1,0x4
++     df8:	004c1025 	or	v0,v0,t4
++     dfc:	afa20068 	sw	v0,104(sp)
++     e00:	8fa202b4 	lw	v0,692(sp)
++     e04:	afa20064 	sw	v0,100(sp)
++     e08:	8fa202b0 	lw	v0,688(sp)
++     e0c:	afa20060 	sw	v0,96(sp)
++     e10:	8fa202ac 	lw	v0,684(sp)
++     e14:	afa2005c 	sw	v0,92(sp)
++     e18:	8fa202a8 	lw	v0,680(sp)
++     e1c:	afa20058 	sw	v0,88(sp)
++     e20:	8fa202a4 	lw	v0,676(sp)
++     e24:	afa20054 	sw	v0,84(sp)
++     e28:	8fa202a0 	lw	v0,672(sp)
++     e2c:	afa20050 	sw	v0,80(sp)
++     e30:	8fa2029c 	lw	v0,668(sp)
++     e34:	afa2004c 	sw	v0,76(sp)
++     e38:	8fa20298 	lw	v0,664(sp)
++     e3c:	afa20048 	sw	v0,72(sp)
++     e40:	8fa20290 	lw	v0,656(sp)
++     e44:	afa20044 	sw	v0,68(sp)
++     e48:	8fa2028c 	lw	v0,652(sp)
++     e4c:	afa20040 	sw	v0,64(sp)
++     e50:	8fa20288 	lw	v0,648(sp)
++     e54:	afa60028 	sw	a2,40(sp)
++     e58:	afa2003c 	sw	v0,60(sp)
++     e5c:	8fa20294 	lw	v0,660(sp)
++     e60:	3c060000 	lui	a2,0x0
++			e60: R_MIPS_HI16	$LC74
++     e64:	afa20018 	sw	v0,24(sp)
++     e68:	8fa20284 	lw	v0,644(sp)
++     e6c:	afa50024 	sw	a1,36(sp)
++     e70:	afa20014 	sw	v0,20(sp)
++     e74:	8fa20260 	lw	v0,608(sp)
++     e78:	afa40020 	sw	a0,32(sp)
++     e7c:	afab0038 	sw	t3,56(sp)
++     e80:	afaa0034 	sw	t2,52(sp)
++     e84:	afa90030 	sw	t1,48(sp)
++     e88:	afa8002c 	sw	t0,44(sp)
++     e8c:	afa3001c 	sw	v1,28(sp)
++     e90:	afa20010 	sw	v0,16(sp)
++     e94:	24c60000 	addiu	a2,a2,0
++			e94: R_MIPS_LO16	$LC74
++     e98:	240501c0 	li	a1,448
++     e9c:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
++			e9c: R_MIPS_26	snprintf
++     ea0:	27a400a0 	addiu	a0,sp,160
++     ea4:	1000fc9b 	b	114 <fiiox5_debug_serial_receive+0x114>
++     ea8:	27a400a0 	addiu	a0,sp,160
++     eac:	24a50000 	addiu	a1,a1,0
++			eac: R_MIPS_LO16	$LC75
++     eb0:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
++			eb0: R_MIPS_26	strcmp
++     eb4:	27a4033c 	addiu	a0,sp,828
++     eb8:	5440001d 	bnezl	v0,f30 <fiiox5_debug_serial_receive+0xf30>
++     ebc:	3c050000 	lui	a1,0x0
++			ebc: R_MIPS_HI16	$LC77
++     ec0:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
++			ec0: R_MIPS_26	fiiox5_cpu_debug_state
++     ec4:	27a40260 	addiu	a0,sp,608
++     ec8:	8fa20284 	lw	v0,644(sp)
++     ecc:	8fa70260 	lw	a3,608(sp)
++     ed0:	afa20030 	sw	v0,48(sp)
++     ed4:	8fa20280 	lw	v0,640(sp)
++     ed8:	3c060000 	lui	a2,0x0
++			ed8: R_MIPS_HI16	$LC76
++     edc:	afa2002c 	sw	v0,44(sp)
++     ee0:	8fa2027c 	lw	v0,636(sp)
++     ee4:	24c60000 	addiu	a2,a2,0
++			ee4: R_MIPS_LO16	$LC76
++     ee8:	afa20028 	sw	v0,40(sp)
++     eec:	8fa20278 	lw	v0,632(sp)
++     ef0:	240501c0 	li	a1,448
++     ef4:	afa20024 	sw	v0,36(sp)
++     ef8:	8fa20274 	lw	v0,628(sp)
++     efc:	27a400a0 	addiu	a0,sp,160
++     f00:	afa20020 	sw	v0,32(sp)
++     f04:	8fa20270 	lw	v0,624(sp)
++     f08:	afa2001c 	sw	v0,28(sp)
++     f0c:	8fa2026c 	lw	v0,620(sp)
++     f10:	afa20018 	sw	v0,24(sp)
++     f14:	8fa20268 	lw	v0,616(sp)
++     f18:	afa20014 	sw	v0,20(sp)
++     f1c:	8fa20264 	lw	v0,612(sp)
++     f20:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
++			f20: R_MIPS_26	snprintf
++     f24:	afa20010 	sw	v0,16(sp)
++     f28:	1000fc7a 	b	114 <fiiox5_debug_serial_receive+0x114>
++     f2c:	27a400a0 	addiu	a0,sp,160
++     f30:	24a50000 	addiu	a1,a1,0
++			f30: R_MIPS_LO16	$LC77
++     f34:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
++			f34: R_MIPS_26	strcmp
++     f38:	27a4033c 	addiu	a0,sp,828
++     f3c:	5440002d 	bnezl	v0,ff4 <fiiox5_debug_serial_receive+0xff4>
++     f40:	3c050000 	lui	a1,0x0
++			f40: R_MIPS_HI16	$LC79
++     f44:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
++			f44: R_MIPS_26	usb_audio_get_debug_snapshot
++     f48:	27a40260 	addiu	a0,sp,608
++     f4c:	8fa202a4 	lw	v0,676(sp)
++     f50:	3c060000 	lui	a2,0x0
++			f50: R_MIPS_HI16	$LC78
++     f54:	afa20050 	sw	v0,80(sp)
++     f58:	8fa202a0 	lw	v0,672(sp)
++     f5c:	24c60000 	addiu	a2,a2,0
++			f5c: R_MIPS_LO16	$LC78
++     f60:	afa2004c 	sw	v0,76(sp)
++     f64:	8fa2029c 	lw	v0,668(sp)
++     f68:	240501c0 	li	a1,448
++     f6c:	afa20048 	sw	v0,72(sp)
++     f70:	8fa20298 	lw	v0,664(sp)
++     f74:	27a400a0 	addiu	a0,sp,160
++     f78:	afa20044 	sw	v0,68(sp)
++     f7c:	8fa20294 	lw	v0,660(sp)
++     f80:	afa20040 	sw	v0,64(sp)
++     f84:	8fa20290 	lw	v0,656(sp)
++     f88:	afa2003c 	sw	v0,60(sp)
++     f8c:	8fa2028c 	lw	v0,652(sp)
++     f90:	afa20038 	sw	v0,56(sp)
++     f94:	8fa20288 	lw	v0,648(sp)
++     f98:	afa20034 	sw	v0,52(sp)
++     f9c:	8fa20284 	lw	v0,644(sp)
++     fa0:	afa20030 	sw	v0,48(sp)
++     fa4:	8fa20280 	lw	v0,640(sp)
++     fa8:	afa2002c 	sw	v0,44(sp)
++     fac:	8fa2027c 	lw	v0,636(sp)
++     fb0:	afa20028 	sw	v0,40(sp)
++     fb4:	8fa20278 	lw	v0,632(sp)
++     fb8:	afa20024 	sw	v0,36(sp)
++     fbc:	8fa20274 	lw	v0,628(sp)
++     fc0:	afa20020 	sw	v0,32(sp)
++     fc4:	8fa20270 	lw	v0,624(sp)
++     fc8:	afa2001c 	sw	v0,28(sp)
++     fcc:	8fa2026c 	lw	v0,620(sp)
++     fd0:	afa20018 	sw	v0,24(sp)
++     fd4:	8fa20268 	lw	v0,616(sp)
++     fd8:	afa20014 	sw	v0,20(sp)
++     fdc:	8fa20264 	lw	v0,612(sp)
++     fe0:	8fa70260 	lw	a3,608(sp)
++     fe4:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
++			fe4: R_MIPS_26	snprintf
++     fe8:	afa20010 	sw	v0,16(sp)
++     fec:	1000fc49 	b	114 <fiiox5_debug_serial_receive+0x114>
++     ff0:	27a400a0 	addiu	a0,sp,160
++     ff4:	24a50000 	addiu	a1,a1,0
++			ff4: R_MIPS_LO16	$LC79
++     ff8:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
++			ff8: R_MIPS_26	strcmp
++     ffc:	27a4033c 	addiu	a0,sp,828
++    1000:	54400006 	bnezl	v0,101c <fiiox5_debug_serial_receive+0x101c>
++    1004:	3c050000 	lui	a1,0x0
++			1004: R_MIPS_HI16	$LC81
++    1008:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
++			1008: R_MIPS_26	fiiox5_lcd_enable_fast_pio
++    100c:	00000000 	nop
++    1010:	3c040000 	lui	a0,0x0
++			1010: R_MIPS_HI16	$LC80
++    1014:	1000fc3f 	b	114 <fiiox5_debug_serial_receive+0x114>
++    1018:	24840000 	addiu	a0,a0,0
++			1018: R_MIPS_LO16	$LC80
++    101c:	24a50000 	addiu	a1,a1,0
++			101c: R_MIPS_LO16	$LC81
++    1020:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
++			1020: R_MIPS_26	strcmp
++    1024:	27a4033c 	addiu	a0,sp,828
++    1028:	54400006 	bnezl	v0,1044 <fiiox5_debug_serial_receive+0x1044>
++    102c:	3c050000 	lui	a1,0x0
++			102c: R_MIPS_HI16	$LC83
++    1030:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
++			1030: R_MIPS_26	fiiox5_lcd_disable_fast_pio
++    1034:	00000000 	nop
++    1038:	3c040000 	lui	a0,0x0
++			1038: R_MIPS_HI16	$LC82
++    103c:	1000fc35 	b	114 <fiiox5_debug_serial_receive+0x114>
++    1040:	24840000 	addiu	a0,a0,0
++			1040: R_MIPS_LO16	$LC82
++    1044:	24a50000 	addiu	a1,a1,0
++			1044: R_MIPS_LO16	$LC83
++    1048:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
++			1048: R_MIPS_26	strcmp
++    104c:	27a4033c 	addiu	a0,sp,828
++    1050:	54400006 	bnezl	v0,106c <fiiox5_debug_serial_receive+0x106c>
++    1054:	3c050000 	lui	a1,0x0
++			1054: R_MIPS_HI16	$LC85
++    1058:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
++			1058: R_MIPS_26	.text.debug_post_key
++    105c:	24040200 	li	a0,512
++    1060:	3c040000 	lui	a0,0x0
++			1060: R_MIPS_HI16	$LC84
++    1064:	1000fc2b 	b	114 <fiiox5_debug_serial_receive+0x114>
++    1068:	24840000 	addiu	a0,a0,0
++			1068: R_MIPS_LO16	$LC84
++    106c:	24a50000 	addiu	a1,a1,0
++			106c: R_MIPS_LO16	$LC85
++    1070:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
++			1070: R_MIPS_26	strcmp
++    1074:	27a4033c 	addiu	a0,sp,828
++    1078:	54400006 	bnezl	v0,1094 <fiiox5_debug_serial_receive+0x1094>
++    107c:	3c050000 	lui	a1,0x0
++			107c: R_MIPS_HI16	$LC87
++    1080:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
++			1080: R_MIPS_26	.text.debug_post_key
++    1084:	24040100 	li	a0,256
++    1088:	3c040000 	lui	a0,0x0
++			1088: R_MIPS_HI16	$LC86
++    108c:	1000fc21 	b	114 <fiiox5_debug_serial_receive+0x114>
++    1090:	24840000 	addiu	a0,a0,0
++			1090: R_MIPS_LO16	$LC86
++    1094:	24a50000 	addiu	a1,a1,0
++			1094: R_MIPS_LO16	$LC87
++    1098:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
++			1098: R_MIPS_26	strcmp
++    109c:	27a4033c 	addiu	a0,sp,828
++    10a0:	54400006 	bnezl	v0,10bc <fiiox5_debug_serial_receive+0x10bc>
++    10a4:	3c050000 	lui	a1,0x0
++			10a4: R_MIPS_HI16	$LC89
++    10a8:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
++			10a8: R_MIPS_26	.text.debug_post_key
++    10ac:	24040002 	li	a0,2
++    10b0:	3c040000 	lui	a0,0x0
++			10b0: R_MIPS_HI16	$LC88
++    10b4:	1000fc17 	b	114 <fiiox5_debug_serial_receive+0x114>
++    10b8:	24840000 	addiu	a0,a0,0
++			10b8: R_MIPS_LO16	$LC88
++    10bc:	24a50000 	addiu	a1,a1,0
++			10bc: R_MIPS_LO16	$LC89
++    10c0:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
++			10c0: R_MIPS_26	strcmp
++    10c4:	27a4033c 	addiu	a0,sp,828
++    10c8:	54400006 	bnezl	v0,10e4 <fiiox5_debug_serial_receive+0x10e4>
++    10cc:	3c050000 	lui	a1,0x0
++			10cc: R_MIPS_HI16	$LC91
++    10d0:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
++			10d0: R_MIPS_26	.text.debug_post_key
++    10d4:	24040008 	li	a0,8
++    10d8:	3c040000 	lui	a0,0x0
++			10d8: R_MIPS_HI16	$LC90
++    10dc:	1000fc0d 	b	114 <fiiox5_debug_serial_receive+0x114>
++    10e0:	24840000 	addiu	a0,a0,0
++			10e0: R_MIPS_LO16	$LC90
++    10e4:	24a50000 	addiu	a1,a1,0
++			10e4: R_MIPS_LO16	$LC91
++    10e8:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
++			10e8: R_MIPS_26	strcmp
++    10ec:	27a4033c 	addiu	a0,sp,828
++    10f0:	54400006 	bnezl	v0,110c <fiiox5_debug_serial_receive+0x110c>
++    10f4:	3c050000 	lui	a1,0x0
++			10f4: R_MIPS_HI16	$LC93
++    10f8:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
++			10f8: R_MIPS_26	.text.debug_post_key
++    10fc:	24040004 	li	a0,4
++    1100:	3c040000 	lui	a0,0x0
++			1100: R_MIPS_HI16	$LC92
++    1104:	1000fc03 	b	114 <fiiox5_debug_serial_receive+0x114>
++    1108:	24840000 	addiu	a0,a0,0
++			1108: R_MIPS_LO16	$LC92
++    110c:	24a50000 	addiu	a1,a1,0
++			110c: R_MIPS_LO16	$LC93
++    1110:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
++			1110: R_MIPS_26	strcmp
++    1114:	27a4033c 	addiu	a0,sp,828
++    1118:	54400006 	bnezl	v0,1134 <fiiox5_debug_serial_receive+0x1134>
++    111c:	3c050000 	lui	a1,0x0
++			111c: R_MIPS_HI16	$LC95
++    1120:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
++			1120: R_MIPS_26	.text.debug_post_key
++    1124:	24040010 	li	a0,16
++    1128:	3c040000 	lui	a0,0x0
++			1128: R_MIPS_HI16	$LC94
++    112c:	1000fbf9 	b	114 <fiiox5_debug_serial_receive+0x114>
++    1130:	24840000 	addiu	a0,a0,0
++			1130: R_MIPS_LO16	$LC94
++    1134:	24a50000 	addiu	a1,a1,0
++			1134: R_MIPS_LO16	$LC95
++    1138:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
++			1138: R_MIPS_26	strcmp
++    113c:	27a4033c 	addiu	a0,sp,828
++    1140:	54400006 	bnezl	v0,115c <fiiox5_debug_serial_receive+0x115c>
++    1144:	3c050000 	lui	a1,0x0
++			1144: R_MIPS_HI16	$LC97
++    1148:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
++			1148: R_MIPS_26	.text.debug_post_key
++    114c:	24040020 	li	a0,32
++    1150:	3c040000 	lui	a0,0x0
++			1150: R_MIPS_HI16	$LC96
++    1154:	1000fbef 	b	114 <fiiox5_debug_serial_receive+0x114>
++    1158:	24840000 	addiu	a0,a0,0
++			1158: R_MIPS_LO16	$LC96
++    115c:	24a50000 	addiu	a1,a1,0
++			115c: R_MIPS_LO16	$LC97
++    1160:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
++			1160: R_MIPS_26	strcmp
++    1164:	27a4033c 	addiu	a0,sp,828
++    1168:	5440000d 	bnezl	v0,11a0 <fiiox5_debug_serial_receive+0x11a0>
++    116c:	3c050000 	lui	a1,0x0
++			116c: R_MIPS_HI16	$LC99
++    1170:	24020050 	li	v0,80
++    1174:	afa20014 	sw	v0,20(sp)
++    1178:	3c060000 	lui	a2,0x0
++			1178: R_MIPS_HI16	$LC98
++    117c:	24020168 	li	v0,360
++    1180:	afa20010 	sw	v0,16(sp)
++    1184:	24070190 	li	a3,400
++    1188:	24c60000 	addiu	a2,a2,0
++			1188: R_MIPS_LO16	$LC98
++    118c:	240501c0 	li	a1,448
++    1190:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
++			1190: R_MIPS_26	snprintf
++    1194:	27a400a0 	addiu	a0,sp,160
++    1198:	1000fbde 	b	114 <fiiox5_debug_serial_receive+0x114>
++    119c:	27a400a0 	addiu	a0,sp,160
++    11a0:	24060003 	li	a2,3
++    11a4:	24a50000 	addiu	a1,a1,0
++			11a4: R_MIPS_LO16	$LC99
++    11a8:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
++			11a8: R_MIPS_26	strncmp
++    11ac:	27a4033c 	addiu	a0,sp,828
++    11b0:	1440003d 	bnez	v0,12a8 <fiiox5_debug_serial_receive+0x12a8>
++    11b4:	93a2033f 	lbu	v0,831(sp)
++    11b8:	2442ffd0 	addiu	v0,v0,-48
++    11bc:	304200ff 	andi	v0,v0,0xff
++    11c0:	2c42000a 	sltiu	v0,v0,10
++    11c4:	10400038 	beqz	v0,12a8 <fiiox5_debug_serial_receive+0x12a8>
++    11c8:	3c050002 	lui	a1,0x2
++    11cc:	00008825 	move	s1,zero
++    11d0:	27a4033f 	addiu	a0,sp,831
++    11d4:	24a53280 	addiu	a1,a1,12928
++    11d8:	2406000a 	li	a2,10
++    11dc:	80870000 	lb	a3,0(a0)
++    11e0:	24e3ffd0 	addiu	v1,a3,-48
++    11e4:	306200ff 	andi	v0,v1,0xff
++    11e8:	2c42000a 	sltiu	v0,v0,10
++    11ec:	14400025 	bnez	v0,1284 <fiiox5_debug_serial_receive+0x1284>
++    11f0:	00a31023 	subu	v0,a1,v1
++    11f4:	14e0002c 	bnez	a3,12a8 <fiiox5_debug_serial_receive+0x12a8>
++    11f8:	3c100002 	lui	s0,0x2
++    11fc:	26103280 	addiu	s0,s0,12928
++    1200:	0230102b 	sltu	v0,s1,s0
++    1204:	10400028 	beqz	v0,12a8 <fiiox5_debug_serial_receive+0x12a8>
++    1208:	02118023 	subu	s0,s0,s1
++    120c:	3c040000 	lui	a0,0x0
++			120c: R_MIPS_HI16	.bss
++    1210:	2e030051 	sltiu	v1,s0,81
++    1214:	24020050 	li	v0,80
++    1218:	3c150000 	lui	s5,0x0
++			1218: R_MIPS_HI16	lcd_framebuffer_default
++    121c:	0043800a 	movz	s0,v0,v1
++    1220:	249438c0 	addiu	s4,a0,14528
++			1220: R_MIPS_LO16	.bss
++    1224:	00009825 	move	s3,zero
++    1228:	00809025 	move	s2,a0
++    122c:	24160190 	li	s6,400
++    1230:	26b50000 	addiu	s5,s5,0
++			1230: R_MIPS_LO16	lcd_framebuffer_default
++    1234:	02332821 	addu	a1,s1,s3
++    1238:	00b6001b 	divu	zero,a1,s6
++    123c:	02c001f4 	teq	s6,zero,0x7
++    1240:	8ea20004 	lw	v0,4(s5)
++    1244:	26730001 	addiu	s3,s3,1
++    1248:	26940002 	addiu	s4,s4,2
++    124c:	00002010 	mfhi	a0
++    1250:	0040f809 	jalr	v0
++    1254:	00002812 	mflo	a1
++    1258:	94430000 	lhu	v1,0(v0)
++    125c:	a283fffe 	sb	v1,-2(s4)
++    1260:	94420000 	lhu	v0,0(v0)
++    1264:	00021202 	srl	v0,v0,0x8
++    1268:	1613fff2 	bne	s0,s3,1234 <fiiox5_debug_serial_receive+0x1234>
++    126c:	a282ffff 	sb	v0,-1(s4)
++    1270:	00102840 	sll	a1,s0,0x1
++    1274:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
++			1274: R_MIPS_26	usb_serial_send
++    1278:	264438c0 	addiu	a0,s2,14528
++			1278: R_MIPS_LO16	.bss
++    127c:	1000fbd1 	b	1c4 <fiiox5_debug_serial_receive+0x1c4>
++    1280:	8fbf039c 	lw	ra,924(sp)
++    1284:	0046001b 	divu	zero,v0,a2
++    1288:	00c001f4 	teq	a2,zero,0x7
++    128c:	00001012 	mflo	v0
++    1290:	0051102b 	sltu	v0,v0,s1
++    1294:	14400004 	bnez	v0,12a8 <fiiox5_debug_serial_receive+0x12a8>
++    1298:	24840001 	addiu	a0,a0,1
++    129c:	72261002 	mul	v0,s1,a2
++    12a0:	1000ffce 	b	11dc <fiiox5_debug_serial_receive+0x11dc>
++    12a4:	00438821 	addu	s1,v0,v1
++    12a8:	3c050000 	lui	a1,0x0
++			12a8: R_MIPS_HI16	$LC100
++    12ac:	24a50000 	addiu	a1,a1,0
++			12ac: R_MIPS_LO16	$LC100
++    12b0:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
++			12b0: R_MIPS_26	strcmp
++    12b4:	27a4033c 	addiu	a0,sp,828
++    12b8:	54400005 	bnezl	v0,12d0 <fiiox5_debug_serial_receive+0x12d0>
++    12bc:	3c050000 	lui	a1,0x0
++			12bc: R_MIPS_HI16	$LC101
++    12c0:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
++			12c0: R_MIPS_26	fiiox5_return_to_hwstub
++    12c4:	00000000 	nop
++    12c8:	1000fbbe 	b	1c4 <fiiox5_debug_serial_receive+0x1c4>
++    12cc:	8fbf039c 	lw	ra,924(sp)
++    12d0:	24a50000 	addiu	a1,a1,0
++			12d0: R_MIPS_LO16	$LC101
++    12d4:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
++			12d4: R_MIPS_26	strcmp
++    12d8:	27a4033c 	addiu	a0,sp,828
++    12dc:	54400004 	bnezl	v0,12f0 <fiiox5_debug_serial_receive+0x12f0>
++    12e0:	3c040000 	lui	a0,0x0
++			12e0: R_MIPS_HI16	$LC103
++    12e4:	3c040000 	lui	a0,0x0
++			12e4: R_MIPS_HI16	$LC102
++    12e8:	1000fb8a 	b	114 <fiiox5_debug_serial_receive+0x114>
++    12ec:	24840000 	addiu	a0,a0,0
++			12ec: R_MIPS_LO16	$LC102
++    12f0:	1000fb88 	b	114 <fiiox5_debug_serial_receive+0x114>
++    12f4:	24840000 	addiu	a0,a0,0
++			12f4: R_MIPS_LO16	$LC103

@@ -1,0 +1,161 @@
+Generating dependencies
+CC firmware/common/config.c
+CC bootloader/format.c
+CC bootloader/snprintf.c
+BMP2RB default_icons.bmp
+BMP2RB rockboxlogo.320x98x16.bmp
+CC firmware/asm/mips/ffs.S
+CC firmware/asm/memset16.c
+CC firmware/asm/mips/memcpy.S
+CC firmware/asm/memmove.c
+CC firmware/asm/mips/memset.S
+CC firmware/asm/strlen.c
+CC firmware/ata_idle_notify.c
+CC firmware/events.c
+CC firmware/backlight.c
+CC firmware/buflib_mempool.c
+CC firmware/core_alloc.c
+CC firmware/general.c
+CC firmware/system.c
+CC firmware/usb.c
+CC firmware/linuxboot.c
+CC firmware/common/rb-loader.c
+CC firmware/timer.c
+CC firmware/debug.c
+GEN rbversion.h
+CC firmware/lc-rock.c
+CC firmware/common/crc32.c
+CC firmware/common/loader_strerror.c
+CC firmware/common/dir.c
+CC firmware/common/disk_cache.c
+CC firmware/common/fat.c
+CC firmware/common/file.c
+CC firmware/common/file_internal.c
+CC firmware/common/disk.c
+CC firmware/common/fileobj_mgr.c
+CC firmware/common/pathfuncs.c
+CC firmware/common/fdprintf.c
+CC firmware/common/linked_list.c
+CC firmware/common/rb_namespace.c
+CC firmware/common/rectangle.c
+CC firmware/common/strcasecmp.c
+CC firmware/common/strcasestr.c
+CC firmware/common/strnatcmp.c
+CC firmware/common/strlcat.c
+CC firmware/common/strlcpy.c
+CC firmware/common/strmemccpy.c
+CC firmware/common/timefuncs.c
+CC firmware/common/unicode.c
+CC firmware/common/vuprintf.c
+CC firmware/common/zip.c
+CC firmware/common/adler32.c
+CC firmware/common/inflate.c
+CC firmware/libc/atoi.c
+CC firmware/libc/strtol.c
+CC firmware/libc/strtoul.c
+CC firmware/libc/errno.c
+CC firmware/libc/ctype.c
+CC firmware/libc/sprintf.c
+CC firmware/libc/memccpy.c
+CC firmware/libc/memchr.c
+CC firmware/libc/memcmp.c
+CC firmware/libc/qsort.c
+CC firmware/libc/random.c
+CC firmware/libc/sscanf.c
+CC firmware/libc/strcat.c
+CC firmware/libc/strchr.c
+CC firmware/libc/strcmp.c
+CC firmware/libc/strcpy.c
+CC firmware/libc/strcspn.c
+CC firmware/libc/strncmp.c
+CC firmware/libc/strncpy.c
+CC firmware/libc/strrchr.c
+CC firmware/libc/strstr.c
+CC firmware/libc/mktime.c
+CC firmware/libc/gmtime.c
+CC firmware/arabjoin.c
+CC firmware/bidi.c
+CC firmware/font_cache.c
+CC firmware/hangul.c
+CC firmware/lru.c
+CC firmware/common/diacritic.c
+CC firmware/drivers/led.c
+CC firmware/drivers/button.c
+CC firmware/drivers/button_queue.c
+CC firmware/drivers/sd.c
+CC firmware/storage.c
+CC firmware/sdmmc.c
+CC firmware/target/mips/exception-mips.S
+CC firmware/target/mips/mmu-mips.c
+CC firmware/target/mips/ingenic_jz47xx/crt0.S
+CC firmware/target/mips/ingenic_jz47xx/dma_acc-jz4760.c
+CC firmware/target/mips/ingenic_jz47xx/ata-nand-jz4760.c
+CC firmware/target/mips/ingenic_jz47xx/ata-sd-jz4760.c
+CC firmware/target/mips/ingenic_jz47xx/kernel-jz4760.c
+CC firmware/target/mips/ingenic_jz47xx/i2c-jz4760.c
+CC firmware/target/mips/ingenic_jz47xx/lcd-jz4760.c
+CC firmware/target/mips/ingenic_jz47xx/system-jz4760.c
+CC firmware/target/mips/ingenic_jz47xx/timer-jz4760.c
+CC firmware/drivers/nand_id.c
+CC firmware/target/mips/ingenic_jz47xx/fiio_x5/audiohw-fiio_x5.c
+CC firmware/target/mips/ingenic_jz47xx/fiio_x5/backlight-fiio_x5.c
+CC firmware/target/mips/ingenic_jz47xx/fiio_x5/button-fiio_x5.c
+CC firmware/target/mips/ingenic_jz47xx/fiio_x5/debug-fiio_x5.c
+CC firmware/target/mips/ingenic_jz47xx/fiio_x5/lcd-fiio-x5.c
+<LOCAL_PATH>:414:13: warning: ‘pll0_init’ defined but not used [-Wunused-function]
+  414 | static void pll0_init(unsigned int freq)
+      |             ^~~~~~~~~
+CC firmware/target/mips/ingenic_jz47xx/fiio_x5/power-fiio_x5.c
+<LOCAL_PATH>:51:13: warning: ‘wheel_sample’ defined but not used [-Wunused-function]
+   51 | static void wheel_sample(void)
+      |             ^~~~~~~~~~~~
+CC firmware/kernel/mrsw_lock.c
+CC firmware/kernel/mutex.c
+CC firmware/kernel/queue.c
+CC firmware/kernel/semaphore.c
+<LOCAL_PATH>:672:13: warning: ‘panel_write_test_strip’ defined but not used [-Wunused-function]
+  672 | static bool panel_write_test_strip(void)
+      |             ^~~~~~~~~~~~~~~~~~~~~~
+<LOCAL_PATH>:614:13: warning: ‘slcd_data_byte’ defined but not used [-Wunused-function]
+  614 | static bool slcd_data_byte(unsigned int value)
+      |             ^~~~~~~~~~~~~~
+<LOCAL_PATH>:597:13: warning: ‘slcd_command_byte’ defined but not used [-Wunused-function]
+  597 | static bool slcd_command_byte(unsigned int value)
+      |             ^~~~~~~~~~~~~~~~~
+<LOCAL_PATH>:489:13: warning: ‘slcd_command_mode’ defined but not used [-Wunused-function]
+  489 | static void slcd_command_mode(void)
+      |             ^~~~~~~~~~~~~~~~~
+<LOCAL_PATH>:462:13: warning: ‘slcd_probe_bus’ defined but not used [-Wunused-function]
+  462 | static void slcd_probe_bus(void)
+      |             ^~~~~~~~~~~~~~
+CC firmware/kernel/thread.c
+CC firmware/kernel/thread-common.c
+CC firmware/kernel/tick.c
+CC firmware/kernel/timeout.c
+CC lib/mipsunwinder/backtrace-mips32.c
+CC lib/mipsunwinder/init_context_32.S
+CC lib/fixedpoint/fixedpoint.c
+PP boot.link
+CONVBDF fonts/20-Terminus.bdf
+CC build/fiiox5-bootloader-v144-files-exit-b/apps/bitmaps/mono/default_icons.c
+CC build/fiiox5-bootloader-v144-files-exit-b/apps/bitmaps/native/rockboxlogo.320x98x16.c
+CC firmware/powermgmt.c
+CC firmware/panic.c
+CC firmware/common/version.c
+CC firmware/scroll_engine.c
+CC firmware/font.c
+CC firmware/drivers/lcd-16bit.c
+CC firmware/target/mips/system-mips.c
+CC firmware/target/mips/ingenic_jz47xx/debug-jz4760.c
+CONVBDF fonts/20-Terminus.bdf
+CC build/fiiox5-bootloader-v144-files-exit-b/sysfont.c
+AR libmipsunwinder.a
+CC bootloader/common.c
+CC bootloader/xduoox3.c
+AR libfixedpoint.a
+CC bootloader/show_logo.c
+AR libfirmware.a
+LD bootloader.elf
+OC bootloader.bin
+Build bootloader file
+Creating rockbox-info.txt

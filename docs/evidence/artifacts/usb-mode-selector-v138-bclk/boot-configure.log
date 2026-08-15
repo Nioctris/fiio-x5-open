@@ -1,0 +1,10 @@
+Using temporary directory /tmp
+Platform set to fiiox5
+Bootloader build selected
+Using source code root directory: <LOCAL_PATH>
+Using mipsel-elf-gcc 9.5.0 (905)
+Using mipsel-elf-ld
+Detected make GNU Make 4.3
+Automatically selected arch: mips (ver 32)
+Created autoconf.h
+Created Makefile

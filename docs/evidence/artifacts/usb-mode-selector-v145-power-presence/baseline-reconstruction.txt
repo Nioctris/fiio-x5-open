@@ -1,0 +1,18 @@
+v145 source patch baseline reconstruction
+Date: 2026-07-25
+
+The v145 patch is against effective v144, not clean Git HEAD. The v144 package
+snapshots its exact verifier source. power-fiio_x5.c, debug-fiio_x5.c and
+x5-control.py were reconstructed by reversing only the v145 blocks from the
+current source; the build-object comparison is the compiled scope authority.
+
+Reconstructed baseline SHA-256:
+  63aeacfe9e0d525948291e7043480f7d05bf57495c0aeaeed2b3b906537c0e64  firmware/target/mips/ingenic_jz47xx/fiio_x5/power-fiio_x5.c
+  bde5d0faa227f8debe7fd7ee4341d7da8330796a012820f219bd275609ed1d0d  firmware/target/mips/ingenic_jz47xx/fiio_x5/debug-fiio_x5.c
+  d61b3dd78177a6849fffe17351275a214a1497714e3f684a0e0628a96b492017  x5-research/x5-control.py
+  148d3e0da2244602cec40a4028573aaa1634820e19500a523d9fc8cb8e460d04  x5-research/verify-port.py
+
+The reconstructed power source hash was independently reproduced by the
+read-only post-build reviewer. Current v144 Files sources remain byte-identical
+to the immutable v144 source snapshot. v145 changes exactly two of 615 normal
+objects and zero of 126 checked bootloader objects.

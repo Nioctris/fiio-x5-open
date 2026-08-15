@@ -1,0 +1,49 @@
+
+Discarded input sections
+
+ .reginfo       0x0000000000000000       0x18 pmu-probe.o
+ .MIPS.abiflags
+                0x0000000000000000       0x18 pmu-probe.o
+ .pdr           0x0000000000000000       0x40 pmu-probe.o
+ .comment       0x0000000000000000       0x12 pmu-probe.o
+ .gnu.attributes
+                0x0000000000000000       0x10 pmu-probe.o
+
+Memory Configuration
+
+Name             Origin             Length             Attributes
+*default*        0x0000000000000000 0xffffffffffffffff
+
+Linker script and memory map
+
+                0x00000000f4003800                . = 0xf4003800
+
+.text           0x00000000f4003800      0x1f0
+ *(.text.start)
+ .text.start    0x00000000f4003800      0x138 pmu-probe.o
+                0x00000000f4003800                main
+ *(.text*)
+ .text          0x00000000f4003938       0xb8 pmu-probe.o
+ *(.rodata*)
+
+.data           0x00000000f40039f0        0x0
+ *(.data*)
+ .data          0x00000000f40039f0        0x0 pmu-probe.o
+
+.bss            0x00000000f40039f0        0x0
+ *(.bss*)
+ .bss           0x00000000f40039f0        0x0 pmu-probe.o
+ *(COMMON)
+
+/DISCARD/
+ *(.comment*)
+ *(.note*)
+ *(.reginfo*)
+ *(.MIPS*)
+ *(.pdr*)
+ *(.gnu.attributes*)
+LOAD pmu-probe.o
+OUTPUT(pmu-probe.elf elf32-littlemips)
+
+.mdebug.abi32   0x0000000000000000        0x0
+ .mdebug.abi32  0x0000000000000000        0x0 pmu-probe.o

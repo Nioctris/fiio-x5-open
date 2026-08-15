@@ -1,0 +1,27 @@
+diff --git a/apps/settings.c b/apps/settings.c
+--- a/apps/settings.c
++++ b/apps/settings.c
+@@ -1126,7 +1126,9 @@ void settings_apply(bool read_disk)
+ #endif
+ #if !defined(SIMULATOR) && !defined(USB_NONE) && (defined(HAVE_USB_ADB) || defined(HAVE_USB_POWER))
++#ifndef FIIO_X5_USB_MODE_SELECTOR
+     usb_set_mode(global_settings.usb_mode);
++#endif
+ #endif
+ #if defined(HAVE_GENERAL_PURPOSE_LED)
+     led_hw_on();
+diff --git a/apps/main.c b/apps/main.c
+--- a/apps/main.c
++++ b/apps/main.c
+@@ -480,6 +480,12 @@ int main(void)
+     validate_start_directory_init();
+     X5_DIAG_MARK(0x3d);
+ #ifdef FIIO_X5_USB_MODE_SELECTOR
++    /* Keep the known-good Dev profile throughout initialization. Applying a
++     * saved DAC profile from settings_apply() used to tear down/rebuild USB
++     * while boot-health, playername, tree, and UI startup were still active;
++     * a manual post-boot DAC switch is clean on the same hardware state. */
++    usb_set_mode(global_settings.usb_mode);
+     if (global_settings.usb_mode == USB_MODE_DAC)
+         fiiox5_usb_dac_screen();
+     else

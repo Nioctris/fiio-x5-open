@@ -1,0 +1,17 @@
+Target: fiiox5
+Target id: 125
+Target define: -DFIIO_X5
+Memory: 64
+CPU: mips
+Manufacturer: ingenic_jz47xx
+Version: c35271a3f0M-260722
+Binary: rockbox.x5
+Binary size: 1151912
+Voice format: 400
+Actual size: 1151912
+RAM usage: 2376760
+Features: crossfade:dircache:flash_storage:hotkey:lcd_bitmap:lcd_non-mono:lcd_color:pitchscreen:multivolume:multidrive_usb:quickscreen:rtc:swcodec:tagcache:tc_ramcache:charging:filter_roll_off:large_plugin_buffer:ab_repeat_buttons:sd_storage:usb_power:usbstack:usb_hid:himem:play_frequency:perceptual_volume:codec_aac_he:usbdac:utf8proc
+gcc: mipsel-elf-gcc (GCC) 9.5.0
+ld: GNU ld (GNU Binutils) 2.38
+Host gcc: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+Host system: Linux

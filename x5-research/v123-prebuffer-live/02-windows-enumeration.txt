@@ -1,0 +1,12 @@
+2026-07-21T17:58:23+03:00
+
+Profile              Status Class    Service   DriverProvider DriverVersion   FriendlyName                         
+-------              ------ -----    -------   -------------- -------------   ------------                         
+RockboxUAC2Prebuffer OK     USB      usbccgp   Microsoft      10.0.26100.8737 USB Composite Device                 
+RockboxUAC2Prebuffer OK     MEDIA    usbaudio2 Microsoft      10.0.26100.8875 Rockbox media player                 
+RockboxUAC2Prebuffer OK     HIDClass HidUsb    Microsoft      10.0.26100.8875 USB Input Device                     
+RockboxUAC2Prebuffer OK     HIDClass           Microsoft      10.0.26100.1    HID-compliant consumer control device
+RockboxUAC2Prebuffer OK     HIDClass           Microsoft      10.0.26100.8875 HID-compliant vendor-defined device  
+
+
+PASS: healthy X5 USB audio profile: RockboxUAC2Prebuffer.

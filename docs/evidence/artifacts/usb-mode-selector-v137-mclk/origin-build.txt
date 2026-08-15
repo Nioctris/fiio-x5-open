@@ -1,0 +1,16 @@
+Authoritative v137 application build:
+  build/usb-mode-selector-v137-mclk/
+
+Matching stage-2 verifier build:
+  build/usb-mode-selector-v137-mclk-bootloader/
+
+These build directories are immutable after this offline audit.
+
+Rejected immutable predecessors (never packaged/launched):
+  v134 — BCLK reopened before restored CDR validation
+  v135 — unrelated command prohibition was only procedural
+  v136 — timeout/ambiguity did not explicitly reassert fail-silent
+
+v137 retains the v136 monitor object exactly and changes only
+pll172-diag-fiio-x5.o to route target timeout and fresh-lock ambiguity to the
+existing full fail-silent helper.

@@ -1,0 +1,919 @@
+
+build/usb-mode-selector-v145-power-presence/firmware/target/mips/ingenic_jz47xx/fiio_x5/power-fiio_x5.o:     file format elf32-littlemips
+
+
+Disassembly of section .text.axp192_read_unlocked:
+
+00000000 <axp192_read_unlocked>:
+   0:	00c03825 	move	a3,a2
+   4:	00a03025 	move	a2,a1
+   8:	00802825 	move	a1,a0
+   c:	08000000 	j	0 <axp192_read_unlocked>
+			c: R_MIPS_26	i2c_readmem
+  10:	24040034 	li	a0,52
+
+Disassembly of section .text.axp192_read:
+
+00000000 <axp192_read>:
+   0:	3c020000 	lui	v0,0x0
+			0: R_MIPS_HI16	.bss
+   4:	904300e2 	lbu	v1,226(v0)
+			4: R_MIPS_LO16	.bss
+   8:	27bdffd8 	addiu	sp,sp,-40
+   c:	afb10020 	sw	s1,32(sp)
+  10:	afb0001c 	sw	s0,28(sp)
+  14:	afbf0024 	sw	ra,36(sp)
+  18:	00808825 	move	s1,a0
+  1c:	10600008 	beqz	v1,40 <axp192_read+0x40>
+  20:	00408025 	move	s0,v0
+  24:	3c040000 	lui	a0,0x0
+			24: R_MIPS_HI16	.bss
+  28:	248400e4 	addiu	a0,a0,228
+			28: R_MIPS_LO16	.bss
+  2c:	afa60030 	sw	a2,48(sp)
+  30:	0c000000 	jal	0 <axp192_read>
+			30: R_MIPS_26	mutex_lock
+  34:	afa5002c 	sw	a1,44(sp)
+  38:	8fa60030 	lw	a2,48(sp)
+  3c:	8fa5002c 	lw	a1,44(sp)
+  40:	0c000000 	jal	0 <axp192_read>
+			40: R_MIPS_26	.text.axp192_read_unlocked
+  44:	02202025 	move	a0,s1
+  48:	920300e2 	lbu	v1,226(s0)
+			48: R_MIPS_LO16	.bss
+  4c:	10600007 	beqz	v1,6c <axp192_read+0x6c>
+  50:	8fbf0024 	lw	ra,36(sp)
+  54:	3c040000 	lui	a0,0x0
+			54: R_MIPS_HI16	.bss
+  58:	248400e4 	addiu	a0,a0,228
+			58: R_MIPS_LO16	.bss
+  5c:	0c000000 	jal	0 <axp192_read>
+			5c: R_MIPS_26	mutex_unlock
+  60:	afa20010 	sw	v0,16(sp)
+  64:	8fa20010 	lw	v0,16(sp)
+  68:	8fbf0024 	lw	ra,36(sp)
+  6c:	8fb10020 	lw	s1,32(sp)
+  70:	8fb0001c 	lw	s0,28(sp)
+  74:	03e00008 	jr	ra
+  78:	27bd0028 	addiu	sp,sp,40
+
+Disassembly of section .text.axp192_write_verify_unlocked:
+
+00000000 <axp192_write_verify_unlocked>:
+   0:	27bdffd0 	addiu	sp,sp,-48
+   4:	afb40028 	sw	s4,40(sp)
+   8:	afb30024 	sw	s3,36(sp)
+   c:	afb20020 	sw	s2,32(sp)
+  10:	afb1001c 	sw	s1,28(sp)
+  14:	afb00018 	sw	s0,24(sp)
+  18:	afbf002c 	sw	ra,44(sp)
+  1c:	00808825 	move	s1,a0
+  20:	00a09025 	move	s2,a1
+  24:	00c09825 	move	s3,a2
+  28:	00e08025 	move	s0,a3
+  2c:	2414ffff 	li	s4,-1
+  30:	2610ffff 	addiu	s0,s0,-1
+  34:	16140003 	bne	s0,s4,44 <axp192_write_verify_unlocked+0x44>
+  38:	24060002 	li	a2,2
+  3c:	10000011 	b	84 <axp192_write_verify_unlocked+0x84>
+  40:	2402ffff 	li	v0,-1
+  44:	27a50010 	addiu	a1,sp,16
+  48:	24040034 	li	a0,52
+  4c:	a3b10010 	sb	s1,16(sp)
+  50:	0c000000 	jal	0 <axp192_write_verify_unlocked>
+			50: R_MIPS_26	i2c_write
+  54:	a3b20011 	sb	s2,17(sp)
+  58:	5440fff6 	bnezl	v0,34 <axp192_write_verify_unlocked+0x34>
+  5c:	2610ffff 	addiu	s0,s0,-1
+  60:	24060001 	li	a2,1
+  64:	02602825 	move	a1,s3
+  68:	0c000000 	jal	0 <axp192_write_verify_unlocked>
+			68: R_MIPS_26	.text.axp192_read_unlocked
+  6c:	02202025 	move	a0,s1
+  70:	1440fff0 	bnez	v0,34 <axp192_write_verify_unlocked+0x34>
+  74:	2610ffff 	addiu	s0,s0,-1
+  78:	92630000 	lbu	v1,0(s3)
+  7c:	1472ffed 	bne	v1,s2,34 <axp192_write_verify_unlocked+0x34>
+  80:	00000000 	nop
+  84:	8fbf002c 	lw	ra,44(sp)
+  88:	8fb40028 	lw	s4,40(sp)
+  8c:	8fb30024 	lw	s3,36(sp)
+  90:	8fb20020 	lw	s2,32(sp)
+  94:	8fb1001c 	lw	s1,28(sp)
+  98:	8fb00018 	lw	s0,24(sp)
+  9c:	03e00008 	jr	ra
+  a0:	27bd0030 	addiu	sp,sp,48
+
+Disassembly of section .text.fiiox5_power_presence_record_sample:
+
+00000000 <fiiox5_power_presence_record_sample>:
+   0:	27bdffd0 	addiu	sp,sp,-48
+   4:	afbf002c 	sw	ra,44(sp)
+   8:	afb50028 	sw	s5,40(sp)
+   c:	afb40024 	sw	s4,36(sp)
+  10:	afb30020 	sw	s3,32(sp)
+  14:	afb2001c 	sw	s2,28(sp)
+  18:	afb10018 	sw	s1,24(sp)
+  1c:	afb00014 	sw	s0,20(sp)
+  20:	40136000 	mfc0	s3,c0_status
+  24:	2402fffe 	li	v0,-2
+  28:	02621024 	and	v0,s3,v0
+  2c:	40826000 	mtc0	v0,c0_status
+  30:	3c020000 	lui	v0,0x0
+			30: R_MIPS_HI16	current_tick
+  34:	8c540000 	lw	s4,0(v0)
+			34: R_MIPS_LO16	current_tick
+  38:	14800005 	bnez	a0,50 <fiiox5_power_presence_record_sample+0x50>
+  3c:	00003825 	move	a3,zero
+  40:	30a200a0 	andi	v0,a1,0xa0
+  44:	14400002 	bnez	v0,50 <fiiox5_power_presence_record_sample+0x50>
+  48:	24070002 	li	a3,2
+  4c:	2ca70002 	sltiu	a3,a1,2
+  50:	3c020000 	lui	v0,0x0
+			50: R_MIPS_HI16	.bss
+  54:	3c035835 	lui	v1,0x5835
+  58:	8c480000 	lw	t0,0(v0)
+			58: R_MIPS_LO16	.bss
+  5c:	24635031 	addiu	v1,v1,20529
+  60:	15030005 	bne	t0,v1,78 <fiiox5_power_presence_record_sample+0x78>
+  64:	24500000 	addiu	s0,v0,0
+			64: R_MIPS_LO16	.bss
+  68:	8e080004 	lw	t0,4(s0)
+  6c:	24030001 	li	v1,1
+  70:	51030011 	beql	t0,v1,b8 <fiiox5_power_presence_record_sample+0xb8>
+  74:	8e020008 	lw	v0,8(s0)
+  78:	02001825 	move	v1,s0
+  7c:	260800dc 	addiu	t0,s0,220
+  80:	ac600000 	sw	zero,0(v1)
+  84:	24630004 	addiu	v1,v1,4
+  88:	5503fffe 	bnel	t0,v1,84 <fiiox5_power_presence_record_sample+0x84>
+  8c:	ac600000 	sw	zero,0(v1)
+  90:	3c035835 	lui	v1,0x5835
+  94:	24635031 	addiu	v1,v1,20529
+  98:	ac430000 	sw	v1,0(v0)
+			98: R_MIPS_LO16	.bss
+  9c:	24020001 	li	v0,1
+  a0:	ae020004 	sw	v0,4(s0)
+  a4:	2402ffff 	li	v0,-1
+  a8:	ae02002c 	sw	v0,44(s0)
+  ac:	3402ff00 	li	v0,0xff00
+  b0:	ae020034 	sw	v0,52(s0)
+  b4:	8e020008 	lw	v0,8(s0)
+  b8:	24420001 	addiu	v0,v0,1
+  bc:	1480005a 	bnez	a0,228 <fiiox5_power_presence_record_sample+0x228>
+  c0:	ae020008 	sw	v0,8(s0)
+  c4:	8e02000c 	lw	v0,12(s0)
+  c8:	24420001 	addiu	v0,v0,1
+  cc:	ae02000c 	sw	v0,12(s0)
+  d0:	24e20004 	addiu	v0,a3,4
+  d4:	00021080 	sll	v0,v0,0x2
+  d8:	02021021 	addu	v0,s0,v0
+  dc:	8c430004 	lw	v1,4(v0)
+  e0:	24110004 	li	s1,4
+  e4:	24630001 	addiu	v1,v1,1
+  e8:	ac430004 	sw	v1,4(v0)
+  ec:	240200ff 	li	v0,255
+  f0:	00a01825 	move	v1,a1
+  f4:	00a4100a 	movz	v0,a1,a0
+  f8:	0004880b 	movn	s1,zero,a0
+  fc:	0004180b 	movn	v1,zero,a0
+ 100:	00021200 	sll	v0,v0,0x8
+ 104:	00f18825 	or	s1,a3,s1
+ 108:	02228825 	or	s1,s1,v0
+ 10c:	00031400 	sll	v0,v1,0x10
+ 110:	02228825 	or	s1,s1,v0
+ 114:	00031e00 	sll	v1,v1,0x18
+ 118:	02238825 	or	s1,s1,v1
+ 11c:	24020002 	li	v0,2
+ 120:	ae140028 	sw	s4,40(s0)
+ 124:	ae04002c 	sw	a0,44(s0)
+ 128:	ae060030 	sw	a2,48(s0)
+ 12c:	14e20042 	bne	a3,v0,238 <fiiox5_power_presence_record_sample+0x238>
+ 130:	ae110034 	sw	s1,52(s0)
+ 134:	ae140038 	sw	s4,56(s0)
+ 138:	8e150054 	lw	s5,84(s0)
+ 13c:	12a0001e 	beqz	s5,1b8 <fiiox5_power_presence_record_sample+0x1b8>
+ 140:	8e120058 	lw	s2,88(s0)
+ 144:	26420007 	addiu	v0,s2,7
+ 148:	30420007 	andi	v0,v0,0x7
+ 14c:	3c060000 	lui	a2,0x0
+			14c: R_MIPS_HI16	.bss
+ 150:	00021900 	sll	v1,v0,0x4
+ 154:	24c6005c 	addiu	a2,a2,92
+			154: R_MIPS_LO16	.bss
+ 158:	00c33021 	addu	a2,a2,v1
+ 15c:	8cc6000c 	lw	a2,12(a2)
+ 160:	30c80003 	andi	t0,a2,0x3
+ 164:	55070007 	bnel	t0,a3,184 <fiiox5_power_presence_record_sample+0x184>
+ 168:	24020001 	li	v0,1
+ 16c:	00063082 	srl	a2,a2,0x2
+ 170:	2c890001 	sltiu	t1,a0,1
+ 174:	30c60001 	andi	a2,a2,0x1
+ 178:	11260036 	beq	t1,a2,254 <fiiox5_power_presence_record_sample+0x254>
+ 17c:	24420006 	addiu	v0,v0,6
+ 180:	24020001 	li	v0,1
+ 184:	5502000a 	bnel	t0,v0,1b0 <fiiox5_power_presence_record_sample+0x1b0>
+ 188:	8e020020 	lw	v0,32(s0)
+ 18c:	02032821 	addu	a1,s0,v1
+ 190:	24060010 	li	a2,16
+ 194:	24a5005c 	addiu	a1,a1,92
+ 198:	0c000000 	jal	0 <fiiox5_power_presence_record_sample>
+			198: R_MIPS_26	memcpy
+ 19c:	26040044 	addiu	a0,s0,68
+ 1a0:	8e020040 	lw	v0,64(s0)
+ 1a4:	24420001 	addiu	v0,v0,1
+ 1a8:	ae020040 	sw	v0,64(s0)
+ 1ac:	8e020020 	lw	v0,32(s0)
+ 1b0:	24420001 	addiu	v0,v0,1
+ 1b4:	ae020020 	sw	v0,32(s0)
+ 1b8:	26420001 	addiu	v0,s2,1
+ 1bc:	30420007 	andi	v0,v0,0x7
+ 1c0:	ae020058 	sw	v0,88(s0)
+ 1c4:	2ea20008 	sltiu	v0,s5,8
+ 1c8:	5040001f 	beqzl	v0,248 <fiiox5_power_presence_record_sample+0x248>
+ 1cc:	8e020024 	lw	v0,36(s0)
+ 1d0:	26b50001 	addiu	s5,s5,1
+ 1d4:	ae150054 	sw	s5,84(s0)
+ 1d8:	00121100 	sll	v0,s2,0x4
+ 1dc:	26520006 	addiu	s2,s2,6
+ 1e0:	02021021 	addu	v0,s0,v0
+ 1e4:	00129100 	sll	s2,s2,0x4
+ 1e8:	02128021 	addu	s0,s0,s2
+ 1ec:	ac54005c 	sw	s4,92(v0)
+ 1f0:	ac540060 	sw	s4,96(v0)
+ 1f4:	24020001 	li	v0,1
+ 1f8:	ae020004 	sw	v0,4(s0)
+ 1fc:	ae110008 	sw	s1,8(s0)
+ 200:	40936000 	mtc0	s3,c0_status
+ 204:	8fbf002c 	lw	ra,44(sp)
+ 208:	8fb50028 	lw	s5,40(sp)
+ 20c:	8fb40024 	lw	s4,36(sp)
+ 210:	8fb30020 	lw	s3,32(sp)
+ 214:	8fb2001c 	lw	s2,28(sp)
+ 218:	8fb10018 	lw	s1,24(sp)
+ 21c:	8fb00014 	lw	s0,20(sp)
+ 220:	03e00008 	jr	ra
+ 224:	27bd0030 	addiu	sp,sp,48
+ 228:	8e020010 	lw	v0,16(s0)
+ 22c:	24420001 	addiu	v0,v0,1
+ 230:	1000ffa7 	b	d0 <fiiox5_power_presence_record_sample+0xd0>
+ 234:	ae020010 	sw	v0,16(s0)
+ 238:	50e0ffbf 	beqzl	a3,138 <fiiox5_power_presence_record_sample+0x138>
+ 23c:	ae14003c 	sw	s4,60(s0)
+ 240:	1000ffbe 	b	13c <fiiox5_power_presence_record_sample+0x13c>
+ 244:	8e150054 	lw	s5,84(s0)
+ 248:	24420001 	addiu	v0,v0,1
+ 24c:	1000ffe2 	b	1d8 <fiiox5_power_presence_record_sample+0x1d8>
+ 250:	ae020024 	sw	v0,36(s0)
+ 254:	00021100 	sll	v0,v0,0x4
+ 258:	02031821 	addu	v1,s0,v1
+ 25c:	02028021 	addu	s0,s0,v0
+ 260:	8e020004 	lw	v0,4(s0)
+ 264:	ac740060 	sw	s4,96(v1)
+ 268:	24420001 	addiu	v0,v0,1
+ 26c:	1480ffe4 	bnez	a0,200 <fiiox5_power_presence_record_sample+0x200>
+ 270:	ae020004 	sw	v0,4(s0)
+ 274:	8e030008 	lw	v1,8(s0)
+ 278:	00052600 	sll	a0,a1,0x18
+ 27c:	00031202 	srl	v0,v1,0x8
+ 280:	00031c02 	srl	v1,v1,0x10
+ 284:	00a21024 	and	v0,a1,v0
+ 288:	00a32825 	or	a1,a1,v1
+ 28c:	00021200 	sll	v0,v0,0x8
+ 290:	00873825 	or	a3,a0,a3
+ 294:	30a500ff 	andi	a1,a1,0xff
+ 298:	00471025 	or	v0,v0,a3
+ 29c:	00052c00 	sll	a1,a1,0x10
+ 2a0:	00452825 	or	a1,v0,a1
+ 2a4:	34a50004 	ori	a1,a1,0x4
+ 2a8:	1000ffd5 	b	200 <fiiox5_power_presence_record_sample+0x200>
+ 2ac:	ae050008 	sw	a1,8(s0)
+
+Disassembly of section .text.fiiox5_power_debug_state:
+
+00000000 <fiiox5_power_debug_state>:
+   0:	27bdffd0 	addiu	sp,sp,-48
+   4:	afb20024 	sw	s2,36(sp)
+   8:	3c120000 	lui	s2,0x0
+			8: R_MIPS_HI16	.rodata
+   c:	afb30028 	sw	s3,40(sp)
+  10:	afb10020 	sw	s1,32(sp)
+  14:	afb0001c 	sw	s0,28(sp)
+  18:	afbf002c 	sw	ra,44(sp)
+  1c:	00808025 	move	s0,a0
+  20:	a3a00014 	sb	zero,20(sp)
+  24:	a7a00010 	sh	zero,16(sp)
+  28:	a3a00013 	sb	zero,19(sp)
+  2c:	26520008 	addiu	s2,s2,8
+			2c: R_MIPS_LO16	.rodata
+  30:	00808825 	move	s1,a0
+  34:	24930040 	addiu	s3,a0,64
+  38:	92440000 	lbu	a0,0(s2)
+  3c:	24060001 	li	a2,1
+  40:	27a50012 	addiu	a1,sp,18
+  44:	0c000000 	jal	0 <fiiox5_power_debug_state>
+			44: R_MIPS_26	.text.axp192_read
+  48:	a3a00012 	sb	zero,18(sp)
+  4c:	ae220000 	sw	v0,0(s1)
+  50:	93a20012 	lbu	v0,18(sp)
+  54:	26310008 	addiu	s1,s1,8
+  58:	ae22fffc 	sw	v0,-4(s1)
+  5c:	1633fff6 	bne	s1,s3,38 <fiiox5_power_debug_state+0x38>
+  60:	26520001 	addiu	s2,s2,1
+  64:	27a50014 	addiu	a1,sp,20
+  68:	24060001 	li	a2,1
+  6c:	0c000000 	jal	0 <fiiox5_power_debug_state>
+			6c: R_MIPS_26	.text.axp192_read
+  70:	24040023 	li	a0,35
+  74:	ae020040 	sw	v0,64(s0)
+  78:	93a20014 	lbu	v0,20(sp)
+  7c:	27a50010 	addiu	a1,sp,16
+  80:	ae020044 	sw	v0,68(s0)
+  84:	24060002 	li	a2,2
+  88:	0c000000 	jal	0 <fiiox5_power_debug_state>
+			88: R_MIPS_26	.text.axp192_read
+  8c:	2404005e 	li	a0,94
+  90:	ae020048 	sw	v0,72(s0)
+  94:	93a30011 	lbu	v1,17(sp)
+  98:	93a20010 	lbu	v0,16(sp)
+  9c:	3063000f 	andi	v1,v1,0xf
+  a0:	00021100 	sll	v0,v0,0x4
+  a4:	00431025 	or	v0,v0,v1
+  a8:	93a30014 	lbu	v1,20(sp)
+  ac:	24040019 	li	a0,25
+  b0:	3063003f 	andi	v1,v1,0x3f
+  b4:	70641802 	mul	v1,v1,a0
+  b8:	ae02004c 	sw	v0,76(s0)
+  bc:	2442fa59 	addiu	v0,v0,-1447
+  c0:	ae020054 	sw	v0,84(s0)
+  c4:	27a50013 	addiu	a1,sp,19
+  c8:	24060001 	li	a2,1
+  cc:	24040083 	li	a0,131
+  d0:	246302bc 	addiu	v1,v1,700
+  d4:	0c000000 	jal	0 <fiiox5_power_debug_state>
+			d4: R_MIPS_26	.text.axp192_read
+  d8:	ae030050 	sw	v1,80(s0)
+  dc:	ae020058 	sw	v0,88(s0)
+  e0:	8fbf002c 	lw	ra,44(sp)
+  e4:	93a20013 	lbu	v0,19(sp)
+  e8:	8fb30028 	lw	s3,40(sp)
+  ec:	8fb20024 	lw	s2,36(sp)
+  f0:	8fb10020 	lw	s1,32(sp)
+  f4:	ae02005c 	sw	v0,92(s0)
+  f8:	8fb0001c 	lw	s0,28(sp)
+  fc:	03e00008 	jr	ra
+ 100:	27bd0030 	addiu	sp,sp,48
+
+Disassembly of section .text.fiiox5_headphone_fingerprint:
+
+00000000 <fiiox5_headphone_fingerprint>:
+   0:	27bdffc8 	addiu	sp,sp,-56
+   4:	afb10030 	sw	s1,48(sp)
+   8:	3c110000 	lui	s1,0x0
+			8: R_MIPS_HI16	.bss
+   c:	afb0002c 	sw	s0,44(sp)
+  10:	00808025 	move	s0,a0
+  14:	262400e4 	addiu	a0,s1,228
+			14: R_MIPS_LO16	.bss
+  18:	afbf0034 	sw	ra,52(sp)
+  1c:	afa00018 	sw	zero,24(sp)
+  20:	afa0001c 	sw	zero,28(sp)
+  24:	a7a00020 	sh	zero,32(sp)
+  28:	a3a00022 	sb	zero,34(sp)
+  2c:	afa00010 	sw	zero,16(sp)
+  30:	0c000000 	jal	0 <fiiox5_headphone_fingerprint>
+			30: R_MIPS_26	mutex_lock
+  34:	afa00014 	sw	zero,20(sp)
+  38:	24060008 	li	a2,8
+  3c:	27a50018 	addiu	a1,sp,24
+  40:	0c000000 	jal	0 <fiiox5_headphone_fingerprint>
+			40: R_MIPS_26	.text.axp192_read_unlocked
+  44:	24040064 	li	a0,100
+  48:	ae020000 	sw	v0,0(s0)
+  4c:	24060003 	li	a2,3
+  50:	27a50020 	addiu	a1,sp,32
+  54:	0c000000 	jal	0 <fiiox5_headphone_fingerprint>
+			54: R_MIPS_26	.text.axp192_read_unlocked
+  58:	24040082 	li	a0,130
+  5c:	ae020024 	sw	v0,36(s0)
+  60:	24060008 	li	a2,8
+  64:	27a50010 	addiu	a1,sp,16
+  68:	0c000000 	jal	0 <fiiox5_headphone_fingerprint>
+			68: R_MIPS_26	.text.axp192_read_unlocked
+  6c:	24040090 	li	a0,144
+  70:	ae020034 	sw	v0,52(s0)
+  74:	0c000000 	jal	0 <fiiox5_headphone_fingerprint>
+			74: R_MIPS_26	mutex_unlock
+  78:	262400e4 	addiu	a0,s1,228
+			78: R_MIPS_LO16	.bss
+  7c:	00001025 	move	v0,zero
+  80:	24040008 	li	a0,8
+  84:	27a30018 	addiu	v1,sp,24
+  88:	00621821 	addu	v1,v1,v0
+  8c:	24420001 	addiu	v0,v0,1
+  90:	90650000 	lbu	a1,0(v1)
+  94:	00021880 	sll	v1,v0,0x2
+  98:	02031821 	addu	v1,s0,v1
+  9c:	1444fff9 	bne	v0,a0,84 <fiiox5_headphone_fingerprint+0x84>
+  a0:	ac650000 	sw	a1,0(v1)
+  a4:	93a20020 	lbu	v0,32(sp)
+  a8:	26030038 	addiu	v1,s0,56
+  ac:	ae020028 	sw	v0,40(s0)
+  b0:	93a20021 	lbu	v0,33(sp)
+  b4:	26100058 	addiu	s0,s0,88
+  b8:	ae02ffd4 	sw	v0,-44(s0)
+  bc:	93a20022 	lbu	v0,34(sp)
+  c0:	ae02ffd8 	sw	v0,-40(s0)
+  c4:	27a20010 	addiu	v0,sp,16
+  c8:	90440000 	lbu	a0,0(v0)
+  cc:	24630004 	addiu	v1,v1,4
+  d0:	ac64fffc 	sw	a0,-4(v1)
+  d4:	1603fffc 	bne	s0,v1,c8 <fiiox5_headphone_fingerprint+0xc8>
+  d8:	24420001 	addiu	v0,v0,1
+  dc:	8fbf0034 	lw	ra,52(sp)
+  e0:	8fb10030 	lw	s1,48(sp)
+  e4:	8fb0002c 	lw	s0,44(sp)
+  e8:	03e00008 	jr	ra
+  ec:	27bd0038 	addiu	sp,sp,56
+
+Disassembly of section .text.fiiox5_headphone_probe_active:
+
+00000000 <fiiox5_headphone_probe_active>:
+   0:	3c020000 	lui	v0,0x0
+			0: R_MIPS_HI16	.bss
+   4:	904200e1 	lbu	v0,225(v0)
+			4: R_MIPS_LO16	.bss
+   8:	03e00008 	jr	ra
+   c:	304200ff 	andi	v0,v0,0xff
+
+Disassembly of section .text.fiiox5_headphone_active_fingerprint:
+
+00000000 <fiiox5_headphone_active_fingerprint>:
+   0:	27bdffb0 	addiu	sp,sp,-80
+   4:	240600e4 	li	a2,228
+   8:	00002825 	move	a1,zero
+   c:	afb40038 	sw	s4,56(sp)
+  10:	3c140000 	lui	s4,0x0
+			10: R_MIPS_HI16	.bss
+  14:	afbf004c 	sw	ra,76(sp)
+  18:	afb5003c 	sw	s5,60(sp)
+  1c:	afb30034 	sw	s3,52(sp)
+  20:	afb20030 	sw	s2,48(sp)
+  24:	afb00028 	sw	s0,40(sp)
+  28:	afbe0048 	sw	s8,72(sp)
+  2c:	00808025 	move	s0,a0
+  30:	afb70044 	sw	s7,68(sp)
+  34:	afb60040 	sw	s6,64(sp)
+  38:	afb1002c 	sw	s1,44(sp)
+  3c:	afa00018 	sw	zero,24(sp)
+  40:	a3a0001c 	sb	zero,28(sp)
+  44:	a3a0001e 	sb	zero,30(sp)
+  48:	a3a0001d 	sb	zero,29(sp)
+  4c:	0c000000 	jal	0 <fiiox5_headphone_active_fingerprint>
+			4c: R_MIPS_26	memset
+  50:	3c130000 	lui	s3,0x0
+			50: R_MIPS_HI16	.bss
+  54:	0c000000 	jal	0 <fiiox5_headphone_active_fingerprint>
+			54: R_MIPS_26	mutex_lock
+  58:	268400e4 	addiu	a0,s4,228
+			58: R_MIPS_LO16	.bss
+  5c:	926300e1 	lbu	v1,225(s3)
+			5c: R_MIPS_LO16	.bss
+  60:	3c150000 	lui	s5,0x0
+			60: R_MIPS_HI16	.bss
+  64:	306300ff 	andi	v1,v1,0xff
+  68:	26b200dc 	addiu	s2,s5,220
+			68: R_MIPS_LO16	.bss
+  6c:	1060004e 	beqz	v1,1a8 <fiiox5_headphone_active_fingerprint+0x1a8>
+  70:	2602000c 	addiu	v0,s0,12
+  74:	02401825 	move	v1,s2
+  78:	26040020 	addiu	a0,s0,32
+  7c:	90650000 	lbu	a1,0(v1)
+  80:	24420004 	addiu	v0,v0,4
+  84:	ac45fffc 	sw	a1,-4(v0)
+  88:	1482fffc 	bne	a0,v0,7c <fiiox5_headphone_active_fingerprint+0x7c>
+  8c:	24630001 	addiu	v1,v1,1
+  90:	3c028000 	lui	v0,0x8000
+  94:	ae020000 	sw	v0,0(s0)
+  98:	92a500dc 	lbu	a1,220(s5)
+			98: R_MIPS_LO16	.bss
+  9c:	24070003 	li	a3,3
+  a0:	27a6001e 	addiu	a2,sp,30
+  a4:	0c000000 	jal	0 <fiiox5_headphone_active_fingerprint>
+			a4: R_MIPS_26	.text.axp192_write_verify_unlocked
+  a8:	24040083 	li	a0,131
+  ac:	04410005 	bgez	v0,c4 <fiiox5_headphone_active_fingerprint+0xc4>
+  b0:	93a2001e 	lbu	v0,30(sp)
+  b4:	8e020008 	lw	v0,8(s0)
+  b8:	34420001 	ori	v0,v0,0x1
+  bc:	ae020008 	sw	v0,8(s0)
+  c0:	93a2001e 	lbu	v0,30(sp)
+  c4:	3c160000 	lui	s6,0x0
+			c4: R_MIPS_HI16	.rodata
+  c8:	ae0200cc 	sw	v0,204(s0)
+  cc:	261500d8 	addiu	s5,s0,216
+  d0:	24110003 	li	s1,3
+  d4:	26d60000 	addiu	s6,s6,0
+			d4: R_MIPS_LO16	.rodata
+  d8:	24170001 	li	s7,1
+  dc:	02511821 	addu	v1,s2,s1
+  e0:	02d11021 	addu	v0,s6,s1
+  e4:	90650000 	lbu	a1,0(v1)
+  e8:	90440000 	lbu	a0,0(v0)
+  ec:	24070003 	li	a3,3
+  f0:	0c000000 	jal	0 <fiiox5_headphone_active_fingerprint>
+			f0: R_MIPS_26	.text.axp192_write_verify_unlocked
+  f4:	27a6001e 	addiu	a2,sp,30
+  f8:	04410006 	bgez	v0,114 <fiiox5_headphone_active_fingerprint+0x114>
+  fc:	93a2001e 	lbu	v0,30(sp)
+ 100:	8e030008 	lw	v1,8(s0)
+ 104:	02371004 	sllv	v0,s7,s1
+ 108:	00621025 	or	v0,v1,v0
+ 10c:	ae020008 	sw	v0,8(s0)
+ 110:	93a2001e 	lbu	v0,30(sp)
+ 114:	2631ffff 	addiu	s1,s1,-1
+ 118:	aea20000 	sw	v0,0(s5)
+ 11c:	1620ffef 	bnez	s1,dc <fiiox5_headphone_active_fingerprint+0xdc>
+ 120:	26b5fffc 	addiu	s5,s5,-4
+ 124:	24060001 	li	a2,1
+ 128:	27a5001e 	addiu	a1,sp,30
+ 12c:	0c000000 	jal	0 <fiiox5_headphone_active_fingerprint>
+			12c: R_MIPS_26	.text.axp192_read_unlocked
+ 130:	24040095 	li	a0,149
+ 134:	04400004 	bltz	v0,148 <fiiox5_headphone_active_fingerprint+0x148>
+ 138:	93a3001e 	lbu	v1,30(sp)
+ 13c:	92420004 	lbu	v0,4(s2)
+ 140:	50430005 	beql	v0,v1,158 <fiiox5_headphone_active_fingerprint+0x158>
+ 144:	8e020008 	lw	v0,8(s0)
+ 148:	8e020008 	lw	v0,8(s0)
+ 14c:	34420010 	ori	v0,v0,0x10
+ 150:	ae020008 	sw	v0,8(s0)
+ 154:	8e020008 	lw	v0,8(s0)
+ 158:	14400002 	bnez	v0,164 <fiiox5_headphone_active_fingerprint+0x164>
+ 15c:	ae0300dc 	sw	v1,220(s0)
+ 160:	a26000e1 	sb	zero,225(s3)
+			160: R_MIPS_LO16	.bss
+ 164:	926200e1 	lbu	v0,225(s3)
+			164: R_MIPS_LO16	.bss
+ 168:	304200ff 	andi	v0,v0,0xff
+ 16c:	ae0200e0 	sw	v0,224(s0)
+ 170:	0c000000 	jal	0 <fiiox5_headphone_active_fingerprint>
+			170: R_MIPS_26	mutex_unlock
+ 174:	268400e4 	addiu	a0,s4,228
+			174: R_MIPS_LO16	.bss
+ 178:	8fbf004c 	lw	ra,76(sp)
+ 17c:	8fbe0048 	lw	s8,72(sp)
+ 180:	8fb70044 	lw	s7,68(sp)
+ 184:	8fb60040 	lw	s6,64(sp)
+ 188:	8fb5003c 	lw	s5,60(sp)
+ 18c:	8fb40038 	lw	s4,56(sp)
+ 190:	8fb30034 	lw	s3,52(sp)
+ 194:	8fb20030 	lw	s2,48(sp)
+ 198:	8fb1002c 	lw	s1,44(sp)
+ 19c:	8fb00028 	lw	s0,40(sp)
+ 1a0:	03e00008 	jr	ra
+ 1a4:	27bd0050 	addiu	sp,sp,80
+ 1a8:	3c170000 	lui	s7,0x0
+			1a8: R_MIPS_HI16	.rodata
+ 1ac:	0240f025 	move	s8,s2
+ 1b0:	00408825 	move	s1,v0
+ 1b4:	0000b025 	move	s6,zero
+ 1b8:	26f70000 	addiu	s7,s7,0
+			1b8: R_MIPS_LO16	.rodata
+ 1bc:	02f61021 	addu	v0,s7,s6
+ 1c0:	90440000 	lbu	a0,0(v0)
+ 1c4:	24060001 	li	a2,1
+ 1c8:	0c000000 	jal	0 <fiiox5_headphone_active_fingerprint>
+			1c8: R_MIPS_26	.text.axp192_read_unlocked
+ 1cc:	03c02825 	move	a1,s8
+ 1d0:	04410006 	bgez	v0,1ec <fiiox5_headphone_active_fingerprint+0x1ec>
+ 1d4:	24070005 	li	a3,5
+ 1d8:	24020001 	li	v0,1
+ 1dc:	02c21804 	sllv	v1,v0,s6
+ 1e0:	8e020000 	lw	v0,0(s0)
+ 1e4:	00431025 	or	v0,v0,v1
+ 1e8:	ae020000 	sw	v0,0(s0)
+ 1ec:	93c20000 	lbu	v0,0(s8)
+ 1f0:	26d60001 	addiu	s6,s6,1
+ 1f4:	ae220000 	sw	v0,0(s1)
+ 1f8:	27de0001 	addiu	s8,s8,1
+ 1fc:	16c7ffef 	bne	s6,a3,1bc <fiiox5_headphone_active_fingerprint+0x1bc>
+ 200:	26310004 	addiu	s1,s1,4
+ 204:	24060001 	li	a2,1
+ 208:	27a5001d 	addiu	a1,sp,29
+ 20c:	0c000000 	jal	0 <fiiox5_headphone_active_fingerprint>
+			20c: R_MIPS_26	.text.axp192_read_unlocked
+ 210:	24040085 	li	a0,133
+ 214:	04430005 	bgezl	v0,22c <fiiox5_headphone_active_fingerprint+0x22c>
+ 218:	92430001 	lbu	v1,1(s2)
+ 21c:	8e020000 	lw	v0,0(s0)
+ 220:	34420020 	ori	v0,v0,0x20
+ 224:	ae020000 	sw	v0,0(s0)
+ 228:	92430001 	lbu	v1,1(s2)
+ 22c:	2404fff8 	li	a0,-8
+ 230:	93a2001d 	lbu	v0,29(sp)
+ 234:	00641824 	and	v1,v1,a0
+ 238:	34630004 	ori	v1,v1,0x4
+ 23c:	ae020020 	sw	v0,32(s0)
+ 240:	92420003 	lbu	v0,3(s2)
+ 244:	a3a30019 	sb	v1,25(sp)
+ 248:	92430002 	lbu	v1,2(s2)
+ 24c:	00441024 	and	v0,v0,a0
+ 250:	00641824 	and	v1,v1,a0
+ 254:	34420004 	ori	v0,v0,0x4
+ 258:	92a800dc 	lbu	t0,220(s5)
+			258: R_MIPS_LO16	.bss
+ 25c:	34630004 	ori	v1,v1,0x4
+ 260:	a3a2001b 	sb	v0,27(sp)
+ 264:	92420004 	lbu	v0,4(s2)
+ 268:	3508000e 	ori	t0,t0,0xe
+ 26c:	a3a3001a 	sb	v1,26(sp)
+ 270:	27a30018 	addiu	v1,sp,24
+ 274:	a3a2001c 	sb	v0,28(sp)
+ 278:	a3a80018 	sb	t0,24(sp)
+ 27c:	26020024 	addiu	v0,s0,36
+ 280:	26040038 	addiu	a0,s0,56
+ 284:	0060f025 	move	s8,v1
+ 288:	90650000 	lbu	a1,0(v1)
+ 28c:	24420004 	addiu	v0,v0,4
+ 290:	ac45fffc 	sw	a1,-4(v0)
+ 294:	1444fffc 	bne	v0,a0,288 <fiiox5_headphone_active_fingerprint+0x288>
+ 298:	24630001 	addiu	v1,v1,1
+ 29c:	8e110000 	lw	s1,0(s0)
+ 2a0:	1620004b 	bnez	s1,3d0 <fiiox5_headphone_active_fingerprint+0x3d0>
+ 2a4:	24020001 	li	v0,1
+ 2a8:	a26200e1 	sb	v0,225(s3)
+			2a8: R_MIPS_LO16	.bss
+ 2ac:	2603003c 	addiu	v1,s0,60
+ 2b0:	24160001 	li	s6,1
+ 2b4:	03d62021 	addu	a0,s8,s6
+ 2b8:	02f61021 	addu	v0,s7,s6
+ 2bc:	90850000 	lbu	a1,0(a0)
+ 2c0:	90440000 	lbu	a0,0(v0)
+ 2c4:	24070001 	li	a3,1
+ 2c8:	27a6001e 	addiu	a2,sp,30
+ 2cc:	afa30024 	sw	v1,36(sp)
+ 2d0:	0c000000 	jal	0 <fiiox5_headphone_active_fingerprint>
+			2d0: R_MIPS_26	.text.axp192_write_verify_unlocked
+ 2d4:	afa80020 	sw	t0,32(sp)
+ 2d8:	8fa80020 	lw	t0,32(sp)
+ 2dc:	8fa30024 	lw	v1,36(sp)
+ 2e0:	04410007 	bgez	v0,300 <fiiox5_headphone_active_fingerprint+0x300>
+ 2e4:	24090004 	li	t1,4
+ 2e8:	24020001 	li	v0,1
+ 2ec:	02c21004 	sllv	v0,v0,s6
+ 2f0:	8e160004 	lw	s6,4(s0)
+ 2f4:	02c2b025 	or	s6,s6,v0
+ 2f8:	1000ff67 	b	98 <fiiox5_headphone_active_fingerprint+0x98>
+ 2fc:	ae160004 	sw	s6,4(s0)
+ 300:	93a2001e 	lbu	v0,30(sp)
+ 304:	26d60001 	addiu	s6,s6,1
+ 308:	ac620000 	sw	v0,0(v1)
+ 30c:	16c9ffe9 	bne	s6,t1,2b4 <fiiox5_headphone_active_fingerprint+0x2b4>
+ 310:	24630004 	addiu	v1,v1,4
+ 314:	92420004 	lbu	v0,4(s2)
+ 318:	24070001 	li	a3,1
+ 31c:	ae020048 	sw	v0,72(s0)
+ 320:	27a6001e 	addiu	a2,sp,30
+ 324:	01002825 	move	a1,t0
+ 328:	0c000000 	jal	0 <fiiox5_headphone_active_fingerprint>
+			328: R_MIPS_26	.text.axp192_write_verify_unlocked
+ 32c:	24040083 	li	a0,131
+ 330:	04410005 	bgez	v0,348 <fiiox5_headphone_active_fingerprint+0x348>
+ 334:	93a2001e 	lbu	v0,30(sp)
+ 338:	8e020004 	lw	v0,4(s0)
+ 33c:	34420001 	ori	v0,v0,0x1
+ 340:	1000ff55 	b	98 <fiiox5_headphone_active_fingerprint+0x98>
+ 344:	ae020004 	sw	v0,4(s0)
+ 348:	2404000a 	li	a0,10
+ 34c:	ae020038 	sw	v0,56(s0)
+ 350:	0c000000 	jal	0 <fiiox5_headphone_active_fingerprint>
+			350: R_MIPS_26	sleep
+ 354:	00000000 	nop
+ 358:	24060008 	li	a2,8
+ 35c:	27a50010 	addiu	a1,sp,16
+ 360:	0c000000 	jal	0 <fiiox5_headphone_active_fingerprint>
+			360: R_MIPS_26	.text.axp192_read_unlocked
+ 364:	24040064 	li	a0,100
+ 368:	04410008 	bgez	v0,38c <fiiox5_headphone_active_fingerprint+0x38c>
+ 36c:	00111900 	sll	v1,s1,0x4
+ 370:	26310008 	addiu	s1,s1,8
+ 374:	24020001 	li	v0,1
+ 378:	02221004 	sllv	v0,v0,s1
+ 37c:	8e110004 	lw	s1,4(s0)
+ 380:	02228825 	or	s1,s1,v0
+ 384:	1000ff44 	b	98 <fiiox5_headphone_active_fingerprint+0x98>
+ 388:	ae110004 	sw	s1,4(s0)
+ 38c:	27a20010 	addiu	v0,sp,16
+ 390:	02031821 	addu	v1,s0,v1
+ 394:	90440000 	lbu	a0,0(v0)
+ 398:	90450001 	lbu	a1,1(v0)
+ 39c:	00042100 	sll	a0,a0,0x4
+ 3a0:	30a5000f 	andi	a1,a1,0xf
+ 3a4:	00852025 	or	a0,a0,a1
+ 3a8:	24420002 	addiu	v0,v0,2
+ 3ac:	ac64004c 	sw	a0,76(v1)
+ 3b0:	17c2fff8 	bne	s8,v0,394 <fiiox5_headphone_active_fingerprint+0x394>
+ 3b4:	24630004 	addiu	v1,v1,4
+ 3b8:	26310001 	addiu	s1,s1,1
+ 3bc:	24020008 	li	v0,8
+ 3c0:	1222ff35 	beq	s1,v0,98 <fiiox5_headphone_active_fingerprint+0x98>
+ 3c4:	24040005 	li	a0,5
+ 3c8:	1000ffe1 	b	350 <fiiox5_headphone_active_fingerprint+0x350>
+ 3cc:	00000000 	nop
+ 3d0:	261200cc 	addiu	s2,s0,204
+ 3d4:	00008825 	move	s1,zero
+ 3d8:	24130005 	li	s3,5
+ 3dc:	02f11021 	addu	v0,s7,s1
+ 3e0:	90440000 	lbu	a0,0(v0)
+ 3e4:	24060001 	li	a2,1
+ 3e8:	0c000000 	jal	0 <fiiox5_headphone_active_fingerprint>
+			3e8: R_MIPS_26	.text.axp192_read_unlocked
+ 3ec:	27a5001e 	addiu	a1,sp,30
+ 3f0:	04410007 	bgez	v0,410 <fiiox5_headphone_active_fingerprint+0x410>
+ 3f4:	93a2001e 	lbu	v0,30(sp)
+ 3f8:	24020001 	li	v0,1
+ 3fc:	02221804 	sllv	v1,v0,s1
+ 400:	8e020008 	lw	v0,8(s0)
+ 404:	00431025 	or	v0,v0,v1
+ 408:	ae020008 	sw	v0,8(s0)
+ 40c:	93a2001e 	lbu	v0,30(sp)
+ 410:	26310001 	addiu	s1,s1,1
+ 414:	ae420000 	sw	v0,0(s2)
+ 418:	1633fff0 	bne	s1,s3,3dc <fiiox5_headphone_active_fingerprint+0x3dc>
+ 41c:	26520004 	addiu	s2,s2,4
+ 420:	1000ff53 	b	170 <fiiox5_headphone_active_fingerprint+0x170>
+ 424:	ae0000e0 	sw	zero,224(s0)
+
+Disassembly of section .text.fiiox5_power_presence_get:
+
+00000000 <fiiox5_power_presence_get>:
+   0:	27bdffe8 	addiu	sp,sp,-24
+   4:	afbf0014 	sw	ra,20(sp)
+   8:	afb00010 	sw	s0,16(sp)
+   c:	40106000 	mfc0	s0,c0_status
+  10:	2402fffe 	li	v0,-2
+  14:	02021024 	and	v0,s0,v0
+  18:	40826000 	mtc0	v0,c0_status
+  1c:	3c050000 	lui	a1,0x0
+			1c: R_MIPS_HI16	.bss
+  20:	240600dc 	li	a2,220
+  24:	0c000000 	jal	0 <fiiox5_power_presence_get>
+			24: R_MIPS_26	memcpy
+  28:	24a50000 	addiu	a1,a1,0
+			28: R_MIPS_LO16	.bss
+  2c:	40906000 	mtc0	s0,c0_status
+  30:	8fbf0014 	lw	ra,20(sp)
+  34:	8fb00010 	lw	s0,16(sp)
+  38:	03e00008 	jr	ra
+  3c:	27bd0018 	addiu	sp,sp,24
+
+Disassembly of section .text.power_init:
+
+00000000 <power_init>:
+   0:	3c040000 	lui	a0,0x0
+			0: R_MIPS_HI16	.bss
+   4:	27bdffe8 	addiu	sp,sp,-24
+   8:	afbf0014 	sw	ra,20(sp)
+   c:	0c000000 	jal	0 <power_init>
+			c: R_MIPS_26	mutex_init
+  10:	248400e4 	addiu	a0,a0,228
+			10: R_MIPS_LO16	.bss
+  14:	3c020000 	lui	v0,0x0
+			14: R_MIPS_HI16	.bss
+  18:	24030001 	li	v1,1
+  1c:	a04300e2 	sb	v1,226(v0)
+			1c: R_MIPS_LO16	.bss
+  20:	3c020000 	lui	v0,0x0
+			20: R_MIPS_HI16	.bss
+  24:	a04000e1 	sb	zero,225(v0)
+			24: R_MIPS_LO16	.bss
+  28:	40056000 	mfc0	a1,c0_status
+  2c:	2402fffe 	li	v0,-2
+  30:	00a21024 	and	v0,a1,v0
+  34:	40826000 	mtc0	v0,c0_status
+  38:	3c030000 	lui	v1,0x0
+			38: R_MIPS_HI16	.bss
+  3c:	24620000 	addiu	v0,v1,0
+			3c: R_MIPS_LO16	.bss
+  40:	244600dc 	addiu	a2,v0,220
+  44:	00402025 	move	a0,v0
+  48:	ac400000 	sw	zero,0(v0)
+  4c:	24420004 	addiu	v0,v0,4
+  50:	5446fffe 	bnel	v0,a2,4c <power_init+0x4c>
+  54:	ac400000 	sw	zero,0(v0)
+  58:	3c025835 	lui	v0,0x5835
+  5c:	24425031 	addiu	v0,v0,20529
+  60:	ac620000 	sw	v0,0(v1)
+			60: R_MIPS_LO16	.bss
+  64:	24020001 	li	v0,1
+  68:	ac820004 	sw	v0,4(a0)
+  6c:	2402ffff 	li	v0,-1
+  70:	ac82002c 	sw	v0,44(a0)
+  74:	3402ff00 	li	v0,0xff00
+  78:	ac820034 	sw	v0,52(a0)
+  7c:	40856000 	mtc0	a1,c0_status
+  80:	8fbf0014 	lw	ra,20(sp)
+  84:	03e00008 	jr	ra
+  88:	27bd0018 	addiu	sp,sp,24
+
+Disassembly of section .text.power_input_status:
+
+00000000 <power_input_status>:
+   0:	27bdffe0 	addiu	sp,sp,-32
+   4:	00002025 	move	a0,zero
+   8:	24060001 	li	a2,1
+   c:	27a50010 	addiu	a1,sp,16
+  10:	afbf001c 	sw	ra,28(sp)
+  14:	afb00018 	sw	s0,24(sp)
+  18:	0c000000 	jal	0 <power_input_status>
+			18: R_MIPS_26	.text.axp192_read
+  1c:	a3a00010 	sb	zero,16(sp)
+  20:	0441000a 	bgez	v0,4c <power_input_status+0x4c>
+  24:	00402025 	move	a0,v0
+  28:	00003025 	move	a2,zero
+  2c:	0c000000 	jal	0 <power_input_status>
+			2c: R_MIPS_26	.text.fiiox5_power_presence_record_sample
+  30:	00002825 	move	a1,zero
+  34:	00008025 	move	s0,zero
+  38:	8fbf001c 	lw	ra,28(sp)
+  3c:	02001025 	move	v0,s0
+  40:	8fb00018 	lw	s0,24(sp)
+  44:	03e00008 	jr	ra
+  48:	27bd0020 	addiu	sp,sp,32
+  4c:	83b00010 	lb	s0,16(sp)
+  50:	93a50010 	lbu	a1,16(sp)
+  54:	2a100000 	slti	s0,s0,0
+  58:	24020011 	li	v0,17
+  5c:	0010100a 	movz	v0,zero,s0
+  60:	00408025 	move	s0,v0
+  64:	30a30022 	andi	v1,a1,0x22
+  68:	24020020 	li	v0,32
+  6c:	50620001 	beql	v1,v0,74 <power_input_status+0x74>
+  70:	36100022 	ori	s0,s0,0x22
+  74:	0c000000 	jal	0 <power_input_status>
+			74: R_MIPS_26	.text.fiiox5_power_presence_record_sample
+  78:	02003025 	move	a2,s0
+  7c:	1000ffef 	b	3c <power_input_status+0x3c>
+  80:	8fbf001c 	lw	ra,28(sp)
+
+Disassembly of section .text.charging_state:
+
+00000000 <charging_state>:
+   0:	27bdffe0 	addiu	sp,sp,-32
+   4:	24060001 	li	a2,1
+   8:	27a50010 	addiu	a1,sp,16
+   c:	afbf001c 	sw	ra,28(sp)
+  10:	0c000000 	jal	0 <charging_state>
+			10: R_MIPS_26	.text.axp192_read
+  14:	00002025 	move	a0,zero
+  18:	14400004 	bnez	v0,2c <charging_state+0x2c>
+  1c:	00001825 	move	v1,zero
+  20:	93a30010 	lbu	v1,16(sp)
+  24:	00031882 	srl	v1,v1,0x2
+  28:	30630001 	andi	v1,v1,0x1
+  2c:	8fbf001c 	lw	ra,28(sp)
+  30:	00601025 	move	v0,v1
+  34:	03e00008 	jr	ra
+  38:	27bd0020 	addiu	sp,sp,32
+
+Disassembly of section .text.adc_init:
+
+00000000 <adc_init>:
+   0:	03e00008 	jr	ra
+   4:	00000000 	nop
+
+Disassembly of section .text._battery_voltage:
+
+00000000 <_battery_voltage>:
+   0:	27bdffe0 	addiu	sp,sp,-32
+   4:	24040078 	li	a0,120
+   8:	24060002 	li	a2,2
+   c:	afbf001c 	sw	ra,28(sp)
+  10:	0c000000 	jal	0 <_battery_voltage>
+			10: R_MIPS_26	.text.axp192_read
+  14:	27a50010 	addiu	a1,sp,16
+  18:	14400010 	bnez	v0,5c <_battery_voltage+0x5c>
+  1c:	3c040000 	lui	a0,0x0
+			1c: R_MIPS_HI16	.data
+  20:	93a20010 	lbu	v0,16(sp)
+  24:	93a30011 	lbu	v1,17(sp)
+  28:	00021100 	sll	v0,v0,0x4
+  2c:	3063000f 	andi	v1,v1,0xf
+  30:	00431025 	or	v0,v0,v1
+  34:	2403000b 	li	v1,11
+  38:	70431002 	mul	v0,v0,v1
+  3c:	2403000a 	li	v1,10
+  40:	0043001a 	div	zero,v0,v1
+  44:	006001f4 	teq	v1,zero,0x7
+  48:	00001012 	mflo	v0
+  4c:	2443f63c 	addiu	v1,v0,-2500
+  50:	2c6309c5 	sltiu	v1,v1,2501
+  54:	54600001 	bnezl	v1,5c <_battery_voltage+0x5c>
+  58:	ac820000 	sw	v0,0(a0)
+			58: R_MIPS_LO16	.data
+  5c:	8fbf001c 	lw	ra,28(sp)
+  60:	8c820000 	lw	v0,0(a0)
+			60: R_MIPS_LO16	.data
+  64:	03e00008 	jr	ra
+  68:	27bd0020 	addiu	sp,sp,32

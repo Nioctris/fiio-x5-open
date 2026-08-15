@@ -1,0 +1,3 @@
+timestamp_utc=2026-07-22T12:11:08Z
+110e16bf141e33ab47c7764b30c1592621f20c5af6568b85f14c68df82dabbcc  artifacts/usb-mode-selector-v133/rockbox.x5
+bytes=1150312 path=artifacts/usb-mode-selector-v133/rockbox.x5

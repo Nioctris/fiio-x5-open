@@ -1,0 +1,27 @@
+2026-07-20 v3 cold SD/X-Boot results
+
+Card preflight after host eject/reinsert:
+Disk=3; TF1; FAT32; Healthy
+factory.x5 bytes=1163668
+sha256=581043adb8c58957951ab27e1b641c8298fe5e5a1fbc03b2286f635f0b6c5c32
+no x5.fw/sys.bin/factory.x1/x3ii.bin/factory.tmp
+TF2 absent.
+
+Cold run 1:
+0525:a4af Files
+Windows: Rockbox <STORAGE_LABEL>, MBR, 58.27 GiB, FAT32 TF1 healthy
+X5M2: usb_mode=0 exclusive_enabled=1 msc_lun_present=1
+block_size=512 block_count_lo=122191872 last_csw_status=0
+Recovery: fee1:dead, hwstub 4.3 JZ4760B
+recovery sha256=e302fe3e3a6313b4cb38f8344c12276804388eed8046956bc666a403840b09d5
+
+Between runs: TF1 removed after power-off; user confirmed normal stock boot.
+
+Cold run 2:
+0525:a4af Files
+X5M2: usb_mode=0 exclusive_enabled=1 msc_lun_present=1
+block_size=512 block_count_lo=122191872 last_csw_status=0
+Recovery: fee1:dead, hwstub 4.3 JZ4760B
+recovery sha256=e302fe3e3a6313b4cb38f8344c12276804388eed8046956bc666a403840b09d5
+
+No sdprobe, NAND access, NAND mutation, or manual card reinsertion during either run.

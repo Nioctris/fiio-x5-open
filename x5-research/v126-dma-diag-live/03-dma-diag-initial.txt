@@ -1,0 +1,3 @@
+freq=96000 active=1 playing=0 alt=0 queue=0 underflow=1 overflow=0
+aic_fr=07180057 aic_cr=010c4000 oss=16 pack16=0 aic_sr=02000028 i2ssr=00000024 i2sdiv=00000001
+dma_dccsr=80000000 dsar=00000000 dtar=00000000 dtcr=00000000 drsr=00000018 dcmd=00802302 swdh=32 dwdh=16 unit=16-byte

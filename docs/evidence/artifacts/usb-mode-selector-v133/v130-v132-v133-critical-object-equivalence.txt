@@ -1,0 +1,16 @@
+V130_V132_V133_CRITICAL_OBJECTS_EXACT
+
+firmware/target/mips/ingenic_jz47xx/fiio_x5/pll172-diag-fiio-x5.o
+3ccf5cac0051e491d976fbf650dcb1160e415637fbb2e9ccaadefa7ac591bc0b  build/usb-mode-selector-v130-package/firmware/target/mips/ingenic_jz47xx/fiio_x5/pll172-diag-fiio-x5.o
+3ccf5cac0051e491d976fbf650dcb1160e415637fbb2e9ccaadefa7ac591bc0b  build/usb-mode-selector-v132/firmware/target/mips/ingenic_jz47xx/fiio_x5/pll172-diag-fiio-x5.o
+3ccf5cac0051e491d976fbf650dcb1160e415637fbb2e9ccaadefa7ac591bc0b  build/usb-mode-selector-v133-preflight/firmware/target/mips/ingenic_jz47xx/fiio_x5/pll172-diag-fiio-x5.o
+
+firmware/target/mips/ingenic_jz47xx/usb-jz4760.o
+f7336347e61df40ade0a6fa3cc2d41d7d4266aebcd93231dba92cfe7de906433  build/usb-mode-selector-v130-package/firmware/target/mips/ingenic_jz47xx/usb-jz4760.o
+f7336347e61df40ade0a6fa3cc2d41d7d4266aebcd93231dba92cfe7de906433  build/usb-mode-selector-v132/firmware/target/mips/ingenic_jz47xx/usb-jz4760.o
+f7336347e61df40ade0a6fa3cc2d41d7d4266aebcd93231dba92cfe7de906433  build/usb-mode-selector-v133-preflight/firmware/target/mips/ingenic_jz47xx/usb-jz4760.o
+
+firmware/usb.o
+311ccece81a59f718aed37a9ae60f4502c5696ee5df9ffe0e071113b708c043e  build/usb-mode-selector-v130-package/firmware/usb.o
+311ccece81a59f718aed37a9ae60f4502c5696ee5df9ffe0e071113b708c043e  build/usb-mode-selector-v132/firmware/usb.o
+311ccece81a59f718aed37a9ae60f4502c5696ee5df9ffe0e071113b708c043e  build/usb-mode-selector-v133-preflight/firmware/usb.o

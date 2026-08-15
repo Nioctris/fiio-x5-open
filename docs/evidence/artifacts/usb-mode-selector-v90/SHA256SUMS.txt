@@ -1,0 +1,3 @@
+9ed6ae9baecf92b5eedd253628447947664ca22c76fd88d0deb656733bcd168c  rockbox.elf
+68bcbb6a9415cadbea51d61f37b597a1f58250e459ccc4a18e8530db302373a0  rockbox.x5
+3e9e29e8fff4fdfd3ccbcdc4b0f60a05859f7e8de1ec4722efae013da903b7eb  rockbox.zip

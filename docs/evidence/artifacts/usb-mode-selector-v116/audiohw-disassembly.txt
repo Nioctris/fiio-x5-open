@@ -1,0 +1,410 @@
+
+build/usb-mode-selector-v116/firmware/target/mips/ingenic_jz47xx/fiio_x5/audiohw-fiio_x5.o:     file format elf32-littlemips
+
+
+Disassembly of section .text.pcm1792_set_ml_dir:
+
+00000000 <pcm1792_set_ml_dir>:
+   0:	3c02b001 	lui	v0,0xb001
+   4:	3c032000 	lui	v1,0x2000
+   8:	ac430148 	sw	v1,328(v0)
+   c:	ac430158 	sw	v1,344(v0)
+  10:	1080000f 	beqz	a0,50 <pcm1792_set_ml_dir+0x50>
+  14:	00000000 	nop
+  18:	ac430168 	sw	v1,360(v0)
+  1c:	3c02b001 	lui	v0,0xb001
+  20:	3c031000 	lui	v1,0x1000
+  24:	ac430148 	sw	v1,328(v0)
+  28:	ac430158 	sw	v1,344(v0)
+  2c:	ac430164 	sw	v1,356(v0)
+  30:	ac430134 	sw	v1,308(v0)
+  34:	3c030020 	lui	v1,0x20
+  38:	ac430148 	sw	v1,328(v0)
+  3c:	ac430158 	sw	v1,344(v0)
+  40:	ac430164 	sw	v1,356(v0)
+  44:	ac430134 	sw	v1,308(v0)
+  48:	03e00008 	jr	ra
+  4c:	00000000 	nop
+  50:	ac430164 	sw	v1,356(v0)
+  54:	ac430134 	sw	v1,308(v0)
+  58:	1000fff1 	b	20 <pcm1792_set_ml_dir+0x20>
+  5c:	3c02b001 	lui	v0,0xb001
+
+Disassembly of section .text.pcm1792_set_ml:
+
+00000000 <pcm1792_set_ml>:
+   0:	3c02b001 	lui	v0,0xb001
+   4:	10800004 	beqz	a0,18 <pcm1792_set_ml+0x18>
+   8:	3c032000 	lui	v1,0x2000
+   c:	ac430114 	sw	v1,276(v0)
+  10:	03e00008 	jr	ra
+  14:	00000000 	nop
+  18:	ac430118 	sw	v1,280(v0)
+  1c:	03e00008 	jr	ra
+  20:	00000000 	nop
+
+Disassembly of section .text.pcm1792_set_mc:
+
+00000000 <pcm1792_set_mc>:
+   0:	3c02b001 	lui	v0,0xb001
+   4:	10800004 	beqz	a0,18 <pcm1792_set_mc+0x18>
+   8:	3c031000 	lui	v1,0x1000
+   c:	ac430114 	sw	v1,276(v0)
+  10:	03e00008 	jr	ra
+  14:	00000000 	nop
+  18:	ac430118 	sw	v1,280(v0)
+  1c:	03e00008 	jr	ra
+  20:	00000000 	nop
+
+Disassembly of section .text.pcm1792_set_md:
+
+00000000 <pcm1792_set_md>:
+   0:	3c02b001 	lui	v0,0xb001
+   4:	10800004 	beqz	a0,18 <pcm1792_set_md+0x18>
+   8:	3c030020 	lui	v1,0x20
+   c:	ac430114 	sw	v1,276(v0)
+  10:	03e00008 	jr	ra
+  14:	00000000 	nop
+  18:	ac430118 	sw	v1,280(v0)
+  1c:	03e00008 	jr	ra
+  20:	00000000 	nop
+
+Disassembly of section .text.pcm1792_target_init:
+
+00000000 <pcm1792_target_init>:
+   0:	3c02b001 	lui	v0,0xb001
+   4:	27bdffd8 	addiu	sp,sp,-40
+   8:	3c040200 	lui	a0,0x200
+   c:	24031000 	li	v1,4096
+  10:	24050020 	li	a1,32
+  14:	24070001 	li	a3,1
+  18:	afb10020 	sw	s1,32(sp)
+  1c:	afb0001c 	sw	s0,28(sp)
+  20:	afbf0024 	sw	ra,36(sp)
+  24:	3c110000 	lui	s1,0x0
+			24: R_MIPS_HI16	.bss
+  28:	ac440048 	sw	a0,72(v0)
+  2c:	3c100000 	lui	s0,0x0
+			2c: R_MIPS_HI16	.bss
+  30:	ac440058 	sw	a0,88(v0)
+  34:	27a60012 	addiu	a2,sp,18
+  38:	ac440064 	sw	a0,100(v0)
+  3c:	ac440034 	sw	a0,52(v0)
+  40:	ac430148 	sw	v1,328(v0)
+  44:	ac430158 	sw	v1,344(v0)
+  48:	ac430164 	sw	v1,356(v0)
+  4c:	ac430134 	sw	v1,308(v0)
+  50:	ac450548 	sw	a1,1352(v0)
+  54:	ac450558 	sw	a1,1368(v0)
+  58:	ac450564 	sw	a1,1380(v0)
+  5c:	ac450534 	sw	a1,1332(v0)
+  60:	ac440014 	sw	a0,20(v0)
+  64:	24050012 	li	a1,18
+  68:	ac430114 	sw	v1,276(v0)
+  6c:	24040034 	li	a0,52
+  70:	a2200001 	sb	zero,1(s1)
+			70: R_MIPS_LO16	.bss
+  74:	0c000000 	jal	0 <pcm1792_target_init>
+			74: R_MIPS_26	i2c_readmem
+  78:	a2000000 	sb	zero,0(s0)
+			78: R_MIPS_LO16	.bss
+  7c:	54400014 	bnezl	v0,d0 <pcm1792_target_init+0xd0>
+  80:	3c10b001 	lui	s0,0xb001
+  84:	93a20012 	lbu	v0,18(sp)
+  88:	3c030000 	lui	v1,0x0
+			88: R_MIPS_HI16	.bss
+  8c:	a0620002 	sb	v0,2(v1)
+			8c: R_MIPS_LO16	.bss
+  90:	24030001 	li	v1,1
+  94:	a2230001 	sb	v1,1(s1)
+			94: R_MIPS_LO16	.bss
+  98:	30430004 	andi	v1,v0,0x4
+  9c:	5460000c 	bnezl	v1,d0 <pcm1792_target_init+0xd0>
+  a0:	3c10b001 	lui	s0,0xb001
+  a4:	24030012 	li	v1,18
+  a8:	34420004 	ori	v0,v0,0x4
+  ac:	24060002 	li	a2,2
+  b0:	27a50010 	addiu	a1,sp,16
+  b4:	24040034 	li	a0,52
+  b8:	a3a30010 	sb	v1,16(sp)
+  bc:	0c000000 	jal	0 <pcm1792_target_init>
+			bc: R_MIPS_26	i2c_write
+  c0:	a3a20011 	sb	v0,17(sp)
+  c4:	2c420001 	sltiu	v0,v0,1
+  c8:	a2020000 	sb	v0,0(s0)
+			c8: R_MIPS_LO16	.bss
+  cc:	3c10b001 	lui	s0,0xb001
+  d0:	3c111000 	lui	s1,0x1000
+  d4:	ae110248 	sw	s1,584(s0)
+  d8:	2404000a 	li	a0,10
+  dc:	ae110258 	sw	s1,600(s0)
+  e0:	ae110264 	sw	s1,612(s0)
+  e4:	ae110234 	sw	s1,564(s0)
+  e8:	ae110214 	sw	s1,532(s0)
+  ec:	0c000000 	jal	0 <pcm1792_target_init>
+			ec: R_MIPS_26	mdelay
+  f0:	00000000 	nop
+  f4:	24030040 	li	v1,64
+  f8:	24020200 	li	v0,512
+  fc:	24050020 	li	a1,32
+ 100:	ae050514 	sw	a1,1300(s0)
+ 104:	00002025 	move	a0,zero
+ 108:	ae030448 	sw	v1,1096(s0)
+ 10c:	ae030458 	sw	v1,1112(s0)
+ 110:	ae030464 	sw	v1,1124(s0)
+ 114:	ae030434 	sw	v1,1076(s0)
+ 118:	ae020548 	sw	v0,1352(s0)
+ 11c:	ae020558 	sw	v0,1368(s0)
+ 120:	ae020564 	sw	v0,1380(s0)
+ 124:	ae020534 	sw	v0,1332(s0)
+ 128:	ae030418 	sw	v1,1048(s0)
+ 12c:	ae020514 	sw	v0,1300(s0)
+ 130:	0c000000 	jal	0 <pcm1792_target_init>
+			130: R_MIPS_26	pcm1792_set_ml_dir
+ 134:	00000000 	nop
+ 138:	3c020020 	lui	v0,0x20
+ 13c:	ae020114 	sw	v0,276(s0)
+ 140:	3c022000 	lui	v0,0x2000
+ 144:	ae110114 	sw	s1,276(s0)
+ 148:	ae020114 	sw	v0,276(s0)
+ 14c:	24021000 	li	v0,4096
+ 150:	ae020344 	sw	v0,836(s0)
+ 154:	ae020378 	sw	v0,888(s0)
+ 158:	ae020354 	sw	v0,852(s0)
+ 15c:	24022000 	li	v0,8192
+ 160:	ae020344 	sw	v0,836(s0)
+ 164:	ae020378 	sw	v0,888(s0)
+ 168:	ae020358 	sw	v0,856(s0)
+ 16c:	24020080 	li	v0,128
+ 170:	ae050444 	sw	a1,1092(s0)
+ 174:	ae050474 	sw	a1,1140(s0)
+ 178:	ae050458 	sw	a1,1112(s0)
+ 17c:	ae020444 	sw	v0,1092(s0)
+ 180:	ae020478 	sw	v0,1144(s0)
+ 184:	ae020458 	sw	v0,1112(s0)
+ 188:	3c02b000 	lui	v0,0xb000
+ 18c:	8c430060 	lw	v1,96(v0)
+ 190:	3c048000 	lui	a0,0x8000
+ 194:	00641825 	or	v1,v1,a0
+ 198:	ac430060 	sw	v1,96(v0)
+ 19c:	8c430060 	lw	v1,96(v0)
+ 1a0:	3c044000 	lui	a0,0x4000
+ 1a4:	00641825 	or	v1,v1,a0
+ 1a8:	ac430060 	sw	v1,96(v0)
+ 1ac:	8c430000 	lw	v1,0(v0)
+ 1b0:	3c040040 	lui	a0,0x40
+ 1b4:	00641825 	or	v1,v1,a0
+ 1b8:	ac430000 	sw	v1,0(v0)
+ 1bc:	8c430060 	lw	v1,96(v0)
+ 1c0:	2404fe00 	li	a0,-512
+ 1c4:	00641824 	and	v1,v1,a0
+ 1c8:	3463000e 	ori	v1,v1,0xe
+ 1cc:	ac430060 	sw	v1,96(v0)
+ 1d0:	8c430020 	lw	v1,32(v0)
+ 1d4:	2404feff 	li	a0,-257
+ 1d8:	00641824 	and	v1,v1,a0
+ 1dc:	ac430020 	sw	v1,32(v0)
+ 1e0:	3c02b002 	lui	v0,0xb002
+ 1e4:	8c430000 	lw	v1,0(v0)
+ 1e8:	2404ffdf 	li	a0,-33
+ 1ec:	34630040 	ori	v1,v1,0x40
+ 1f0:	ac430000 	sw	v1,0(v0)
+ 1f4:	8c430010 	lw	v1,16(v0)
+ 1f8:	34630010 	ori	v1,v1,0x10
+ 1fc:	ac430010 	sw	v1,16(v0)
+ 200:	8c430000 	lw	v1,0(v0)
+ 204:	00641824 	and	v1,v1,a0
+ 208:	ac430000 	sw	v1,0(v0)
+ 20c:	8c430010 	lw	v1,16(v0)
+ 210:	2404fffe 	li	a0,-2
+ 214:	00641824 	and	v1,v1,a0
+ 218:	ac430010 	sw	v1,16(v0)
+ 21c:	8c430000 	lw	v1,0(v0)
+ 220:	3c04ffe0 	lui	a0,0xffe0
+ 224:	34630006 	ori	v1,v1,0x6
+ 228:	ac430000 	sw	v1,0(v0)
+ 22c:	8c430004 	lw	v1,4(v0)
+ 230:	3484ffff 	ori	a0,a0,0xffff
+ 234:	34634000 	ori	v1,v1,0x4000
+ 238:	ac430004 	sw	v1,4(v0)
+ 23c:	8c430000 	lw	v1,0(v0)
+ 240:	8fbf0024 	lw	ra,36(sp)
+ 244:	00641824 	and	v1,v1,a0
+ 248:	ac430000 	sw	v1,0(v0)
+ 24c:	8c430000 	lw	v1,0(v0)
+ 250:	3c040018 	lui	a0,0x18
+ 254:	00641825 	or	v1,v1,a0
+ 258:	ac430000 	sw	v1,0(v0)
+ 25c:	8c430004 	lw	v1,4(v0)
+ 260:	3c04ffc7 	lui	a0,0xffc7
+ 264:	3484ffff 	ori	a0,a0,0xffff
+ 268:	00641824 	and	v1,v1,a0
+ 26c:	3c040008 	lui	a0,0x8
+ 270:	00641825 	or	v1,v1,a0
+ 274:	ac430004 	sw	v1,4(v0)
+ 278:	24030003 	li	v1,3
+ 27c:	ac430030 	sw	v1,48(v0)
+ 280:	8c430000 	lw	v1,0(v0)
+ 284:	8fb10020 	lw	s1,32(sp)
+ 288:	34630001 	ori	v1,v1,0x1
+ 28c:	ac430000 	sw	v1,0(v0)
+ 290:	8c430000 	lw	v1,0(v0)
+ 294:	8fb0001c 	lw	s0,28(sp)
+ 298:	34630010 	ori	v1,v1,0x10
+ 29c:	ac430000 	sw	v1,0(v0)
+ 2a0:	03e00008 	jr	ra
+ 2a4:	27bd0028 	addiu	sp,sp,40
+
+Disassembly of section .text.pcm1792_target_set_frequency:
+
+00000000 <pcm1792_target_set_frequency>:
+   0:	27bdffe0 	addiu	sp,sp,-32
+   4:	afbf001c 	sw	ra,28(sp)
+   8:	afb20018 	sw	s2,24(sp)
+   c:	afb10014 	sw	s1,20(sp)
+  10:	10800030 	beqz	a0,d4 <pcm1792_target_set_frequency+0xd4>
+  14:	afb00010 	sw	s0,16(sp)
+  18:	24020001 	li	v0,1
+  1c:	14820031 	bne	a0,v0,e4 <pcm1792_target_set_frequency+0xe4>
+  20:	8fbf001c 	lw	ra,28(sp)
+  24:	3c101e47 	lui	s0,0x1e47
+  28:	2412002d 	li	s2,45
+  2c:	26107700 	addiu	s0,s0,30464
+  30:	0c000000 	jal	0 <pcm1792_target_set_frequency>
+			30: R_MIPS_26	audiohw_mute
+  34:	3c11b002 	lui	s1,0xb002
+  38:	8e220010 	lw	v0,16(s1)
+  3c:	02002025 	move	a0,s0
+  40:	34421000 	ori	v0,v0,0x1000
+  44:	ae220010 	sw	v0,16(s1)
+  48:	0c000000 	jal	0 <pcm1792_target_set_frequency>
+			48: R_MIPS_26	pll1_init
+  4c:	00000000 	nop
+  50:	3c02b000 	lui	v0,0xb000
+  54:	8c430060 	lw	v1,96(v0)
+  58:	3c048000 	lui	a0,0x8000
+  5c:	00641825 	or	v1,v1,a0
+  60:	ac430060 	sw	v1,96(v0)
+  64:	8c430060 	lw	v1,96(v0)
+  68:	3c044000 	lui	a0,0x4000
+  6c:	00641825 	or	v1,v1,a0
+  70:	ac430060 	sw	v1,96(v0)
+  74:	8c430000 	lw	v1,0(v0)
+  78:	3c040040 	lui	a0,0x40
+  7c:	00641825 	or	v1,v1,a0
+  80:	ac430000 	sw	v1,0(v0)
+  84:	8c430060 	lw	v1,96(v0)
+  88:	2404fe00 	li	a0,-512
+  8c:	00641824 	and	v1,v1,a0
+  90:	2652ffff 	addiu	s2,s2,-1
+  94:	00721825 	or	v1,v1,s2
+  98:	ac430060 	sw	v1,96(v0)
+  9c:	24020003 	li	v0,3
+  a0:	ae220030 	sw	v0,48(s1)
+  a4:	8e220010 	lw	v0,16(s1)
+  a8:	2403efff 	li	v1,-4097
+  ac:	00431024 	and	v0,v0,v1
+  b0:	ae220010 	sw	v0,16(s1)
+  b4:	0c000000 	jal	0 <pcm1792_target_set_frequency>
+			b4: R_MIPS_26	mdelay
+  b8:	24040014 	li	a0,20
+  bc:	8fbf001c 	lw	ra,28(sp)
+  c0:	8fb20018 	lw	s2,24(sp)
+  c4:	8fb10014 	lw	s1,20(sp)
+  c8:	8fb00010 	lw	s0,16(sp)
+  cc:	08000000 	j	0 <pcm1792_target_set_frequency>
+			cc: R_MIPS_26	audiohw_unmute
+  d0:	27bd0020 	addiu	sp,sp,32
+  d4:	3c100520 	lui	s0,0x520
+  d8:	24120007 	li	s2,7
+  dc:	1000ffd4 	b	30 <pcm1792_target_set_frequency+0x30>
+  e0:	26104180 	addiu	s0,s0,16768
+  e4:	8fb20018 	lw	s2,24(sp)
+  e8:	8fb10014 	lw	s1,20(sp)
+  ec:	8fb00010 	lw	s0,16(sp)
+  f0:	03e00008 	jr	ra
+  f4:	27bd0020 	addiu	sp,sp,32
+
+Disassembly of section .text.audiohw_postinit:
+
+00000000 <audiohw_postinit>:
+   0:	27bdffe8 	addiu	sp,sp,-24
+   4:	24040019 	li	a0,25
+   8:	afbf0014 	sw	ra,20(sp)
+   c:	0c000000 	jal	0 <audiohw_postinit>
+			c: R_MIPS_26	mdelay
+  10:	afb00010 	sw	s0,16(sp)
+  14:	3c10b001 	lui	s0,0xb001
+  18:	3c020200 	lui	v0,0x200
+  1c:	ae020018 	sw	v0,24(s0)
+  20:	0c000000 	jal	0 <audiohw_postinit>
+			20: R_MIPS_26	mdelay
+  24:	24040019 	li	a0,25
+  28:	8fbf0014 	lw	ra,20(sp)
+  2c:	24021000 	li	v0,4096
+  30:	ae020118 	sw	v0,280(s0)
+  34:	8fb00010 	lw	s0,16(sp)
+  38:	03e00008 	jr	ra
+  3c:	27bd0018 	addiu	sp,sp,24
+
+Disassembly of section .text.audiohw_close:
+
+00000000 <audiohw_close>:
+   0:	27bdffe0 	addiu	sp,sp,-32
+   4:	afbf001c 	sw	ra,28(sp)
+   8:	0c000000 	jal	0 <audiohw_close>
+			8: R_MIPS_26	audiohw_mute
+   c:	afb00018 	sw	s0,24(sp)
+  10:	3c10b001 	lui	s0,0xb001
+  14:	3c020200 	lui	v0,0x200
+  18:	ae020014 	sw	v0,20(s0)
+  1c:	24021000 	li	v0,4096
+  20:	ae020114 	sw	v0,276(s0)
+  24:	0c000000 	jal	0 <audiohw_close>
+			24: R_MIPS_26	mdelay
+  28:	24040005 	li	a0,5
+  2c:	24020020 	li	v0,32
+  30:	ae020518 	sw	v0,1304(s0)
+  34:	3c03b002 	lui	v1,0xb002
+  38:	8c620000 	lw	v0,0(v1)
+  3c:	2404fffe 	li	a0,-2
+  40:	00441024 	and	v0,v0,a0
+  44:	ac620000 	sw	v0,0(v1)
+  48:	3c03b000 	lui	v1,0xb000
+  4c:	8c620020 	lw	v0,32(v1)
+  50:	34420100 	ori	v0,v0,0x100
+  54:	ac620020 	sw	v0,32(v1)
+  58:	0c000000 	jal	0 <audiohw_close>
+			58: R_MIPS_26	pll1_disable
+  5c:	00000000 	nop
+  60:	3c020000 	lui	v0,0x0
+			60: R_MIPS_HI16	.bss
+  64:	90420001 	lbu	v0,1(v0)
+			64: R_MIPS_LO16	.bss
+  68:	1040000f 	beqz	v0,a8 <audiohw_close+0xa8>
+  6c:	8fbf001c 	lw	ra,28(sp)
+  70:	3c020000 	lui	v0,0x0
+			70: R_MIPS_HI16	.bss
+  74:	90420000 	lbu	v0,0(v0)
+			74: R_MIPS_LO16	.bss
+  78:	1040000c 	beqz	v0,ac <audiohw_close+0xac>
+  7c:	3c02b001 	lui	v0,0xb001
+  80:	24020012 	li	v0,18
+  84:	a3a20010 	sb	v0,16(sp)
+  88:	3c020000 	lui	v0,0x0
+			88: R_MIPS_HI16	.bss
+  8c:	90420002 	lbu	v0,2(v0)
+			8c: R_MIPS_LO16	.bss
+  90:	24060002 	li	a2,2
+  94:	27a50010 	addiu	a1,sp,16
+  98:	24040034 	li	a0,52
+  9c:	0c000000 	jal	0 <audiohw_close>
+			9c: R_MIPS_26	i2c_write
+  a0:	a3a20011 	sb	v0,17(sp)
+  a4:	8fbf001c 	lw	ra,28(sp)
+  a8:	3c02b001 	lui	v0,0xb001
+  ac:	3c031000 	lui	v1,0x1000
+  b0:	8fb00018 	lw	s0,24(sp)
+  b4:	ac430218 	sw	v1,536(v0)
+  b8:	03e00008 	jr	ra
+  bc:	27bd0020 	addiu	sp,sp,32

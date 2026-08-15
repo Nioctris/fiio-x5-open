@@ -1,0 +1,2947 @@
+diff --git a/apps/SOURCES b/apps/SOURCES
+index 923e979a..18a01d46 100644
+--- a/apps/SOURCES
++++ b/apps/SOURCES
+@@ -282,6 +282,8 @@ keymaps/keymap-dx50.c
+ keymaps/keymap-agptekrocker.c
+ #elif CONFIG_KEYPAD == XDUOO_X3_PAD
+ keymaps/keymap-xduoox3.c
++#elif CONFIG_KEYPAD == FIIO_X5_PAD
++keymaps/keymap-xduoox3.c
+ #elif CONFIG_KEYPAD == XDUOO_X3II_PAD
+ keymaps/keymap-xduoox3ii.c
+ #elif CONFIG_KEYPAD == XDUOO_X20_PAD
+diff --git a/apps/settings_list.c b/apps/settings_list.c
+index 1f24a8e0..c6242981 100644
+--- a/apps/settings_list.c
++++ b/apps/settings_list.c
+@@ -2311,7 +2311,10 @@ const struct settings_list settings[] = {
+ #endif
+ 
+ #ifdef USB_ENABLE_AUDIO
+-    CHOICE_SETTING(0, usb_audio, LANG_USB_DAC, 0, "usb-dac", "never,always,while_charge_only,while_mass_storage", usb_set_audio, 4,
++#ifndef TARGET_USB_AUDIO_DEFAULT
++#define TARGET_USB_AUDIO_DEFAULT 0
++#endif
++    CHOICE_SETTING(0, usb_audio, LANG_USB_DAC, TARGET_USB_AUDIO_DEFAULT, "usb-dac", "never,always,while_charge_only,while_mass_storage", usb_set_audio, 4,
+         ID2P(LANG_NEVER), ID2P(LANG_ALWAYS), ID2P(LANG_WHILE_USB_CHARGE_ONLY), ID2P(LANG_WHILE_MASS_STORAGE_USB_ONLY)),
+ #endif
+ 
+diff --git a/bootloader/SOURCES b/bootloader/SOURCES
+index 85104797..9161c32a 100644
+--- a/bootloader/SOURCES
++++ b/bootloader/SOURCES
+@@ -43,7 +43,7 @@ show_logo.c
+ #elif defined(ONDA_VX747) || defined(ONDA_VX747P) || defined(ONDA_VX767) || defined(ONDA_VX777)
+ ondavx747.c
+ show_logo.c
+-#elif defined(XDUOO_X3)
++#elif defined(XDUOO_X3) || defined(FIIO_X5)
+ xduoox3.c
+ show_logo.c
+ #elif CONFIG_CPU==AS3525 || CONFIG_CPU==AS3525v2
+diff --git a/firmware/SOURCES b/firmware/SOURCES
+index 58bc753f..ad990c3c 100644
+--- a/firmware/SOURCES
++++ b/firmware/SOURCES
+@@ -1732,7 +1732,9 @@ target/mips/ingenic_jz47xx/system-jz4760.c
+ target/mips/ingenic_jz47xx/timer-jz4760.c
+ #ifndef BOOTLOADER
+ target/mips/ingenic_jz47xx/usb-jz4760.c
++#if !defined(FIIO_X5)
+ target/mips/ingenic_jz47xx/codec-jz4760.c
++#endif
+ target/mips/ingenic_jz47xx/pcm-jz4760.c
+ #endif /* BOOTLOADER */
+ drivers/nand_id.c
+@@ -1799,6 +1801,14 @@ target/mips/ingenic_jz47xx/xduoo_x3/power-xduoo_x3.c
+ target/mips/ingenic_jz47xx/xduoo_x3/sadc-xduoo_x3.c
+ #endif /* XDUOO_X3 */
+ 
++#if defined(FIIO_X5)
++target/mips/ingenic_jz47xx/fiio_x5/audiohw-fiio_x5.c
++target/mips/ingenic_jz47xx/fiio_x5/backlight-fiio_x5.c
++target/mips/ingenic_jz47xx/fiio_x5/button-fiio_x5.c
++target/mips/ingenic_jz47xx/fiio_x5/lcd-fiio-x5.c
++target/mips/ingenic_jz47xx/fiio_x5/power-fiio_x5.c
++#endif /* FIIO_X5 */
++
+ #if defined(FIIO_M3K)
+ target/mips/ingenic_x1000/fiiom3k/audiohw-fiiom3k.c
+ target/mips/ingenic_x1000/fiiom3k/backlight-fiiom3k.c
+diff --git a/firmware/drivers/audio/pcm1792.c b/firmware/drivers/audio/pcm1792.c
+index 550794c9..3cf42d05 100644
+--- a/firmware/drivers/audio/pcm1792.c
++++ b/firmware/drivers/audio/pcm1792.c
+@@ -24,7 +24,14 @@
+ #include "audio.h"
+ #include "audiohw.h"
+ 
+-/* pcm1792 registers initial values */
++/* PCM1792 register initial values. */
++#ifdef FIIO_X5
++/* The stock X5 firmware configures the DAC for 24-bit I2S (reg 18 = 0xd0). */
++#define REG18_INIT_VALUE (PCM1792_ATLD_ON | PCM1792_FMT_24_I2S)
++#define REG19_INIT_VALUE 0
++#define REG20_INIT_VALUE 0
++#define REG21_INIT_VALUE 0
++#else
+ #define REG18_INIT_VALUE (PCM1792_ATLD_OFF|PCM1792_FMT_16_I2S| \
+                           PCM1792_DMF_DISABLE|PCM1792_DME_OFF)
+ 
+@@ -37,6 +44,7 @@
+                           PCM1792_OS_64)
+ 
+ #define REG21_INIT_VALUE (PCM1792_DZ_DISABLE|PCM1792_PCMZ_ON)
++#endif
+ 
+ 
+ static void pcm1792_write_reg(const int reg, const unsigned int value)
+@@ -44,29 +52,26 @@ static void pcm1792_write_reg(const int reg, const unsigned int value)
+     int i;
+ 
+     pcm1792_set_ml_dir(0);
+-    pcm1792_set_md(1);
+-    pcm1792_set_mc(0);
+     pcm1792_set_ml(0);
++    udelay(10);
+ 
+     for (i = (1<<15); i; i >>= 1) {
+-        udelay(40);
+-        pcm1792_set_mc(0);
+-
+         if ((reg|value) & i) {
+             pcm1792_set_md(1);
+         } else {
+             pcm1792_set_md(0);
+         }
+ 
+-        udelay(40);
++        udelay(10);
++        pcm1792_set_mc(0);
++        udelay(10);
+         pcm1792_set_mc(1);
+     }
+ 
+-    udelay(40);
++    /* Match the stock X5 control-port idle state and inter-word timing. */
++    udelay(30);
+     pcm1792_set_ml(1);
+-    pcm1792_set_mc(0);
+-    udelay(130);
+-    pcm1792_set_md(1);
++    udelay(80);
+ }
+ 
+ static int vol_tenthdb2hw(const int tdb)
+@@ -83,14 +88,23 @@ static int vol_tenthdb2hw(const int tdb)
+ 
+ void audiohw_init(void)
+ {
++#ifdef FIIO_X5
++    pcm1792_target_init();
++
++    /* Preserve the stock X5 register order. */
++    pcm1792_write_reg(PCM1792_REG(16), 0xff);
++    pcm1792_write_reg(PCM1792_REG(17), 0xff);
++#endif
+     pcm1792_write_reg(PCM1792_REG(18), REG18_INIT_VALUE);
+     pcm1792_write_reg(PCM1792_REG(19), REG19_INIT_VALUE);
+     pcm1792_write_reg(PCM1792_REG(20), REG20_INIT_VALUE);
+     pcm1792_write_reg(PCM1792_REG(21), REG21_INIT_VALUE);
+ 
++#ifndef FIIO_X5
+     /* Left & Right volumes */
+     pcm1792_write_reg(PCM1792_REG(16), 0xff);
+     pcm1792_write_reg(PCM1792_REG(17), 0xff);
++#endif
+ }
+ 
+ void audiohw_mute(void)
+@@ -109,7 +123,11 @@ void audiohw_preinit(void)
+ 
+ void audiohw_set_frequency(int fsel)
+ {
++#ifdef FIIO_X5
++    pcm1792_target_set_frequency(fsel);
++#else
+     (void)fsel;
++#endif
+ }
+ 
+ void audiohw_set_volume(int vol_l, int vol_r)
+diff --git a/firmware/export/config.h b/firmware/export/config.h
+index 997d14e0..38936163 100644
+--- a/firmware/export/config.h
++++ b/firmware/export/config.h
+@@ -157,6 +157,7 @@
+ #define RG_NANO_PAD        77
+ #define CTRU_PAD           78
+ #define HIBY_R3PROII_PAD   79
++#define FIIO_X5_PAD        80
+ 
+ /* CONFIG_REMOTE_KEYPAD */
+ #define H100_REMOTE   1
+@@ -273,6 +274,7 @@
+ #define LCD_SHANLING_Q1   70 /* as used by the Shanling Q1 */
+ #define LCD_EROSQ         71 /* as used by the ErosQ (native) */
+ #define LCD_ECHO_R1       72 /* ILI9342, as used by the Echo R1 */
++#define LCD_FIIOX5        73 /* R61509-family panel used by the FiiO X5 */
+ 
+ /* LCD_PIXELFORMAT */
+ #define HORIZONTAL_PACKING 1
+@@ -554,6 +556,8 @@ Lyre prototype 1 */
+ #include "config/agptekrocker.h"
+ #elif defined(XDUOO_X3)
+ #include "config/xduoox3.h"
++#elif defined(FIIO_X5)
++#include "config/fiiox5.h"
+ #elif defined(XDUOO_X3II)
+ #include "config/xduoox3ii.h"
+ #elif defined(XDUOO_X20)
+@@ -1216,6 +1220,16 @@ Lyre prototype 1 */
+ #define INITDATA_ATTR
+ #endif
+ 
++/* Keep X5 bring-up code at its linked load address. The generic JZ4760 init
++ * relocation is not needed with 64 MiB RAM and complicates cache diagnosis. */
++#ifdef FIIO_X5_NO_INIT_RELOCATION
++#undef HAVE_INIT_ATTR
++#undef INIT_ATTR
++#undef INITDATA_ATTR
++#define INIT_ATTR
++#define INITDATA_ATTR
++#endif
++
+ /* We need to call storage_init more than once only if USB storage mode is
+  * handled in hardware:
+  * Deinit storage -> let hardware handle USB mode -> storage_init() again
+@@ -1380,8 +1394,14 @@ Lyre prototype 1 */
+ #define USB_ENABLE_STORAGE
+ #endif /* USB_HAS_BULK */
+ 
++#ifdef FIIO_X5_USB_AUDIO_BRINGUP
++#undef USB_ENABLE_STORAGE
++#endif
++
+ #ifdef USB_HAS_INTERRUPT
++#ifndef USB_DISABLE_HID
+ #define USB_ENABLE_HID
++#endif
+ #else
+ #define USB_ENABLE_CHARGING_ONLY
+ #endif
+diff --git a/firmware/export/pcm1792.h b/firmware/export/pcm1792.h
+index a18e3949..9f93d99e 100644
+--- a/firmware/export/pcm1792.h
++++ b/firmware/export/pcm1792.h
+@@ -22,7 +22,11 @@
+ #ifndef _PCM1792_H
+ #define _PCM1792_H
+ 
++#ifdef FIIO_X5
++#define PCM1792_VOLUME_MIN -1205
++#else
+ #define PCM1792_VOLUME_MIN -1270
++#endif
+ #define PCM1792_VOLUME_MAX 0
+ 
+ #define AUDIOHW_CAPS (FILTER_ROLL_OFF_CAP)
+@@ -133,9 +137,14 @@ AUDIOHW_SETTING(FILTER_ROLL_OFF, "", 0, 1, 0, 1, 0)
+ #define PCM1792_PCMZ_ON      (1<<0)
+ 
+ void audiohw_mute(void);
++void audiohw_unmute(void);
+ void pcm1792_set_ml(const int);
+ void pcm1792_set_mc(const int);
+ void pcm1792_set_md(const int);
+ void pcm1792_set_ml_dir(const int);
++#ifdef FIIO_X5
++void pcm1792_target_init(void);
++void pcm1792_target_set_frequency(int fsel);
++#endif
+ 
+ #endif
+diff --git a/firmware/export/usb_drv.h b/firmware/export/usb_drv.h
+index 4d197715..dac79189 100644
+--- a/firmware/export/usb_drv.h
++++ b/firmware/export/usb_drv.h
+@@ -112,6 +112,11 @@ int usb_drv_port_speed(void);
+ void usb_drv_cancel_all_transfers(void);
+ void usb_drv_set_test_mode(int mode);
+ bool usb_drv_connected(void);
++#ifdef HAVE_USB_DEVICE_VENDOR_REQUEST
++int usb_drv_device_vendor_request(const struct usb_ctrlrequest *req,
++                                  uint8_t *response,
++                                  size_t response_capacity);
++#endif
+ #ifdef USB_HAS_ISOCHRONOUS
+ /* returns the last received frame number (the 11-bit number contained in the last SOF):
+  * - full-speed: the host sends one SOF every 1ms (so 1000 SOF/s)
+diff --git a/firmware/target/mips/ingenic_jz47xx/i2c-jz4760.c b/firmware/target/mips/ingenic_jz47xx/i2c-jz4760.c
+index 90059f23..50e05697 100644
+--- a/firmware/target/mips/ingenic_jz47xx/i2c-jz4760.c
++++ b/firmware/target/mips/ingenic_jz47xx/i2c-jz4760.c
+@@ -339,6 +339,11 @@ int i2c_read(int device, unsigned char* buf, int count)
+     return xfer_read_subaddr(i2c_subaddr, device, &buf[0], count);
+ }
+ 
++int i2c_readmem(int device, int address, unsigned char* buf, int count)
++{
++    return xfer_read_subaddr(address, device, buf, count);
++}
++
+ int i2c_write(int device, const unsigned char* buf, int count)
+ {
+     if (count < 2)
+diff --git a/firmware/target/mips/ingenic_jz47xx/usb-jz4760.c b/firmware/target/mips/ingenic_jz47xx/usb-jz4760.c
+index 217b097a..41c81e72 100644
+--- a/firmware/target/mips/ingenic_jz47xx/usb-jz4760.c
++++ b/firmware/target/mips/ingenic_jz47xx/usb-jz4760.c
+@@ -22,6 +22,7 @@
+ #include "config.h"
+ //#define LOGF_ENABLE
+ #include "logf.h"
++#include "panic.h"
+ #include "system.h"
+ #include "usb_ch9.h"
+ #include "usb_drv.h"
+@@ -61,7 +62,7 @@ enum ep_type {
+ };
+ 
+ struct usb_endpoint {
+-    const enum ep_type type;
++    enum ep_type type;
+     const long fifo_addr;
+     unsigned short fifo_size;
+     bool allocated;
+@@ -97,6 +98,125 @@ static union {
+ 
+ static volatile bool ep0_data_supplied = false;
+ static volatile bool ep0_data_requested = false;
++static volatile bool ep0_ack_pending = false;
++static volatile bool ep0_status_in_pending = false;
++static volatile bool ep0_status_out_pending = false;
++static volatile bool ep0_set_address_request = false;
++static volatile int ep0_pending_address = -1;
++
++enum ep0_hw_status {
++    EP0_HW_STATUS_NONE,
++    EP0_HW_STATUS_IN_ACTIVE,
++    EP0_HW_STATUS_IN_DONE,
++    EP0_HW_STATUS_OUT_ACTIVE,
++    EP0_HW_STATUS_OUT_DONE,
++};
++
++static volatile enum ep0_hw_status ep0_hw_status = EP0_HW_STATUS_NONE;
++
++#ifdef HAVE_USB_DEVICE_VENDOR_REQUEST
++#define X5_DIAG_REQUEST 0x5a
++#define X5_DIAG_VERSION 1
++#define X5_DIAG_MAGIC 0x31443558u /* "X5D1" */
++
++extern void fiiox5_lcd_diag_state(uint32_t *state);
++extern void fiiox5_backlight_diag_state(uint32_t *state);
++
++static void x5_diag_put_u16(uint8_t **out, uint16_t value)
++{
++    *(*out)++ = value;
++    *(*out)++ = value >> 8;
++}
++
++static void x5_diag_put_u32(uint8_t **out, uint32_t value)
++{
++    *(*out)++ = value;
++    *(*out)++ = value >> 8;
++    *(*out)++ = value >> 16;
++    *(*out)++ = value >> 24;
++}
++
++int usb_drv_device_vendor_request(const struct usb_ctrlrequest *req,
++                                  uint8_t *response,
++                                  size_t response_capacity)
++{
++    enum { HEADER_SIZE = 12, VALUE_COUNT = 37, SNAPSHOT_SIZE =
++           HEADER_SIZE + VALUE_COUNT * sizeof(uint32_t) };
++    uint32_t value[VALUE_COUNT];
++    uint8_t *out = response;
++    int flags;
++    unsigned int i;
++
++    if (req->bRequestType != (USB_DIR_IN | USB_TYPE_VENDOR | USB_RECIP_DEVICE) ||
++        req->bRequest != X5_DIAG_REQUEST || req->wValue != X5_DIAG_VERSION ||
++        req->wIndex != 0 || response_capacity < SNAPSHOT_SIZE)
++        return -1;
++
++    flags = disable_irq_save();
++    fiiox5_lcd_diag_state(&value[0]);
++    value[4] = REG_CPM_CPCCR;
++    value[5] = REG_CPM_CLKGR0;
++    value[6] = REG_CPM_LPCDR;
++    value[7] = REG_LCD_CFG;
++    value[8] = REG_LCD_CTRL;
++    value[9] = REG_LCD_STATE;
++    value[10] = REG_SLCD_CFG;
++    value[11] = REG_SLCD_CTRL;
++    value[12] = REG_SLCD_STATE;
++    value[13] = REG_GPIO_PXPIN(2);
++    value[14] = REG_GPIO_PXDAT(2);
++    value[15] = REG_GPIO_PXFUN(2);
++    value[16] = REG_GPIO_PXSEL(2);
++    value[17] = REG_GPIO_PXDIR(2);
++    value[18] = REG_GPIO_PXPIN(4);
++    value[19] = REG_GPIO_PXDAT(4);
++    value[20] = REG_GPIO_PXFUN(4);
++    value[21] = REG_GPIO_PXSEL(4);
++    value[22] = REG_GPIO_PXDIR(4);
++    value[23] = REG_GPIO_PXPIN(5);
++    value[24] = REG_GPIO_PXDAT(5);
++    value[25] = REG_GPIO_PXFUN(5);
++    value[26] = REG_GPIO_PXSEL(5);
++    value[27] = REG_GPIO_PXDIR(5);
++    value[28] = REG_TCU_TER;
++    value[29] = REG_TCU_TSR;
++    value[30] = ((uint32_t)REG_TCU_TCSR(1) << 16) | REG_TCU_TCNT(1);
++    value[31] = ((uint32_t)REG_TCU_TDHR(1) << 16) | REG_TCU_TDFR(1);
++    fiiox5_backlight_diag_state(&value[32]);
++    restore_irq(flags);
++
++    x5_diag_put_u32(&out, X5_DIAG_MAGIC);
++    x5_diag_put_u16(&out, X5_DIAG_VERSION);
++    x5_diag_put_u16(&out, SNAPSHOT_SIZE);
++    x5_diag_put_u32(&out, current_tick);
++    for (i = 0; i < VALUE_COUNT; ++i)
++        x5_diag_put_u32(&out, value[i]);
++
++    return SNAPSHOT_SIZE;
++}
++#endif
++
++#ifdef FIIO_X5_USB_TRACE
++#define X5_USB_TRACE_WORDS ((volatile uint32_t *)0xa3f00000)
++#define X5_USB_TRACE_LIMIT 120
++
++static void x5_usb_trace(uint32_t event, uint32_t a, uint32_t b, uint32_t c)
++{
++    volatile uint32_t *trace = X5_USB_TRACE_WORDS;
++    uint32_t index = trace[1];
++
++    if (index >= X5_USB_TRACE_LIMIT)
++        return;
++    trace[2 + index * 4] = event;
++    trace[3 + index * 4] = a;
++    trace[4 + index * 4] = b;
++    trace[5 + index * 4] = c;
++    asm volatile("sync" ::: "memory");
++    trace[1] = index + 1;
++}
++#else
++#define x5_usb_trace(event, a, b, c) do { } while (0)
++#endif
+ 
+ static struct usb_endpoint endpoints[] =
+ {
+@@ -108,10 +228,50 @@ static struct usb_endpoint endpoints[] =
+     EP_INIT(ep_interrupt, USB_FIFO_EP(2), 512, NULL),
+ };
+ 
++#ifdef FIIO_X5_USB_STATE_TRACE
++static volatile uint32_t x5_out_rearm_count;
++static volatile uint32_t x5_out_handler_count;
++static volatile uint32_t x5_out_irq_count;
++static volatile uint32_t x5_out_complete_count;
++static volatile uint32_t x5_out_last_size;
++static volatile uint32_t x5_out_requested_mps;
++
++void fiiox5_usb_out_state(uint32_t *state)
++{
++    int flags = disable_irq_save();
++    unsigned int saved_index = REG_USB_INDEX;
++    struct usb_endpoint *ep = &endpoints[3];
++
++    REG_USB_INDEX = 1;
++    state[0] = x5_out_rearm_count;
++    state[1] = x5_out_handler_count;
++    state[2] = x5_out_irq_count;
++    state[3] = x5_out_complete_count;
++    state[4] = x5_out_last_size;
++    state[5] = (ep->type << 16) | ep->fifo_size;
++    state[6] = ep->busy;
++    state[7] = ep->length;
++    state[8] = ep->received;
++    state[9] = REG_USB_OUTCSR;
++    state[10] = REG_USB_OUTCOUNT;
++    state[11] = (x5_out_requested_mps << 16) | REG_USB_OUTMAXP;
++    state[12] = REG_USB_INTROUTE;
++    state[13] = REG_USB_INTROUT;
++    state[14] = REG_USB_POWER;
++    REG_USB_INDEX = saved_index;
++    restore_irq(flags);
++}
++#endif
++
+ struct usb_drv_ep_spec usb_drv_ep_specs[USB_NUM_ENDPOINTS] = {
+     {.type = {USB_ENDPOINT_XFER_CONTROL, USB_ENDPOINT_XFER_CONTROL}},
++#ifdef USB_HAS_ISOCHRONOUS
++    {.type = {USB_ENDPOINT_TYPE_ANY, USB_ENDPOINT_TYPE_ANY}},
++    {.type = {USB_ENDPOINT_TYPE_ANY, USB_ENDPOINT_TYPE_ANY}},
++#else
+     {.type = {USB_ENDPOINT_XFER_BULK, USB_ENDPOINT_XFER_BULK}},
+     {.type = {USB_ENDPOINT_XFER_INT, USB_ENDPOINT_XFER_INT}},
++#endif
+ };
+ uint8_t usb_drv_ep_specs_flags = 0;
+ 
+@@ -212,6 +372,20 @@ static inline void ep_transfer_completed(struct usb_endpoint* ep)
+     }
+ }
+ 
++static void ep_transfer_complete_and_notify(struct usb_endpoint *ep,
++                                            int endpoint, int dir,
++                                            int status, int length)
++{
++    bool notify = !ep->wait;
++
++    ep->rc = status;
++    ep_transfer_completed(ep);
++
++    /* Fast class callbacks may immediately queue the next transfer. */
++    if (notify)
++        usb_core_transfer_complete(endpoint, dir, status, length);
++}
++
+ static void EP0_send(void)
+ {
+     struct usb_endpoint* ep = &endpoints[0];
+@@ -220,12 +394,17 @@ static void EP0_send(void)
+ 
+     select_endpoint(0);
+     csr0 = REG_USB_CSR0;
++    (void)csr0;
++    x5_usb_trace(0x40000000 | csr0, ep->sent, ep->length, REG_USB_FADDR);
+ 
+     logf("%s(): 0x%x %d %d", __func__, csr0, ep->sent, ep->length);
+ 
+     if (ep->sent == 0) {
+         length = MIN(ep->length, ep->fifo_size);
+-        REG_USB_CSR0 = (csr0 | USB_CSR0_FLUSHFIFO);
++        if (ep0_ack_pending) {
++            REG_USB_CSR0 = USB_CSR0_SVDOUTPKTRDY;
++            ep0_ack_pending = false;
++        }
+     } else {
+         length = MIN(EP_BUF_LEFT(ep), ep->fifo_size);
+     }
+@@ -234,17 +413,53 @@ static void EP0_send(void)
+     ep->sent += length;
+ 
+     if (ep->sent >= ep->length) {
+-        REG_USB_CSR0 = (csr0 | USB_CSR0_INPKTRDY | USB_CSR0_DATAEND); /* Set data end! */
+-        if (!ep->wait) {
+-            usb_core_transfer_complete(EP_CONTROL, USB_DIR_IN, 0, ep->sent);
+-	}
++        bool notify = !ep->wait;
++        unsigned int sent = ep->sent;
++
++        ep0_hw_status = EP0_HW_STATUS_OUT_ACTIVE;
++        REG_USB_CSR0 = USB_CSR0_INPKTRDY | USB_CSR0_DATAEND;
+         ep->rc = 0;
+         ep_transfer_completed(ep);
++        if (notify)
++            usb_core_transfer_complete(EP_CONTROL, USB_DIR_IN, 0, sent);
+     } else {
+-        REG_USB_CSR0 = (csr0 | USB_CSR0_INPKTRDY);
++        REG_USB_CSR0 = USB_CSR0_INPKTRDY;
+     }
+ }
+ 
++static bool ep0_finish_status_in(void)
++{
++    if (!ep0_status_in_pending || ep0_hw_status != EP0_HW_STATUS_IN_DONE)
++        return false;
++
++    /* The shared core arms status before supplying SET_ADDRESS. Do not expose
++     * a completed status stage until FADDR can be updated atomically with it. */
++    if (ep0_set_address_request && ep0_pending_address < 0)
++        return false;
++
++    if (ep0_pending_address >= 0) {
++        x5_usb_trace(0x51000000 | ep0_pending_address, REG_USB_CSR0,
++                     REG_USB_FADDR, 0);
++        REG_USB_FADDR = ep0_pending_address;
++        ep0_pending_address = -1;
++    }
++
++    ep0_set_address_request = false;
++    ep0_status_in_pending = false;
++    ep0_hw_status = EP0_HW_STATUS_NONE;
++    return true;
++}
++
++static bool ep0_finish_status_out(void)
++{
++    if (!ep0_status_out_pending || ep0_hw_status != EP0_HW_STATUS_OUT_DONE)
++        return false;
++
++    ep0_status_out_pending = false;
++    ep0_hw_status = EP0_HW_STATUS_NONE;
++    return true;
++}
++
+ static void EP0_handler(void)
+ {
+     unsigned short csr0;
+@@ -256,12 +471,31 @@ static void EP0_handler(void)
+     csr0 = REG_USB_CSR0;
+ 
+     logf("%s(): 0x%x %d", __func__, csr0, ep_send->busy);
++    x5_usb_trace(0x20000000 | csr0, ep0_pending_address,
++                 ep_send->busy | (ep_send->sent << 8), ep_send->length);
++
++    /* DATAEND remains set until the hardware has finished the status stage.
++     * Treating a clear OUTPKTRDY as completion fires during ordinary control
++     * IN data transfers and loses coalesced status-plus-SETUP interrupts. */
++    if (csr0 & USB_CSR0_DATAEND)
++        return;
++
++    if (ep0_hw_status == EP0_HW_STATUS_IN_ACTIVE)
++        ep0_hw_status = EP0_HW_STATUS_IN_DONE;
++    else if (ep0_hw_status == EP0_HW_STATUS_OUT_ACTIVE)
++        ep0_hw_status = EP0_HW_STATUS_OUT_DONE;
+ 
+     /* Check for SentStall:
+         This bit is set when a STALL handshake is transmitted. The CPU should clear this bit.
+      */
+     if (csr0 & USB_CSR0_SENTSTALL) {
+         REG_USB_CSR0 = csr0 & ~USB_CSR0_SENTSTALL;
++        ep0_ack_pending = false;
++        ep0_status_in_pending = false;
++        ep0_status_out_pending = false;
++        ep0_hw_status = EP0_HW_STATUS_NONE;
++        ep0_set_address_request = false;
++        ep0_pending_address = -1;
+         return;
+     }
+ 
+@@ -271,10 +505,16 @@ static void EP0_handler(void)
+         The bit is cleared by the CPU writing a 1 to the ServicedSetupEnd bit.
+      */
+     if (csr0 & USB_CSR0_SETUPEND) {
+-        csr0 |= USB_CSR0_SVDSETUPEND;
+-        REG_USB_CSR0 = csr0;
++        REG_USB_CSR0 = USB_CSR0_SVDSETUPEND;
++        csr0 = REG_USB_CSR0;
+         ep0_data_supplied = false;
+         ep0_data_requested = false;
++        ep0_ack_pending = false;
++        ep0_status_in_pending = false;
++        ep0_status_out_pending = false;
++        ep0_hw_status = EP0_HW_STATUS_NONE;
++        ep0_set_address_request = false;
++        ep0_pending_address = -1;
+         if (ep_send->busy) {
+             if (!ep_send->wait)
+                 usb_core_transfer_complete(EP_CONTROL, USB_DIR_IN, -1, 0);
+@@ -286,6 +526,16 @@ static void EP0_handler(void)
+         }
+     }
+ 
++    /* Complete the old status before consuming a next SETUP that may have
++     * arrived in the same interrupt. */
++    if (ep0_finish_status_in()) {
++        x5_usb_trace(0x52000080, csr0, REG_USB_FADDR, 0);
++        usb_core_transfer_complete(EP_CONTROL, USB_DIR_IN, 0, 0);
++    } else if (ep0_finish_status_out()) {
++        x5_usb_trace(0x52000000, csr0, REG_USB_FADDR, 0);
++        usb_core_transfer_complete(EP_CONTROL, USB_DIR_OUT, 0, 0);
++    }
++
+     /* Call relevant routines for endpoint 0 state */
+     if (csr0 & USB_CSR0_OUTPKTRDY) { /* There is a packet in the fifo */
+         if (ep_send->busy) {
+@@ -299,18 +549,26 @@ static void EP0_handler(void)
+             readFIFO(ep_recv, size);
+             ep_recv->received += size;
+             if (size < ep_recv->fifo_size || ep_recv->received >= ep_recv->length) {
+-                REG_USB_CSR0 = csr0 | USB_CSR0_SVDOUTPKTRDY | USB_CSR0_DATAEND; /* Set data end! */
+-                usb_core_transfer_complete(EP_CONTROL, USB_DIR_OUT, 0, ep_recv->received);
++                unsigned int received = ep_recv->received;
++
++                /* Leave the final OUT packet pending. Status-IN must combine
++                 * SVDOUTPKTRDY with DATAEND when the core accepts the data. */
++                ep0_ack_pending = true;
+                 ep_transfer_completed(ep_recv);
++                usb_core_transfer_complete(EP_CONTROL, USB_DIR_OUT, 0, received);
+             } else {
+-                REG_USB_CSR0 = csr0 | USB_CSR0_SVDOUTPKTRDY; /* clear OUTPKTRDY bit */
++                REG_USB_CSR0 = USB_CSR0_SVDOUTPKTRDY;
+             }
+         } else if (!ep0_data_supplied) {
+             ep_recv->buf = ep0_rx.buf;
+             readFIFO(ep_recv, REG_USB_COUNT0);
+-            csr0 |= USB_CSR0_SVDOUTPKTRDY;
++            ep0_set_address_request =
++                ep0_rx.request.bRequestType ==
++                    (USB_DIR_OUT | USB_TYPE_STANDARD | USB_RECIP_DEVICE) &&
++                ep0_rx.request.bRequest == USB_REQ_SET_ADDRESS;
++            ep0_ack_pending = true;
++            ep0_hw_status = EP0_HW_STATUS_NONE;
+             if (!ep0_rx.request.wLength) {
+-                csr0 |= USB_CSR0_DATAEND; /* Set data end! */
+                 ep0_data_requested = false;
+                 ep0_data_supplied = false;
+             } else if (ep0_rx.request.bRequestType & USB_DIR_IN) {
+@@ -318,9 +576,14 @@ static void EP0_handler(void)
+             } else {
+         	ep0_data_supplied = true;
+ 	    }
+-            REG_USB_CSR0 = csr0;
+-            usb_core_setup_received(&ep0_rx.request);
++            x5_usb_trace(0x30000000 | ep0_rx.request.bRequest,
++                         ep0_rx.request.bRequestType,
++                         ep0_rx.request.wValue | (ep0_rx.request.wIndex << 16),
++                         ep0_rx.request.wLength);
++            /* The core may synchronously arm an OUT data receive. Retire the
++             * temporary SETUP receive first so it cannot erase that re-arm. */
+             ep_transfer_completed(ep_recv);
++            usb_core_setup_received(&ep0_rx.request);
+         }
+     }
+     else if (ep_send->busy) {
+@@ -478,10 +741,8 @@ static void EPIN_complete(unsigned int endpoint)
+     logf("EP%d: %d -> %d", endpoint, ep->sent, ep->length);
+ 
+     if (ep->sent >= ep->length) {
+-        if (!ep->wait)
+-            usb_core_transfer_complete(endpoint, USB_DIR_IN, 0, ep->sent);
+-        ep->rc = 0;
+-        ep_transfer_completed(ep);
++        int sent = ep->sent;
++        ep_transfer_complete_and_notify(ep, endpoint, USB_DIR_IN, 0, sent);
+         logf("send complete");
+     } else {
+         EPIN_send(endpoint);
+@@ -493,6 +754,11 @@ static void EPOUT_handler(unsigned int endpoint)
+     struct usb_endpoint* ep = &endpoints[endpoint*2+1];
+     unsigned int size, csr;
+ 
++#ifdef FIIO_X5_USB_STATE_TRACE
++    if (endpoint == 1)
++        x5_out_handler_count++;
++#endif
++
+     if(!ep->busy) {
+         logf("Entered EPOUT handler without work!");
+         return;
+@@ -566,6 +832,11 @@ static void EPOUT_handler(unsigned int endpoint)
+         if (csr & USB_OUTCSR_OUTPKTRDY) {
+             size = REG_USB_OUTCOUNT;
+ 
++#ifdef FIIO_X5_USB_STATE_TRACE
++            if (endpoint == 1)
++                x5_out_last_size = size;
++#endif
++
+             readFIFO(ep, size);
+             ep->received += size;
+ 
+@@ -576,9 +847,15 @@ static void EPOUT_handler(unsigned int endpoint)
+ 
+             logf("received: %d max length: %d", ep->received, ep->length);
+ 
+-            if (size < ep->fifo_size || ep->received >= ep->length) {
+-                usb_core_transfer_complete(endpoint, USB_DIR_OUT, 0, ep->received);
+-                ep_transfer_completed(ep);
++            if (ep->type == ep_isochronous ||
++                size < ep->fifo_size || ep->received >= ep->length) {
++                int received = ep->received;
++#ifdef FIIO_X5_USB_STATE_TRACE
++                if (endpoint == 1)
++                    x5_out_complete_count++;
++#endif
++                ep_transfer_complete_and_notify(ep, endpoint, USB_DIR_OUT,
++                                                0, received);
+                 logf("receive transfer_complete");
+             }
+         }
+@@ -589,6 +866,11 @@ static void EPOUT_ready(unsigned int endpoint)
+ {
+     logf("%s(%d)", __func__, endpoint);
+ 
++#ifdef FIIO_X5_USB_STATE_TRACE
++    if (endpoint == 1)
++        x5_out_irq_count++;
++#endif
++
+ #ifdef USE_USB_DMA
+     struct usb_endpoint* ep = &endpoints[endpoint*2+1];
+     unsigned int csr;
+@@ -632,9 +914,10 @@ static void EPOUT_ready(unsigned int endpoint)
+ 
+         /* It we're done, clean up */
+         if (size < ep->fifo_size || ep->received >= ep->length) {
++            int received = ep->received;
+             ep->use_dma = -1;
+-            usb_core_transfer_complete(endpoint, USB_DIR_OUT, 0, ep->received);
+-            ep_transfer_completed(ep);
++            ep_transfer_complete_and_notify(ep, endpoint, USB_DIR_OUT,
++                                            0, received);
+             logf("DMA RX transfer_complete");
+             return;
+         }
+@@ -692,7 +975,7 @@ static void EPDMA_handler(int number)
+ }
+ #endif
+ 
+-static void setup_endpoint(struct usb_endpoint *ep)
++static void setup_endpoint(struct usb_endpoint *ep, bool notify)
+ {
+     int endpoint = EP_NUMBER2(ep);
+     unsigned char csr, csrh;
+@@ -703,9 +986,9 @@ static void setup_endpoint(struct usb_endpoint *ep)
+         if (EP_IS_IN(ep)) {
+             if (ep->wait)
+                 semaphore_release(&ep->complete);
+-            else
++            else if (notify)
+                 usb_core_transfer_complete(endpoint, USB_DIR_IN, -1, 0);
+-        } else {
++        } else if (notify) {
+              usb_core_transfer_complete(endpoint, USB_DIR_OUT, -1, 0);
+         }
+     }
+@@ -715,7 +998,7 @@ static void setup_endpoint(struct usb_endpoint *ep)
+     ep->sent = 0;
+     ep->length = 0;
+ 
+-    if (ep->type != ep_control)
++    if (ep->type != ep_control && ep->fifo_size == 0)
+         ep->fifo_size = usb_drv_port_speed() ? 512 : 64;
+ 
+     ep->config = REG_USB_CONFIGDATA;
+@@ -726,6 +1009,8 @@ static void setup_endpoint(struct usb_endpoint *ep)
+ 
+         if (ep->type == ep_interrupt)
+             csrh |= USB_INCSRH_FRCDATATOG;
++        else if (ep->type == ep_isochronous)
++            csrh |= USB_INCSRH_ISO;
+ 
+         REG_USB_INMAXP   = ep->fifo_size;
+         REG_USB_INCSR    = csr;
+@@ -741,6 +1026,8 @@ static void setup_endpoint(struct usb_endpoint *ep)
+ 
+         if(ep->type == ep_interrupt)
+             csrh |= USB_OUTCSRH_DNYT;
++        else if (ep->type == ep_isochronous)
++            csrh |= USB_OUTCSRH_ISO;
+ 
+         REG_USB_OUTMAXP   = ep->fifo_size;
+         REG_USB_OUTCSR    = csr;
+@@ -767,10 +1054,22 @@ static void udc_reset(void)
+     */
+ 
+     logf("%s()", __func__);
++    x5_usb_trace(0x60000000, REG_USB_POWER, REG_USB_FADDR, 0);
++
++    /* Queue the bus reset before cancelling stale endpoint work. The USB
++     * thread must disconnect the old class configuration before it sees any
++     * completion generated while the hardware endpoints are rebuilt. */
++    usb_core_bus_reset();
+ 
+     unsigned int i;
+ 
+     REG_USB_FADDR = 0;
++    ep0_pending_address = -1;
++    ep0_ack_pending = false;
++    ep0_status_in_pending = false;
++    ep0_status_out_pending = false;
++    ep0_hw_status = EP0_HW_STATUS_NONE;
++    ep0_set_address_request = false;
+     REG_USB_INDEX = 0;
+ 
+     /* Disable interrupts */
+@@ -782,9 +1081,6 @@ static void udc_reset(void)
+     REG_USB_CNTL(USB_INTR_DMA_BULKIN) = 0;
+     REG_USB_CNTL(USB_INTR_DMA_BULKOUT) = 0;
+ 
+-    /* High speed, softconnect */
+-    REG_USB_POWER = (USB_POWER_SOFTCONN | USB_POWER_HSENAB);
+-
+     /* Reset EP0 */
+     select_endpoint(0);
+     REG_USB_CSR0 = (USB_CSR0_SVDOUTPKTRDY | USB_CSR0_SVDSETUPEND | USB_CSR0_FLUSHFIFO);
+@@ -793,10 +1089,10 @@ static void udc_reset(void)
+     endpoints[1].config = REG_USB_CONFIGDATA;
+ 
+     if (endpoints[0].busy) {
+-        if (endpoints[0].wait)
++        if (endpoints[0].wait) {
++            endpoints[0].rc = -1;
+             semaphore_release(&endpoints[0].complete);
+-        else
+-            usb_core_transfer_complete(EP_CONTROL, USB_DIR_IN, -1, 0);
++        }
+     }
+ 
+     endpoints[0].busy = false;
+@@ -805,27 +1101,37 @@ static void udc_reset(void)
+     endpoints[0].length = 0;
+     endpoints[0].allocated = true;
+ 
+-    if (endpoints[1].busy)
+-        usb_core_transfer_complete(EP_CONTROL, USB_DIR_OUT, -1, 0);
+-
+     endpoints[1].busy = false;
+     endpoints[1].wait = false;
+     endpoints[1].received = 0;
+     endpoints[1].length = 0;
+     endpoints[1].allocated = true;
+ 
+-    /* Reset other endpoints */
+-    for (i=2; i<TOTAL_EP(); i++)
+-        setup_endpoint(&endpoints[i]);
++    /* A bus reset returns the device to configuration zero. Leave every
++     * non-control endpoint disabled until the next SET_CONFIGURATION instead
++     * of restoring MAXP/CSR values from the previous bus generation. */
++    for (i=2; i<TOTAL_EP(); i++) {
++        if (endpoints[i].busy && endpoints[i].wait) {
++            endpoints[i].rc = -1;
++            semaphore_release(&endpoints[i].complete);
++        }
++        endpoints[i].busy = false;
++        endpoints[i].wait = false;
++        endpoints[i].buf = NULL;
++        endpoints[i].sent = 0;
++        endpoints[i].received = 0;
++        endpoints[i].length = 0;
++        endpoints[i].allocated = false;
++    }
+ 
+     ep0_data_supplied = false;
+     ep0_data_requested = false;
+ 
+     /* Enable interrupts */
+-    REG_USB_INTRINE  |= USB_INTR_EP(0);
+-    REG_USB_INTRUSBE |= USB_INTR_RESET;
++    REG_USB_INTRINE  = USB_INTR_EP(0);
++    REG_USB_INTROUTE = 0;
++    REG_USB_INTRUSBE = USB_INTR_RESET;
+ 
+-    usb_core_bus_reset();
+ }
+ 
+ /* Interrupt handler */
+@@ -839,8 +1145,17 @@ void OTG(void)
+     unsigned char    intrDMA = REG_USB_INTR;
+ #endif
+ 
++    x5_usb_trace(0x10000000 | intrUSB, intrIn, intrOut, REG_USB_FADDR);
++
+     logf("IRQ %x %x %x %x", intrUSB, intrIn, intrOut, intrDMA);
+ 
++    /* A bus reset invalidates every endpoint CSR and FIFO. Do not process
++     * endpoint interrupt bits sampled in the same IRQ against stale state. */
++    if (intrUSB & USB_INTR_RESET) {
++        udc_reset();
++        return;
++    }
++
+     /* EPIN & EPOUT are all handled in DMA */
+     if (intrIn & USB_INTR_EP(0))
+         EP0_handler();
+@@ -852,8 +1167,6 @@ void OTG(void)
+         EPOUT_ready(1);
+     if (intrOut & USB_INTR_EP(2))
+         EPOUT_ready(2);
+-    if (intrUSB & USB_INTR_RESET)
+-        udc_reset();
+     if (intrUSB & USB_INTR_SUSPEND)
+         logf("USB suspend");
+     if (intrUSB & USB_INTR_RESUME)
+@@ -893,8 +1206,15 @@ void usb_drv_stall(int endpoint, bool stall, bool in)
+     select_endpoint(endpoint);
+ 
+     if(endpoint == EP_CONTROL) {
+-        if(stall)
+-            REG_USB_CSR0 |= USB_CSR0_SENDSTALL;
++        if(stall) {
++            unsigned int command = USB_CSR0_SENDSTALL;
++            if (ep0_ack_pending) {
++                command |= USB_CSR0_SVDOUTPKTRDY;
++                ep0_ack_pending = false;
++            }
++            ep0_hw_status = EP0_HW_STATUS_NONE;
++            REG_USB_CSR0 = command;
++        }
+         else
+             REG_USB_CSR0 &= ~USB_CSR0_SENDSTALL;
+     } else {
+@@ -914,12 +1234,19 @@ void usb_drv_stall(int endpoint, bool stall, bool in)
+ 
+ int usb_detect(void)
+ {
++#ifdef FIIO_X5
++    /* The X5 VBUS-detect GPIO is not mapped yet. RAM-boot diagnostics are
++     * launched with USB already connected, so report that known state. */
++    return USB_INSERTED;
++#else
+     return (__gpio_get_pin(PIN_USB_DET) == 1)
+         ? USB_INSERTED : USB_EXTRACTED;
++#endif
+ }
+ 
+ void usb_init_device(void)
+ {
++#ifndef FIIO_X5
+     __gpio_clear_pin(PIN_USB_DRVVBUS);
+     __gpio_as_output(PIN_USB_DRVVBUS);
+ 
+@@ -928,10 +1255,13 @@ void usb_init_device(void)
+ 
+     __gpio_disable_pull(PIN_USB_OTG_ID);
+     __gpio_disable_pull(PIN_USB_DET);
++#endif
+ 
+ #ifdef USB_STATUS_BY_EVENT
++#ifndef FIIO_X5
+     __gpio_as_irq_rise_edge(PIN_USB_DET);
+     system_enable_irq(IRQ_USB_DET);
++#endif
+ #endif
+ 
+     system_enable_irq(IRQ_OTG);
+@@ -941,6 +1271,7 @@ void usb_init_device(void)
+ }
+ 
+ #ifdef USB_STATUS_BY_EVENT
++#ifndef FIIO_X5
+ static int usb_oneshot_callback(struct timeout *tmo)
+ {
+     (void)tmo;
+@@ -964,6 +1295,7 @@ void GPIO_USB_DET(void)
+     timeout_register(&usb_oneshot, usb_oneshot_callback, (HZ/16), 0);
+ }
+ #endif
++#endif
+ 
+ void usb_enable(bool on)
+ {
+@@ -982,13 +1314,30 @@ void usb_drv_init(void)
+ {
+     logf("%s()", __func__);
+ 
+-    /* Dis- and reconnect from USB */
++#ifdef FIIO_X5_USB_STATE_TRACE
++    x5_out_rearm_count = 0;
++    x5_out_handler_count = 0;
++    x5_out_irq_count = 0;
++    x5_out_complete_count = 0;
++    x5_out_last_size = 0;
++    x5_out_requested_mps = 0;
++#endif
++
++#ifdef FIIO_X5_USB_TRACE
++    X5_USB_TRACE_WORDS[0] = 0x58355542;
++    X5_USB_TRACE_WORDS[1] = 0;
++    asm volatile("sync" ::: "memory");
++#endif
++
++    /* Configure high-speed negotiation while disconnected. A later bus reset
++     * preserves POWER; rewriting it from the reset ISR is too late for the
++     * current negotiation and can clobber live status bits. */
+     REG_USB_POWER &= ~USB_POWER_SOFTCONN;
+     mdelay(20);
++    REG_USB_POWER |= USB_POWER_HSENAB;
++    udc_reset();
+     REG_USB_POWER |= USB_POWER_SOFTCONN;
+     mdelay(20);
+-
+-    udc_reset();
+ }
+ 
+ void usb_drv_exit(void)
+@@ -1020,9 +1369,22 @@ void usb_drv_exit(void)
+ 
+ void usb_drv_set_address(int address)
+ {
++    bool complete_status = false;
++    int flags;
++
+     logf("%s(%d)", __func__, address);
+ 
+-    REG_USB_FADDR = address;
++    flags = disable_irq_save();
++    x5_usb_trace(0x50000000 | address, REG_USB_CSR0,
++                 REG_USB_FADDR, ep0_pending_address);
++    ep0_pending_address = address;
++    complete_status = ep0_finish_status_in();
++    restore_irq(flags);
++
++    if (complete_status) {
++        x5_usb_trace(0x52000080, REG_USB_CSR0, REG_USB_FADDR, 1);
++        usb_core_transfer_complete(EP_CONTROL, USB_DIR_IN, 0, 0);
++    }
+ }
+ 
+ static void usb_drv_send_internal(struct usb_endpoint* ep, void* ptr, int length, bool blocking)
+@@ -1030,7 +1392,27 @@ static void usb_drv_send_internal(struct usb_endpoint* ep, void* ptr, int length
+     int flags = disable_irq_save();
+ 
+     if (ep->type == ep_control) {
+-        if ((ptr == NULL && length == 0) || !ep0_data_requested) {
++        if (ptr == NULL && length == 0) {
++            bool complete_status;
++
++            ep0_status_in_pending = true;
++            if (ep0_ack_pending) {
++                ep0_ack_pending = false;
++                ep0_hw_status = EP0_HW_STATUS_IN_ACTIVE;
++                REG_USB_CSR0 = USB_CSR0_SVDOUTPKTRDY |
++                               USB_CSR0_DATAEND;
++            }
++            complete_status = ep0_finish_status_in();
++            x5_usb_trace(0x53000080, REG_USB_CSR0, REG_USB_FADDR, 0);
++            restore_irq(flags);
++            if (complete_status) {
++                x5_usb_trace(0x52000080, REG_USB_CSR0,
++                             REG_USB_FADDR, 2);
++                usb_core_transfer_complete(EP_CONTROL, USB_DIR_IN, 0, 0);
++            }
++            return;
++        }
++        if (!ep0_data_requested) {
+             restore_irq(flags);
+             return;
+         }
+@@ -1098,14 +1480,40 @@ int usb_drv_recv_nonblocking(int endpoint, void* ptr, int length)
+ 
+     logf("%s(%d, 0x%x, %d)", __func__, endpoint, (int)ptr, length);
+ 
+-    if (ptr == NULL || length == 0)
++    if (ptr == NULL || length == 0) {
++        if (endpoint == EP_CONTROL) {
++            bool complete_status;
++
++            flags = disable_irq_save();
++            ep0_status_out_pending = true;
++            if (ep0_ack_pending) {
++                ep0_ack_pending = false;
++                ep0_hw_status = EP0_HW_STATUS_OUT_ACTIVE;
++                REG_USB_CSR0 = USB_CSR0_SVDOUTPKTRDY |
++                               USB_CSR0_INPKTRDY | USB_CSR0_DATAEND;
++            }
++            complete_status = ep0_finish_status_out();
++            x5_usb_trace(0x53000000, REG_USB_CSR0, REG_USB_FADDR, 0);
++            restore_irq(flags);
++            if (complete_status) {
++                x5_usb_trace(0x52000000, REG_USB_CSR0,
++                             REG_USB_FADDR, 2);
++                usb_core_transfer_complete(EP_CONTROL, USB_DIR_OUT, 0, 0);
++            }
++        }
+         return 0;
++    }
+ 
+     ep = &endpoints[endpoint*2+1];
+ 
+     if (!ep->allocated)
+         return -1;
+ 
++#ifdef FIIO_X5_USB_STATE_TRACE
++    if (endpoint == 1)
++        x5_out_rearm_count++;
++#endif
++
+     flags = disable_irq_save();
+ 
+     ep->buf = ptr;
+@@ -1113,9 +1521,27 @@ int usb_drv_recv_nonblocking(int endpoint, void* ptr, int length)
+     ep->length = length;
+     ep->busy = true;
+ 
++    /* Accept a pending SETUP only after the core has supplied the OUT buffer.
++     * The host cannot send the first data packet before this acknowledgement. */
++    bool accepted_setup = endpoint == EP_CONTROL && ep0_ack_pending;
++    if (accepted_setup) {
++        ep0_ack_pending = false;
++        REG_USB_CSR0 = USB_CSR0_SVDOUTPKTRDY;
++    }
++
++#ifdef FIIO_X5_USB_AUDIO_BRINGUP
++    if (ep->type == ep_isochronous) {
++        select_endpoint(endpoint);
++        ep->fifo_size = USB_AUDIO_EP_ALLOC_MAX_PACKET_SIZE;
++        REG_USB_OUTMAXP = ep->fifo_size;
++        REG_USB_OUTCSRH |= USB_OUTCSRH_ISO;
++    }
++#endif
++
+     if (endpoint == EP_CONTROL) {
+         ep0_data_supplied = false;
+-        EP0_handler();
++        if (!accepted_setup)
++            EP0_handler();
+     } else {
+         EPOUT_handler(endpoint);
+     }
+@@ -1153,6 +1579,13 @@ int usb_drv_port_speed(void)
+     return (REG_USB_POWER & USB_POWER_HSMODE) ? 1 : 0;
+ }
+ 
++#ifdef USB_HAS_ISOCHRONOUS
++int usb_drv_get_frame_number(void)
++{
++    return REG_USB_FRAME & 0x7ff;
++}
++#endif
++
+ void usb_drv_cancel_all_transfers(void)
+ {
+     logf("%s()", __func__);
+@@ -1166,26 +1599,37 @@ void usb_drv_cancel_all_transfers(void)
+     REG_USB_CNTL(USB_INTR_DMA_BULKOUT) = 0;
+ #endif
+ 
++    ep0_status_in_pending = false;
++    ep0_status_out_pending = false;
++    ep0_ack_pending = false;
++    ep0_hw_status = EP0_HW_STATUS_NONE;
++    ep0_set_address_request = false;
++    ep0_pending_address = -1;
++
+     for(i=0; i<TOTAL_EP(); i++)
+     {
+-        if (endpoints[i].busy)
+-        {
+-            if (i & 1)
+-                usb_core_transfer_complete(i >> 1, USB_DIR_OUT, -1, 0);
+-            else if (endpoints[i].wait)
+-                semaphore_release(&endpoints[i].complete);
+-            else
+-                usb_core_transfer_complete(i >> 1, USB_DIR_IN, -1, 0);
+-        }
++        bool was_busy = endpoints[i].busy;
++        bool was_waiting = endpoints[i].wait;
+ 
+-        if(i != 1) /* ep0 out needs special handling */
++        endpoints[i].busy = false;
++        endpoints[i].wait = false;
++        if(i != 1) /* ep0 out owns the permanent SETUP buffer */
+             endpoints[i].buf = NULL;
+-
+         endpoints[i].sent = 0;
++        endpoints[i].received = 0;
+         endpoints[i].length = 0;
+ 
+         select_endpoint(i/2);
+         flushFIFO(&endpoints[i]);
++
++        /* All state is idle before callbacks can synchronously re-arm. */
++        if (was_busy) {
++            if (was_waiting)
++                semaphore_release(&endpoints[i].complete);
++            else
++                usb_core_transfer_complete(i >> 1,
++                    (i & 1) ? USB_DIR_OUT : USB_DIR_IN, -1, 0);
++        }
+     }
+ 
+     restore_irq(flags);
+@@ -1193,12 +1637,45 @@ void usb_drv_cancel_all_transfers(void)
+ 
+ void usb_drv_ep_init(const struct usb_drv_ep_alloc_ctx* ctx, int ep)
+ {
+-    /* FIXME: support max packet size override */
+-    (void)ctx;
+     int num = EP_NUM(ep);
+     int dir = EP_DIR(ep);
+     int index = num * 2 + (dir == DIR_OUT ? 1 : 0);
++    int type = ctx->type[num][dir];
++    int mps = ctx->max_packet_size[num][dir];
++
++#ifdef FIIO_X5_USB_STATE_TRACE
++    if (dir == DIR_OUT && type == USB_ENDPOINT_XFER_ISOC)
++        x5_out_requested_mps = mps;
++#endif
++#ifdef FIIO_X5_USB_AUDIO_BRINGUP
++    if (dir == DIR_OUT && type == USB_ENDPOINT_XFER_ISOC)
++        mps = USB_AUDIO_EP_ALLOC_MAX_PACKET_SIZE;
++#endif
++
++    switch (type) {
++    case USB_ENDPOINT_XFER_CONTROL:
++        endpoints[index].type = ep_control;
++        break;
++    case USB_ENDPOINT_XFER_BULK:
++        endpoints[index].type = ep_bulk;
++        break;
++    case USB_ENDPOINT_XFER_INT:
++        endpoints[index].type = ep_interrupt;
++        break;
++    case USB_ENDPOINT_XFER_ISOC:
++        endpoints[index].type = ep_isochronous;
++        break;
++    default:
++        panicf("invalid USB endpoint type %d", type);
++    }
++
++    if (mps < 0)
++        mps = endpoints[index].type == ep_isochronous ? 1023 :
++              (usb_drv_port_speed() ? 512 : 64);
++    endpoints[index].fifo_size = mps;
+     endpoints[index].allocated = true;
++
++    setup_endpoint(&endpoints[index], true);
+     if(dir == DIR_IN)
+         REG_USB_INTRINE |= USB_INTR_EP(num);
+     else
+diff --git a/firmware/usbstack/usb_audio.c b/firmware/usbstack/usb_audio.c
+index 19fa859c..5c32528b 100644
+--- a/firmware/usbstack/usb_audio.c
++++ b/firmware/usbstack/usb_audio.c
+@@ -51,6 +51,18 @@
+ #define TO_16DOT16_FIXEDPT(val) ((int32_t)(val) * (1<<16))
+ #define TO_DOUBLE(val) ((double)(val) / (1<<16))
+ 
++#ifndef USB_AUDIO_MAX_PACKET_SIZE
++#define USB_AUDIO_MAX_PACKET_SIZE 1023
++#endif
++
++#ifndef USB_AUDIO_EP_ALLOC_MAX_PACKET_SIZE
++#define USB_AUDIO_EP_ALLOC_MAX_PACKET_SIZE -1
++#endif
++
++#ifndef USB_AUDIO_FEEDBACK_EP_ALLOC_MAX_PACKET_SIZE
++#define USB_AUDIO_FEEDBACK_EP_ALLOC_MAX_PACKET_SIZE -1
++#endif
++
+ /* Audio Control Interface */
+ static struct usb_interface_descriptor
+     ac_interface =
+@@ -154,7 +166,11 @@ static struct usb_interface_descriptor
+     .bDescriptorType    = USB_DT_INTERFACE,
+     .bInterfaceNumber   = 0,
+     .bAlternateSetting  = 1,
++#ifdef USB_AUDIO_ADAPTIVE_MODE
++    .bNumEndpoints      = 1,
++#else
+     .bNumEndpoints      = 2, // iso audio, iso feedback
++#endif
+     .bInterfaceClass    = USB_CLASS_AUDIO,
+     .bInterfaceSubClass = USB_SUBCLASS_AUDIO_STREAMING,
+     .bInterfaceProtocol = 0,
+@@ -196,13 +212,18 @@ static struct usb_as_iso_audio_endpoint
+     .bLength          = sizeof(struct usb_as_iso_audio_endpoint),
+     .bDescriptorType  = USB_DT_ENDPOINT,
+     .bEndpointAddress = USB_DIR_OUT, /* filled later */
++#ifdef USB_AUDIO_ADAPTIVE_MODE
++    .bmAttributes     = USB_ENDPOINT_XFER_ISOC | USB_ENDPOINT_SYNC_ADAPTIVE | USB_ENDPOINT_USAGE_DATA,
++#else
+     .bmAttributes     = USB_ENDPOINT_XFER_ISOC | USB_ENDPOINT_SYNC_ASYNC | USB_ENDPOINT_USAGE_DATA,
++#endif
+     .wMaxPacketSize   = 0, /* filled later */
+     .bInterval        = 0, /* filled later - 1 for full speed, 4 for high-speed */
+     .bRefresh         = 0,
+-    .bSynchAddress    = 0 /* filled later to the address of as_iso_synch_in_ep */
++    .bSynchAddress    = 0 /* filled later for asynchronous mode */
+ };
+ 
++#ifndef USB_AUDIO_ADAPTIVE_MODE
+ /*
+  * Updaing the desired sample frequency:
+  *
+@@ -243,6 +264,7 @@ static struct usb_as_iso_synch_endpoint
+     .bRefresh         = FEEDBACK_UPDATE_RATE_REFRESH, /* This describes how often this ep will update F_f (see above) */
+     .bSynchAddress    = 0  /* MUST be zero! */
+ };
++#endif
+ 
+ static struct usb_as_iso_ctrldata_endpoint
+     as_iso_ctrldata_samfreq =
+@@ -282,11 +304,16 @@ static const struct usb_descriptor_header* const usb_descriptors_list[] =
+     (struct usb_descriptor_header *) &as_interface_alt_playback,
+     (struct usb_descriptor_header *) &as_playback_cs_interface,
+     (struct usb_descriptor_header *) &as_playback_format_type_i,
++#ifdef USB_AUDIO_ADAPTIVE_MODE
++    (struct usb_descriptor_header *) &as_iso_audio_out_ep,
++    (struct usb_descriptor_header *) &as_iso_ctrldata_samfreq,
++#else
+     /* NOTE: the order of these three is important for maximum compatibility.
+      * Synch ep should follow iso out ep, with ctrldata descriptor coming first. */
+     (struct usb_descriptor_header *) &as_iso_ctrldata_samfreq,
+     (struct usb_descriptor_header *) &as_iso_audio_out_ep,
+     (struct usb_descriptor_header *) &as_iso_synch_in_ep,
++#endif
+ };
+ 
+ #define USB_DESCRIPTORS_LIST_SIZE (sizeof(usb_descriptors_list)/sizeof(usb_descriptors_list[0]))
+@@ -296,15 +323,19 @@ static int usb_as_playback_intf_alt; /* playback streaming interface alternate s
+ 
+ static int as_playback_freq_idx; /* audio playback streaming frequency index (in hw_freq_sampr) */
+ 
+-static struct usb_class_driver_ep_allocation ep_allocs[2] = {
++static struct usb_class_driver_ep_allocation ep_allocs[] = {
+     /* output isochronous endpoint */
+-    {.type = USB_ENDPOINT_XFER_ISOC, .dir = DIR_OUT, .optional = false, .mps = -1},
++    {.type = USB_ENDPOINT_XFER_ISOC, .dir = DIR_OUT, .optional = false, .mps = USB_AUDIO_EP_ALLOC_MAX_PACKET_SIZE},
++#ifndef USB_AUDIO_ADAPTIVE_MODE
+     /* input feedback isochronous endpoint */
+-    {.type = USB_ENDPOINT_XFER_ISOC, .dir = DIR_IN, .optional = false, .mps = -1},
++    {.type = USB_ENDPOINT_XFER_ISOC, .dir = DIR_IN, .optional = false, .mps = USB_AUDIO_FEEDBACK_EP_ALLOC_MAX_PACKET_SIZE},
++#endif
+ };
+ 
+ #define EP_ISO_OUT (ep_allocs[0].ep)
++#ifndef USB_AUDIO_ADAPTIVE_MODE
+ #define EP_ISO_FEEDBACK_IN (ep_allocs[1].ep)
++#endif
+ 
+ /* number of buffers: 2 is double-buffering (one for usb, one for playback),
+  * 3 is triple-buffering (one for usb, one for playback, one for queuing), ... */
+@@ -340,7 +371,11 @@ static struct usb_class_driver_ep_allocation ep_allocs[2] = {
+  *
+  * Making the executive decision to only export frequencies 44.1k+.
+  */
++#ifdef FIIO_X5_USB_AUDIO_BRINGUP
++#define NR_BUFFERS      128
++#else
+ #define NR_BUFFERS      32
++#endif
+ #define MINIMUM_BUFFERS_QUEUED 16
+ /* size of each buffer: must be smaller than 1023 (max isochronous packet size) */
+ #define BUFFER_SIZE     1023
+@@ -383,8 +418,10 @@ long buffers_filled_accumulator;
+ long buffers_filled_accumulator_old;
+ int buffers_filled_avgcount;
+ int buffers_filled_avgcount_old;
++#ifndef USB_AUDIO_ADAPTIVE_MODE
+ static uint8_t sendFf[4] USB_DEVBSS_ATTR;
+ static bool sent_fb_this_frame = false;
++#endif
+ int fb_startframe = 0;
+ bool send_fb = false;
+ 
+@@ -443,6 +480,7 @@ static unsigned long decode3(uint8_t arr[3])
+ }
+ 
+ // size is samples per frame!
++#ifndef USB_AUDIO_ADAPTIVE_MODE
+ static void encodeFBfixedpt(uint8_t arr[4], int32_t value, bool portspeed)
+ {
+     uint32_t fixedpt;
+@@ -472,6 +510,7 @@ static void encodeFBfixedpt(uint8_t arr[4], int32_t value, bool portspeed)
+     }
+ 
+ }
++#endif
+ 
+ static void set_playback_sampling_frequency(unsigned long f)
+ {
+@@ -575,7 +614,11 @@ unsigned int usb_audio_get_out_ep(void)
+ 
+ unsigned int usb_audio_get_in_ep(void)
+ {
++#ifdef USB_AUDIO_ADAPTIVE_MODE
++    return 0;
++#else
+     return EP_ISO_FEEDBACK_IN;
++#endif
+ }
+ 
+ /*
+@@ -631,11 +674,15 @@ static int usb_audio_get_config_descriptor(unsigned char *dest, int max_packet_s
+     as_interface_alt_playback.bInterfaceNumber = usb_interface + 1;
+ 
+     /* endpoints */
+-    as_iso_audio_out_ep.wMaxPacketSize = 1023;
++    as_iso_audio_out_ep.wMaxPacketSize = USB_AUDIO_MAX_PACKET_SIZE;
+     as_iso_audio_out_ep.bEndpointAddress = EP_ISO_OUT;
++#ifdef USB_AUDIO_ADAPTIVE_MODE
++    as_iso_audio_out_ep.bSynchAddress = 0;
++#else
+     as_iso_audio_out_ep.bSynchAddress = EP_ISO_FEEDBACK_IN;
+     as_iso_synch_in_ep.bEndpointAddress = EP_ISO_FEEDBACK_IN;
+     as_iso_synch_in_ep.bSynchAddress = 0;
++#endif
+ 
+     /** Endpoint Interval calculation:
+      * typically sampling frequency is 44100 Hz and top is 192000 Hz, which
+@@ -649,7 +696,9 @@ static int usb_audio_get_config_descriptor(unsigned char *dest, int max_packet_s
+      * one-packet-per-frame rate on high-speed, where we have multiple microframes per millisecond.
+      */
+     as_iso_audio_out_ep.bInterval = usb_drv_port_speed() ? 4 : 1;
++#ifndef USB_AUDIO_ADAPTIVE_MODE
+     as_iso_synch_in_ep.bInterval = usb_drv_port_speed() ? 4 : 1; // per spec
++#endif
+ 
+     logf("usbaudio: port_speed=%s", usb_drv_port_speed()?"hs":"fs");
+ 
+@@ -1185,7 +1234,13 @@ static int usb_audio_init_connection(void)
+ #endif
+ 
+     usb_as_playback_intf_alt = 0;
++#ifdef USB_AUDIO_ADAPTIVE_MODE
++    /* Keep the initial hardware rate aligned with the first advertised
++     * discrete format. Windows does not always issue SET_CUR for that rate. */
++    set_playback_sampling_frequency(hw_freq_sampr[0]);
++#else
+     set_playback_sampling_frequency(HW_SAMPR_DEFAULT);
++#endif
+     tmp_saved_vol = sound_current(SOUND_VOLUME);
+     usb_audio_playing = false;
+     return 0;
+@@ -1298,10 +1353,10 @@ static void usb_audio_transfer_complete(int ep, int dir, int status, int length)
+  */
+ static bool usb_audio_fast_transfer_complete(int ep, int dir, int status, int length)
+ {
+-    (void) dir;
+     bool retval = false;
+ 
+-    if(ep == EP_ISO_OUT && usb_as_playback_intf_alt == 1)
++    if(ep == EP_NUM(EP_ISO_OUT) && dir == USB_DIR_OUT &&
++       usb_as_playback_intf_alt == 1)
+     {
+         // check for dropped frames
+         if (last_frame != usb_drv_get_frame_number())
+@@ -1313,13 +1368,6 @@ static bool usb_audio_fast_transfer_complete(int ep, int dir, int status, int le
+             last_frame = usb_drv_get_frame_number();
+         }
+ 
+-        // If audio and feedback EPs happen to have the same base number (with opposite directions, of course),
+-        // we will get replies to the feedback here, don't want that to be interpreted as data.
+-        if (length <= 4)
+-        {
+-            return true;
+-        }
+-
+         logf("usbaudio: frame: %d bytes: %d", usb_drv_get_frame_number(), length);
+         if(status != 0)
+             return true; /* FIXME how to handle error here ? */
+@@ -1349,6 +1397,16 @@ static bool usb_audio_fast_transfer_complete(int ep, int dir, int status, int le
+         /* guard against IRQ to avoid race with completion audio completion */
+         int oldlevel = disable_irq_save();
+         /* setup a new transaction except if we ran out of buffers */
++#ifdef USB_AUDIO_ADAPTIVE_MODE
++        if(rx_usb_idx == rx_play_idx)
++        {
++            /* Keep a real-time sink moving: discard the oldest packet rather
++             * than pausing USB and rearming it recursively from the PCM IRQ. */
++            rx_play_idx = (rx_play_idx + 1) % NR_BUFFERS;
++            frames_dropped++;
++        }
++        usb_drv_recv_nonblocking(EP_ISO_OUT, rx_buffer, BUFFER_SIZE);
++#else
+         if(rx_usb_idx != rx_play_idx)
+         {
+             logf("usbaudio: new transaction");
+@@ -1359,6 +1417,7 @@ static bool usb_audio_fast_transfer_complete(int ep, int dir, int status, int le
+             logf("usbaudio: rx overflow");
+             usb_rx_overflow = true;
+         }
++#endif
+         /* if audio underflowed and prebuffering is done, restart audio */
+         if(playback_audio_underflow && prebuffering_done())
+         {
+@@ -1373,6 +1432,12 @@ static bool usb_audio_fast_transfer_complete(int ep, int dir, int status, int le
+         restore_irq(oldlevel);
+         retval =  true;
+     }
++#ifndef USB_AUDIO_ADAPTIVE_MODE
++    else if(ep == EP_NUM(EP_ISO_FEEDBACK_IN) && dir == USB_DIR_IN)
++    {
++        /* The feedback endpoint can share a number with the audio OUT EP. */
++        retval = true;
++    }
+     else
+     {
+         retval = false;
+@@ -1453,6 +1518,7 @@ static bool usb_audio_fast_transfer_complete(int ep, int dir, int status, int le
+             buffers_filled_max = usb_audio_get_prebuffering();
+         }
+     }
++#endif
+ 
+     return retval;
+ }
+diff --git a/firmware/usbstack/usb_core.c b/firmware/usbstack/usb_core.c
+index e8a554db..0a517ade 100644
+--- a/firmware/usbstack/usb_core.c
++++ b/firmware/usbstack/usb_core.c
+@@ -958,6 +958,27 @@ static void request_handler_device(struct usb_ctrlrequest* req, uint8_t* reqdata
+ {
+     unsigned address;
+ 
++    if ((req->bRequestType & USB_TYPE_MASK) != USB_TYPE_STANDARD)
++    {
++#ifdef HAVE_USB_DEVICE_VENDOR_REQUEST
++        if ((req->bRequestType & USB_TYPE_MASK) == USB_TYPE_VENDOR)
++        {
++            int length = usb_drv_device_vendor_request(req, reqdata,
++                                                       reqdata_size);
++
++            if (length >= 0 && (size_t)length <= reqdata_size)
++            {
++                if ((unsigned int)length > req->wLength)
++                    length = req->wLength;
++                usb_core_control_response(USB_CONTROL_ACK, reqdata, length);
++                return;
++            }
++        }
++#endif
++        usb_core_control_response(USB_CONTROL_STALL, NULL, 0);
++        return;
++    }
++
+     switch(req->bRequest) {
+         case USB_REQ_GET_CONFIGURATION:
+             logf("usb_core: GET_CONFIG");
+@@ -1168,13 +1189,15 @@ static void do_bus_reset(void) {
+     usb_state = DEFAULT;
+     bus_reset_pending = false;
+     set_ep0_state(EP0_READY);
+-    have_pending_request = false;
+ }
+ 
+ /* called by usb_drv_int() */
+ void usb_core_bus_reset(void)
+ {
+     logf("usb_core: bus reset");
++    /* A second reset invalidates any SETUP buffered from the first reset even
++     * when the class-deconfiguration notification is already queued. */
++    have_pending_request = false;
+     if(bus_reset_pending) {
+         return;
+     }
+@@ -1303,6 +1326,7 @@ void usb_core_handle_notify(long id, intptr_t data)
+         case USB_NOTIFY_BUS_RESET:
+             usb_core_do_set_config(0);
+             do_bus_reset();
++            check_for_new_setup();
+ #ifdef HAVE_USB_CHARGING_ENABLE
+             usb_charging_maxcurrent_change(usb_charging_maxcurrent());
+ #endif
+@@ -1329,6 +1353,8 @@ void usb_core_handle_notify(long id, intptr_t data)
+ void usb_core_setup_received(struct usb_ctrlrequest* req) {
+     if(bus_reset_pending) {
+         logf("usb_core: bus resetting tick=%lu", current_tick);
++        pending_request = *req;
++        have_pending_request = true;
+         return;
+     }
+     if(ep0_state != EP0_READY) {
+diff --git a/tools/builds.pm b/tools/builds.pm
+index 0aafee75..19778157 100644
+--- a/tools/builds.pm
++++ b/tools/builds.pm
+@@ -420,6 +420,10 @@ $releasenotes="/wiki/ReleaseNotes400";
+         name => 'xDuoo X3',
+         status => 3,
+     },
++    'fiiox5' => {
++        name => 'FiiO X5',
++        status => 1,
++    },
+     'xduoox3ii' => {
+         name => 'xDuoo X3ii',
+         manualok => 0,     # Remove when manual is written
+diff --git a/tools/configure b/tools/configure
+index ff19ab75..c15f8790 100755
+--- a/tools/configure
++++ b/tools/configure
+@@ -1731,7 +1731,7 @@ cat <<EOF
+  ==FiiO==                  251) DX90             248) Eros Q / K native
+  244) M3K Linux                                        (hw3 bl only)
+  246) M3K baremetal        ==xDuoo==             249) Eros Q / K native
+-                           241) X3                     (hw4 bl only)
++ 302) X5 1st gen (WIP)     241) X3                     (hw4 bl only)
+  ==Shanling==              242) X3II
+  260) Q1                   243) X20              ==HiBy==
+                                                  300) R3 Pro II
+@@ -3807,6 +3807,27 @@ fi
+     sysfont="08-Rockfont"
+     ;;
+ 
++   302|fiiox5)
++    target_id=125
++    modelname="fiiox5"
++    target="FIIO_X5"
++    memory=64
++    mipselcc
++    tool="cp"
++    bmp2rb_mono="$rootdir/tools/bmp2rb -f 0"
++    bmp2rb_native="$rootdir/tools/bmp2rb -f 4"
++    output="rockbox.x5"
++    appextra="recorder:gui"
++    plugins="no"
++    toolset=$genericbitmaptools
++    boottool="cp"
++    bootoutput="bootloader-x5.bin"
++    t_cpu="mips"
++    t_manufacturer="ingenic_jz47xx"
++    t_model="fiio_x5"
++    sysfont="12-Nimbus"
++    ;;
++
+    242|xduoox3ii)
+     target_id=110
+     application=yes
+diff --git a/firmware/export/config/fiiox5.h b/firmware/export/config/fiiox5.h
+new file mode 100644
+index 00000000..624ca13c
+--- /dev/null
++++ b/firmware/export/config/fiiox5.h
+@@ -0,0 +1,120 @@
++/*
++ * Target configuration for the first-generation FiiO X5.
++ */
++
++#define MODEL_NAME   "FiiO X5"
++#define MODEL_NUMBER 125
++
++#define HAVE_FAT16SUPPORT
++#define HAVE_QUICKSCREEN
++#define HAVE_TAGCACHE
++#define HAVE_VOLUME_IN_LIST
++
++#define LCD_WIDTH  360
++#define LCD_HEIGHT 400
++#define LCD_DEPTH  16
++#define LCD_PIXELFORMAT RGB565
++#define LCD_DPI 167
++#define HAVE_LCD_COLOR
++
++#define CONFIG_KEYPAD FIIO_X5_PAD
++#define HAVE_HOTKEY
++
++#ifndef BOOTLOADER
++#define CONFIG_RTC RTC_JZ4760
++#endif
++
++#define CODEC_SIZE 0x100000
++#define PLUGIN_BUFFER_SIZE 0x100000
++
++#define HAVE_PCM1792_CODEC
++#define CODEC_SLAVE
++#define HAVE_SW_TONE_CONTROLS
++
++/* Validate the two base clock families before advertising higher rates. */
++#define HW_SAMPR_CAPS (SAMPR_CAP_44 | SAMPR_CAP_48)
++
++#define AB_REPEAT_ENABLE
++
++#define BATTERY_CAPACITY_DEFAULT 3700
++#define BATTERY_CAPACITY_MIN     3000
++#define BATTERY_CAPACITY_MAX     4000
++#define BATTERY_CAPACITY_INC      100
++
++#define CONFIG_BATTERY_MEASURE VOLTAGE_MEASURE
++
++/* Charging is controlled by the stock AXP192 setup and only monitored here. */
++#define CONFIG_CHARGING CHARGING_MONITOR
++#define HAVE_USB_POWER
++
++#define CFG_EXTAL 12000000
++
++#define CONFIG_STORAGE STORAGE_SD
++#define HAVE_MULTIDRIVE
++#define NUM_DRIVES 2
++#define HAVE_FLASH_STORAGE
++
++#ifndef BOOTLOADER
++#define HAVE_HOTSWAP
++#define HAVE_HOTSWAP_STORAGE_AS_MAIN
++#endif
++
++#ifndef SIMULATOR
++
++#define CONFIG_CPU JZ4760B
++
++#define CPUFREQ_MAX    480000000
++#define CPUFREQ_MIN    192000000
++#define CPUFREQ_NORMAL CPUFREQ_MIN
++#define CPUFREQ_DEFAULT CPUFREQ_MAX
++#define CPU_FREQ        CPUFREQ_MAX
++
++#define CONFIG_I2C I2C_JZ47XX
++
++#define CONFIG_LCD LCD_FIIOX5
++
++/*
++ * LCD bring-up stages:
++ * 1 = controller, panel power/reset, and backlight; no panel commands/pixels
++ * 2 = panel initialization and backlight; no framebuffer updates
++ * 3 = full panel initialization and PIO framebuffer updates
++ */
++#define FIIO_X5_LCD_BRINGUP_STAGE 3
++#define FIIO_X5_LCD_LIVE_DIAGNOSTIC
++
++#ifndef BOOTLOADER
++#define CONFIG_USBOTG USBOTG_JZ4760
++#define HAVE_USBSTACK
++#define USB_STATUS_BY_EVENT
++
++/* Enumerate audio before storage/LCD bring-up while the board port is tested. */
++#define FIIO_X5_USB_AUDIO_BRINGUP
++#define FIIO_X5_NO_INIT_RELOCATION
++#define FIIO_X5_USB_STATE_TRACE
++#define FIIO_X5_USB_AUDIO_SOAK
++#define HAVE_USB_DEVICE_VENDOR_REQUEST
++
++/* The JZ4760 MUSB core supports ISO; the shared driver enables it per target. */
++#define USB_HAS_ISOCHRONOUS
++#define USB_DISABLE_HID
++#define TARGET_USB_AUDIO_DEFAULT 1
++#define USB_AUDIO_ADAPTIVE_MODE
++#define USB_AUDIO_MAX_PACKET_SIZE 192
++#define USB_AUDIO_EP_ALLOC_MAX_PACKET_SIZE 192
++#define USB_AUDIO_FEEDBACK_EP_ALLOC_MAX_PACKET_SIZE 4
++#define USB_VENDOR_ID  0x0525
++#define USB_PRODUCT_ID 0xa4a9
++#define USB_NUM_ENDPOINTS 3
++#define USB_DEVBSS_ATTR IBSS_ATTR
++#endif
++
++#define BOOTFILE_EXT "x5"
++#define BOOTFILE     "rockbox." BOOTFILE_EXT
++#define BOOTDIR      "/.rockbox"
++
++#define INCLUDE_TIMEOUT_API
++#define ICODE_ATTR_TREMOR_NOT_MDCT
++
++#endif /* !SIMULATOR */
++
++#define CONFIG_SDRAM_START 0x80004000
+diff --git a/firmware/target/mips/ingenic_jz47xx/fiio_x5/adc-target.h b/firmware/target/mips/ingenic_jz47xx/fiio_x5/adc-target.h
+new file mode 100644
+index 00000000..adfb3793
+--- /dev/null
++++ b/firmware/target/mips/ingenic_jz47xx/fiio_x5/adc-target.h
+@@ -0,0 +1,6 @@
++#ifndef ADC_TARGET_H
++#define ADC_TARGET_H
++
++/* Battery telemetry will come from the AXP192 PMU, not the JZ SADC. */
++
++#endif
+diff --git a/firmware/target/mips/ingenic_jz47xx/fiio_x5/ata-sd-target.h b/firmware/target/mips/ingenic_jz47xx/fiio_x5/ata-sd-target.h
+new file mode 100644
+index 00000000..e6f81f15
+--- /dev/null
++++ b/firmware/target/mips/ingenic_jz47xx/fiio_x5/ata-sd-target.h
+@@ -0,0 +1,30 @@
++/***************************************************************************
++ * SD wiring for the first-generation FiiO X5.
++ ****************************************************************************/
++
++#ifndef ATA_SD_TARGET_H
++#define ATA_SD_TARGET_H
++
++#include "cpu.h"
++#include "system.h"
++
++#define PIN_SD1_CD  (32 * 1 + 24)
++#define IRQ_SD1_CD  GPIO_IRQ(PIN_SD1_CD)
++#define GPIO_SD1_CD GPIO56
++
++#define PIN_SD2_CD  (32 * 1 + 26)
++#define IRQ_SD2_CD  GPIO_IRQ(PIN_SD2_CD)
++#define GPIO_SD2_CD GPIO58
++
++static inline void sd_init_gpio(void)
++{
++    __gpio_as_msc1_pd_4bit();
++    __gpio_as_msc2_pb_4bit();
++
++    __gpio_as_input(PIN_SD1_CD);
++    __gpio_as_input(PIN_SD2_CD);
++    __gpio_disable_pull(PIN_SD1_CD);
++    __gpio_disable_pull(PIN_SD2_CD);
++}
++
++#endif
+diff --git a/firmware/target/mips/ingenic_jz47xx/fiio_x5/audiohw-fiio_x5.c b/firmware/target/mips/ingenic_jz47xx/fiio_x5/audiohw-fiio_x5.c
+new file mode 100644
+index 00000000..5c0f6093
+--- /dev/null
++++ b/firmware/target/mips/ingenic_jz47xx/fiio_x5/audiohw-fiio_x5.c
+@@ -0,0 +1,207 @@
++/***************************************************************************
++ * Board-specific PCM1792A control for the first-generation FiiO X5.
++ *
++ * This software is distributed on an "AS IS" basis, WITHOUT WARRANTY OF ANY
++ * KIND, either express or implied.
++ ****************************************************************************/
++
++#include "config.h"
++#include "audio.h"
++#include "cpu.h"
++#include "i2c.h"
++#include "kernel.h"
++#include "pcm1792.h"
++
++#define GPIO_PCM1792_MD (32 * 1 + 21)
++#define GPIO_PCM1792_MC (32 * 1 + 28)
++#define GPIO_PCM1792_ML (32 * 1 + 29)
++#define GPIO_LINE_MUTE  (32 * 1 + 25)
++#define GPIO_HP_MUTE    (32 * 1 + 12)
++#define GPIO_HP_POWER   (32 * 5 + 5)
++#define GPIO_I2S_ROUTE0 (32 * 4 + 6)
++#define GPIO_I2S_ROUTE1 (32 * 5 + 9)
++#define GPIO_ANALOG_POWER (32 * 2 + 28)
++
++#define AXP192_ADDR 0x34
++#define AXP192_OUTPUT_CTRL 0x12
++#define AXP192_LDO2_ENABLE (1 << 2)
++
++static unsigned char axp_output_ctrl_saved;
++static bool axp_output_ctrl_valid;
++static bool axp_ldo2_changed;
++
++void pll1_init(unsigned int freq);
++void pll1_disable(void);
++
++static void analog_power_enable(void)
++{
++    unsigned char value;
++    unsigned char write_buf[2];
++
++    axp_output_ctrl_valid = false;
++    axp_ldo2_changed = false;
++
++    if (i2c_readmem(AXP192_ADDR, AXP192_OUTPUT_CTRL, &value, 1) == 0)
++    {
++        axp_output_ctrl_saved = value;
++        axp_output_ctrl_valid = true;
++
++        if (!(value & AXP192_LDO2_ENABLE))
++        {
++            write_buf[0] = AXP192_OUTPUT_CTRL;
++            write_buf[1] = value | AXP192_LDO2_ENABLE;
++            axp_ldo2_changed = i2c_write(AXP192_ADDR, write_buf, 2) == 0;
++        }
++    }
++
++    __gpio_as_output(GPIO_ANALOG_POWER);
++    __gpio_set_pin(GPIO_ANALOG_POWER);
++    mdelay(10);
++}
++
++static void analog_power_restore(void)
++{
++    unsigned char write_buf[2];
++
++    if (axp_output_ctrl_valid && axp_ldo2_changed)
++    {
++        write_buf[0] = AXP192_OUTPUT_CTRL;
++        write_buf[1] = axp_output_ctrl_saved;
++        i2c_write(AXP192_ADDR, write_buf, 2);
++    }
++
++    __gpio_clear_pin(GPIO_ANALOG_POWER);
++}
++
++void pcm1792_set_ml_dir(const int dir)
++{
++    if (dir)
++        __gpio_as_input(GPIO_PCM1792_ML);
++    else
++        __gpio_as_output(GPIO_PCM1792_ML);
++
++    __gpio_as_output(GPIO_PCM1792_MC);
++    __gpio_as_output(GPIO_PCM1792_MD);
++}
++
++void pcm1792_set_ml(const int value)
++{
++    if (value)
++        __gpio_set_pin(GPIO_PCM1792_ML);
++    else
++        __gpio_clear_pin(GPIO_PCM1792_ML);
++}
++
++void pcm1792_set_mc(const int value)
++{
++    if (value)
++        __gpio_set_pin(GPIO_PCM1792_MC);
++    else
++        __gpio_clear_pin(GPIO_PCM1792_MC);
++}
++
++void pcm1792_set_md(const int value)
++{
++    if (value)
++        __gpio_set_pin(GPIO_PCM1792_MD);
++    else
++        __gpio_clear_pin(GPIO_PCM1792_MD);
++}
++
++void pcm1792_target_init(void)
++{
++    __gpio_as_output(GPIO_LINE_MUTE);
++    __gpio_as_output(GPIO_HP_MUTE);
++    __gpio_as_output(GPIO_HP_POWER);
++    __gpio_set_pin(GPIO_LINE_MUTE);
++    __gpio_set_pin(GPIO_HP_MUTE);
++
++    analog_power_enable();
++    __gpio_set_pin(GPIO_HP_POWER);
++
++    /* Select the PCM/I2S path instead of the S/PDIF path. */
++    __gpio_as_output(GPIO_I2S_ROUTE0);
++    __gpio_as_output(GPIO_I2S_ROUTE1);
++    __gpio_clear_pin(GPIO_I2S_ROUTE0);
++    __gpio_set_pin(GPIO_I2S_ROUTE1);
++
++    pcm1792_set_ml_dir(0);
++    pcm1792_set_md(1);
++    pcm1792_set_mc(1);
++    pcm1792_set_ml(1);
++
++    /* These pin functions match the stock X5 firmware. */
++    __gpio_as_func1(3 * 32 + 12); /* BCLK */
++    __gpio_as_func0(3 * 32 + 13); /* LRCLK */
++    __gpio_as_func2(4 * 32 + 5);  /* MCLK */
++    __gpio_as_func0(4 * 32 + 7);  /* SDATA out */
++
++    __cpm_select_i2sclk_pll();
++    __cpm_select_i2sclk_pll1();
++    __cpm_enable_pll_change();
++    __cpm_set_i2sdiv(15 - 1);
++    __cpm_start_aic();
++
++    __aic_play_lastsample();
++    __i2s_enable_sclk();
++    __i2s_external_codec();
++    __i2s_select_i2s();
++    __i2s_as_master();
++    __i2s_enable_transmit_dma();
++    __i2s_set_transmit_trigger(24);
++    __i2s_set_oss_sample_size(16);
++    __i2s_set_i2sdiv(4 - 1);
++    __i2s_enable();
++}
++
++void pcm1792_target_set_frequency(int fsel)
++{
++    unsigned int pll1_speed;
++    unsigned short mclk_div;
++
++    switch (fsel) {
++    case HW_FREQ_44:
++        pll1_speed = 508000000 / 3;
++        mclk_div = 15;
++        break;
++    case HW_FREQ_48:
++        pll1_speed = 516000000 / 2 / 3;
++        mclk_div = 7;
++        break;
++    default:
++        return;
++    }
++
++    audiohw_mute();
++    __i2s_stop_bitclk();
++    pll1_init(pll1_speed);
++    __cpm_select_i2sclk_pll();
++    __cpm_select_i2sclk_pll1();
++    __cpm_enable_pll_change();
++    __cpm_set_i2sdiv(mclk_div - 1);
++    __i2s_set_i2sdiv(4 - 1);
++    __i2s_start_bitclk();
++    mdelay(20);
++    audiohw_unmute();
++}
++
++void audiohw_postinit(void)
++{
++    mdelay(25);
++    __gpio_clear_pin(GPIO_LINE_MUTE);
++    mdelay(25);
++    __gpio_clear_pin(GPIO_HP_MUTE);
++}
++
++void audiohw_close(void)
++{
++    audiohw_mute();
++    __gpio_set_pin(GPIO_LINE_MUTE);
++    __gpio_set_pin(GPIO_HP_MUTE);
++    mdelay(5);
++    __gpio_clear_pin(GPIO_HP_POWER);
++    __i2s_disable();
++    __cpm_stop_aic();
++    pll1_disable();
++    analog_power_restore();
++}
+diff --git a/firmware/target/mips/ingenic_jz47xx/fiio_x5/backlight-fiio_x5.c b/firmware/target/mips/ingenic_jz47xx/fiio_x5/backlight-fiio_x5.c
+new file mode 100644
+index 00000000..fb4441bc
+--- /dev/null
++++ b/firmware/target/mips/ingenic_jz47xx/fiio_x5/backlight-fiio_x5.c
+@@ -0,0 +1,91 @@
++/***************************************************************************
++ * PWM backlight control for the first-generation FiiO X5.
++ *
++ * Stock firmware configures TCU/PWM channel 1 on PE1 at 50 kHz. The initial
++ * implementation keeps the panel at full brightness; settings support can be
++ * added after the LCD path is device-validated.
++ *
++ * This software is distributed on an "AS IS" basis, WITHOUT WARRANTY OF ANY
++ * KIND, either express or implied.
++ ****************************************************************************/
++
++#include "config.h"
++#include "backlight-target.h"
++#include "cpu.h"
++#include "kernel.h"
++
++#define BACKLIGHT_PWM 1
++#define BACKLIGHT_PIN (1u << 1)
++#define BACKLIGHT_PERIOD (CFG_EXTAL / 50000)
++#define BACKLIGHT_STOCK_MAX_HALF 22
++
++static volatile uint32_t backlight_diag[5];
++
++void fiiox5_backlight_diag_state(uint32_t *state)
++{
++    unsigned int i;
++
++    for (i = 0; i < ARRAYLEN(backlight_diag); ++i)
++        state[i] = backlight_diag[i];
++}
++
++bool backlight_hw_init(void)
++{
++    REG_TCU_TECR = BACKLIGHT_PIN;
++    REG_GPIO_PXFUNS(4) = BACKLIGHT_PIN;
++    REG_GPIO_PXTRGC(4) = BACKLIGHT_PIN;
++    REG_GPIO_PXSELC(4) = BACKLIGHT_PIN;
++    REG_GPIO_PXPES(4) = BACKLIGHT_PIN;
++    __tcu_start_timer_clock(BACKLIGHT_PWM);
++    REG_TCU_TCSR(BACKLIGHT_PWM) = TCSR_EXT_EN;
++    REG_TCU_TDFR(BACKLIGHT_PWM) = BACKLIGHT_PERIOD;
++    REG_TCU_TDHR(BACKLIGHT_PWM) = 0;
++    REG_TCU_TCNT(BACKLIGHT_PWM) = 0;
++    REG_TCU_TMSR = (BACKLIGHT_PIN << 16) | BACKLIGHT_PIN;
++    REG_TCU_TFCR = (BACKLIGHT_PIN << 16) | BACKLIGHT_PIN;
++    REG_TCU_TCSR(BACKLIGHT_PWM) = TCSR_EXT_EN | TCSR_SD_ABRUPT |
++                                  TCSR_PWM_EN;
++    return true;
++}
++
++void backlight_hw_on(void)
++{
++    REG_TCU_TCSR(BACKLIGHT_PWM) = TCSR_EXT_EN | TCSR_SD_ABRUPT;
++    REG_TCU_TDHR(BACKLIGHT_PWM) = BACKLIGHT_STOCK_MAX_HALF;
++    REG_TCU_TCNT(BACKLIGHT_PWM) = 0;
++    REG_TCU_TESR = BACKLIGHT_PIN;
++    REG_TCU_TCSR(BACKLIGHT_PWM) = TCSR_EXT_EN | TCSR_SD_ABRUPT |
++                                  TCSR_PWM_EN;
++    backlight_diag[0] = ((uint32_t)REG_TCU_TCSR(BACKLIGHT_PWM) << 16) |
++                        REG_TCU_TCNT(BACKLIGHT_PWM);
++    backlight_diag[1] = ((uint32_t)REG_TCU_TDHR(BACKLIGHT_PWM) << 16) |
++                        REG_TCU_TDFR(BACKLIGHT_PWM);
++}
++
++void backlight_hw_off(void)
++{
++    REG_TCU_TCSR(BACKLIGHT_PWM) = TCSR_EXT_EN | TCSR_SD_ABRUPT;
++    REG_TCU_TECR = BACKLIGHT_PIN;
++    REG_GPIO_PXDATC(4) = BACKLIGHT_PIN;
++    REG_GPIO_PXFUNC(4) = BACKLIGHT_PIN;
++    REG_GPIO_PXTRGC(4) = BACKLIGHT_PIN;
++    REG_GPIO_PXSELC(4) = BACKLIGHT_PIN;
++    REG_GPIO_PXDIRS(4) = BACKLIGHT_PIN;
++    REG_GPIO_PXPES(4) = BACKLIGHT_PIN;
++    REG_GPIO_PXDATC(4) = BACKLIGHT_PIN;
++}
++
++void backlight_hw_static_test(void)
++{
++    backlight_hw_off();
++    REG_GPIO_PXDATS(4) = BACKLIGHT_PIN;
++    mdelay(1);
++    backlight_diag[2] = REG_GPIO_PXPIN(4);
++    backlight_diag[3] = REG_GPIO_PXDAT(4);
++    backlight_diag[4] = ((REG_GPIO_PXFUN(4) & BACKLIGHT_PIN) ? 1u : 0u) |
++                        ((REG_GPIO_PXSEL(4) & BACKLIGHT_PIN) ? 2u : 0u) |
++                        ((REG_GPIO_PXDIR(4) & BACKLIGHT_PIN) ? 4u : 0u) |
++                        ((REG_GPIO_PXTRG(4) & BACKLIGHT_PIN) ? 8u : 0u);
++    mdelay(999);
++    REG_GPIO_PXDATC(4) = BACKLIGHT_PIN;
++}
+diff --git a/firmware/target/mips/ingenic_jz47xx/fiio_x5/backlight-target.h b/firmware/target/mips/ingenic_jz47xx/fiio_x5/backlight-target.h
+new file mode 100644
+index 00000000..7735d860
+--- /dev/null
++++ b/firmware/target/mips/ingenic_jz47xx/fiio_x5/backlight-target.h
+@@ -0,0 +1,17 @@
++/***************************************************************************
++ * Backlight interface for the first-generation FiiO X5.
++ ****************************************************************************/
++
++#ifndef BACKLIGHT_TARGET_H
++#define BACKLIGHT_TARGET_H
++
++#include <stdbool.h>
++#include <stdint.h>
++
++bool backlight_hw_init(void);
++void backlight_hw_on(void);
++void backlight_hw_off(void);
++void backlight_hw_static_test(void);
++void fiiox5_backlight_diag_state(uint32_t *state);
++
++#endif /* BACKLIGHT_TARGET_H */
+diff --git a/firmware/target/mips/ingenic_jz47xx/fiio_x5/button-fiio_x5.c b/firmware/target/mips/ingenic_jz47xx/fiio_x5/button-fiio_x5.c
+new file mode 100644
+index 00000000..0764fbbc
+--- /dev/null
++++ b/firmware/target/mips/ingenic_jz47xx/fiio_x5/button-fiio_x5.c
+@@ -0,0 +1,91 @@
++/***************************************************************************
++ * GPIO button and scroll-wheel input for the first-generation FiiO X5.
++ *
++ * This software is distributed on an "AS IS" basis, WITHOUT WARRANTY OF ANY
++ * KIND, either express or implied.
++ ****************************************************************************/
++
++#include "config.h"
++#include "button.h"
++#include "cpu.h"
++
++#define GPIO_POWER       (32 * 1 + 27)
++#define GPIO_SELECT      (32 * 5 + 11)
++#define GPIO_SHORTCUT    (32 * 3 + 27)
++#define GPIO_BACK        (32 * 4 + 9)
++#define GPIO_PREV        (32 * 3 + 17)
++#define GPIO_NEXT        (32 * 4 + 8)
++#define GPIO_VOL_UP      (32 * 2 + 31)
++#define GPIO_VOL_DOWN    (32 * 2 + 29)
++#define GPIO_WHEEL_A     (32 * 4 + 17)
++#define GPIO_WHEEL_B     (32 * 4 + 15)
++
++static unsigned int wheel_state;
++static int wheel_position;
++
++static unsigned int read_wheel(void)
++{
++    return (__gpio_get_pin(GPIO_WHEEL_A) << 1) |
++           __gpio_get_pin(GPIO_WHEEL_B);
++}
++
++void button_init_device(void)
++{
++    static const unsigned char pins[] = {
++        GPIO_POWER, GPIO_SELECT, GPIO_SHORTCUT, GPIO_BACK, GPIO_PREV,
++        GPIO_NEXT, GPIO_VOL_UP, GPIO_VOL_DOWN, GPIO_WHEEL_A, GPIO_WHEEL_B,
++    };
++
++    for (unsigned int i = 0; i < sizeof(pins); ++i)
++        __gpio_as_input(pins[i]);
++
++    wheel_state = read_wheel();
++    wheel_position = 0;
++}
++
++int button_read_device(void)
++{
++    static const signed char transition[16] = {
++         0, -1,  1,  0,
++         1,  0,  0, -1,
++        -1,  0,  0,  1,
++         0,  1, -1,  0,
++    };
++    int buttons = BUTTON_NONE;
++    unsigned int new_wheel_state = read_wheel();
++
++    if (!__gpio_get_pin(GPIO_POWER))
++        buttons |= BUTTON_POWER;
++    if (!__gpio_get_pin(GPIO_SELECT))
++        buttons |= BUTTON_SELECT;
++    if (!__gpio_get_pin(GPIO_SHORTCUT))
++        buttons |= BUTTON_SHORTCUT;
++    if (!__gpio_get_pin(GPIO_BACK))
++        buttons |= BUTTON_BACK;
++    if (!__gpio_get_pin(GPIO_PREV))
++        buttons |= BUTTON_PREV;
++    if (!__gpio_get_pin(GPIO_NEXT))
++        buttons |= BUTTON_NEXT;
++    if (!__gpio_get_pin(GPIO_VOL_UP))
++        buttons |= BUTTON_VOL_UP;
++    if (!__gpio_get_pin(GPIO_VOL_DOWN))
++        buttons |= BUTTON_VOL_DOWN;
++
++    wheel_position += transition[(wheel_state << 2) | new_wheel_state];
++    wheel_state = new_wheel_state;
++
++    if (wheel_position >= 4) {
++        buttons |= BUTTON_SCROLL_BACK;
++        wheel_position = 0;
++    } else if (wheel_position <= -4) {
++        buttons |= BUTTON_SCROLL_FWD;
++        wheel_position = 0;
++    }
++
++    return buttons;
++}
++
++bool button_hold(void)
++{
++    return false;
++}
+diff --git a/firmware/target/mips/ingenic_jz47xx/fiio_x5/button-target.h b/firmware/target/mips/ingenic_jz47xx/fiio_x5/button-target.h
+new file mode 100644
+index 00000000..e0d370a5
+--- /dev/null
++++ b/firmware/target/mips/ingenic_jz47xx/fiio_x5/button-target.h
+@@ -0,0 +1,37 @@
++/***************************************************************************
++ * Button definitions for the first-generation FiiO X5.
++ ****************************************************************************/
++
++#ifndef BUTTON_TARGET_H
++#define BUTTON_TARGET_H
++
++#define BUTTON_POWER       0x00000001
++#define BUTTON_SELECT      0x00000002
++#define BUTTON_SHORTCUT    0x00000004
++#define BUTTON_BACK        0x00000008
++#define BUTTON_PREV        0x00000010
++#define BUTTON_NEXT        0x00000020
++#define BUTTON_VOL_UP      0x00000040
++#define BUTTON_VOL_DOWN    0x00000080
++#define BUTTON_SCROLL_FWD  0x00000100
++#define BUTTON_SCROLL_BACK 0x00000200
++
++/* Reuse the established non-touch keymap names. */
++#define BUTTON_PLAY   BUTTON_SELECT
++#define BUTTON_HOME   BUTTON_BACK
++#define BUTTON_OPTION BUTTON_SHORTCUT
++#define BUTTON_PWRALT BUTTON_POWER
++#define BUTTON_LEFT   BUTTON_PREV
++#define BUTTON_RIGHT  BUTTON_NEXT
++
++bool button_hold(void);
++
++#define BUTTON_MAIN (BUTTON_POWER | BUTTON_SELECT | BUTTON_SHORTCUT | \
++                     BUTTON_BACK | BUTTON_PREV | BUTTON_NEXT | \
++                     BUTTON_VOL_UP | BUTTON_VOL_DOWN | \
++                     BUTTON_SCROLL_FWD | BUTTON_SCROLL_BACK)
++
++#define POWEROFF_BUTTON BUTTON_POWER
++#define POWEROFF_COUNT  30
++
++#endif /* BUTTON_TARGET_H */
+diff --git a/firmware/target/mips/ingenic_jz47xx/fiio_x5/lcd-fiio-x5.c b/firmware/target/mips/ingenic_jz47xx/fiio_x5/lcd-fiio-x5.c
+new file mode 100644
+index 00000000..6466b8c9
+--- /dev/null
++++ b/firmware/target/mips/ingenic_jz47xx/fiio_x5/lcd-fiio-x5.c
+@@ -0,0 +1,518 @@
++/***************************************************************************
++ * R61509-family LCD support for the first-generation FiiO X5.
++ *
++ * The panel sequence and GPIO order below are transcribed from the stock 2.6
++ * firmware. Updates intentionally use bounded PIO while the port is brought
++ * up; LCD DMA can replace this once orientation and color order are verified.
++ *
++ * This software is distributed on an "AS IS" basis, WITHOUT WARRANTY OF ANY
++ * KIND, either express or implied.
++ ****************************************************************************/
++
++#include "config.h"
++#include "backlight-target.h"
++#include "cpu.h"
++#include "kernel.h"
++#include "lcd.h"
++
++#define LCD_BUS_MASK           0x000c30fcu
++#define LCD_CHIP_SELECT        (32 * 2 + 9)
++#define LCD_COMMAND_DATA       (32 * 2 + 18)
++#define LCD_RESET              (32 * 4 + 4)
++#define LCD_PANEL_POWER        (32 * 5 + 0)
++
++#define LCD_PHYSICAL_X_OFFSET  60
++#define LCD_CFG_STOCK          0x9000008du
++#define LCD_CTRL_STOCK         0x20000005u
++#define SLCD_CFG_STOCK         0x00001100u
++#define LCD_CLOCK_DIVIDER      0x0000000du
++#define LCD_PROBE_CLOCK_DIVIDER 0x000007ffu
++#define SLCD_COMMAND           0x80000000u
++#define SLCD_WAIT_LIMIT        1000000u
++#define SLCD_PROBE_SAMPLE_LIMIT 100000u
++#define LCD_PROBE_BUSY_SEEN    (1u << 31)
++#define LCD_PROBE_TIMEOUT      (1u << 30)
++
++struct panel_register
++{
++    unsigned short reg;
++    unsigned short value;
++    unsigned short delay_us;
++};
++
++static const struct panel_register panel_init[] = {
++    {0x0003, 0x0020,   0}, {0x0001, 0x0000,   0},
++    {0x0002, 0x0100,   0}, {0x0400, 0x80c7,   0},
++    {0x0401, 0x0000,   0}, {0x0403, 0x0000,   0},
++    {0x06f4, 0x0001, 100}, {0x0008, 0x0880,   0},
++    {0x0009, 0x8001,   0}, {0x000a, 0x0001,   0},
++    {0x000d, 0x8000,   0}, {0x0010, 0x0018,   0},
++    {0x0021, 0x0323,   0}, {0x0022, 0x0203,   0},
++    {0x0023, 0x0004,   0}, {0x0100, 0x0030,   0},
++    {0x0101, 0x4047,   0}, {0x0102, 0x0193,   0},
++    {0x0105, 0x0071,   0}, {0x0108, 0x0000,   0},
++    {0x0300, 0x0a01,   0}, {0x0301, 0xef19,   0},
++    {0x0302, 0x1609, 100}, {0x0303, 0x0609,   0},
++    {0x0304, 0x0000,   0}, {0x0305, 0x0900,   0},
++    {0x0306, 0xe916,   0}, {0x0307, 0x190f,   0},
++    {0x0308, 0x070a,   0}, {0x0309, 0x0000,   0},
++    {0x0310, 0x0a01,   0}, {0x0311, 0xef19,   0},
++    {0x0312, 0x1609,   0}, {0x0313, 0x0609,   0},
++    {0x0314, 0x0000,   0}, {0x0315, 0x0900,   0},
++    {0x0316, 0xe916,   0}, {0x0317, 0x190f, 100},
++    {0x0318, 0x070a,   0}, {0x0319, 0x0000,   0},
++    {0x0320, 0x0a01,   0}, {0x0321, 0xef19,   0},
++    {0x0322, 0x1609,   0}, {0x0323, 0x0609,   0},
++    {0x0324, 0x0000,   0}, {0x0325, 0x0900,   0},
++    {0x0326, 0xe916,   0}, {0x0327, 0x190f,   0},
++    {0x0328, 0x070a,   0}, {0x0329, 0x0000,   0},
++    {0x0581, 0x0006,   0}, {0x0583, 0x003f,   0},
++    {0x0585, 0x003a,   0}, {0x0589, 0x0090, 100},
++    {0x0582, 0x0001,   0}, {0x0584, 0x003f,   0},
++    {0x0586, 0x003f,   0}, {0x058a, 0x0010,   0},
++    {0x0587, 0x0001,   0}, {0x0588, 0x001f,   0},
++    {0x0590, 0x0000,   0}, {0x0591, 0x0000,   0},
++    {0x0592, 0x0000,   0}, {0x0593, 0x001d,   0},
++    {0x0594, 0x002a,   0}, {0x0595, 0x004d,   0},
++    {0x0596, 0x007a,   0}, {0x0597, 0x00b1,   0},
++    {0x0598, 0x00f2, 200}, {0x05a0, 0x0001,   0},
++    {0x05a1, 0x00ff,   0}, {0x05a2, 0x0001,   0},
++    {0x05a3, 0x0018,   0}, {0x0580, 0x0003,   0},
++    {0x0606, 0x0000,   0}, {0x010c, 0x1711,   0},
++    {0x0111, 0x0001, 200}, {0x0210, 0x003c,   0},
++    {0x0211, 0x01a3,   0}, {0x0212, 0x0000,   0},
++    {0x0213, 0x018f,   0}, {0x0200, 0x01a3,   0},
++    {0x0201, 0x0000, 200}, {0x0007, 0x0100, 200},
++};
++
++static bool lcd_ready;
++static struct mutex lcd_mutex;
++#ifdef FIIO_X5_LCD_LIVE_DIAGNOSTIC
++static volatile uint32_t lcd_diag_step;
++static volatile uint32_t lcd_diag_result;
++static volatile uint32_t lcd_bus_probe;
++
++void fiiox5_lcd_diag_state(uint32_t *state)
++{
++    state[0] = lcd_diag_step;
++    state[1] = lcd_diag_result;
++    state[2] = lcd_ready;
++    state[3] = lcd_bus_probe;
++}
++#endif
++static void lcd_controller_init_pio(void);
++static bool slcd_wait(void);
++static void slcd_probe_bus(void);
++static void slcd_command_mode(void);
++static void slcd_pixel_mode(void);
++static bool panel_command(unsigned short command);
++static bool panel_write(unsigned short reg, unsigned short value);
++static bool panel_write_test_strip(void);
++
++#ifdef FIIO_X5_LCD_LIVE_DIAGNOSTIC
++void fiiox5_lcd_diag_step(unsigned int step)
++{
++    lcd_diag_step = step;
++    lcd_diag_result = step << 24;
++
++    switch (step)
++    {
++        case 1:
++            lcd_controller_init_pio();
++            lcd_diag_result |= 1;
++            break;
++
++        case 2:
++            __gpio_as_output(LCD_PANEL_POWER);
++            __gpio_set_pin(LCD_PANEL_POWER);
++            mdelay(5);
++            lcd_diag_result |= 1;
++            break;
++
++        case 3:
++            REG_GPIO_PXFUNS(2) = LCD_BUS_MASK;
++            REG_GPIO_PXTRGC(2) = LCD_BUS_MASK;
++            REG_GPIO_PXSELC(2) = LCD_BUS_MASK;
++            REG_GPIO_PXPES(2) = LCD_BUS_MASK;
++            lcd_diag_result |= 1;
++            break;
++
++        case 4:
++            __gpio_as_output(LCD_CHIP_SELECT);
++            __gpio_set_pin(LCD_CHIP_SELECT);
++            slcd_probe_bus();
++            lcd_diag_result |= 1;
++            break;
++
++        case 5:
++            __gpio_as_output(LCD_RESET);
++            __gpio_set_pin(LCD_RESET);
++            mdelay(10);
++            __gpio_clear_pin(LCD_RESET);
++            mdelay(10);
++            __gpio_set_pin(LCD_RESET);
++            mdelay(20);
++            lcd_diag_result |= 1;
++            break;
++
++        case 6:
++            __gpio_as_output(LCD_COMMAND_DATA);
++            __gpio_set_pin(LCD_COMMAND_DATA);
++            __gpio_clear_pin(LCD_CHIP_SELECT);
++            slcd_command_mode();
++            lcd_diag_result |= 1;
++            break;
++
++        case 7:
++        {
++            unsigned int i;
++
++            lcd_ready = false;
++            for (i = 0; i < ARRAYLEN(panel_init); ++i)
++            {
++                if (!panel_write(panel_init[i].reg, panel_init[i].value))
++                {
++                    lcd_diag_result = 0x70010000 | i;
++                    return;
++                }
++
++                if (panel_init[i].delay_us)
++                    udelay(panel_init[i].delay_us);
++            }
++
++            if (!panel_command(0x0202))
++            {
++                lcd_diag_result = 0x70020000;
++                return;
++            }
++
++            udelay(200);
++            slcd_pixel_mode();
++            lcd_ready = slcd_wait();
++            lcd_diag_result = lcd_ready ? 0x70000001 : 0x70030000;
++            break;
++        }
++
++        case 8:
++            if (lcd_ready)
++                lcd_ready = panel_write_test_strip();
++            lcd_diag_result = lcd_ready ? 0x80000001 : 0x80010000;
++            break;
++
++        case 9:
++            (void)backlight_hw_init();
++            backlight_hw_on();
++            lcd_diag_result = 0x90000001;
++            break;
++
++        case 10:
++            backlight_hw_static_test();
++            lcd_diag_result = 0xa0000001;
++            break;
++    }
++}
++#endif
++
++static void lcd_controller_init_pio(void)
++{
++    __cpm_stop_lcd();
++    REG_LCD_CTRL = LCD_CTRL_STOCK;
++    REG_LCD_CFG = LCD_CFG_STOCK;
++    REG_SLCD_CTRL = 0;
++    REG_SLCD_CFG = SLCD_CFG_STOCK;
++    REG_CPM_LPCDR = LCD_CLOCK_DIVIDER;
++    REG_CPM_CPCCR |= CPCCR_CE;
++    __cpm_start_lcd();
++}
++
++static bool slcd_wait(void)
++{
++    unsigned int timeout = SLCD_WAIT_LIMIT;
++
++    while ((REG_SLCD_STATE & SLCD_STATE_BUSY) && --timeout)
++        ;
++
++    return timeout != 0;
++}
++
++static bool slcd_probe_byte(unsigned int value, uint32_t *last_pin,
++                            uint32_t *transitions, bool *busy_seen)
++{
++    unsigned int i;
++    bool saw_busy = false;
++
++    REG_SLCD_DATA = SLCD_COMMAND | (value & 0xff);
++    for (i = 0; i < SLCD_PROBE_SAMPLE_LIMIT; ++i)
++    {
++        uint32_t state = REG_SLCD_STATE;
++        uint32_t pin = REG_GPIO_PXPIN(2);
++
++        *transitions |= (*last_pin ^ pin) & LCD_BUS_MASK;
++        *last_pin = pin;
++        if (state & SLCD_STATE_BUSY)
++        {
++            saw_busy = true;
++            *busy_seen = true;
++        }
++        else if (saw_busy || i >= 32)
++        {
++            return true;
++        }
++    }
++
++    return false;
++}
++
++static void slcd_probe_bus(void)
++{
++    uint32_t last_pin = REG_GPIO_PXPIN(2);
++    uint32_t transitions = 0;
++    bool busy_seen = false;
++    bool complete;
++
++    /* PC9 is high, so these slow writes cannot reach the panel. Slowing the
++     * peripheral makes BUSY and pad transitions observable by software. */
++    REG_CPM_LPCDR = LCD_PROBE_CLOCK_DIVIDER;
++    REG_CPM_CPCCR |= CPCCR_CE;
++    udelay(10);
++
++    complete = slcd_probe_byte(0x55, &last_pin, &transitions, &busy_seen);
++    complete &= slcd_probe_byte(0xaa, &last_pin, &transitions, &busy_seen);
++
++    REG_CPM_LPCDR = LCD_CLOCK_DIVIDER;
++    REG_CPM_CPCCR |= CPCCR_CE;
++    udelay(10);
++
++    lcd_bus_probe = (transitions & LCD_BUS_MASK) | (2u << 20);
++    if (busy_seen)
++        lcd_bus_probe |= LCD_PROBE_BUSY_SEEN;
++    if (!complete)
++        lcd_bus_probe |= LCD_PROBE_TIMEOUT;
++}
++
++static void slcd_command_mode(void)
++{
++    REG_SLCD_CFG = (REG_SLCD_CFG & ~SLCD_CFG_DWIDTH_MASK) |
++                   SLCD_CFG_DWIDTH_8BIT_x1;
++}
++
++static void slcd_pixel_mode(void)
++{
++    REG_SLCD_CFG = (REG_SLCD_CFG & ~SLCD_CFG_DWIDTH_MASK) |
++                   SLCD_CFG_DWIDTH_8BIT_x2;
++}
++
++static bool slcd_command_byte(unsigned int value)
++{
++    if (!slcd_wait())
++        return false;
++
++    __gpio_clear_pin(LCD_COMMAND_DATA);
++    udelay(1);
++    REG_SLCD_DATA = SLCD_COMMAND | (value & 0xff);
++    udelay(1);
++
++    if (!slcd_wait())
++        return false;
++
++    __gpio_set_pin(LCD_COMMAND_DATA);
++    return true;
++}
++
++static bool slcd_data_byte(unsigned int value)
++{
++    if (!slcd_wait())
++        return false;
++
++    udelay(1);
++    REG_SLCD_DATA = value & 0xff;
++    udelay(1);
++    return slcd_wait();
++}
++
++static bool panel_command(unsigned short command)
++{
++    return slcd_command_byte(command >> 8) &&
++           slcd_command_byte(command);
++}
++
++static bool panel_write(unsigned short reg, unsigned short value)
++{
++    return panel_command(reg) &&
++           slcd_data_byte(value >> 8) &&
++           slcd_data_byte(value);
++}
++
++static bool panel_set_window(int x, int y, int width, int height)
++{
++    unsigned short left = LCD_PHYSICAL_X_OFFSET + x;
++    unsigned short right = left + width - 1;
++    unsigned short bottom = y + height - 1;
++
++    slcd_command_mode();
++    return panel_write(0x0210, left) &&
++           panel_write(0x0211, right) &&
++           panel_write(0x0212, y) &&
++           panel_write(0x0213, bottom) &&
++           panel_write(0x0200, right) &&
++           panel_write(0x0201, y) &&
++           panel_command(0x0202);
++}
++
++static bool panel_write_test_strip(void)
++{
++    unsigned int i;
++
++    if (!panel_set_window(344, 0, 16, 400))
++        return false;
++
++    udelay(200);
++    slcd_pixel_mode();
++    for (i = 0; i < 16 * 400; ++i)
++    {
++        if (!slcd_wait())
++            return false;
++
++        REG_SLCD_DATA = (i & 0x20) ? 0xffff : 0x0000;
++    }
++
++    return slcd_wait();
++}
++
++static bool panel_power_on(void)
++{
++    unsigned int i;
++
++    __gpio_as_output(LCD_PANEL_POWER);
++    __gpio_set_pin(LCD_PANEL_POWER);
++    mdelay(5);
++
++    REG_GPIO_PXFUNS(2) = LCD_BUS_MASK;
++    REG_GPIO_PXTRGC(2) = LCD_BUS_MASK;
++    REG_GPIO_PXSELC(2) = LCD_BUS_MASK;
++    REG_GPIO_PXPES(2) = LCD_BUS_MASK;
++
++    __gpio_as_output(LCD_CHIP_SELECT);
++    __gpio_set_pin(LCD_CHIP_SELECT);
++
++    __gpio_as_output(LCD_RESET);
++    __gpio_set_pin(LCD_RESET);
++    mdelay(10);
++    __gpio_clear_pin(LCD_RESET);
++    mdelay(10);
++    __gpio_set_pin(LCD_RESET);
++    mdelay(20);
++
++    __gpio_as_output(LCD_COMMAND_DATA);
++    __gpio_set_pin(LCD_COMMAND_DATA);
++
++    __gpio_clear_pin(LCD_CHIP_SELECT);
++    slcd_command_mode();
++
++    if (FIIO_X5_LCD_BRINGUP_STAGE == 1)
++        return true;
++
++    for (i = 0; i < ARRAYLEN(panel_init); ++i)
++    {
++        if (!panel_write(panel_init[i].reg, panel_init[i].value))
++            return false;
++
++        if (panel_init[i].delay_us)
++            udelay(panel_init[i].delay_us);
++    }
++
++    if (!panel_command(0x0202))
++        return false;
++
++    udelay(200);
++    slcd_pixel_mode();
++    return slcd_wait();
++}
++
++void lcd_init_device(void)
++{
++    mutex_init(&lcd_mutex);
++    lcd_ready = false;
++
++#ifdef FIIO_X5_LCD_LIVE_DIAGNOSTIC
++    return;
++#endif
++
++    lcd_controller_init_pio();
++
++    lcd_ready = panel_power_on();
++    if (lcd_ready)
++    {
++        (void)backlight_hw_init();
++        backlight_hw_on();
++    }
++}
++
++void lcd_update(void)
++{
++    lcd_update_rect(0, 0, LCD_WIDTH, LCD_HEIGHT);
++}
++
++void lcd_update_rect(int x, int y, int width, int height)
++{
++    int row;
++    int column;
++    void *(*fbaddr)(int x, int y);
++
++    if (FIIO_X5_LCD_BRINGUP_STAGE <= 2)
++        return;
++
++    if (!lcd_ready)
++        return;
++
++    if (x < 0)
++    {
++        width += x;
++        x = 0;
++    }
++    if (y < 0)
++    {
++        height += y;
++        y = 0;
++    }
++    if (x + width > LCD_WIDTH)
++        width = LCD_WIDTH - x;
++    if (y + height > LCD_HEIGHT)
++        height = LCD_HEIGHT - y;
++    if (width <= 0 || height <= 0)
++        return;
++
++    mutex_lock(&lcd_mutex);
++
++    if (!panel_set_window(x, y, width, height))
++    {
++        lcd_ready = false;
++        mutex_unlock(&lcd_mutex);
++        return;
++    }
++
++    slcd_pixel_mode();
++    fbaddr = FB_CURRENTVP_BUFFER->get_address_fn;
++
++    for (row = 0; row < height; ++row)
++    {
++        fb_data *pixels = fbaddr(x, y + row);
++
++        for (column = 0; column < width; ++column)
++        {
++            if (!slcd_wait())
++            {
++                lcd_ready = false;
++                mutex_unlock(&lcd_mutex);
++                return;
++            }
++
++            REG_SLCD_DATA = pixels[column];
++        }
++    }
++
++    if (!slcd_wait())
++        lcd_ready = false;
++
++    mutex_unlock(&lcd_mutex);
++}
+diff --git a/firmware/target/mips/ingenic_jz47xx/fiio_x5/power-fiio_x5.c b/firmware/target/mips/ingenic_jz47xx/fiio_x5/power-fiio_x5.c
+new file mode 100644
+index 00000000..a13f9c50
+--- /dev/null
++++ b/firmware/target/mips/ingenic_jz47xx/fiio_x5/power-fiio_x5.c
+@@ -0,0 +1,83 @@
++/***************************************************************************
++ * Read-only AXP192 power monitoring for the first-generation FiiO X5.
++ ****************************************************************************/
++
++#include "config.h"
++#include "adc.h"
++#include "i2c.h"
++#include "power.h"
++
++#define AXP192_ADDR                 0x34
++#define AXP192_REG_POWER_STATUS     0x00
++#define AXP192_REG_BATTERY_VOLTAGE  0x78
++
++#define AXP192_STATUS_AC_PRESENT    0x80
++#define AXP192_STATUS_VBUS_PRESENT  0x20
++#define AXP192_STATUS_CHARGING      0x04
++#define AXP192_STATUS_AC_VBUS_SHORT 0x02
++
++/* Provisional Li-polymer curves; replace with measurements from the X5. */
++unsigned short battery_level_disksafe = 3500;
++unsigned short battery_level_shutoff = 3300;
++
++unsigned short percent_to_volt_discharge[11] =
++    { 3300, 3650, 3700, 3730, 3750, 3790, 3840, 3910, 3970, 4060, 4160 };
++
++unsigned short percent_to_volt_charge[11] =
++    { 3400, 3830, 3890, 3910, 3930, 4000, 4070, 4150, 4200, 4205, 4210 };
++
++static int axp192_read(unsigned char reg, unsigned char *buf, int count)
++{
++    return i2c_readmem(AXP192_ADDR, reg, buf, count);
++}
++
++void power_init(void)
++{
++}
++
++unsigned int power_input_status(void)
++{
++    unsigned char status;
++    unsigned int input = POWER_INPUT_NONE;
++
++    if (axp192_read(AXP192_REG_POWER_STATUS, &status, 1) < 0)
++        return input;
++
++    if (status & AXP192_STATUS_AC_PRESENT)
++        input |= POWER_INPUT_MAIN_CHARGER;
++
++    if ((status & AXP192_STATUS_VBUS_PRESENT) &&
++        !(status & AXP192_STATUS_AC_VBUS_SHORT))
++        input |= POWER_INPUT_USB_CHARGER;
++
++    return input;
++}
++
++bool charging_state(void)
++{
++    unsigned char status;
++
++    return axp192_read(AXP192_REG_POWER_STATUS, &status, 1) == 0 &&
++           (status & AXP192_STATUS_CHARGING) != 0;
++}
++
++void adc_init(void)
++{
++}
++
++int _battery_voltage(void)
++{
++    static int last_voltage = 3700;
++    unsigned char data[2];
++
++    if (axp192_read(AXP192_REG_BATTERY_VOLTAGE, data, 2) == 0)
++    {
++        int raw = (data[0] << 4) | (data[1] & 0x0f);
++        int voltage = (raw * 11) / 10;
++
++        if (voltage >= 2500 && voltage <= 5000)
++            last_voltage = voltage;
++    }
++
++    return last_voltage;
++}

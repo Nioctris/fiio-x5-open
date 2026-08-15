@@ -1,0 +1,15 @@
+v110 exact functional delta from v109:
+
+1. Add one bounded AXP192 active GPIO-ADC transaction on Dev command hpfpa.
+2. Save 0x83/0x90/0x92/0x93/0x95 and read 0x85.
+3. Temporarily select ADC input modes and set only 0x83 bits 3..0.
+4. Collect eight samples, then restore exact originals before replying.
+5. Add restore retries, active recovery guard, host baseline enforcement, and 104-row CSV capture.
+
+No ADC rate/range, rail, audio, volume, gain, SoC GPIO, storage, or NAND mutation is added.
+
+Source hashes:
+09f6f75c7180b35566450cf4b11d4aaeea40255d04695399e41838978a7544b3  firmware/target/mips/ingenic_jz47xx/fiio_x5/power-fiio_x5.c
+db3024909cf3d2ef0030b00f02243431faf6f47f66766158ba143094665a04de  firmware/target/mips/ingenic_jz47xx/fiio_x5/debug-fiio_x5.c
+a42e75a454a82b13dd04b02d6358c935bd6346a55d5e399ebc8f31794589adfd  x5-research/x5-control.py
+20d59925345247eedc8770a60a3d67bed7ec1c78c0923373030fe3a31b9447f5  x5-research/verify-port.py

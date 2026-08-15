@@ -1,0 +1,20 @@
+v138 BCLK-divider-only offline package dependencies
+
+Host:
+Linux <HOST_NAME> <IP>-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Wed Jun 17 22:47:20 UTC 2026 aarch64 aarch64 aarch64 GNU/Linux
+
+Toolchain:
+mipsel-elf-gcc (GCC) 9.5.0
+GNU ld (GNU Binutils) 2.38
+
+Python:
+Python 3.12.3
+Build inputs:
+  normal: build/usb-mode-selector-v138-bclk
+  bootloader: build/usb-mode-selector-v138-bclk-bootloader
+  v137 comparison baseline: build/usb-mode-selector-v137-mclk
+  recovery hwstub (not copied or modified): x5-research/build/hwstub.bin
+    12,692 bytes, SHA-256 e302fe3e3a6313b4cb38f8344c12276804388eed8046956bc666a403840b09d5
+  DDR stage (not copied or modified): x5-research/nand-dumps/ddr-hwstub-stage1-v4.bin
+    16,384 bytes, SHA-256 bf37699aa81b9b40df5610cc2dd1818908213f5970a461595d6793e99bc0e372
+No hardware, USB, storage, TF card or NAND action occurred while producing this package.

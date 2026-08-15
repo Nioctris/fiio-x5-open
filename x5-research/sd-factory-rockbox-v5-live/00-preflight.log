@@ -1,0 +1,93 @@
+SD FACTORY ROCKBOX V5 FIRST-COLD PREFLIGHT
+2026-07-25T09:58:24Z
+Authorization: user said autorizez after explicit cold-launch warning.
+Scope: one cold X-Boot launch; TF2 absent; read-only Dev/storage/recovery; stock boot after TF1 removal; no DAC/playback/recording/sdprobe/write/NAND.
+
+PACKAGE
+DEPENDENCIES.txt: OK
+FILES.txt: OK
+README.md: OK
+build.log: OK
+disassembly-v4-to-v5.diff: OK
+elf-audit.txt: OK
+factory-bundle.dec.bin: OK
+factory-loader.bin: OK
+factory-loader.dis: OK
+factory-loader.elf: OK
+factory-loader.map: OK
+factory.x5: OK
+host-sha-test.log: OK
+input-refusal-test.log: OK
+offline-verification.log: OK
+origin-build.txt: OK
+package-audit.log: OK
+postbuild-audit.log: OK
+reviews/oracle.md: OK
+reviews/package-review.md: OK
+reviews/source-review.md: OK
+snapshot-scope.md: OK
+source-v4-to-v5.patch: OK
+source/Makefile: OK
+source/build_bundle.py: OK
+source/factory-loader.c: OK
+source/linker.ld: OK
+source/verify_bundle.py: OK
+ff443bdaa621d0bfc00dd7ccecc244eb11ef49ab7250a3c9540ac1cc509f41fc  artifacts/sd-factory-rockbox-v5/factory.x5
+ff443bdaa621d0bfc00dd7ccecc244eb11ef49ab7250a3c9540ac1cc509f41fc  x5-research/sd-factory-rockbox-v5-deploy/factory-post-reinsert.bin
+artifacts/sd-factory-rockbox-v5/factory.x5 1171860
+x5-research/sd-factory-rockbox-v5-deploy/factory-post-reinsert.bin 1171860
+DEPLOYED_READBACK_EXACT
+
+CURRENT RECOVERY
+hwstub protocol: 4.3.0
+target: JZ4760(B)
+JZ chip: 4760 revision=B
+layout: code=0xf4000000+0x3250 stack=0xf4003250+0x300 buffer=0xf4003550+0xab0
+read 12692 bytes from 0x82000000 to x5-research/sd-factory-rockbox-v5-live/recovery-pre-cold.bin
+e302fe3e3a6313b4cb38f8344c12276804388eed8046956bc666a403840b09d5  utils/hwstub/stub/jz4760b/build/hwstub.bin
+e302fe3e3a6313b4cb38f8344c12276804388eed8046956bc666a403840b09d5  x5-research/sd-factory-rockbox-v5-live/recovery-pre-cold.bin
+RECOVERY_PRE_COLD_EXACT
+
+USB
+Connected:
+BUSID  VID:PID    DEVICE                                                        STATE
+<BUSID>    152d:0562  USB Attached SCSI (UAS) Mass Storage Device                   Not shared
+<BUSID>    fee1:dead  Rockbox hardware stub                                         Attached
+<BUSID>    05e3:0749  USB Mass Storage Device                                       Not shared
+<BUSID>    1d5c:5100  Generic Billboard Device                                      Not shared
+
+Persisted:
+GUID                                  DEVICE
+<GUID>  JZ4760 USB Boot Device
+<GUID>  USB Mass Storage Device
+<GUID>  USB Input Device, Rockbox media player
+<GUID>  Unknown USB Device (Device Descriptor Request Failed)
+<GUID>  Rockbox hardware stub
+<GUID>  USB Mass Storage Device
+<GUID>  Rockbox media player
+<GUID>  USB Serial Device (COM<n>)
+<GUID>  USB Serial Device (COM<n>)
+<GUID>  USB Serial Device
+<GUID>  Rockbox media player
+<GUID>  USB Serial Device (COM<n>)
+<GUID>  Rockbox hardware stub
+<GUID>  JZ4760 USB Boot Device
+<GUID>  Rockbox media player
+<GUID>  JZ4760 USB Boot Device
+<GUID>  USB Input Device, Rockbox media player
+<GUID>  JZ4760 USB Boot Device
+<GUID>  USB Serial Device (COM<n>)
+<GUID>  USB Input Device, Rockbox media player
+<GUID>  USB Serial Device (COM<n>)
+<GUID>  USB Mass Storage Device
+<GUID>  Rockbox hardware stub
+<GUID>  Rockbox hardware stub
+<GUID>  Rockbox hardware stub
+<GUID>  Rockbox media player
+<GUID>  USB Input Device, Rockbox media player
+<GUID>  JZ4760 USB Boot Device
+<GUID>  JZ4760 USB Boot Device
+
+Bus <USB_BUS> Device <USB_DEVICE>: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus <USB_BUS> Device <USB_DEVICE>: ID fee1:dead Rockbox.org Rockbox hardware stub
+Bus <USB_BUS> Device <USB_DEVICE>: ID 1d6b:0003 Linux Foundation 3.0 root hub

@@ -1,0 +1,54 @@
+v142 final post-build audit
+2026-07-24T17:18:29Z
+
+CONFIG/SOURCE BASELINE
+config exact v125
+usb_audio.c exact v125
+microframe exact v125
+debug monitor exact inherited v122/v125
+
+HASHES/SIZES
+4e6ec3382b308426fff6e740e0a13dc86c1ca26f461785aaa997105655a5bfa3  build/usb-mode-selector-v142-files-ack-final/rockbox.elf
+23c201c5cd89f5fa5586521e5f67b039f8e445f4b8cc3dcfba09a02ad2ea6bb1  build/usb-mode-selector-v142-files-ack-final/rockbox.x5
+8d64a9ff6e6e876fd7b79de032ae79a0a610b12816c5eaf2813c67ea2fa977be  build/usb-mode-selector-v142-files-ack-final/rockbox.zip
+e055b4f072ef9818a91b388f2de518a0d4626ad24963113edb5ab4893de27ddf  build/fiiox5-bootloader-v142-files-ack-final/bootloader.elf
+0b9b21346c9ccc29d6c8bd6684eaee2676fca1ac705a9e456ab3269dcd91980f  build/fiiox5-bootloader-v142-files-ack-final/bootloader.bin
+build/usb-mode-selector-v142-files-ack-final/rockbox.elf 1380380
+build/usb-mode-selector-v142-files-ack-final/rockbox.x5 1145716
+build/usb-mode-selector-v142-files-ack-final/rockbox.zip 3046629
+build/fiiox5-bootloader-v142-files-ack-final/bootloader.elf 160668
+build/fiiox5-bootloader-v142-files-ack-final/bootloader.bin 130120
+
+ENTRY/ABI
+  Entry point address:               0x80004000
+  Tag_GNU_MIPS_ABI_FP: Soft float
+
+UNDEFINED
+application undefined: none
+bootloader undefined: none
+
+NAND MUTATION SYMBOLS
+none
+
+EXCLUDED EXPERIMENT SYMBOLS
+direct24/PLL/MCLK/BCLK/OSS24/DMAC diagnostics: none
+
+OBJECT EQUIVALENCE
+v125 reconstruction objects=615 v142 objects=615 common=615 different=1
+apps/fiiox5_usb_ui.o
+  v125-recon a3c40e9abd9d516c980b51e1294c4c617a72db0c142cd310b6cba7bb0b6bcefe
+  v142-final fa3730827c95444ee4b36d0ff215202e4116050a386f3c9214a42638b4e027f6
+
+ZIP EMBEDDED IMAGE
+exact 23c201c5cd89f5fa5586521e5f67b039f8e445f4b8cc3dcfba09a02ad2ea6bb1 entries 212
+
+MAKE Q
+make: Entering directory '<LOCAL_PATH>'
+make: Leaving directory '<LOCAL_PATH>'
+normal make -q: clean
+make: Entering directory '<LOCAL_PATH>'
+make: Leaving directory '<LOCAL_PATH>'
+boot make -q: clean
+
+GIT DIFF CHECK
+tracked diff check: pass

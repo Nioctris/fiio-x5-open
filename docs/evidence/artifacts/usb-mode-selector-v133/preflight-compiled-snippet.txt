@@ -1,0 +1,25 @@
+     db4:	3c13b000 	lui	s3,0xb000
+     db8:	24040064 	li	a0,100
+     dbc:	8e720030 	lw	s2,48(s3)
+     dc0:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
+			dc0: R_MIPS_26	udelay
+     dc4:	00000000 	nop
+     dc8:	3c024809 	lui	v0,0x4809
+     dcc:	244200c5 	addiu	v0,v0,197
+     dd0:	8e630030 	lw	v1,48(s3)
+     dd4:	16420003 	bne	s2,v0,de4 <fiiox5_debug_serial_receive+0xde4>
+     dd8:	3c060000 	lui	a2,0x0
+			dd8: R_MIPS_HI16	$LC76
+     ddc:	00728823 	subu	s1,v1,s2
+     de0:	2e310001 	sltiu	s1,s1,1
+     de4:	afb10014 	sw	s1,20(sp)
+     de8:	afa30010 	sw	v1,16(sp)
+     dec:	02403825 	move	a3,s2
+     df0:	24c60000 	addiu	a2,a2,0
+			df0: R_MIPS_LO16	$LC76
+     df4:	240501c0 	li	a1,448
+     df8:	0c000000 	jal	0 <fiiox5_debug_serial_receive>
+			df8: R_MIPS_26	snprintf
+     dfc:	02002025 	move	a0,s0
+     e00:	1000fca8 	b	a4 <fiiox5_debug_serial_receive+0xa4>
+     e04:	02002025 	move	a0,s0

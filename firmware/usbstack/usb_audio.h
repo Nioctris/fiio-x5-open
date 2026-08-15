@@ -155,7 +155,65 @@ int usb_audio_get_frames_dropped(void);
  */
 int usb_audio_get_cur_volume(void);
 
+/* Return and clear the highest absolute 16-bit sample received per channel
+ * since the previous call. This is intended for lightweight live meters. */
+void usb_audio_take_peak_levels(uint16_t *left, uint16_t *right);
+
+bool usb_audio_get_muted(void);
+int usb_audio_get_buffer_capacity(void);
+
 bool usb_audio_get_active(void);
+
+struct usb_audio_debug_snapshot
+{
+    uint32_t session;
+    uint32_t active;
+    uint32_t playing;
+    uint32_t alternate;
+    uint32_t frequency;
+    uint32_t bytes_received;
+    uint32_t prebuffered;
+    uint32_t frames_dropped;
+    uint32_t packets_received;
+    uint32_t packet_status_errors;
+    uint32_t bad_packets;
+    uint32_t bad_microframe_groups;
+    uint32_t ring_drops;
+    uint32_t underflow_events;
+    uint32_t underflow;
+    uint32_t overflow;
+    int32_t volume;
+    uint32_t alloc_failed;
+#ifdef FIIO_X5_USB_AUDIO_LIVE_DIAGNOSTICS
+    uint32_t cppcr1;
+    uint32_t i2scdr;
+    uint32_t aic_sr;
+    uint32_t aic_i2ssr;
+    uint32_t aic_i2sdiv;
+#endif
+#ifdef FIIO_X5_USB_AUDIO_DMA_DIAGNOSTICS
+    uint32_t aic_fr;
+    uint32_t aic_cr;
+    uint32_t dma_dccsr;
+    uint32_t dma_dsar;
+    uint32_t dma_dtar;
+    uint32_t dma_dtcr;
+    uint32_t dma_drsr;
+    uint32_t dma_dcmd;
+#endif
+};
+
+void usb_audio_get_debug_snapshot(struct usb_audio_debug_snapshot *snapshot);
+
+#ifdef FIIO_X5_USB_RECORDING
+/* Lock-free PCM tap for the X5 DAC recorder. File I/O is performed by an
+ * application thread; the USB completion path only copies into this ring. */
+bool usb_audio_record_start(unsigned long expected_frequency);
+void usb_audio_record_stop(void);
+size_t usb_audio_record_read(void *buffer, size_t size);
+uint32_t usb_audio_record_dropped_bytes(void);
+bool usb_audio_record_enabled(void);
+#endif
 
 extern struct usb_class_driver usb_cdrv_audio;
 

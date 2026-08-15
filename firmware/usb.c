@@ -37,6 +37,9 @@
 #include "string.h"
 #ifdef HAVE_USBSTACK
 #include "usb_core.h"
+#ifdef FIIO_X5_USB_MODE_SELECTOR
+#include "usb_drv.h"
+#endif
 #endif
 #include "logf.h"
 #include "screendump.h"
@@ -86,14 +89,60 @@ static int usb_mmc_countdown = 0;
 static bool usb_power_only = false;
 #endif
 static int usb_mode = USBMODE_DEFAULT;
+#ifdef FIIO_X5_USB_MODE_SELECTOR
+static void usb_schedule_mode_change(void);
+static uint16_t usb_mode_product_id(int mode)
+{
+    switch (mode)
+    {
+    case USB_MODE_MASS_STORAGE:
+        return FIIO_X5_USB_PID_FILES;
+    case USB_MODE_DAC:
+        return FIIO_X5_USB_PID_DAC;
+    case USB_MODE_DEBUG:
+        return FIIO_X5_USB_PID_DEV;
+    default:
+        return FIIO_X5_USB_PID_CHARGE;
+    }
+}
+
+static void usb_mode_apply_identity(int mode)
+{
+    usb_core_set_product_id(usb_mode_product_id(mode));
+#ifdef FIIO_X5_USB_AUDIO_UAC2
+    if (mode == USB_MODE_DAC)
+        usb_core_set_device_class(USB_CLASS_MISC, 0x02, 0x01);
+    else
+#endif
+        usb_core_set_device_class(USB_CLASS_PER_INTERFACE, 0, 0);
+}
+#endif
 void usb_set_mode(int mode)
 {
+#ifdef FIIO_X5_PLL172_DIAGNOSTIC
+    /* The one-shot MCLK diagnostic must never expose Files, Charge, HID or
+     * UAC. Calls from saved settings and the selector are pinned to Dev. */
+    mode = USB_MODE_DEBUG;
+#endif
+#ifdef FIIO_X5_USB_MODE_SELECTOR
+    if (mode < USB_MODE_MASS_STORAGE || mode > USB_MODE_DAC)
+        mode = USB_MODE_CHARGE;
+    if (usb_mode == mode)
+        return;
+#endif
     usb_mode = mode;
 #if defined(DX50) || defined(DX90)
     ibasso_set_usb_mode(mode);
 #elif defined(HIBY_R3PROII) || defined(HIBY_R1)
     hiby_set_usb_mode(mode);
+#elif defined(FIIO_X5_USB_MODE_SELECTOR)
+    usb_schedule_mode_change();
 #endif
+}
+
+int usb_get_mode(void)
+{
+    return usb_mode;
 }
 #endif
 
@@ -114,6 +163,35 @@ static bool usb_monitor_enabled = false;
 static bool exclusive_storage_enabled = false;
 static bool exclusive_storage_requested = false;
 static struct event_queue usb_queue SHAREDBSS_ATTR;
+#ifdef FIIO_X5_USB_MODE_SELECTOR
+static bool usb_mode_reconnect_ready;
+static struct timeout usb_mode_reconnect_timeout;
+static struct timeout usb_mode_teardown_timeout;
+
+static int usb_mode_teardown_callback(struct timeout *tmo)
+{
+    (void)tmo;
+    queue_post(&usb_queue, USB_MODE_TEARDOWN, 0);
+    return 0;
+}
+
+static int usb_mode_reconnect_callback(struct timeout *tmo)
+{
+    (void)tmo;
+    if (usb_detect() == USB_INSERTED)
+        queue_post(&usb_queue, USB_INSERTED, 0);
+    return 0;
+}
+
+static void usb_schedule_mode_change(void)
+{
+    /* A RAM-booted X5 can enumerate before Rockbox observes an insertion
+     * event, leaving the logical state stale.  Reapplying the mode must still
+     * force a clean detach/reconnect cycle in that case. */
+    if (usb_mode_reconnect_ready)
+        queue_post(&usb_queue, USB_MODE_CHANGED, 0);
+}
+#endif
 #ifdef USB_ENABLE_HID
 static bool usb_hid = true;
 #endif
@@ -198,6 +276,37 @@ static inline void usb_handle_hotswap(long id)
 
 static inline void usb_configure_drivers(int for_state)
 {
+#ifdef FIIO_X5_USB_MODE_SELECTOR
+    if (for_state == USB_EXTRACTED)
+        return;
+
+#ifdef FIIO_X5_PLL172_DIAGNOSTIC
+    usb_mode = USB_MODE_DEBUG;
+    const bool files = false;
+    const bool dac = false;
+    const bool dev = true;
+    const bool charge = false;
+#else
+    bool files = usb_mode == USB_MODE_MASS_STORAGE;
+    bool dac = usb_mode == USB_MODE_DAC;
+    bool dev = usb_mode == USB_MODE_DEBUG;
+    bool charge = usb_mode == USB_MODE_CHARGE;
+#endif
+
+    usb_core_enable_driver(USB_DRIVER_MASS_STORAGE, files);
+    usb_core_enable_driver(USB_DRIVER_AUDIO, dac);
+#ifdef USB_ENABLE_HID
+    /* DAC alone owns media keys and the X5 Link metadata interface. Volume
+     * keys remain local and are never emitted as HID consumer controls. */
+    usb_core_enable_driver(USB_DRIVER_HID, dac);
+#endif
+    usb_core_enable_driver(USB_DRIVER_SERIAL, dev);
+    usb_core_enable_driver(USB_DRIVER_CHARGING_ONLY, charge);
+
+    usb_mode_apply_identity(usb_mode);
+    usb_attach();
+    return;
+#else
 #ifdef USB_ENABLE_AUDIO
     // FIXME: doesn't seem to get set when loaded at boot...
     usb_audio = global_settings.usb_audio;
@@ -205,6 +314,9 @@ static inline void usb_configure_drivers(int for_state)
     switch(for_state)
     {
     case USB_POWERED:
+#if defined(USB_ENABLE_SERIAL) && defined(FIIO_X5_USB_SERIAL_DIAGNOSTICS)
+        usb_core_enable_driver(USB_DRIVER_SERIAL, true);
+#endif
 #ifdef USB_ENABLE_STORAGE
         usb_core_enable_driver(USB_DRIVER_MASS_STORAGE, false);
 #endif
@@ -231,6 +343,9 @@ static inline void usb_configure_drivers(int for_state)
         /* USB_POWERED: */
 
     case USB_INSERTED:
+#if defined(USB_ENABLE_SERIAL) && defined(FIIO_X5_USB_SERIAL_DIAGNOSTICS)
+        usb_core_enable_driver(USB_DRIVER_SERIAL, true);
+#endif
 #ifdef USB_ENABLE_STORAGE
         usb_core_enable_driver(USB_DRIVER_MASS_STORAGE, true);
 #endif
@@ -257,6 +372,7 @@ static inline void usb_configure_drivers(int for_state)
         break;
         /* USB_EXTRACTED: */
     }
+#endif /* FIIO_X5_USB_MODE_SELECTOR */
 }
 
 static inline void usb_slave_mode(bool on)
@@ -271,8 +387,17 @@ static inline void usb_slave_mode(bool on)
     {
         /* Entered exclusive mode */
         rc = disk_mount_all();
-        if(rc <= 0) /* no partition */
+        if(rc <= 0) { /* no partition */
+#if defined(FIIO_X5_USB_COMBO_PROFILE) || \
+    defined(FIIO_X5_USB_MODE_SELECTOR)
+            /* A host bus reset briefly releases exclusive storage. An SD card
+             * without a locally mountable partition must not take down the
+             * independent USB Audio and EP0 recovery paths. */
+            DEBUGF("usb: no local partition after slave mode (%d)\n", rc);
+#else
             panicf("mount: %d",rc);
+#endif
+        }
     }
 }
 
@@ -464,10 +589,14 @@ static void NORETURN_ATTR usb_thread(void)
 #endif
 #ifdef HAVE_USB_POWER
             /* Power (charging-only) button */
+#ifdef FIIO_X5_USB_MODE_SELECTOR
+            usb_power_only = usb_mode == USB_MODE_CHARGE;
+#else
             usb_power_only = usb_mode != USB_MODE_MASS_STORAGE;
             if(button_status() & ~USBPOWER_BTN_IGNORE) {
                 usb_power_only = !usb_power_only;
             }
+#endif
 #endif
 
 #ifndef USB_DETECT_BY_REQUEST
@@ -517,6 +646,30 @@ static void NORETURN_ATTR usb_thread(void)
             usb_set_host_present(false);
             break;
             /* USB_EXTRACTED: */
+
+#ifdef FIIO_X5_USB_MODE_SELECTOR
+        case USB_MODE_CHANGED:
+            /* Disconnect hardware before class teardown. This prevents the
+             * host from starting another EP0 request while the old drivers
+             * are being deconfigured. */
+            usb_drv_exit();
+            usb_state = USB_EXTRACTED;
+#ifndef BOOTLOADER
+            send_event(SYS_EVENT_USB_EXTRACTED, NULL);
+#endif
+            usb_set_host_present(false);
+            timeout_register(&usb_mode_teardown_timeout,
+                             usb_mode_teardown_callback, HZ / 20, 0);
+            break;
+
+        case USB_MODE_TEARDOWN:
+            /* Transfer and notify events queued before the detach have now
+             * been discarded while usb_state was EXTRACTED. */
+            usb_stack_enable(false);
+            timeout_register(&usb_mode_reconnect_timeout,
+                             usb_mode_reconnect_callback, (HZ * 3) / 4, 0);
+            break;
+#endif
 
         /*** Miscellaneous USB thread duties ***/
 
@@ -733,6 +886,10 @@ void usb_init(void)
                        sizeof(usb_stack), 0, usb_thread_name
                        IF_PRIO(, PRIORITY_SYSTEM) IF_COP(, CPU));
 
+#ifdef FIIO_X5_USB_MODE_SELECTOR
+    usb_mode_reconnect_ready = true;
+#endif
+
 #ifndef USB_STATUS_BY_EVENT
     tick_add_task(usb_tick);
 #endif
@@ -806,6 +963,28 @@ bool usb_exclusive_storage(void)
     /* Storage isn't actually exclusive until slave mode has been entered */
     return exclusive_storage_enabled;
 }
+
+#ifdef FIIO_X5_USB_MODE_SELECTOR
+#ifdef FIIO_X5_PLL172_DIAGNOSTIC
+bool fiiox5_usb_pll172_probe_ready(void)
+{
+    return usb_mode == USB_MODE_DEBUG && usb_host_present &&
+           usb_state == USB_INSERTED;
+}
+#endif
+
+void fiiox5_usb_mode_diag_state(uint32_t *state)
+{
+    state[0] = usb_state;
+    state[1] = usb_mode;
+    state[2] = usb_host_present;
+    state[3] = exclusive_storage_requested;
+    state[4] = exclusive_storage_enabled;
+    state[5] = usb_num_acks_to_expect;
+    state[6] = usb_broadcast_seqnum;
+    state[7] = usb_mode_reconnect_ready;
+}
+#endif
 
 /* exclusive storage mode transision
  * HAVE_USBSTACK:

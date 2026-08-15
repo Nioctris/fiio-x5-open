@@ -1,0 +1,23 @@
+DEVICE
+NAME PATH     TYPE        SIZE RO FSTYPE LABEL  MOUNTPOINTS MODEL            SERIAL
+<DISK>  <BLOCK_DEVICE> disk 62562238464  0 vfat   TF1             <STORAGE_LABEL> <CARD_SERIAL>
+2ba42e36bd9e62e0f004a3f470c0a8e2967353f16f67f45e69685c25f1403ca7  x5-research/sd-factory-rockbox-v5-deploy/sector0-pre.bin
+SECTOR0_OK sig=55aa bps=512 FAT32
+MOUNT
+SOURCE   TARGET               FSTYPE OPTIONS
+<BLOCK_DEVICE> /mnt/x5-v5-preflight vfat   ro,nosuid,nodev,noexec,relatime,fmask=0022,dmask=0022,codepage=437,iocharset=ascii,shortname=mixed,utf8,errors=remount-ro
+ROOT INVENTORY
+.rockbox	d	32768
+Music	d	32768
+Nebulite - Wedding Waltz (freetouse.com).mp3	f	5363605
+Podcasts	d	32768
+Recordings	d	32768
+System Volume Information	d	32768
+factory.x5	f	1171860
+TRIGGER CHECK
+factory.x5= factory.x5
+prohibited= NONE
+PREEXISTING FACTORY
+x5-research/sd-factory-rockbox-v5-deploy/factory-preexisting.bin 1171860
+b5996e373c3d7df1615a141eb1263520a0fdb2bbf13b68972ddefd1f6c308178  x5-research/sd-factory-rockbox-v5-deploy/factory-preexisting.bin
+UNMOUNTED

@@ -1,0 +1,13 @@
+=== attach constrained Dev to WSL ===
+usbipd: info: Using WSL distribution 'Ubuntu-24.04' to attach; the device will be available in all WSL 2 distributions.
+usbipd: info: Detected networking mode 'nat'.
+usbipd: info: Using IP address <IP> to reach the host.
+=== WSL identity ===
+Bus <USB_BUS> Device <USB_DEVICE>: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus <USB_BUS> Device <USB_DEVICE>: ID 0525:a4aa Netchip Technology, Inc. Linux-USB CDC Composite Gadge (Ethernet and ACM)
+Bus <USB_BUS> Device <USB_DEVICE>: ID 1d6b:0003 Linux Foundation 3.0 root hub
+=== allowed ping ===
+PONG tick=9827
+=== one read-only BCLKON241 preflight ===
+BCLKON241 PREFLIGHT cppcr1=480900c5/480900c5 i2scdr=c000000e/c000000e i2scr=00000010/00000010 i2sdiv=00000003/00000003 aiccr=010c4000/010c4000 aicsr=02000008/02000008 i2ssr=00000024/00000024 txfifo=0/0 dma=00000000/00000000:00000000/00000000 ipr=00000000/00000000 pins=000002cd/000002cd exact=1
+BCLKON241 PREFLIGHT accepting=1 expected=cppcr1=480900c5 i2scdr=c000000e i2scr=00000010 i2sdiv=00000003 aiccr=010c4000 pins=000002cd fifo=0/0 dma=0/0:0/0 observed=(1208549573, 1208549573, 3221225486, 3221225486, 16, 16, 3, 3, 17580032, 17580032, 33554440, 33554440, 36, 36) (0, 0) (0, 0, 0, 0, 0, 0) (717, 717)

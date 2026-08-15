@@ -1,0 +1,13 @@
+usbipd: info: Selecting a specific distribution is no longer required. Please file an issue if you believe that the default selection mechanism is not working for you.
+usbipd: info: Using WSL distribution 'Ubuntu-24.04' to attach; the device will be available in all WSL 2 distributions.
+usbipd: info: Detected networking mode 'nat'.
+usbipd: info: Using IP address <IP> to reach the host.
+Bus <USB_BUS> Device <USB_DEVICE>: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus <USB_BUS> Device <USB_DEVICE>: ID 0525:a4aa Netchip Technology, Inc. Linux-USB CDC Composite Gadge (Ethernet and ACM)
+Bus <USB_BUS> Device <USB_DEVICE>: ID 1d6b:0003 Linux Foundation 3.0 root hub
+PONG tick=8828
+SDPOWER pb_pin=bfd0e3fc pf_pin=00000ff7 pf_dat=000002a1 pf_fun=00000000 pf_sel=00000000 pf_dir=000002a1 pf_pe=00000ff1
+SDSTATE d=0 msc=1 det=0 init=0 init_rc=-2 cmd=0 cmd_rc=0 blocks=0 stat=00000040 ireg=00002000 cmdat=00005000 clkrt=7 arg=00000000 msccdr=80000017 pd_fun=17f03000 pd_sel=00001000 pd_dir=00000000 lpm=00000001 pre=00000000/00000000 post=00000000 resp=0000000000 parse=0 r1=00000000 bb=0/0 c55=000000000000 c41=000000000000 ocr=00000000 res=0000/0000/0000
+STORAGE d0=0 d1=0 root= mounted=
+SECTOR0 rc=-1 sig=0000 bps=0 spc=0 reserved=0 fats=0 fat16=0 fat32=0 p0=00:0:0 p1=00:0:0 p2=00:0:0 p3=00:0:0 
+SYNC version=1 mounted=0 root=- max=134217728 window=512

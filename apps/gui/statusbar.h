@@ -33,6 +33,10 @@ struct status_info {
     int volume;
     int playmode;
     int repeat;
+#ifdef FIIO_X5_SYSTEM_METERS
+    unsigned char cpu_usage;
+    unsigned char ram_usage;
+#endif
 #if CONFIG_CHARGING
     bool inserted;
 #endif
@@ -64,6 +68,9 @@ struct gui_statusbar
     long volume_icon_switch_tick;
 
     long battery_icon_switch_tick;
+#ifdef FIIO_X5_SYSTEM_METERS
+    long meter_update_tick;
+#endif
 
 #if CONFIG_RTC
     struct tm *time;

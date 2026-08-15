@@ -1,0 +1,1917 @@
+
+build/usb-mode-selector-v138-bclk/firmware/target/mips/ingenic_jz47xx/fiio_x5/pll172-diag-fiio-x5.o:     file format elf32-littlemips
+
+
+Disassembly of section .text.pll172_checksum:
+
+00000000 <pll172_checksum>:
+   0:	3c03a1ff 	lui	v1,0xa1ff
+   4:	3c02811c 	lui	v0,0x811c
+   8:	3c050100 	lui	a1,0x100
+   c:	3464f000 	ori	a0,v1,0xf000
+  10:	34429dc5 	ori	v0,v0,0x9dc5
+  14:	24a50193 	addiu	a1,a1,403
+  18:	3463f0fc 	ori	v1,v1,0xf0fc
+  1c:	8c860000 	lw	a2,0(a0)
+  20:	24840004 	addiu	a0,a0,4
+  24:	00c21026 	xor	v0,a2,v0
+  28:	1483fffc 	bne	a0,v1,1c <pll172_checksum+0x1c>
+  2c:	70451002 	mul	v0,v0,a1
+  30:	03e00008 	jr	ra
+  34:	00000000 	nop
+
+Disassembly of section .text.pll172_commit:
+
+00000000 <pll172_commit>:
+   0:	27bdffe8 	addiu	sp,sp,-24
+   4:	afbf0014 	sw	ra,20(sp)
+   8:	0000000f 	sync
+   c:	0c000000 	jal	0 <pll172_commit>
+			c: R_MIPS_26	.text.pll172_checksum
+  10:	00000000 	nop
+  14:	3c03a1ff 	lui	v1,0xa1ff
+  18:	3463f000 	ori	v1,v1,0xf000
+  1c:	ac6200fc 	sw	v0,252(v1)
+  20:	0000000f 	sync
+  24:	8fbf0014 	lw	ra,20(sp)
+  28:	03e00008 	jr	ra
+  2c:	27bd0018 	addiu	sp,sp,24
+
+Disassembly of section .text.pll172_set_phase:
+
+00000000 <pll172_set_phase>:
+   0:	3c02a1ff 	lui	v0,0xa1ff
+   4:	3442f000 	ori	v0,v0,0xf000
+   8:	ac440010 	sw	a0,16(v0)
+   c:	00042027 	nor	a0,zero,a0
+  10:	ac440014 	sw	a0,20(v0)
+  14:	08000000 	j	0 <pll172_set_phase>
+			14: R_MIPS_26	.text.pll172_commit
+  18:	00000000 	nop
+
+Disassembly of section .text.pll172_gpio_state:
+
+00000000 <pll172_gpio_state>:
+   0:	3c03b001 	lui	v1,0xb001
+   4:	8c620040 	lw	v0,64(v1)
+   8:	8c630060 	lw	v1,96(v1)
+   c:	3c040200 	lui	a0,0x200
+  10:	00021642 	srl	v0,v0,0x19
+  14:	00641824 	and	v1,v1,a0
+  18:	10600002 	beqz	v1,24 <pll172_gpio_state+0x24>
+  1c:	30420001 	andi	v0,v0,0x1
+  20:	34420002 	ori	v0,v0,0x2
+  24:	3c03b001 	lui	v1,0xb001
+  28:	8c630010 	lw	v1,16(v1)
+  2c:	3c040200 	lui	a0,0x200
+  30:	00641824 	and	v1,v1,a0
+  34:	54600001 	bnezl	v1,3c <pll172_gpio_state+0x3c>
+  38:	34420004 	ori	v0,v0,0x4
+  3c:	3c03b001 	lui	v1,0xb001
+  40:	8c630140 	lw	v1,320(v1)
+  44:	30631000 	andi	v1,v1,0x1000
+  48:	54600001 	bnezl	v1,50 <pll172_gpio_state+0x50>
+  4c:	34420100 	ori	v0,v0,0x100
+  50:	3c03b001 	lui	v1,0xb001
+  54:	8c630160 	lw	v1,352(v1)
+  58:	30631000 	andi	v1,v1,0x1000
+  5c:	54600001 	bnezl	v1,64 <pll172_gpio_state+0x64>
+  60:	34420200 	ori	v0,v0,0x200
+  64:	3c03b001 	lui	v1,0xb001
+  68:	8c630110 	lw	v1,272(v1)
+  6c:	30631000 	andi	v1,v1,0x1000
+  70:	54600001 	bnezl	v1,78 <pll172_gpio_state+0x78>
+  74:	34420400 	ori	v0,v0,0x400
+  78:	03e00008 	jr	ra
+  7c:	00000000 	nop
+
+Disassembly of section .text.pll172_bclk_baseline_preconditions:
+
+00000000 <pll172_bclk_baseline_preconditions>:
+   0:	3c04b000 	lui	a0,0xb000
+   4:	3c034809 	lui	v1,0x4809
+   8:	8c850030 	lw	a1,48(a0)
+   c:	246300c5 	addiu	v1,v1,197
+  10:	14a3000f 	bne	a1,v1,50 <pll172_bclk_baseline_preconditions+0x50>
+  14:	34028000 	li	v0,0x8000
+  18:	3c03c000 	lui	v1,0xc000
+  1c:	8c840060 	lw	a0,96(a0)
+  20:	2463000e 	addiu	v1,v1,14
+  24:	1483000a 	bne	a0,v1,50 <pll172_bclk_baseline_preconditions+0x50>
+  28:	3c03b002 	lui	v1,0xb002
+  2c:	8c650010 	lw	a1,16(v1)
+  30:	24040010 	li	a0,16
+  34:	14a40006 	bne	a1,a0,50 <pll172_bclk_baseline_preconditions+0x50>
+  38:	00000000 	nop
+  3c:	8c620030 	lw	v0,48(v1)
+  40:	34038000 	li	v1,0x8000
+  44:	38420003 	xori	v0,v0,0x3
+  48:	0002180a 	movz	v1,zero,v0
+  4c:	00601025 	move	v0,v1
+  50:	03e00008 	jr	ra
+  54:	00000000 	nop
+
+Disassembly of section .text.pll172_fail_silent:
+
+00000000 <pll172_fail_silent>:
+   0:	3c02b001 	lui	v0,0xb001
+   4:	3c030200 	lui	v1,0x200
+   8:	ac430014 	sw	v1,20(v0)
+   c:	24031000 	li	v1,4096
+  10:	ac430114 	sw	v1,276(v0)
+  14:	3c02b002 	lui	v0,0xb002
+  18:	8c430004 	lw	v1,4(v0)
+  1c:	2404bffd 	li	a0,-16387
+  20:	00641824 	and	v1,v1,a0
+  24:	ac430004 	sw	v1,4(v0)
+  28:	8c430010 	lw	v1,16(v0)
+  2c:	3c047fff 	lui	a0,0x7fff
+  30:	34631000 	ori	v1,v1,0x1000
+  34:	ac430010 	sw	v1,16(v0)
+  38:	3c02b000 	lui	v0,0xb000
+  3c:	8c430060 	lw	v1,96(v0)
+  40:	3484ffff 	ori	a0,a0,0xffff
+  44:	00641824 	and	v1,v1,a0
+  48:	ac430060 	sw	v1,96(v0)
+  4c:	8c430000 	lw	v1,0(v0)
+  50:	3c040040 	lui	a0,0x40
+  54:	00641825 	or	v1,v1,a0
+  58:	ac430000 	sw	v1,0(v0)
+  5c:	03e00008 	jr	ra
+  60:	00000000 	nop
+
+Disassembly of section .text.pll172_state_matches:
+
+00000000 <pll172_state_matches>:
+   0:	3c02a1ff 	lui	v0,0xa1ff
+   4:	3442f000 	ori	v0,v0,0xf000
+   8:	8c470040 	lw	a3,64(v0)
+   c:	54a00001 	bnezl	a1,14 <pll172_state_matches+0x14>
+  10:	34e71000 	ori	a3,a3,0x1000
+  14:	3c03a1ff 	lui	v1,0xa1ff
+  18:	3c06b000 	lui	a2,0xb000
+  1c:	3463f000 	ori	v1,v1,0xf000
+  20:	8cc50030 	lw	a1,48(a2)
+  24:	8c620038 	lw	v0,56(v1)
+  28:	00a22826 	xor	a1,a1,v0
+  2c:	2402ffb8 	li	v0,-72
+  30:	00a22824 	and	a1,a1,v0
+  34:	14a00064 	bnez	a1,1c8 <pll172_state_matches+0x1c8>
+  38:	00001025 	move	v0,zero
+  3c:	8cc50030 	lw	a1,48(a2)
+  40:	240800c0 	li	t0,192
+  44:	30a500c0 	andi	a1,a1,0xc0
+  48:	14a8005f 	bne	a1,t0,1c8 <pll172_state_matches+0x1c8>
+  4c:	00000000 	nop
+  50:	8cc50000 	lw	a1,0(a2)
+  54:	8c680034 	lw	t0,52(v1)
+  58:	00a82826 	xor	a1,a1,t0
+  5c:	3c08ffbf 	lui	t0,0xffbf
+  60:	3508ffff 	ori	t0,t0,0xffff
+  64:	00a82824 	and	a1,a1,t0
+  68:	14a00057 	bnez	a1,1c8 <pll172_state_matches+0x1c8>
+  6c:	00000000 	nop
+  70:	8cc60060 	lw	a2,96(a2)
+  74:	8c65003c 	lw	a1,60(v1)
+  78:	14c50053 	bne	a2,a1,1c8 <pll172_state_matches+0x1c8>
+  7c:	3c05b002 	lui	a1,0xb002
+  80:	8ca60010 	lw	a2,16(a1)
+  84:	14c70050 	bne	a2,a3,1c8 <pll172_state_matches+0x1c8>
+  88:	00000000 	nop
+  8c:	8ca70000 	lw	a3,0(a1)
+  90:	8c660044 	lw	a2,68(v1)
+  94:	14e6004c 	bne	a3,a2,1c8 <pll172_state_matches+0x1c8>
+  98:	00000000 	nop
+  9c:	8ca70004 	lw	a3,4(a1)
+  a0:	8c660048 	lw	a2,72(v1)
+  a4:	14e60048 	bne	a3,a2,1c8 <pll172_state_matches+0x1c8>
+  a8:	00000000 	nop
+  ac:	8ca70030 	lw	a3,48(a1)
+  b0:	8c66004c 	lw	a2,76(v1)
+  b4:	14e60044 	bne	a3,a2,1c8 <pll172_state_matches+0x1c8>
+  b8:	00000000 	nop
+  bc:	8ca70014 	lw	a3,20(a1)
+  c0:	8c660050 	lw	a2,80(v1)
+  c4:	14e60040 	bne	a3,a2,1c8 <pll172_state_matches+0x1c8>
+  c8:	00000000 	nop
+  cc:	8ca5001c 	lw	a1,28(a1)
+  d0:	8c630054 	lw	v1,84(v1)
+  d4:	14a3003c 	bne	a1,v1,1c8 <pll172_state_matches+0x1c8>
+  d8:	3c03a1ff 	lui	v1,0xa1ff
+  dc:	3c05b342 	lui	a1,0xb342
+  e0:	3463f000 	ori	v1,v1,0xf000
+  e4:	8ca70010 	lw	a3,16(a1)
+  e8:	8c660058 	lw	a2,88(v1)
+  ec:	14e60036 	bne	a3,a2,1c8 <pll172_state_matches+0x1c8>
+  f0:	00000000 	nop
+  f4:	8ca70000 	lw	a3,0(a1)
+  f8:	8c66005c 	lw	a2,92(v1)
+  fc:	14e60032 	bne	a3,a2,1c8 <pll172_state_matches+0x1c8>
+ 100:	00000000 	nop
+ 104:	8ca70004 	lw	a3,4(a1)
+ 108:	8c660060 	lw	a2,96(v1)
+ 10c:	14e6002e 	bne	a3,a2,1c8 <pll172_state_matches+0x1c8>
+ 110:	00000000 	nop
+ 114:	8ca70008 	lw	a3,8(a1)
+ 118:	8c660064 	lw	a2,100(v1)
+ 11c:	14e6002a 	bne	a3,a2,1c8 <pll172_state_matches+0x1c8>
+ 120:	00000000 	nop
+ 124:	8ca7000c 	lw	a3,12(a1)
+ 128:	8c660068 	lw	a2,104(v1)
+ 12c:	14e60026 	bne	a3,a2,1c8 <pll172_state_matches+0x1c8>
+ 130:	00000000 	nop
+ 134:	8ca70014 	lw	a3,20(a1)
+ 138:	8c66006c 	lw	a2,108(v1)
+ 13c:	14e60022 	bne	a3,a2,1c8 <pll172_state_matches+0x1c8>
+ 140:	00000000 	nop
+ 144:	8ca70300 	lw	a3,768(a1)
+ 148:	8c660070 	lw	a2,112(v1)
+ 14c:	14e6001e 	bne	a3,a2,1c8 <pll172_state_matches+0x1c8>
+ 150:	00000000 	nop
+ 154:	8ca60304 	lw	a2,772(a1)
+ 158:	8c670074 	lw	a3,116(v1)
+ 15c:	30c60001 	andi	a2,a2,0x1
+ 160:	14c70019 	bne	a2,a3,1c8 <pll172_state_matches+0x1c8>
+ 164:	00000000 	nop
+ 168:	8ca50310 	lw	a1,784(a1)
+ 16c:	8c660078 	lw	a2,120(v1)
+ 170:	30a50001 	andi	a1,a1,0x1
+ 174:	14a60014 	bne	a1,a2,1c8 <pll172_state_matches+0x1c8>
+ 178:	3c05b000 	lui	a1,0xb000
+ 17c:	8ca51024 	lw	a1,4132(a1)
+ 180:	8c66007c 	lw	a2,124(v1)
+ 184:	30a34000 	andi	v1,a1,0x4000
+ 188:	1466000f 	bne	v1,a2,1c8 <pll172_state_matches+0x1c8>
+ 18c:	00000000 	nop
+ 190:	1080000d 	beqz	a0,1c8 <pll172_state_matches+0x1c8>
+ 194:	24020001 	li	v0,1
+ 198:	27bdffe8 	addiu	sp,sp,-24
+ 19c:	afbf0014 	sw	ra,20(sp)
+ 1a0:	0c000000 	jal	0 <pll172_state_matches>
+			1a0: R_MIPS_26	.text.pll172_gpio_state
+ 1a4:	00000000 	nop
+ 1a8:	3c03a1ff 	lui	v1,0xa1ff
+ 1ac:	3463f000 	ori	v1,v1,0xf000
+ 1b0:	8c630080 	lw	v1,128(v1)
+ 1b4:	8fbf0014 	lw	ra,20(sp)
+ 1b8:	00431026 	xor	v0,v0,v1
+ 1bc:	2c420001 	sltiu	v0,v0,1
+ 1c0:	03e00008 	jr	ra
+ 1c4:	27bd0018 	addiu	sp,sp,24
+ 1c8:	03e00008 	jr	ra
+ 1cc:	00000000 	nop
+
+Disassembly of section .text.pll172_terminal:
+
+00000000 <pll172_terminal>:
+   0:	3c020000 	lui	v0,0x0
+			0: R_MIPS_HI16	.bss
+   4:	8c430418 	lw	v1,1048(v0)
+			4: R_MIPS_LO16	.bss
+   8:	2c630004 	sltiu	v1,v1,4
+   c:	14600015 	bnez	v1,64 <pll172_terminal+0x64>
+  10:	00001025 	move	v0,zero
+  14:	3c03a1ff 	lui	v1,0xa1ff
+  18:	3463f000 	ori	v1,v1,0xf000
+  1c:	8c650010 	lw	a1,16(v1)
+  20:	2404001a 	li	a0,26
+  24:	14a4000f 	bne	a1,a0,64 <pll172_terminal+0x64>
+  28:	00000000 	nop
+  2c:	8c650014 	lw	a1,20(v1)
+  30:	2404ffe5 	li	a0,-27
+  34:	14a4000b 	bne	a1,a0,64 <pll172_terminal+0x64>
+  38:	00000000 	nop
+  3c:	27bdffe8 	addiu	sp,sp,-24
+  40:	8c6700fc 	lw	a3,252(v1)
+  44:	afbf0014 	sw	ra,20(sp)
+  48:	0c000000 	jal	0 <pll172_terminal>
+			48: R_MIPS_26	.text.pll172_checksum
+  4c:	00000000 	nop
+  50:	8fbf0014 	lw	ra,20(sp)
+  54:	00e21026 	xor	v0,a3,v0
+  58:	2c420001 	sltiu	v0,v0,1
+  5c:	03e00008 	jr	ra
+  60:	27bd0018 	addiu	sp,sp,24
+  64:	03e00008 	jr	ra
+  68:	00000000 	nop
+
+Disassembly of section .text.pll172_capture_after:
+
+00000000 <pll172_capture_after>:
+   0:	27bdffe8 	addiu	sp,sp,-24
+   4:	3c020000 	lui	v0,0x0
+			4: R_MIPS_HI16	current_tick
+   8:	8c420000 	lw	v0,0(v0)
+			8: R_MIPS_LO16	current_tick
+   c:	afb00010 	sw	s0,16(sp)
+  10:	3c10a1ff 	lui	s0,0xa1ff
+  14:	3610f000 	ori	s0,s0,0xf000
+  18:	afbf0014 	sw	ra,20(sp)
+  1c:	ae020024 	sw	v0,36(s0)
+  20:	0c000000 	jal	0 <pll172_capture_after>
+			20: R_MIPS_26	fiiox5_usb_reset_generation
+  24:	00000000 	nop
+  28:	ae0200a8 	sw	v0,168(s0)
+  2c:	3c03b000 	lui	v1,0xb000
+  30:	8c620000 	lw	v0,0(v1)
+  34:	ae0200ac 	sw	v0,172(s0)
+  38:	8c620030 	lw	v0,48(v1)
+  3c:	ae0200b0 	sw	v0,176(s0)
+  40:	8c620060 	lw	v0,96(v1)
+  44:	ae0200b4 	sw	v0,180(s0)
+  48:	3c02b002 	lui	v0,0xb002
+  4c:	8c440010 	lw	a0,16(v0)
+  50:	ae0400b8 	sw	a0,184(s0)
+  54:	8c440000 	lw	a0,0(v0)
+  58:	ae0400bc 	sw	a0,188(s0)
+  5c:	8c440004 	lw	a0,4(v0)
+  60:	ae0400c0 	sw	a0,192(s0)
+  64:	8c440030 	lw	a0,48(v0)
+  68:	ae0400c4 	sw	a0,196(s0)
+  6c:	8c440014 	lw	a0,20(v0)
+  70:	ae0400c8 	sw	a0,200(s0)
+  74:	8c42001c 	lw	v0,28(v0)
+  78:	ae0200cc 	sw	v0,204(s0)
+  7c:	3c02b342 	lui	v0,0xb342
+  80:	8c440010 	lw	a0,16(v0)
+  84:	ae0400d0 	sw	a0,208(s0)
+  88:	8c440000 	lw	a0,0(v0)
+  8c:	ae0400d4 	sw	a0,212(s0)
+  90:	8c440004 	lw	a0,4(v0)
+  94:	ae0400d8 	sw	a0,216(s0)
+  98:	8c440008 	lw	a0,8(v0)
+  9c:	ae0400dc 	sw	a0,220(s0)
+  a0:	8c44000c 	lw	a0,12(v0)
+  a4:	ae0400e0 	sw	a0,224(s0)
+  a8:	8c440014 	lw	a0,20(v0)
+  ac:	ae0400e4 	sw	a0,228(s0)
+  b0:	8c440300 	lw	a0,768(v0)
+  b4:	ae0400e8 	sw	a0,232(s0)
+  b8:	8c440304 	lw	a0,772(v0)
+  bc:	30840001 	andi	a0,a0,0x1
+  c0:	ae0400ec 	sw	a0,236(s0)
+  c4:	8c420310 	lw	v0,784(v0)
+  c8:	30420001 	andi	v0,v0,0x1
+  cc:	ae0200f0 	sw	v0,240(s0)
+  d0:	8c621024 	lw	v0,4132(v1)
+  d4:	30424000 	andi	v0,v0,0x4000
+  d8:	ae0200f4 	sw	v0,244(s0)
+  dc:	0c000000 	jal	0 <pll172_capture_after>
+			dc: R_MIPS_26	.text.pll172_gpio_state
+  e0:	00000000 	nop
+  e4:	8fbf0014 	lw	ra,20(sp)
+  e8:	ae0200f8 	sw	v0,248(s0)
+  ec:	8fb00010 	lw	s0,16(sp)
+  f0:	03e00008 	jr	ra
+  f4:	27bd0018 	addiu	sp,sp,24
+
+Disassembly of section .text.pll172_bclk_matches:
+
+00000000 <pll172_bclk_matches>:
+   0:	3c02a1ff 	lui	v0,0xa1ff
+   4:	27bdffe0 	addiu	sp,sp,-32
+   8:	3442f000 	ori	v0,v0,0xf000
+   c:	afb20018 	sw	s2,24(sp)
+  10:	8c520040 	lw	s2,64(v0)
+  14:	3c02b000 	lui	v0,0xb000
+  18:	afb00010 	sw	s0,16(sp)
+  1c:	8c500060 	lw	s0,96(v0)
+  20:	3c023fff 	lui	v0,0x3fff
+  24:	3442fffa 	ori	v0,v0,0xfffa
+  28:	02028021 	addu	s0,s0,v0
+  2c:	3c02b002 	lui	v0,0xb002
+  30:	8c420010 	lw	v0,16(v0)
+  34:	36521000 	ori	s2,s2,0x1000
+  38:	afb10014 	sw	s1,20(sp)
+  3c:	afbf001c 	sw	ra,28(sp)
+  40:	00808825 	move	s1,a0
+  44:	14520002 	bne	v0,s2,50 <pll172_bclk_matches+0x50>
+  48:	2e100001 	sltiu	s0,s0,1
+  4c:	36100002 	ori	s0,s0,0x2
+  50:	3c02b002 	lui	v0,0xb002
+  54:	8c420030 	lw	v0,48(v0)
+  58:	50510001 	beql	v0,s1,60 <pll172_bclk_matches+0x60>
+  5c:	36100004 	ori	s0,s0,0x4
+  60:	0c000000 	jal	0 <pll172_bclk_matches>
+			60: R_MIPS_26	udelay
+  64:	24040064 	li	a0,100
+  68:	3c02b000 	lui	v0,0xb000
+  6c:	8c430060 	lw	v1,96(v0)
+  70:	3c02c000 	lui	v0,0xc000
+  74:	24420006 	addiu	v0,v0,6
+  78:	50620001 	beql	v1,v0,80 <pll172_bclk_matches+0x80>
+  7c:	36100008 	ori	s0,s0,0x8
+  80:	3c02b002 	lui	v0,0xb002
+  84:	8c420010 	lw	v0,16(v0)
+  88:	50520001 	beql	v0,s2,90 <pll172_bclk_matches+0x90>
+  8c:	36100010 	ori	s0,s0,0x10
+  90:	3c02b002 	lui	v0,0xb002
+  94:	8c420030 	lw	v0,48(v0)
+  98:	50510001 	beql	v0,s1,a0 <pll172_bclk_matches+0xa0>
+  9c:	36100020 	ori	s0,s0,0x20
+  a0:	8fbf001c 	lw	ra,28(sp)
+  a4:	8fb20018 	lw	s2,24(sp)
+  a8:	8fb10014 	lw	s1,20(sp)
+  ac:	02001025 	move	v0,s0
+  b0:	8fb00010 	lw	s0,16(sp)
+  b4:	03e00008 	jr	ra
+  b8:	27bd0020 	addiu	sp,sp,32
+
+Disassembly of section .text.pll172_wait_lock:
+
+00000000 <pll172_wait_lock>:
+   0:	27bdffe0 	addiu	sp,sp,-32
+   4:	3c030000 	lui	v1,0x0
+			4: R_MIPS_HI16	current_tick
+   8:	afb10014 	sw	s1,20(sp)
+   c:	00e08825 	move	s1,a3
+  10:	8c670000 	lw	a3,0(v1)
+			10: R_MIPS_LO16	current_tick
+  14:	afb20018 	sw	s2,24(sp)
+  18:	3c08000f 	lui	t0,0xf
+  1c:	2412ffb8 	li	s2,-72
+  20:	afbf001c 	sw	ra,28(sp)
+  24:	afb00010 	sw	s0,16(sp)
+  28:	24e7000a 	addiu	a3,a3,10
+  2c:	00929024 	and	s2,a0,s2
+  30:	00004825 	move	t1,zero
+  34:	00001025 	move	v0,zero
+  38:	3c0ab000 	lui	t2,0xb000
+  3c:	240bffb8 	li	t3,-72
+  40:	25084240 	addiu	t0,t0,16960
+  44:	8c640000 	lw	a0,0(v1)
+			44: R_MIPS_LO16	current_tick
+  48:	00e42023 	subu	a0,a3,a0
+  4c:	0480000b 	bltz	a0,7c <pll172_wait_lock+0x7c>
+  50:	00008025 	move	s0,zero
+  54:	8d440030 	lw	a0,48(t2)
+  58:	008b6024 	and	t4,a0,t3
+  5c:	15920005 	bne	t4,s2,74 <pll172_wait_lock+0x74>
+  60:	24420001 	addiu	v0,v0,1
+  64:	30840040 	andi	a0,a0,0x40
+  68:	14800004 	bnez	a0,7c <pll172_wait_lock+0x7c>
+  6c:	24100001 	li	s0,1
+  70:	24090001 	li	t1,1
+  74:	1448fff3 	bne	v0,t0,44 <pll172_wait_lock+0x44>
+  78:	00008025 	move	s0,zero
+  7c:	aca20000 	sw	v0,0(a1)
+  80:	acc90000 	sw	t1,0(a2)
+  84:	16000009 	bnez	s0,ac <pll172_wait_lock+0xac>
+  88:	ae200000 	sw	zero,0(s1)
+  8c:	00008025 	move	s0,zero
+  90:	8fbf001c 	lw	ra,28(sp)
+  94:	8fb20018 	lw	s2,24(sp)
+  98:	8fb10014 	lw	s1,20(sp)
+  9c:	02001025 	move	v0,s0
+  a0:	8fb00010 	lw	s0,16(sp)
+  a4:	03e00008 	jr	ra
+  a8:	27bd0020 	addiu	sp,sp,32
+  ac:	0c000000 	jal	0 <pll172_wait_lock>
+			ac: R_MIPS_26	udelay
+  b0:	24040064 	li	a0,100
+  b4:	3c02b000 	lui	v0,0xb000
+  b8:	8c420030 	lw	v0,48(v0)
+  bc:	2403ffb8 	li	v1,-72
+  c0:	00431824 	and	v1,v0,v1
+  c4:	5472fff2 	bnel	v1,s2,90 <pll172_wait_lock+0x90>
+  c8:	00008025 	move	s0,zero
+  cc:	30420040 	andi	v0,v0,0x40
+  d0:	5040ffef 	beqzl	v0,90 <pll172_wait_lock+0x90>
+  d4:	00008025 	move	s0,zero
+  d8:	24020001 	li	v0,1
+  dc:	1000ffec 	b	90 <pll172_wait_lock+0x90>
+  e0:	ae220000 	sw	v0,0(s1)
+
+Disassembly of section .text.pll172_preconditions:
+
+00000000 <pll172_preconditions>:
+   0:	27bdffe0 	addiu	sp,sp,-32
+   4:	afb10018 	sw	s1,24(sp)
+   8:	afbf001c 	sw	ra,28(sp)
+   c:	afb00014 	sw	s0,20(sp)
+  10:	0c000000 	jal	0 <pll172_preconditions>
+			10: R_MIPS_26	usb_get_mode
+  14:	00808825 	move	s1,a0
+  18:	24030002 	li	v1,2
+  1c:	1043004b 	beq	v0,v1,14c <pll172_preconditions+0x14c>
+  20:	24100001 	li	s0,1
+  24:	3c02a200 	lui	v0,0xa200
+  28:	3c030410 	lui	v1,0x410
+  2c:	8c440000 	lw	a0,0(v0)
+  30:	24630001 	addiu	v1,v1,1
+  34:	5483000c 	bnel	a0,v1,68 <pll172_preconditions+0x68>
+  38:	36100002 	ori	s0,s0,0x2
+  3c:	3c0327e2 	lui	v1,0x27e2
+  40:	8c440008 	lw	a0,8(v0)
+  44:	3463fff8 	ori	v1,v1,0xfff8
+  48:	54830007 	bnel	a0,v1,68 <pll172_preconditions+0x68>
+  4c:	36100002 	ori	s0,s0,0x2
+  50:	8c43000c 	lw	v1,12(v0)
+  54:	3c020040 	lui	v0,0x40
+  58:	3442d025 	ori	v0,v0,0xd025
+  5c:	50620003 	beql	v1,v0,6c <pll172_preconditions+0x6c>
+  60:	32310001 	andi	s1,s1,0x1
+  64:	36100002 	ori	s0,s0,0x2
+  68:	32310001 	andi	s1,s1,0x1
+  6c:	52200001 	beqzl	s1,74 <pll172_preconditions+0x74>
+  70:	36100100 	ori	s0,s0,0x100
+  74:	0c000000 	jal	0 <pll172_preconditions>
+			74: R_MIPS_26	audio_status
+  78:	00000000 	nop
+  7c:	10400043 	beqz	v0,18c <pll172_preconditions+0x18c>
+  80:	00000000 	nop
+  84:	36100004 	ori	s0,s0,0x4
+  88:	0c000000 	jal	0 <pll172_preconditions>
+			88: R_MIPS_26	fiiox5_pcm24_owned
+  8c:	00000000 	nop
+  90:	10400048 	beqz	v0,1b4 <pll172_preconditions+0x1b4>
+  94:	00000000 	nop
+  98:	36100004 	ori	s0,s0,0x4
+  9c:	3c02b002 	lui	v0,0xb002
+  a0:	8c420004 	lw	v0,4(v0)
+  a4:	30420002 	andi	v0,v0,0x2
+  a8:	54400001 	bnezl	v0,b0 <pll172_preconditions+0xb0>
+  ac:	36100008 	ori	s0,s0,0x8
+  b0:	3c02b342 	lui	v0,0xb342
+  b4:	8c430010 	lw	v1,16(v0)
+  b8:	54600005 	bnezl	v1,d0 <pll172_preconditions+0xd0>
+  bc:	36100010 	ori	s0,s0,0x10
+  c0:	8c420008 	lw	v0,8(v0)
+  c4:	10400003 	beqz	v0,d4 <pll172_preconditions+0xd4>
+  c8:	3c02b000 	lui	v0,0xb000
+  cc:	36100010 	ori	s0,s0,0x10
+  d0:	3c02b000 	lui	v0,0xb000
+  d4:	8c420030 	lw	v0,48(v0)
+  d8:	240300c0 	li	v1,192
+  dc:	304200c0 	andi	v0,v0,0xc0
+  e0:	54430001 	bnel	v0,v1,e8 <pll172_preconditions+0xe8>
+  e4:	36100020 	ori	s0,s0,0x20
+  e8:	3c02b001 	lui	v0,0xb001
+  ec:	8c440040 	lw	a0,64(v0)
+  f0:	3c050200 	lui	a1,0x200
+  f4:	00852024 	and	a0,a0,a1
+  f8:	5480000e 	bnezl	a0,134 <pll172_preconditions+0x134>
+  fc:	36100040 	ori	s0,s0,0x40
+ 100:	8c440140 	lw	a0,320(v0)
+ 104:	30841000 	andi	a0,a0,0x1000
+ 108:	5480000a 	bnezl	a0,134 <pll172_preconditions+0x134>
+ 10c:	36100040 	ori	s0,s0,0x40
+ 110:	8c430060 	lw	v1,96(v0)
+ 114:	00651824 	and	v1,v1,a1
+ 118:	50600006 	beqzl	v1,134 <pll172_preconditions+0x134>
+ 11c:	36100040 	ori	s0,s0,0x40
+ 120:	8c420160 	lw	v0,352(v0)
+ 124:	30421000 	andi	v0,v0,0x1000
+ 128:	14400003 	bnez	v0,138 <pll172_preconditions+0x138>
+ 12c:	8fbf001c 	lw	ra,28(sp)
+ 130:	36100040 	ori	s0,s0,0x40
+ 134:	8fbf001c 	lw	ra,28(sp)
+ 138:	8fb10018 	lw	s1,24(sp)
+ 13c:	02001025 	move	v0,s0
+ 140:	8fb00014 	lw	s0,20(sp)
+ 144:	03e00008 	jr	ra
+ 148:	27bd0020 	addiu	sp,sp,32
+ 14c:	0c000000 	jal	0 <pll172_preconditions>
+			14c: R_MIPS_26	usb_inserted
+ 150:	00000000 	nop
+ 154:	1040ffb3 	beqz	v0,24 <pll172_preconditions+0x24>
+ 158:	00000000 	nop
+ 15c:	0c000000 	jal	0 <pll172_preconditions>
+			15c: R_MIPS_26	fiiox5_usb_pll172_probe_ready
+ 160:	00000000 	nop
+ 164:	1040ffb0 	beqz	v0,28 <pll172_preconditions+0x28>
+ 168:	3c02a200 	lui	v0,0xa200
+ 16c:	0c000000 	jal	0 <pll172_preconditions>
+			16c: R_MIPS_26	fiiox5_usb_reset_generation
+ 170:	00000000 	nop
+ 174:	3c03a1ff 	lui	v1,0xa1ff
+ 178:	3463f000 	ori	v1,v1,0xf000
+ 17c:	8c700028 	lw	s0,40(v1)
+ 180:	00501026 	xor	v0,v0,s0
+ 184:	1000ffa7 	b	24 <pll172_preconditions+0x24>
+ 188:	0002802b 	sltu	s0,zero,v0
+ 18c:	0c000000 	jal	0 <pll172_preconditions>
+			18c: R_MIPS_26	pcm_is_playing
+ 190:	00000000 	nop
+ 194:	5440ffbc 	bnezl	v0,88 <pll172_preconditions+0x88>
+ 198:	36100004 	ori	s0,s0,0x4
+ 19c:	0c000000 	jal	0 <pll172_preconditions>
+			19c: R_MIPS_26	fiiox5_debug_audio_probe_active
+ 1a0:	00000000 	nop
+ 1a4:	5440ffb8 	bnezl	v0,88 <pll172_preconditions+0x88>
+ 1a8:	36100004 	ori	s0,s0,0x4
+ 1ac:	1000ffb6 	b	88 <pll172_preconditions+0x88>
+ 1b0:	00000000 	nop
+ 1b4:	0c000000 	jal	0 <pll172_preconditions>
+			1b4: R_MIPS_26	fiiox5_pcm24_active
+ 1b8:	00000000 	nop
+ 1bc:	5440ffb7 	bnezl	v0,9c <pll172_preconditions+0x9c>
+ 1c0:	36100004 	ori	s0,s0,0x4
+ 1c4:	1000ffb6 	b	a0 <pll172_preconditions+0xa0>
+ 1c8:	3c02b002 	lui	v0,0xb002
+
+Disassembly of section .text.disable_interrupt_save.constprop.0:
+
+00000000 <disable_interrupt_save.constprop.0>:
+   0:	40026000 	mfc0	v0,c0_status
+   4:	2403fffe 	li	v1,-2
+   8:	00431824 	and	v1,v0,v1
+   c:	03e00008 	jr	ra
+  10:	40836000 	mtc0	v1,c0_status
+
+Disassembly of section .text.pll172_worker:
+
+00000000 <pll172_worker>:
+   0:	3c020000 	lui	v0,0x0
+			0: R_MIPS_HI16	.bss
+   4:	27bdffa8 	addiu	sp,sp,-88
+   8:	24420408 	addiu	v0,v0,1032
+			8: R_MIPS_LO16	.bss
+   c:	afa20024 	sw	v0,36(sp)
+  10:	3c020000 	lui	v0,0x0
+			10: R_MIPS_HI16	current_tick
+  14:	afa20028 	sw	v0,40(sp)
+  18:	3c020000 	lui	v0,0x0
+			18: R_MIPS_HI16	.bss
+  1c:	afb00030 	sw	s0,48(sp)
+  20:	afbf0054 	sw	ra,84(sp)
+  24:	afbe0050 	sw	s8,80(sp)
+  28:	afb7004c 	sw	s7,76(sp)
+  2c:	afb60048 	sw	s6,72(sp)
+  30:	afb50044 	sw	s5,68(sp)
+  34:	afb40040 	sw	s4,64(sp)
+  38:	afb3003c 	sw	s3,60(sp)
+  3c:	afb20038 	sw	s2,56(sp)
+  40:	afb10034 	sw	s1,52(sp)
+  44:	3c100000 	lui	s0,0x0
+			44: R_MIPS_HI16	.bss
+  48:	afa2002c 	sw	v0,44(sp)
+  4c:	8fa40024 	lw	a0,36(sp)
+  50:	0c000000 	jal	0 <pll172_worker>
+			50: R_MIPS_26	semaphore_wait
+  54:	2405ffff 	li	a1,-1
+  58:	0c000000 	jal	0 <pll172_worker>
+			58: R_MIPS_26	sleep
+  5c:	24040032 	li	a0,50
+  60:	24020003 	li	v0,3
+  64:	ae020418 	sw	v0,1048(s0)
+			64: R_MIPS_LO16	.bss
+  68:	8e020418 	lw	v0,1048(s0)
+			68: R_MIPS_LO16	.bss
+  6c:	3c14a1ff 	lui	s4,0xa1ff
+  70:	3694f000 	ori	s4,s4,0xf000
+  74:	ae82000c 	sw	v0,12(s4)
+  78:	0c000000 	jal	0 <pll172_worker>
+			78: R_MIPS_26	.text.pll172_preconditions
+  7c:	40046000 	mfc0	a0,c0_status
+  80:	0c000000 	jal	0 <pll172_worker>
+			80: R_MIPS_26	.text.pll172_bclk_baseline_preconditions
+  84:	00403025 	move	a2,v0
+  88:	00c21025 	or	v0,a2,v0
+  8c:	ae82001c 	sw	v0,28(s4)
+  90:	8e82001c 	lw	v0,28(s4)
+  94:	10400008 	beqz	v0,b8 <pll172_worker+0xb8>
+  98:	24020008 	li	v0,8
+  9c:	ae020418 	sw	v0,1048(s0)
+			9c: R_MIPS_LO16	.bss
+  a0:	8e020418 	lw	v0,1048(s0)
+			a0: R_MIPS_LO16	.bss
+  a4:	ae82000c 	sw	v0,12(s4)
+  a8:	0c000000 	jal	0 <pll172_worker>
+			a8: R_MIPS_26	.text.pll172_set_phase
+  ac:	2404001a 	li	a0,26
+  b0:	1000ffe7 	b	50 <pll172_worker+0x50>
+  b4:	8fa40024 	lw	a0,36(sp)
+  b8:	0c000000 	jal	0 <pll172_worker>
+			b8: R_MIPS_26	thread_self
+  bc:	00000000 	nop
+  c0:	ae82002c 	sw	v0,44(s4)
+  c4:	40026000 	mfc0	v0,c0_status
+  c8:	3c17b000 	lui	s7,0xb000
+  cc:	ae820030 	sw	v0,48(s4)
+  d0:	8ee20000 	lw	v0,0(s7)
+  d4:	3c15b002 	lui	s5,0xb002
+  d8:	ae820034 	sw	v0,52(s4)
+  dc:	8ee20030 	lw	v0,48(s7)
+  e0:	3c16b342 	lui	s6,0xb342
+  e4:	ae820038 	sw	v0,56(s4)
+  e8:	8ee20060 	lw	v0,96(s7)
+  ec:	ae82003c 	sw	v0,60(s4)
+  f0:	8ea20010 	lw	v0,16(s5)
+  f4:	ae820040 	sw	v0,64(s4)
+  f8:	8ea20000 	lw	v0,0(s5)
+  fc:	ae820044 	sw	v0,68(s4)
+ 100:	8ea20004 	lw	v0,4(s5)
+ 104:	ae820048 	sw	v0,72(s4)
+ 108:	8ea20030 	lw	v0,48(s5)
+ 10c:	ae82004c 	sw	v0,76(s4)
+ 110:	8ea20014 	lw	v0,20(s5)
+ 114:	ae820050 	sw	v0,80(s4)
+ 118:	8ea2001c 	lw	v0,28(s5)
+ 11c:	ae820054 	sw	v0,84(s4)
+ 120:	8ec20010 	lw	v0,16(s6)
+ 124:	ae820058 	sw	v0,88(s4)
+ 128:	8ec20000 	lw	v0,0(s6)
+ 12c:	ae82005c 	sw	v0,92(s4)
+ 130:	8ec20004 	lw	v0,4(s6)
+ 134:	ae820060 	sw	v0,96(s4)
+ 138:	8ec20008 	lw	v0,8(s6)
+ 13c:	ae820064 	sw	v0,100(s4)
+ 140:	8ec2000c 	lw	v0,12(s6)
+ 144:	ae820068 	sw	v0,104(s4)
+ 148:	8ec20014 	lw	v0,20(s6)
+ 14c:	ae82006c 	sw	v0,108(s4)
+ 150:	8ec20300 	lw	v0,768(s6)
+ 154:	ae820070 	sw	v0,112(s4)
+ 158:	8ec20304 	lw	v0,772(s6)
+ 15c:	30420001 	andi	v0,v0,0x1
+ 160:	ae820074 	sw	v0,116(s4)
+ 164:	8ec20310 	lw	v0,784(s6)
+ 168:	30420001 	andi	v0,v0,0x1
+ 16c:	ae820078 	sw	v0,120(s4)
+ 170:	8ee21024 	lw	v0,4132(s7)
+ 174:	30424000 	andi	v0,v0,0x4000
+ 178:	0c000000 	jal	0 <pll172_worker>
+			178: R_MIPS_26	.text.pll172_gpio_state
+ 17c:	ae82007c 	sw	v0,124(s4)
+ 180:	ae820080 	sw	v0,128(s4)
+ 184:	8fa20028 	lw	v0,40(sp)
+ 188:	24040001 	li	a0,1
+ 18c:	8c420000 	lw	v0,0(v0)
+			18c: R_MIPS_LO16	current_tick
+ 190:	0c000000 	jal	0 <pll172_worker>
+			190: R_MIPS_26	.text.pll172_set_phase
+ 194:	ae820020 	sw	v0,32(s4)
+ 198:	8e820038 	lw	v0,56(s4)
+ 19c:	0c000000 	jal	0 <pll172_worker>
+			19c: R_MIPS_26	.text.disable_interrupt_save.constprop.0
+ 1a0:	afa20020 	sw	v0,32(sp)
+ 1a4:	00402025 	move	a0,v0
+ 1a8:	0c000000 	jal	0 <pll172_worker>
+			1a8: R_MIPS_26	.text.pll172_preconditions
+ 1ac:	00408825 	move	s1,v0
+ 1b0:	0c000000 	jal	0 <pll172_worker>
+			1b0: R_MIPS_26	.text.pll172_bclk_baseline_preconditions
+ 1b4:	00403025 	move	a2,v0
+ 1b8:	00c21025 	or	v0,a2,v0
+ 1bc:	ae82001c 	sw	v0,28(s4)
+ 1c0:	8e82001c 	lw	v0,28(s4)
+ 1c4:	1040000a 	beqz	v0,1f0 <pll172_worker+0x1f0>
+ 1c8:	8fa3002c 	lw	v1,44(sp)
+ 1cc:	40916000 	mtc0	s1,c0_status
+ 1d0:	24020008 	li	v0,8
+ 1d4:	ae020418 	sw	v0,1048(s0)
+			1d4: R_MIPS_LO16	.bss
+ 1d8:	8e020418 	lw	v0,1048(s0)
+			1d8: R_MIPS_LO16	.bss
+ 1dc:	ae82000c 	sw	v0,12(s4)
+ 1e0:	0c000000 	jal	0 <pll172_worker>
+			1e0: R_MIPS_26	.text.pll172_capture_after
+ 1e4:	00000000 	nop
+ 1e8:	1000ffaf 	b	a8 <pll172_worker+0xa8>
+ 1ec:	00000000 	nop
+ 1f0:	24020001 	li	v0,1
+ 1f4:	a0620004 	sb	v0,4(v1)
+			1f4: R_MIPS_LO16	.bss
+ 1f8:	3c02b001 	lui	v0,0xb001
+ 1fc:	3c030200 	lui	v1,0x200
+ 200:	ac430014 	sw	v1,20(v0)
+ 204:	24031000 	li	v1,4096
+ 208:	ac430114 	sw	v1,276(v0)
+ 20c:	40916000 	mtc0	s1,c0_status
+ 210:	8ea20004 	lw	v0,4(s5)
+ 214:	2413bffd 	li	s3,-16387
+ 218:	00531024 	and	v0,v0,s3
+ 21c:	aea20004 	sw	v0,4(s5)
+ 220:	8ea20010 	lw	v0,16(s5)
+ 224:	3c117fff 	lui	s1,0x7fff
+ 228:	34421000 	ori	v0,v0,0x1000
+ 22c:	aea20010 	sw	v0,16(s5)
+ 230:	8ee20060 	lw	v0,96(s7)
+ 234:	3631ffff 	ori	s1,s1,0xffff
+ 238:	00511024 	and	v0,v0,s1
+ 23c:	aee20060 	sw	v0,96(s7)
+ 240:	8ee20000 	lw	v0,0(s7)
+ 244:	3c030040 	lui	v1,0x40
+ 248:	00431025 	or	v0,v0,v1
+ 24c:	aee20000 	sw	v0,0(s7)
+ 250:	0c000000 	jal	0 <pll172_worker>
+			250: R_MIPS_26	udelay
+ 254:	24040064 	li	a0,100
+ 258:	8e920080 	lw	s2,128(s4)
+ 25c:	0c000000 	jal	0 <pll172_worker>
+			25c: R_MIPS_26	.text.pll172_preconditions
+ 260:	40046000 	mfc0	a0,c0_status
+ 264:	1040000c 	beqz	v0,298 <pll172_worker+0x298>
+ 268:	3c02a1ff 	lui	v0,0xa1ff
+ 26c:	3442f000 	ori	v0,v0,0xf000
+ 270:	8c43001c 	lw	v1,28(v0)
+ 274:	34631000 	ori	v1,v1,0x1000
+ 278:	ac43001c 	sw	v1,28(v0)
+ 27c:	24030008 	li	v1,8
+ 280:	ae030418 	sw	v1,1048(s0)
+			280: R_MIPS_LO16	.bss
+ 284:	8e030418 	lw	v1,1048(s0)
+			284: R_MIPS_LO16	.bss
+ 288:	0c000000 	jal	0 <pll172_worker>
+			288: R_MIPS_26	.text.pll172_fail_silent
+ 28c:	ac43000c 	sw	v1,12(v0)
+ 290:	1000ffd3 	b	1e0 <pll172_worker+0x1e0>
+ 294:	00000000 	nop
+ 298:	0c000000 	jal	0 <pll172_worker>
+			298: R_MIPS_26	.text.pll172_gpio_state
+ 29c:	36520404 	ori	s2,s2,0x404
+ 2a0:	1642fff2 	bne	s2,v0,26c <pll172_worker+0x26c>
+ 2a4:	3c02a1ff 	lui	v0,0xa1ff
+ 2a8:	8ea30004 	lw	v1,4(s5)
+ 2ac:	8e820048 	lw	v0,72(s4)
+ 2b0:	00539824 	and	s3,v0,s3
+ 2b4:	1473ffed 	bne	v1,s3,26c <pll172_worker+0x26c>
+ 2b8:	3c02a1ff 	lui	v0,0xa1ff
+ 2bc:	8ea30010 	lw	v1,16(s5)
+ 2c0:	8e820040 	lw	v0,64(s4)
+ 2c4:	34421000 	ori	v0,v0,0x1000
+ 2c8:	1462ffe8 	bne	v1,v0,26c <pll172_worker+0x26c>
+ 2cc:	3c02a1ff 	lui	v0,0xa1ff
+ 2d0:	8ee30060 	lw	v1,96(s7)
+ 2d4:	8e82003c 	lw	v0,60(s4)
+ 2d8:	00518824 	and	s1,v0,s1
+ 2dc:	1471ffe3 	bne	v1,s1,26c <pll172_worker+0x26c>
+ 2e0:	3c02a1ff 	lui	v0,0xa1ff
+ 2e4:	8ea30030 	lw	v1,48(s5)
+ 2e8:	8e82004c 	lw	v0,76(s4)
+ 2ec:	1462ffdf 	bne	v1,v0,26c <pll172_worker+0x26c>
+ 2f0:	3c02a1ff 	lui	v0,0xa1ff
+ 2f4:	8ee20000 	lw	v0,0(s7)
+ 2f8:	8e830034 	lw	v1,52(s4)
+ 2fc:	00431026 	xor	v0,v0,v1
+ 300:	3c03ffbf 	lui	v1,0xffbf
+ 304:	3463ffff 	ori	v1,v1,0xffff
+ 308:	00431024 	and	v0,v0,v1
+ 30c:	1440ffd7 	bnez	v0,26c <pll172_worker+0x26c>
+ 310:	3c02a1ff 	lui	v0,0xa1ff
+ 314:	8ec20010 	lw	v0,16(s6)
+ 318:	1440ffd4 	bnez	v0,26c <pll172_worker+0x26c>
+ 31c:	3c02a1ff 	lui	v0,0xa1ff
+ 320:	3c02b342 	lui	v0,0xb342
+ 324:	8c430008 	lw	v1,8(v0)
+ 328:	5460ffd0 	bnezl	v1,26c <pll172_worker+0x26c>
+ 32c:	3c02a1ff 	lui	v0,0xa1ff
+ 330:	3c11a1ff 	lui	s1,0xa1ff
+ 334:	3631f000 	ori	s1,s1,0xf000
+ 338:	8c44000c 	lw	a0,12(v0)
+ 33c:	8e230068 	lw	v1,104(s1)
+ 340:	5483ffca 	bnel	a0,v1,26c <pll172_worker+0x26c>
+ 344:	3c02a1ff 	lui	v0,0xa1ff
+ 348:	8c440300 	lw	a0,768(v0)
+ 34c:	8e230070 	lw	v1,112(s1)
+ 350:	5483ffc6 	bnel	a0,v1,26c <pll172_worker+0x26c>
+ 354:	3c02a1ff 	lui	v0,0xa1ff
+ 358:	8c430304 	lw	v1,772(v0)
+ 35c:	8e240074 	lw	a0,116(s1)
+ 360:	30630001 	andi	v1,v1,0x1
+ 364:	5464ffc1 	bnel	v1,a0,26c <pll172_worker+0x26c>
+ 368:	3c02a1ff 	lui	v0,0xa1ff
+ 36c:	8c420310 	lw	v0,784(v0)
+ 370:	8e230078 	lw	v1,120(s1)
+ 374:	30420001 	andi	v0,v0,0x1
+ 378:	1443ffbc 	bne	v0,v1,26c <pll172_worker+0x26c>
+ 37c:	3c02a1ff 	lui	v0,0xa1ff
+ 380:	0c000000 	jal	0 <pll172_worker>
+			380: R_MIPS_26	.text.disable_interrupt_save.constprop.0
+ 384:	00000000 	nop
+ 388:	0c000000 	jal	0 <pll172_worker>
+			388: R_MIPS_26	fiiox5_usb_reset_generation
+ 38c:	00409025 	move	s2,v0
+ 390:	8e230028 	lw	v1,40(s1)
+ 394:	10430011 	beq	v0,v1,3dc <pll172_worker+0x3dc>
+ 398:	3c03a1ff 	lui	v1,0xa1ff
+ 39c:	3463f000 	ori	v1,v1,0xf000
+ 3a0:	8c62001c 	lw	v0,28(v1)
+ 3a4:	34422000 	ori	v0,v0,0x2000
+ 3a8:	ac62001c 	sw	v0,28(v1)
+ 3ac:	24020009 	li	v0,9
+ 3b0:	ae020418 	sw	v0,1048(s0)
+			3b0: R_MIPS_LO16	.bss
+ 3b4:	8e020418 	lw	v0,1048(s0)
+			3b4: R_MIPS_LO16	.bss
+ 3b8:	0c000000 	jal	0 <pll172_worker>
+			3b8: R_MIPS_26	.text.pll172_fail_silent
+ 3bc:	ac62000c 	sw	v0,12(v1)
+ 3c0:	0c000000 	jal	0 <pll172_worker>
+			3c0: R_MIPS_26	.text.pll172_capture_after
+ 3c4:	00000000 	nop
+ 3c8:	0c000000 	jal	0 <pll172_worker>
+			3c8: R_MIPS_26	.text.pll172_set_phase
+ 3cc:	2404001a 	li	a0,26
+ 3d0:	40926000 	mtc0	s2,c0_status
+ 3d4:	1000ff1e 	b	50 <pll172_worker+0x50>
+ 3d8:	8fa40024 	lw	a0,36(sp)
+ 3dc:	0c000000 	jal	0 <pll172_worker>
+			3dc: R_MIPS_26	fiiox5_usb_pll172_probe_ready
+ 3e0:	00000000 	nop
+ 3e4:	1040ffed 	beqz	v0,39c <pll172_worker+0x39c>
+ 3e8:	3c03a1ff 	lui	v1,0xa1ff
+ 3ec:	0c000000 	jal	0 <pll172_worker>
+			3ec: R_MIPS_26	.text.pll172_set_phase
+ 3f0:	24040002 	li	a0,2
+ 3f4:	0c000000 	jal	0 <pll172_worker>
+			3f4: R_MIPS_26	.text.pll172_set_phase
+ 3f8:	24040003 	li	a0,3
+ 3fc:	3c08560e 	lui	t0,0x560e
+ 400:	3c07b000 	lui	a3,0xb000
+ 404:	25080080 	addiu	t0,t0,128
+ 408:	ace80030 	sw	t0,48(a3)
+ 40c:	8ce20030 	lw	v0,48(a3)
+ 410:	24040004 	li	a0,4
+ 414:	0c000000 	jal	0 <pll172_worker>
+			414: R_MIPS_26	.text.pll172_set_phase
+ 418:	ae220084 	sw	v0,132(s1)
+ 41c:	8ce20000 	lw	v0,0(a3)
+ 420:	3c030040 	lui	v1,0x40
+ 424:	00431025 	or	v0,v0,v1
+ 428:	ace20000 	sw	v0,0(a3)
+ 42c:	40926000 	mtc0	s2,c0_status
+ 430:	01002025 	move	a0,t0
+ 434:	27a70010 	addiu	a3,sp,16
+ 438:	27a60014 	addiu	a2,sp,20
+ 43c:	0c000000 	jal	0 <pll172_worker>
+			43c: R_MIPS_26	.text.pll172_wait_lock
+ 440:	27a50018 	addiu	a1,sp,24
+ 444:	0040a825 	move	s5,v0
+ 448:	8fa20018 	lw	v0,24(sp)
+ 44c:	2ea40001 	sltiu	a0,s5,1
+ 450:	ae220088 	sw	v0,136(s1)
+ 454:	8fa30010 	lw	v1,16(sp)
+ 458:	8fa20014 	lw	v0,20(sp)
+ 45c:	0003182b 	sltu	v1,zero,v1
+ 460:	0002102b 	sltu	v0,zero,v0
+ 464:	00031840 	sll	v1,v1,0x1
+ 468:	00431025 	or	v0,v0,v1
+ 46c:	ae220090 	sw	v0,144(s1)
+ 470:	0c000000 	jal	0 <pll172_worker>
+			470: R_MIPS_26	.text.pll172_set_phase
+ 474:	24840005 	addiu	a0,a0,5
+ 478:	12a00018 	beqz	s5,4dc <pll172_worker+0x4dc>
+ 47c:	0000b825 	move	s7,zero
+ 480:	8e220090 	lw	v0,144(s1)
+ 484:	30420001 	andi	v0,v0,0x1
+ 488:	50400015 	beqzl	v0,4e0 <pll172_worker+0x4e0>
+ 48c:	00008825 	move	s1,zero
+ 490:	0c000000 	jal	0 <pll172_worker>
+			490: R_MIPS_26	.text.disable_interrupt_save.constprop.0
+ 494:	00000000 	nop
+ 498:	0c000000 	jal	0 <pll172_worker>
+			498: R_MIPS_26	fiiox5_usb_reset_generation
+ 49c:	00409025 	move	s2,v0
+ 4a0:	8e230028 	lw	v1,40(s1)
+ 4a4:	10430011 	beq	v0,v1,4ec <pll172_worker+0x4ec>
+ 4a8:	00000000 	nop
+ 4ac:	40926000 	mtc0	s2,c0_status
+ 4b0:	3c02a1ff 	lui	v0,0xa1ff
+ 4b4:	3442f000 	ori	v0,v0,0xf000
+ 4b8:	8c43001c 	lw	v1,28(v0)
+ 4bc:	34632000 	ori	v1,v1,0x2000
+ 4c0:	ac43001c 	sw	v1,28(v0)
+ 4c4:	24030009 	li	v1,9
+ 4c8:	ae030418 	sw	v1,1048(s0)
+			4c8: R_MIPS_LO16	.bss
+ 4cc:	8e030418 	lw	v1,1048(s0)
+			4cc: R_MIPS_LO16	.bss
+ 4d0:	ac43000c 	sw	v1,12(v0)
+ 4d4:	0c000000 	jal	0 <pll172_worker>
+			4d4: R_MIPS_26	.text.pll172_fail_silent
+ 4d8:	0000b825 	move	s7,zero
+ 4dc:	00008825 	move	s1,zero
+ 4e0:	0000a025 	move	s4,zero
+ 4e4:	1000004c 	b	618 <pll172_worker+0x618>
+ 4e8:	00009025 	move	s2,zero
+ 4ec:	0c000000 	jal	0 <pll172_worker>
+			4ec: R_MIPS_26	fiiox5_usb_pll172_probe_ready
+ 4f0:	00000000 	nop
+ 4f4:	1040ffed 	beqz	v0,4ac <pll172_worker+0x4ac>
+ 4f8:	0040a025 	move	s4,v0
+ 4fc:	0c000000 	jal	0 <pll172_worker>
+			4fc: R_MIPS_26	.text.pll172_set_phase
+ 500:	24040007 	li	a0,7
+ 504:	3c07c000 	lui	a3,0xc000
+ 508:	3c08b000 	lui	t0,0xb000
+ 50c:	24e70006 	addiu	a3,a3,6
+ 510:	ad070060 	sw	a3,96(t0)
+ 514:	8d020000 	lw	v0,0(t0)
+ 518:	3c030040 	lui	v1,0x40
+ 51c:	00431025 	or	v0,v0,v1
+ 520:	ad020000 	sw	v0,0(t0)
+ 524:	0c000000 	jal	0 <pll172_worker>
+			524: R_MIPS_26	.text.pll172_set_phase
+ 528:	24040008 	li	a0,8
+ 52c:	40926000 	mtc0	s2,c0_status
+ 530:	8e320040 	lw	s2,64(s1)
+ 534:	8d020060 	lw	v0,96(t0)
+ 538:	36521000 	ori	s2,s2,0x1000
+ 53c:	14470005 	bne	v0,a3,554 <pll172_worker+0x554>
+ 540:	00008825 	move	s1,zero
+ 544:	3c02b002 	lui	v0,0xb002
+ 548:	8c510010 	lw	s1,16(v0)
+ 54c:	02518826 	xor	s1,s2,s1
+ 550:	2e310001 	sltiu	s1,s1,1
+ 554:	0c000000 	jal	0 <pll172_worker>
+			554: R_MIPS_26	udelay
+ 558:	24040064 	li	a0,100
+ 55c:	1220000b 	beqz	s1,58c <pll172_worker+0x58c>
+ 560:	3c02a1ff 	lui	v0,0xa1ff
+ 564:	3c02b000 	lui	v0,0xb000
+ 568:	8c430060 	lw	v1,96(v0)
+ 56c:	3c02c000 	lui	v0,0xc000
+ 570:	24420006 	addiu	v0,v0,6
+ 574:	14620005 	bne	v1,v0,58c <pll172_worker+0x58c>
+ 578:	3c02a1ff 	lui	v0,0xa1ff
+ 57c:	3c17b002 	lui	s7,0xb002
+ 580:	8ee20010 	lw	v0,16(s7)
+ 584:	1242006a 	beq	s2,v0,730 <pll172_worker+0x730>
+ 588:	3c02a1ff 	lui	v0,0xa1ff
+ 58c:	3442f000 	ori	v0,v0,0xf000
+ 590:	8c43001c 	lw	v1,28(v0)
+ 594:	2404000a 	li	a0,10
+ 598:	34634000 	ori	v1,v1,0x4000
+ 59c:	ac43001c 	sw	v1,28(v0)
+ 5a0:	0c000000 	jal	0 <pll172_worker>
+			5a0: R_MIPS_26	.text.pll172_set_phase
+ 5a4:	0000b825 	move	s7,zero
+ 5a8:	00008825 	move	s1,zero
+ 5ac:	00009025 	move	s2,zero
+ 5b0:	3c13b000 	lui	s3,0xb000
+ 5b4:	0c000000 	jal	0 <pll172_worker>
+			5b4: R_MIPS_26	.text.pll172_set_phase
+ 5b8:	24040013 	li	a0,19
+ 5bc:	8e620060 	lw	v0,96(s3)
+ 5c0:	3c037fff 	lui	v1,0x7fff
+ 5c4:	3463ffff 	ori	v1,v1,0xffff
+ 5c8:	00431024 	and	v0,v0,v1
+ 5cc:	ae620060 	sw	v0,96(s3)
+ 5d0:	8e620000 	lw	v0,0(s3)
+ 5d4:	3c030040 	lui	v1,0x40
+ 5d8:	00431025 	or	v0,v0,v1
+ 5dc:	ae620000 	sw	v0,0(s3)
+ 5e0:	0c000000 	jal	0 <pll172_worker>
+			5e0: R_MIPS_26	udelay
+ 5e4:	24040064 	li	a0,100
+ 5e8:	3c024000 	lui	v0,0x4000
+ 5ec:	8e630060 	lw	v1,96(s3)
+ 5f0:	24420006 	addiu	v0,v0,6
+ 5f4:	10620006 	beq	v1,v0,610 <pll172_worker+0x610>
+ 5f8:	3c02a1ff 	lui	v0,0xa1ff
+ 5fc:	3442f000 	ori	v0,v0,0xf000
+ 600:	8c43001c 	lw	v1,28(v0)
+ 604:	00009025 	move	s2,zero
+ 608:	34634000 	ori	v1,v1,0x4000
+ 60c:	ac43001c 	sw	v1,28(v0)
+ 610:	0c000000 	jal	0 <pll172_worker>
+			610: R_MIPS_26	.text.pll172_set_phase
+ 614:	24040014 	li	a0,20
+ 618:	8fa20020 	lw	v0,32(sp)
+ 61c:	24040015 	li	a0,21
+ 620:	2408ffbb 	li	t0,-69
+ 624:	00484024 	and	t0,v0,t0
+ 628:	0c000000 	jal	0 <pll172_worker>
+			628: R_MIPS_26	.text.pll172_set_phase
+ 62c:	3c13b000 	lui	s3,0xb000
+ 630:	ae680030 	sw	t0,48(s3)
+ 634:	8e620030 	lw	v0,48(s3)
+ 638:	3c1ea1ff 	lui	s8,0xa1ff
+ 63c:	37def000 	ori	s8,s8,0xf000
+ 640:	afc20098 	sw	v0,152(s8)
+ 644:	0c000000 	jal	0 <pll172_worker>
+			644: R_MIPS_26	.text.pll172_set_phase
+ 648:	24040016 	li	a0,22
+ 64c:	8e620000 	lw	v0,0(s3)
+ 650:	3c160040 	lui	s6,0x40
+ 654:	00561025 	or	v0,v0,s6
+ 658:	27a70010 	addiu	a3,sp,16
+ 65c:	27a50018 	addiu	a1,sp,24
+ 660:	01002025 	move	a0,t0
+ 664:	ae620000 	sw	v0,0(s3)
+ 668:	0c000000 	jal	0 <pll172_worker>
+			668: R_MIPS_26	.text.pll172_wait_lock
+ 66c:	27a60014 	addiu	a2,sp,20
+ 670:	00403825 	move	a3,v0
+ 674:	8fa20018 	lw	v0,24(sp)
+ 678:	afc2009c 	sw	v0,156(s8)
+ 67c:	8fa50010 	lw	a1,16(sp)
+ 680:	8fa40014 	lw	a0,20(sp)
+ 684:	0005282b 	sltu	a1,zero,a1
+ 688:	0004202b 	sltu	a0,zero,a0
+ 68c:	00052840 	sll	a1,a1,0x1
+ 690:	00852025 	or	a0,a0,a1
+ 694:	afc400a4 	sw	a0,164(s8)
+ 698:	2ce40001 	sltiu	a0,a3,1
+ 69c:	0c000000 	jal	0 <pll172_worker>
+			69c: R_MIPS_26	.text.pll172_set_phase
+ 6a0:	24840017 	addiu	a0,a0,23
+ 6a4:	14e00096 	bnez	a3,900 <pll172_worker+0x900>
+ 6a8:	00000000 	nop
+ 6ac:	8fc2001c 	lw	v0,28(s8)
+ 6b0:	34420400 	ori	v0,v0,0x400
+ 6b4:	afc2001c 	sw	v0,28(s8)
+ 6b8:	24020007 	li	v0,7
+ 6bc:	ae020418 	sw	v0,1048(s0)
+			6bc: R_MIPS_LO16	.bss
+ 6c0:	8e020418 	lw	v0,1048(s0)
+			6c0: R_MIPS_LO16	.bss
+ 6c4:	0c000000 	jal	0 <pll172_worker>
+			6c4: R_MIPS_26	.text.pll172_fail_silent
+ 6c8:	afc2000c 	sw	v0,12(s8)
+ 6cc:	0c000000 	jal	0 <pll172_worker>
+			6cc: R_MIPS_26	.text.disable_interrupt_save.constprop.0
+ 6d0:	00000000 	nop
+ 6d4:	0c000000 	jal	0 <pll172_worker>
+			6d4: R_MIPS_26	.text.pll172_capture_after
+ 6d8:	00408825 	move	s1,v0
+ 6dc:	3c03a1ff 	lui	v1,0xa1ff
+ 6e0:	3463f000 	ori	v1,v1,0xf000
+ 6e4:	8c6400a8 	lw	a0,168(v1)
+ 6e8:	8c620028 	lw	v0,40(v1)
+ 6ec:	1082000b 	beq	a0,v0,71c <pll172_worker+0x71c>
+ 6f0:	00000000 	nop
+ 6f4:	8c62001c 	lw	v0,28(v1)
+ 6f8:	34422000 	ori	v0,v0,0x2000
+ 6fc:	ac62001c 	sw	v0,28(v1)
+ 700:	24020009 	li	v0,9
+ 704:	ae020418 	sw	v0,1048(s0)
+			704: R_MIPS_LO16	.bss
+ 708:	8e020418 	lw	v0,1048(s0)
+			708: R_MIPS_LO16	.bss
+ 70c:	0c000000 	jal	0 <pll172_worker>
+			70c: R_MIPS_26	.text.pll172_fail_silent
+ 710:	ac62000c 	sw	v0,12(v1)
+ 714:	0c000000 	jal	0 <pll172_worker>
+			714: R_MIPS_26	.text.pll172_capture_after
+ 718:	00000000 	nop
+ 71c:	0c000000 	jal	0 <pll172_worker>
+			71c: R_MIPS_26	.text.pll172_set_phase
+ 720:	2404001a 	li	a0,26
+ 724:	40916000 	mtc0	s1,c0_status
+ 728:	1000fe49 	b	50 <pll172_worker+0x50>
+ 72c:	8fa40024 	lw	a0,36(sp)
+ 730:	24040009 	li	a0,9
+ 734:	0c000000 	jal	0 <pll172_worker>
+			734: R_MIPS_26	.text.pll172_set_phase
+ 738:	3c13a1ff 	lui	s3,0xa1ff
+ 73c:	0c000000 	jal	0 <pll172_worker>
+			73c: R_MIPS_26	.text.disable_interrupt_save.constprop.0
+ 740:	3673f000 	ori	s3,s3,0xf000
+ 744:	0c000000 	jal	0 <pll172_worker>
+			744: R_MIPS_26	fiiox5_usb_reset_generation
+ 748:	00409025 	move	s2,v0
+ 74c:	8e630028 	lw	v1,40(s3)
+ 750:	10430011 	beq	v0,v1,798 <pll172_worker+0x798>
+ 754:	00000000 	nop
+ 758:	40926000 	mtc0	s2,c0_status
+ 75c:	3c02a1ff 	lui	v0,0xa1ff
+ 760:	3442f000 	ori	v0,v0,0xf000
+ 764:	8c43001c 	lw	v1,28(v0)
+ 768:	02809025 	move	s2,s4
+ 76c:	34632000 	ori	v1,v1,0x2000
+ 770:	ac43001c 	sw	v1,28(v0)
+ 774:	24030009 	li	v1,9
+ 778:	ae030418 	sw	v1,1048(s0)
+			778: R_MIPS_LO16	.bss
+ 77c:	8e030418 	lw	v1,1048(s0)
+			77c: R_MIPS_LO16	.bss
+ 780:	0000b825 	move	s7,zero
+ 784:	ac43000c 	sw	v1,12(v0)
+ 788:	0c000000 	jal	0 <pll172_worker>
+			788: R_MIPS_26	.text.pll172_fail_silent
+ 78c:	00008825 	move	s1,zero
+ 790:	1000ff88 	b	5b4 <pll172_worker+0x5b4>
+ 794:	3c13b000 	lui	s3,0xb000
+ 798:	0c000000 	jal	0 <pll172_worker>
+			798: R_MIPS_26	fiiox5_usb_pll172_probe_ready
+ 79c:	00000000 	nop
+ 7a0:	1040ffed 	beqz	v0,758 <pll172_worker+0x758>
+ 7a4:	00408825 	move	s1,v0
+ 7a8:	0c000000 	jal	0 <pll172_worker>
+			7a8: R_MIPS_26	.text.pll172_set_phase
+ 7ac:	2404000b 	li	a0,11
+ 7b0:	24020001 	li	v0,1
+ 7b4:	aee20030 	sw	v0,48(s7)
+ 7b8:	8ee20030 	lw	v0,48(s7)
+ 7bc:	2404000c 	li	a0,12
+ 7c0:	0c000000 	jal	0 <pll172_worker>
+			7c0: R_MIPS_26	.text.pll172_set_phase
+ 7c4:	ae62008c 	sw	v0,140(s3)
+ 7c8:	40926000 	mtc0	s2,c0_status
+ 7cc:	0c000000 	jal	0 <pll172_worker>
+			7cc: R_MIPS_26	.text.pll172_bclk_matches
+ 7d0:	24040001 	li	a0,1
+ 7d4:	0040b025 	move	s6,v0
+ 7d8:	ae620094 	sw	v0,148(s3)
+ 7dc:	2404000d 	li	a0,13
+ 7e0:	3842003f 	xori	v0,v0,0x3f
+ 7e4:	2403000e 	li	v1,14
+ 7e8:	0062200b 	movn	a0,v1,v0
+ 7ec:	2408003f 	li	t0,63
+ 7f0:	0c000000 	jal	0 <pll172_worker>
+			7f0: R_MIPS_26	.text.pll172_set_phase
+ 7f4:	2c470001 	sltiu	a3,v0,1
+ 7f8:	12c80009 	beq	s6,t0,820 <pll172_worker+0x820>
+ 7fc:	00000000 	nop
+ 800:	8e62001c 	lw	v0,28(s3)
+ 804:	02209025 	move	s2,s1
+ 808:	34428000 	ori	v0,v0,0x8000
+ 80c:	ae62001c 	sw	v0,28(s3)
+ 810:	00e08825 	move	s1,a3
+ 814:	0000b825 	move	s7,zero
+ 818:	1000ff66 	b	5b4 <pll172_worker+0x5b4>
+ 81c:	3c13b000 	lui	s3,0xb000
+ 820:	0c000000 	jal	0 <pll172_worker>
+			820: R_MIPS_26	.text.disable_interrupt_save.constprop.0
+ 824:	00000000 	nop
+ 828:	0c000000 	jal	0 <pll172_worker>
+			828: R_MIPS_26	fiiox5_usb_reset_generation
+ 82c:	0040f025 	move	s8,v0
+ 830:	8e630028 	lw	v1,40(s3)
+ 834:	10430010 	beq	v0,v1,878 <pll172_worker+0x878>
+ 838:	00000000 	nop
+ 83c:	409e6000 	mtc0	s8,c0_status
+ 840:	3c02a1ff 	lui	v0,0xa1ff
+ 844:	3442f000 	ori	v0,v0,0xf000
+ 848:	8c43001c 	lw	v1,28(v0)
+ 84c:	02209025 	move	s2,s1
+ 850:	34632000 	ori	v1,v1,0x2000
+ 854:	ac43001c 	sw	v1,28(v0)
+ 858:	24030009 	li	v1,9
+ 85c:	ae030418 	sw	v1,1048(s0)
+			85c: R_MIPS_LO16	.bss
+ 860:	8e030418 	lw	v1,1048(s0)
+			860: R_MIPS_LO16	.bss
+ 864:	ac43000c 	sw	v1,12(v0)
+ 868:	0c000000 	jal	0 <pll172_worker>
+			868: R_MIPS_26	.text.pll172_fail_silent
+ 86c:	0000b825 	move	s7,zero
+ 870:	1000ff50 	b	5b4 <pll172_worker+0x5b4>
+ 874:	3c13b000 	lui	s3,0xb000
+ 878:	0c000000 	jal	0 <pll172_worker>
+			878: R_MIPS_26	fiiox5_usb_pll172_probe_ready
+ 87c:	00000000 	nop
+ 880:	1040ffee 	beqz	v0,83c <pll172_worker+0x83c>
+ 884:	00409025 	move	s2,v0
+ 888:	0c000000 	jal	0 <pll172_worker>
+			888: R_MIPS_26	.text.pll172_set_phase
+ 88c:	2404000f 	li	a0,15
+ 890:	8e62004c 	lw	v0,76(s3)
+ 894:	24040010 	li	a0,16
+ 898:	aee20030 	sw	v0,48(s7)
+ 89c:	8ee20030 	lw	v0,48(s7)
+ 8a0:	0c000000 	jal	0 <pll172_worker>
+			8a0: R_MIPS_26	.text.pll172_set_phase
+ 8a4:	ae6200a0 	sw	v0,160(s3)
+ 8a8:	409e6000 	mtc0	s8,c0_status
+ 8ac:	8e64004c 	lw	a0,76(s3)
+ 8b0:	0c000000 	jal	0 <pll172_worker>
+			8b0: R_MIPS_26	.text.pll172_bclk_matches
+ 8b4:	02408825 	move	s1,s2
+ 8b8:	8e630094 	lw	v1,148(s3)
+ 8bc:	00403825 	move	a3,v0
+ 8c0:	00021200 	sll	v0,v0,0x8
+ 8c4:	00431025 	or	v0,v0,v1
+ 8c8:	ae620094 	sw	v0,148(s3)
+ 8cc:	24030012 	li	v1,18
+ 8d0:	38e2003f 	xori	v0,a3,0x3f
+ 8d4:	24040011 	li	a0,17
+ 8d8:	0062200b 	movn	a0,v1,v0
+ 8dc:	0c000000 	jal	0 <pll172_worker>
+			8dc: R_MIPS_26	.text.pll172_set_phase
+ 8e0:	2c570001 	sltiu	s7,v0,1
+ 8e4:	50f6ff33 	beql	a3,s6,5b4 <pll172_worker+0x5b4>
+ 8e8:	3c13b000 	lui	s3,0xb000
+ 8ec:	8e62001c 	lw	v0,28(s3)
+ 8f0:	34428000 	ori	v0,v0,0x8000
+ 8f4:	ae62001c 	sw	v0,28(s3)
+ 8f8:	1000ff2e 	b	5b4 <pll172_worker+0x5b4>
+ 8fc:	3c13b000 	lui	s3,0xb000
+ 900:	0c000000 	jal	0 <pll172_worker>
+			900: R_MIPS_26	.text.disable_interrupt_save.constprop.0
+ 904:	00000000 	nop
+ 908:	0c000000 	jal	0 <pll172_worker>
+			908: R_MIPS_26	fiiox5_usb_reset_generation
+ 90c:	afa20020 	sw	v0,32(sp)
+ 910:	8fc40028 	lw	a0,40(s8)
+ 914:	1044000a 	beq	v0,a0,940 <pll172_worker+0x940>
+ 918:	8fa20020 	lw	v0,32(sp)
+ 91c:	40826000 	mtc0	v0,c0_status
+ 920:	3c02a1ff 	lui	v0,0xa1ff
+ 924:	3442f000 	ori	v0,v0,0xf000
+ 928:	8c43001c 	lw	v1,28(v0)
+ 92c:	34632000 	ori	v1,v1,0x2000
+ 930:	ac43001c 	sw	v1,28(v0)
+ 934:	24020009 	li	v0,9
+ 938:	10000027 	b	9d8 <pll172_worker+0x9d8>
+ 93c:	ae020418 	sw	v0,1048(s0)
+			93c: R_MIPS_LO16	.bss
+ 940:	0c000000 	jal	0 <pll172_worker>
+			940: R_MIPS_26	fiiox5_usb_pll172_probe_ready
+ 944:	00000000 	nop
+ 948:	1040fff4 	beqz	v0,91c <pll172_worker+0x91c>
+ 94c:	8fa20020 	lw	v0,32(sp)
+ 950:	3c04b002 	lui	a0,0xb002
+ 954:	8fc50048 	lw	a1,72(s8)
+ 958:	8fc6003c 	lw	a2,60(s8)
+ 95c:	8c820010 	lw	v0,16(a0)
+ 960:	2403bffd 	li	v1,-16387
+ 964:	34421000 	ori	v0,v0,0x1000
+ 968:	ac820010 	sw	v0,16(a0)
+ 96c:	ae660060 	sw	a2,96(s3)
+ 970:	8e620000 	lw	v0,0(s3)
+ 974:	0056b025 	or	s6,v0,s6
+ 978:	ae760000 	sw	s6,0(s3)
+ 97c:	8c820004 	lw	v0,4(a0)
+ 980:	00431024 	and	v0,v0,v1
+ 984:	30a34002 	andi	v1,a1,0x4002
+ 988:	00431025 	or	v0,v0,v1
+ 98c:	ac820004 	sw	v0,4(a0)
+ 990:	0c000000 	jal	0 <pll172_worker>
+			990: R_MIPS_26	udelay
+ 994:	24040064 	li	a0,100
+ 998:	24050001 	li	a1,1
+ 99c:	0c000000 	jal	0 <pll172_worker>
+			99c: R_MIPS_26	.text.pll172_state_matches
+ 9a0:	00002025 	move	a0,zero
+ 9a4:	14400013 	bnez	v0,9f4 <pll172_worker+0x9f4>
+ 9a8:	00000000 	nop
+ 9ac:	8fc2001c 	lw	v0,28(s8)
+ 9b0:	34420800 	ori	v0,v0,0x800
+ 9b4:	afc2001c 	sw	v0,28(s8)
+ 9b8:	24020008 	li	v0,8
+ 9bc:	ae020418 	sw	v0,1048(s0)
+			9bc: R_MIPS_LO16	.bss
+ 9c0:	8fa20020 	lw	v0,32(sp)
+ 9c4:	40826000 	mtc0	v0,c0_status
+ 9c8:	8e030418 	lw	v1,1048(s0)
+			9c8: R_MIPS_LO16	.bss
+ 9cc:	24020008 	li	v0,8
+ 9d0:	14620059 	bne	v1,v0,b38 <pll172_worker+0xb38>
+ 9d4:	3c02a1ff 	lui	v0,0xa1ff
+ 9d8:	0c000000 	jal	0 <pll172_worker>
+			9d8: R_MIPS_26	.text.pll172_fail_silent
+ 9dc:	00000000 	nop
+ 9e0:	8e030418 	lw	v1,1048(s0)
+			9e0: R_MIPS_LO16	.bss
+ 9e4:	3c02a1ff 	lui	v0,0xa1ff
+ 9e8:	3442f000 	ori	v0,v0,0xf000
+ 9ec:	1000ff37 	b	6cc <pll172_worker+0x6cc>
+ 9f0:	ac43000c 	sw	v1,12(v0)
+ 9f4:	12a0fff3 	beqz	s5,9c4 <pll172_worker+0x9c4>
+ 9f8:	8fa20020 	lw	v0,32(sp)
+ 9fc:	8fc20090 	lw	v0,144(s8)
+ a00:	30420001 	andi	v0,v0,0x1
+ a04:	1040ffef 	beqz	v0,9c4 <pll172_worker+0x9c4>
+ a08:	8fa20020 	lw	v0,32(sp)
+ a0c:	8fc200a4 	lw	v0,164(s8)
+ a10:	30420001 	andi	v0,v0,0x1
+ a14:	5040ffeb 	beqzl	v0,9c4 <pll172_worker+0x9c4>
+ a18:	8fa20020 	lw	v0,32(sp)
+ a1c:	1280ffe9 	beqz	s4,9c4 <pll172_worker+0x9c4>
+ a20:	8fa20020 	lw	v0,32(sp)
+ a24:	1240ffe7 	beqz	s2,9c4 <pll172_worker+0x9c4>
+ a28:	00000000 	nop
+ a2c:	1220ffe5 	beqz	s1,9c4 <pll172_worker+0x9c4>
+ a30:	00000000 	nop
+ a34:	12e0ffe3 	beqz	s7,9c4 <pll172_worker+0x9c4>
+ a38:	3c16a1ff 	lui	s6,0xa1ff
+ a3c:	36d6f000 	ori	s6,s6,0xf000
+ a40:	8ec30094 	lw	v1,148(s6)
+ a44:	24023f3f 	li	v0,16191
+ a48:	1462ffde 	bne	v1,v0,9c4 <pll172_worker+0x9c4>
+ a4c:	8fa20020 	lw	v0,32(sp)
+ a50:	3c03b002 	lui	v1,0xb002
+ a54:	8ec40040 	lw	a0,64(s6)
+ a58:	8c620010 	lw	v0,16(v1)
+ a5c:	2405efff 	li	a1,-4097
+ a60:	00451024 	and	v0,v0,a1
+ a64:	30851000 	andi	a1,a0,0x1000
+ a68:	00451025 	or	v0,v0,a1
+ a6c:	ac620010 	sw	v0,16(v1)
+ a70:	8c620010 	lw	v0,16(v1)
+ a74:	10820006 	beq	a0,v0,a90 <pll172_worker+0xa90>
+ a78:	00000000 	nop
+ a7c:	8ec2001c 	lw	v0,28(s6)
+ a80:	34420800 	ori	v0,v0,0x800
+ a84:	aec2001c 	sw	v0,28(s6)
+ a88:	1000ffcc 	b	9bc <pll172_worker+0x9bc>
+ a8c:	24020008 	li	v0,8
+ a90:	0c000000 	jal	0 <pll172_worker>
+			a90: R_MIPS_26	udelay
+ a94:	24040064 	li	a0,100
+ a98:	00002825 	move	a1,zero
+ a9c:	0c000000 	jal	0 <pll172_worker>
+			a9c: R_MIPS_26	.text.pll172_state_matches
+ aa0:	00002025 	move	a0,zero
+ aa4:	1040fff5 	beqz	v0,a7c <pll172_worker+0xa7c>
+ aa8:	00000000 	nop
+ aac:	8ec20080 	lw	v0,128(s6)
+ ab0:	30420004 	andi	v0,v0,0x4
+ ab4:	10400019 	beqz	v0,b1c <pll172_worker+0xb1c>
+ ab8:	3c02b001 	lui	v0,0xb001
+ abc:	3c030200 	lui	v1,0x200
+ ac0:	ac430014 	sw	v1,20(v0)
+ ac4:	3c02a1ff 	lui	v0,0xa1ff
+ ac8:	3442f000 	ori	v0,v0,0xf000
+ acc:	8c420080 	lw	v0,128(v0)
+ ad0:	30420400 	andi	v0,v0,0x400
+ ad4:	10400015 	beqz	v0,b2c <pll172_worker+0xb2c>
+ ad8:	3c02b001 	lui	v0,0xb001
+ adc:	24031000 	li	v1,4096
+ ae0:	ac430114 	sw	v1,276(v0)
+ ae4:	0c000000 	jal	0 <pll172_worker>
+			ae4: R_MIPS_26	.text.pll172_set_phase
+ ae8:	24040019 	li	a0,25
+ aec:	00002825 	move	a1,zero
+ af0:	0c000000 	jal	0 <pll172_worker>
+			af0: R_MIPS_26	.text.pll172_state_matches
+ af4:	24040001 	li	a0,1
+ af8:	5440ffb2 	bnezl	v0,9c4 <pll172_worker+0x9c4>
+ afc:	8fa20020 	lw	v0,32(sp)
+ b00:	3c02a1ff 	lui	v0,0xa1ff
+ b04:	3442f000 	ori	v0,v0,0xf000
+ b08:	8c43001c 	lw	v1,28(v0)
+ b0c:	34630800 	ori	v1,v1,0x800
+ b10:	ac43001c 	sw	v1,28(v0)
+ b14:	1000ffa9 	b	9bc <pll172_worker+0x9bc>
+ b18:	24020008 	li	v0,8
+ b1c:	3c030200 	lui	v1,0x200
+ b20:	ac430018 	sw	v1,24(v0)
+ b24:	1000ffe8 	b	ac8 <pll172_worker+0xac8>
+ b28:	3c02a1ff 	lui	v0,0xa1ff
+ b2c:	24031000 	li	v1,4096
+ b30:	1000ffec 	b	ae4 <pll172_worker+0xae4>
+ b34:	ac430118 	sw	v1,280(v0)
+ b38:	16a00006 	bnez	s5,b54 <pll172_worker+0xb54>
+ b3c:	3442f000 	ori	v0,v0,0xf000
+ b40:	8c43001c 	lw	v1,28(v0)
+ b44:	34630200 	ori	v1,v1,0x200
+ b48:	ac43001c 	sw	v1,28(v0)
+ b4c:	1000ff7a 	b	938 <pll172_worker+0x938>
+ b50:	24020006 	li	v0,6
+ b54:	8c430090 	lw	v1,144(v0)
+ b58:	30630001 	andi	v1,v1,0x1
+ b5c:	5060ff76 	beqzl	v1,938 <pll172_worker+0x938>
+ b60:	24020005 	li	v0,5
+ b64:	8c4300a4 	lw	v1,164(v0)
+ b68:	30630001 	andi	v1,v1,0x1
+ b6c:	14600003 	bnez	v1,b7c <pll172_worker+0xb7c>
+ b70:	00000000 	nop
+ b74:	1000ff70 	b	938 <pll172_worker+0x938>
+ b78:	24020005 	li	v0,5
+ b7c:	52800004 	beqzl	s4,b90 <pll172_worker+0xb90>
+ b80:	3c02a1ff 	lui	v0,0xa1ff
+ b84:	16400008 	bnez	s2,ba8 <pll172_worker+0xba8>
+ b88:	00000000 	nop
+ b8c:	3c02a1ff 	lui	v0,0xa1ff
+ b90:	3442f000 	ori	v0,v0,0xf000
+ b94:	8c43001c 	lw	v1,28(v0)
+ b98:	34634000 	ori	v1,v1,0x4000
+ b9c:	ac43001c 	sw	v1,28(v0)
+ ba0:	1000ff65 	b	938 <pll172_worker+0x938>
+ ba4:	24020008 	li	v0,8
+ ba8:	52200007 	beqzl	s1,bc8 <pll172_worker+0xbc8>
+ bac:	3c02a1ff 	lui	v0,0xa1ff
+ bb0:	52e00005 	beqzl	s7,bc8 <pll172_worker+0xbc8>
+ bb4:	3c02a1ff 	lui	v0,0xa1ff
+ bb8:	8c430094 	lw	v1,148(v0)
+ bbc:	24023f3f 	li	v0,16191
+ bc0:	10620005 	beq	v1,v0,bd8 <pll172_worker+0xbd8>
+ bc4:	3c02a1ff 	lui	v0,0xa1ff
+ bc8:	3442f000 	ori	v0,v0,0xf000
+ bcc:	8c43001c 	lw	v1,28(v0)
+ bd0:	1000fff2 	b	b9c <pll172_worker+0xb9c>
+ bd4:	34638000 	ori	v1,v1,0x8000
+ bd8:	24020004 	li	v0,4
+ bdc:	1000ff80 	b	9e0 <pll172_worker+0x9e0>
+ be0:	ae020418 	sw	v0,1048(s0)
+			be0: R_MIPS_LO16	.bss
+
+Disassembly of section .text.fiiox5_pll172_diag_usb_reset:
+
+00000000 <fiiox5_pll172_diag_usb_reset>:
+   0:	3c020000 	lui	v0,0x0
+			0: R_MIPS_HI16	.bss
+   4:	90420004 	lbu	v0,4(v0)
+			4: R_MIPS_LO16	.bss
+   8:	304200ff 	andi	v0,v0,0xff
+   c:	10400003 	beqz	v0,1c <fiiox5_pll172_diag_usb_reset+0x1c>
+  10:	00000000 	nop
+  14:	08000000 	j	0 <fiiox5_pll172_diag_usb_reset>
+			14: R_MIPS_26	.text.pll172_fail_silent
+  18:	00000000 	nop
+  1c:	03e00008 	jr	ra
+  20:	00000000 	nop
+
+Disassembly of section .text.fiiox5_pll172_diag_arm:
+
+00000000 <fiiox5_pll172_diag_arm>:
+   0:	27bdffd0 	addiu	sp,sp,-48
+   4:	afb20020 	sw	s2,32(sp)
+   8:	afb1001c 	sw	s1,28(sp)
+   c:	afbf002c 	sw	ra,44(sp)
+  10:	afb40028 	sw	s4,40(sp)
+  14:	afb30024 	sw	s3,36(sp)
+  18:	afb00018 	sw	s0,24(sp)
+  1c:	3c110000 	lui	s1,0x0
+			1c: R_MIPS_HI16	.bss
+  20:	ac800000 	sw	zero,0(a0)
+  24:	aca00000 	sw	zero,0(a1)
+  28:	0c000000 	jal	0 <fiiox5_pll172_diag_arm>
+			28: R_MIPS_26	.text.disable_interrupt_save.constprop.0
+  2c:	00a09025 	move	s2,a1
+  30:	8e230418 	lw	v1,1048(s1)
+			30: R_MIPS_LO16	.bss
+  34:	10600006 	beqz	v1,50 <fiiox5_pll172_diag_arm+0x50>
+  38:	00809825 	move	s3,a0
+  3c:	24030100 	li	v1,256
+  40:	ae430000 	sw	v1,0(s2)
+  44:	40826000 	mtc0	v0,c0_status
+  48:	1000004c 	b	17c <fiiox5_pll172_diag_arm+0x17c>
+  4c:	00008025 	move	s0,zero
+  50:	40826000 	mtc0	v0,c0_status
+  54:	3c140000 	lui	s4,0x0
+			54: R_MIPS_HI16	.bss
+  58:	92900005 	lbu	s0,5(s4)
+			58: R_MIPS_LO16	.bss
+  5c:	16000014 	bnez	s0,b0 <fiiox5_pll172_diag_arm+0xb0>
+  60:	00003025 	move	a2,zero
+  64:	3c040000 	lui	a0,0x0
+			64: R_MIPS_HI16	.bss
+  68:	24050001 	li	a1,1
+  6c:	0c000000 	jal	0 <fiiox5_pll172_diag_arm>
+			6c: R_MIPS_26	semaphore_init
+  70:	24840408 	addiu	a0,a0,1032
+			70: R_MIPS_LO16	.bss
+  74:	24020014 	li	v0,20
+  78:	afa20014 	sw	v0,20(sp)
+  7c:	3c020000 	lui	v0,0x0
+			7c: R_MIPS_HI16	$LC0
+  80:	24420000 	addiu	v0,v0,0
+			80: R_MIPS_LO16	$LC0
+  84:	3c050000 	lui	a1,0x0
+			84: R_MIPS_HI16	.bss
+  88:	3c040000 	lui	a0,0x0
+			88: R_MIPS_HI16	.text.pll172_worker
+  8c:	afa20010 	sw	v0,16(sp)
+  90:	00003825 	move	a3,zero
+  94:	24060400 	li	a2,1024
+  98:	24a50008 	addiu	a1,a1,8
+			98: R_MIPS_LO16	.bss
+  9c:	0c000000 	jal	0 <fiiox5_pll172_diag_arm>
+			9c: R_MIPS_26	create_thread
+  a0:	24840000 	addiu	a0,a0,0
+			a0: R_MIPS_LO16	.text.pll172_worker
+  a4:	10400033 	beqz	v0,174 <fiiox5_pll172_diag_arm+0x174>
+  a8:	24020001 	li	v0,1
+  ac:	a2820005 	sb	v0,5(s4)
+			ac: R_MIPS_LO16	.bss
+  b0:	0c000000 	jal	0 <fiiox5_pll172_diag_arm>
+			b0: R_MIPS_26	.text.disable_interrupt_save.constprop.0
+  b4:	00000000 	nop
+  b8:	8e230418 	lw	v1,1048(s1)
+			b8: R_MIPS_LO16	.bss
+  bc:	1460ffe0 	bnez	v1,40 <fiiox5_pll172_diag_arm+0x40>
+  c0:	24030100 	li	v1,256
+  c4:	24030001 	li	v1,1
+  c8:	ae230418 	sw	v1,1048(s1)
+			c8: R_MIPS_LO16	.bss
+  cc:	40826000 	mtc0	v0,c0_status
+  d0:	3c03a1ff 	lui	v1,0xa1ff
+  d4:	3462f000 	ori	v0,v1,0xf000
+  d8:	3463f100 	ori	v1,v1,0xf100
+  dc:	ac400000 	sw	zero,0(v0)
+  e0:	24420004 	addiu	v0,v0,4
+  e4:	1443fffd 	bne	v0,v1,dc <fiiox5_pll172_diag_arm+0xdc>
+  e8:	00000000 	nop
+  ec:	3c034231 	lui	v1,0x4231
+  f0:	24633732 	addiu	v1,v1,14130
+  f4:	ac43ff00 	sw	v1,-256(v0)
+  f8:	2450ff00 	addiu	s0,v0,-256
+  fc:	24020001 	li	v0,1
+ 100:	ae020004 	sw	v0,4(s0)
+ 104:	3c030000 	lui	v1,0x0
+			104: R_MIPS_HI16	.bss
+ 108:	8c620000 	lw	v0,0(v1)
+			108: R_MIPS_LO16	.bss
+ 10c:	24420001 	addiu	v0,v0,1
+ 110:	ac620000 	sw	v0,0(v1)
+			110: R_MIPS_LO16	.bss
+ 114:	0c000000 	jal	0 <fiiox5_pll172_diag_arm>
+			114: R_MIPS_26	.text.pll172_commit
+ 118:	ae020008 	sw	v0,8(s0)
+ 11c:	0c000000 	jal	0 <fiiox5_pll172_diag_arm>
+			11c: R_MIPS_26	fiiox5_usb_reset_generation
+ 120:	00000000 	nop
+ 124:	ae020028 	sw	v0,40(s0)
+ 128:	0c000000 	jal	0 <fiiox5_pll172_diag_arm>
+			128: R_MIPS_26	.text.pll172_preconditions
+ 12c:	40046000 	mfc0	a0,c0_status
+ 130:	0c000000 	jal	0 <fiiox5_pll172_diag_arm>
+			130: R_MIPS_26	.text.pll172_bclk_baseline_preconditions
+ 134:	00403025 	move	a2,v0
+ 138:	00c21025 	or	v0,a2,v0
+ 13c:	ae02001c 	sw	v0,28(s0)
+ 140:	8e02001c 	lw	v0,28(s0)
+ 144:	10400016 	beqz	v0,1a0 <fiiox5_pll172_diag_arm+0x1a0>
+ 148:	3c020000 	lui	v0,0x0
+			148: R_MIPS_HI16	current_tick
+ 14c:	24020008 	li	v0,8
+ 150:	ae220418 	sw	v0,1048(s1)
+			150: R_MIPS_LO16	.bss
+ 154:	8e220418 	lw	v0,1048(s1)
+			154: R_MIPS_LO16	.bss
+ 158:	2404001a 	li	a0,26
+ 15c:	ae02000c 	sw	v0,12(s0)
+ 160:	8e02001c 	lw	v0,28(s0)
+ 164:	0c000000 	jal	0 <fiiox5_pll172_diag_arm>
+			164: R_MIPS_26	.text.pll172_set_phase
+ 168:	ae420000 	sw	v0,0(s2)
+ 16c:	10000003 	b	17c <fiiox5_pll172_diag_arm+0x17c>
+ 170:	00008025 	move	s0,zero
+ 174:	24020100 	li	v0,256
+ 178:	ae420000 	sw	v0,0(s2)
+ 17c:	8fbf002c 	lw	ra,44(sp)
+ 180:	8fb40028 	lw	s4,40(sp)
+ 184:	8fb30024 	lw	s3,36(sp)
+ 188:	8fb20020 	lw	s2,32(sp)
+ 18c:	8fb1001c 	lw	s1,28(sp)
+ 190:	02001025 	move	v0,s0
+ 194:	8fb00018 	lw	s0,24(sp)
+ 198:	03e00008 	jr	ra
+ 19c:	27bd0030 	addiu	sp,sp,48
+ 1a0:	8e030008 	lw	v1,8(s0)
+ 1a4:	8c420000 	lw	v0,0(v0)
+			1a4: R_MIPS_LO16	current_tick
+ 1a8:	00431026 	xor	v0,v0,v1
+ 1ac:	3c031740 	lui	v1,0x1740
+ 1b0:	3463a55a 	ori	v1,v1,0xa55a
+ 1b4:	00431026 	xor	v0,v0,v1
+ 1b8:	ae020018 	sw	v0,24(s0)
+ 1bc:	8e220418 	lw	v0,1048(s1)
+			1bc: R_MIPS_LO16	.bss
+ 1c0:	ae02000c 	sw	v0,12(s0)
+ 1c4:	8e020018 	lw	v0,24(s0)
+ 1c8:	24100001 	li	s0,1
+ 1cc:	0c000000 	jal	0 <fiiox5_pll172_diag_arm>
+			1cc: R_MIPS_26	.text.pll172_commit
+ 1d0:	ae620000 	sw	v0,0(s3)
+ 1d4:	1000ffea 	b	180 <fiiox5_pll172_diag_arm+0x180>
+ 1d8:	8fbf002c 	lw	ra,44(sp)
+
+Disassembly of section .text.fiiox5_pll172_diag_go:
+
+00000000 <fiiox5_pll172_diag_go>:
+   0:	27bdffe8 	addiu	sp,sp,-24
+   4:	afbf0014 	sw	ra,20(sp)
+   8:	0c000000 	jal	0 <fiiox5_pll172_diag_go>
+			8: R_MIPS_26	.text.disable_interrupt_save.constprop.0
+   c:	3c060000 	lui	a2,0x0
+			c: R_MIPS_HI16	.bss
+  10:	8cc30418 	lw	v1,1048(a2)
+			10: R_MIPS_LO16	.bss
+  14:	00403825 	move	a3,v0
+  18:	38630001 	xori	v1,v1,0x1
+  1c:	24020100 	li	v0,256
+  20:	0003100a 	movz	v0,zero,v1
+  24:	aca20000 	sw	v0,0(a1)
+  28:	00401825 	move	v1,v0
+  2c:	3c02a1ff 	lui	v0,0xa1ff
+  30:	3442f000 	ori	v0,v0,0xf000
+  34:	8c480018 	lw	t0,24(v0)
+  38:	11040008 	beq	t0,a0,5c <fiiox5_pll172_diag_go+0x5c>
+  3c:	00000000 	nop
+  40:	34630080 	ori	v1,v1,0x80
+  44:	aca30000 	sw	v1,0(a1)
+  48:	40876000 	mtc0	a3,c0_status
+  4c:	00001025 	move	v0,zero
+  50:	8fbf0014 	lw	ra,20(sp)
+  54:	03e00008 	jr	ra
+  58:	27bd0018 	addiu	sp,sp,24
+  5c:	1460fffa 	bnez	v1,48 <fiiox5_pll172_diag_go+0x48>
+  60:	24030002 	li	v1,2
+  64:	acc30418 	sw	v1,1048(a2)
+			64: R_MIPS_LO16	.bss
+  68:	8cc30418 	lw	v1,1048(a2)
+			68: R_MIPS_LO16	.bss
+  6c:	0c000000 	jal	0 <fiiox5_pll172_diag_go>
+			6c: R_MIPS_26	.text.pll172_commit
+  70:	ac43000c 	sw	v1,12(v0)
+  74:	40876000 	mtc0	a3,c0_status
+  78:	3c040000 	lui	a0,0x0
+			78: R_MIPS_HI16	.bss
+  7c:	0c000000 	jal	0 <fiiox5_pll172_diag_go>
+			7c: R_MIPS_26	semaphore_release
+  80:	24840408 	addiu	a0,a0,1032
+			80: R_MIPS_LO16	.bss
+  84:	1000fff2 	b	50 <fiiox5_pll172_diag_go+0x50>
+  88:	24020001 	li	v0,1
+
+Disassembly of section .text.fiiox5_pll172_diag_active:
+
+00000000 <fiiox5_pll172_diag_active>:
+   0:	3c030000 	lui	v1,0x0
+			0: R_MIPS_HI16	.bss
+   4:	8c650418 	lw	a1,1048(v1)
+			4: R_MIPS_LO16	.bss
+   8:	24040002 	li	a0,2
+   c:	10a4000e 	beq	a1,a0,48 <fiiox5_pll172_diag_active+0x48>
+  10:	24020001 	li	v0,1
+  14:	8c650418 	lw	a1,1048(v1)
+			14: R_MIPS_LO16	.bss
+  18:	24040003 	li	a0,3
+  1c:	10a4000a 	beq	a1,a0,48 <fiiox5_pll172_diag_active+0x48>
+  20:	00000000 	nop
+  24:	8c630418 	lw	v1,1048(v1)
+			24: R_MIPS_LO16	.bss
+  28:	2c630004 	sltiu	v1,v1,4
+  2c:	14600006 	bnez	v1,48 <fiiox5_pll172_diag_active+0x48>
+  30:	00001025 	move	v0,zero
+  34:	3c02a1ff 	lui	v0,0xa1ff
+  38:	3442f000 	ori	v0,v0,0xf000
+  3c:	8c420010 	lw	v0,16(v0)
+  40:	3842001a 	xori	v0,v0,0x1a
+  44:	0002102b 	sltu	v0,zero,v0
+  48:	03e00008 	jr	ra
+  4c:	00000000 	nop
+
+Disassembly of section .text.fiiox5_pll172_diag_reserved:
+
+00000000 <fiiox5_pll172_diag_reserved>:
+   0:	3c020000 	lui	v0,0x0
+			0: R_MIPS_HI16	.bss
+   4:	8c420418 	lw	v0,1048(v0)
+			4: R_MIPS_LO16	.bss
+   8:	03e00008 	jr	ra
+   c:	0002102b 	sltu	v0,zero,v0
+
+Disassembly of section .text.fiiox5_pll172_diag_record:
+
+00000000 <fiiox5_pll172_diag_record>:
+   0:	27bdffe8 	addiu	sp,sp,-24
+   4:	00804025 	move	t0,a0
+   8:	00a05825 	move	t3,a1
+   c:	afbf0014 	sw	ra,20(sp)
+  10:	0c000000 	jal	0 <fiiox5_pll172_diag_record>
+			10: R_MIPS_26	.text.pll172_terminal
+  14:	00c04825 	move	t1,a2
+  18:	14400006 	bnez	v0,34 <fiiox5_pll172_diag_record+0x34>
+  1c:	00405025 	move	t2,v0
+  20:	00005025 	move	t2,zero
+  24:	8fbf0014 	lw	ra,20(sp)
+  28:	01401025 	move	v0,t2
+  2c:	03e00008 	jr	ra
+  30:	27bd0018 	addiu	sp,sp,24
+  34:	2d020041 	sltiu	v0,t0,65
+  38:	1040fff9 	beqz	v0,20 <fiiox5_pll172_diag_record+0x20>
+  3c:	24030040 	li	v1,64
+  40:	00681823 	subu	v1,v1,t0
+  44:	0069182b 	sltu	v1,v1,t1
+  48:	1460fff5 	bnez	v1,20 <fiiox5_pll172_diag_record+0x20>
+  4c:	3c07a1ff 	lui	a3,0xa1ff
+  50:	34e7f000 	ori	a3,a3,0xf000
+  54:	3c024231 	lui	v0,0x4231
+  58:	8ce30000 	lw	v1,0(a3)
+  5c:	24423732 	addiu	v0,v0,14130
+  60:	5462fff0 	bnel	v1,v0,24 <fiiox5_pll172_diag_record+0x24>
+  64:	00005025 	move	t2,zero
+  68:	8ce30004 	lw	v1,4(a3)
+  6c:	24020001 	li	v0,1
+  70:	5462ffec 	bnel	v1,v0,24 <fiiox5_pll172_diag_record+0x24>
+  74:	00005025 	move	t2,zero
+  78:	8ce30014 	lw	v1,20(a3)
+  7c:	8ce20010 	lw	v0,16(a3)
+  80:	00021027 	nor	v0,zero,v0
+  84:	5462ffe7 	bnel	v1,v0,24 <fiiox5_pll172_diag_record+0x24>
+  88:	00005025 	move	t2,zero
+  8c:	8cec00fc 	lw	t4,252(a3)
+  90:	0c000000 	jal	0 <fiiox5_pll172_diag_record>
+			90: R_MIPS_26	.text.pll172_checksum
+  94:	00000000 	nop
+  98:	5582ffe2 	bnel	t4,v0,24 <fiiox5_pll172_diag_record+0x24>
+  9c:	00005025 	move	t2,zero
+  a0:	00084080 	sll	t0,t0,0x2
+  a4:	00094880 	sll	t1,t1,0x2
+  a8:	00001825 	move	v1,zero
+  ac:	01073821 	addu	a3,t0,a3
+  b0:	1069ffdc 	beq	v1,t1,24 <fiiox5_pll172_diag_record+0x24>
+  b4:	00e31021 	addu	v0,a3,v1
+  b8:	8c440000 	lw	a0,0(v0)
+  bc:	01631021 	addu	v0,t3,v1
+  c0:	ac440000 	sw	a0,0(v0)
+  c4:	1000fffa 	b	b0 <fiiox5_pll172_diag_record+0xb0>
+  c8:	24630004 	addiu	v1,v1,4
+
+Disassembly of section .text.fiiox5_pll172_diag_status:
+
+00000000 <fiiox5_pll172_diag_status>:
+   0:	27bdffa0 	addiu	sp,sp,-96
+   4:	afa40060 	sw	a0,96(sp)
+   8:	afa50064 	sw	a1,100(sp)
+   c:	afbf005c 	sw	ra,92(sp)
+  10:	afbe0058 	sw	s8,88(sp)
+  14:	afb70054 	sw	s7,84(sp)
+  18:	afb60050 	sw	s6,80(sp)
+  1c:	afb5004c 	sw	s5,76(sp)
+  20:	afb40048 	sw	s4,72(sp)
+  24:	afb30044 	sw	s3,68(sp)
+  28:	afb20040 	sw	s2,64(sp)
+  2c:	afb1003c 	sw	s1,60(sp)
+  30:	0c000000 	jal	0 <fiiox5_pll172_diag_status>
+			30: R_MIPS_26	.text.pll172_terminal
+  34:	afb00038 	sw	s0,56(sp)
+  38:	3c03a1ff 	lui	v1,0xa1ff
+  3c:	8fa50064 	lw	a1,100(sp)
+  40:	8fa40060 	lw	a0,96(sp)
+  44:	14400016 	bnez	v0,a0 <fiiox5_pll172_diag_status+0xa0>
+  48:	3463f000 	ori	v1,v1,0xf000
+  4c:	3c020000 	lui	v0,0x0
+			4c: R_MIPS_HI16	.bss
+  50:	8c470418 	lw	a3,1048(v0)
+			50: R_MIPS_LO16	.bss
+  54:	8c620010 	lw	v0,16(v1)
+  58:	8c630008 	lw	v1,8(v1)
+  5c:	3c060000 	lui	a2,0x0
+			5c: R_MIPS_HI16	$LC1
+  60:	afa30014 	sw	v1,20(sp)
+  64:	afa20010 	sw	v0,16(sp)
+  68:	0c000000 	jal	0 <fiiox5_pll172_diag_status>
+			68: R_MIPS_26	snprintf
+  6c:	24c60000 	addiu	a2,a2,0
+			6c: R_MIPS_LO16	$LC1
+  70:	8fbf005c 	lw	ra,92(sp)
+  74:	8fbe0058 	lw	s8,88(sp)
+  78:	8fb70054 	lw	s7,84(sp)
+  7c:	8fb60050 	lw	s6,80(sp)
+  80:	8fb5004c 	lw	s5,76(sp)
+  84:	8fb40048 	lw	s4,72(sp)
+  88:	8fb30044 	lw	s3,68(sp)
+  8c:	8fb20040 	lw	s2,64(sp)
+  90:	8fb1003c 	lw	s1,60(sp)
+  94:	8fb00038 	lw	s0,56(sp)
+  98:	03e00008 	jr	ra
+  9c:	27bd0060 	addiu	sp,sp,96
+  a0:	3c024231 	lui	v0,0x4231
+  a4:	8c660000 	lw	a2,0(v1)
+  a8:	24423732 	addiu	v0,v0,14130
+  ac:	14c20012 	bne	a2,v0,f8 <fiiox5_pll172_diag_status+0xf8>
+  b0:	00008025 	move	s0,zero
+  b4:	8c660004 	lw	a2,4(v1)
+  b8:	24020001 	li	v0,1
+  bc:	14c2000f 	bne	a2,v0,fc <fiiox5_pll172_diag_status+0xfc>
+  c0:	3c02a1ff 	lui	v0,0xa1ff
+  c4:	8c660014 	lw	a2,20(v1)
+  c8:	8c620010 	lw	v0,16(v1)
+  cc:	00021027 	nor	v0,zero,v0
+  d0:	14c2000a 	bne	a2,v0,fc <fiiox5_pll172_diag_status+0xfc>
+  d4:	3c02a1ff 	lui	v0,0xa1ff
+  d8:	8c7000fc 	lw	s0,252(v1)
+  dc:	afa50064 	sw	a1,100(sp)
+  e0:	0c000000 	jal	0 <fiiox5_pll172_diag_status>
+			e0: R_MIPS_26	.text.pll172_checksum
+  e4:	afa40060 	sw	a0,96(sp)
+  e8:	02028026 	xor	s0,s0,v0
+  ec:	8fa50064 	lw	a1,100(sp)
+  f0:	8fa40060 	lw	a0,96(sp)
+  f4:	2e100001 	sltiu	s0,s0,1
+  f8:	3c02a1ff 	lui	v0,0xa1ff
+  fc:	3442f000 	ori	v0,v0,0xf000
+ 100:	8c510000 	lw	s1,0(v0)
+ 104:	afa50064 	sw	a1,100(sp)
+ 108:	8c520004 	lw	s2,4(v0)
+ 10c:	afa40060 	sw	a0,96(sp)
+ 110:	8c530008 	lw	s3,8(v0)
+ 114:	8c54000c 	lw	s4,12(v0)
+ 118:	8c550010 	lw	s5,16(v0)
+ 11c:	8c560014 	lw	s6,20(v0)
+ 120:	8c57001c 	lw	s7,28(v0)
+ 124:	8c5e00fc 	lw	s8,252(v0)
+ 128:	0c000000 	jal	0 <fiiox5_pll172_diag_status>
+			128: R_MIPS_26	fiiox5_usb_reset_generation
+ 12c:	00000000 	nop
+ 130:	afa20034 	sw	v0,52(sp)
+ 134:	8fa50064 	lw	a1,100(sp)
+ 138:	8fa40060 	lw	a0,96(sp)
+ 13c:	24020040 	li	v0,64
+ 140:	3c060000 	lui	a2,0x0
+			140: R_MIPS_HI16	$LC2
+ 144:	afa20030 	sw	v0,48(sp)
+ 148:	afbe002c 	sw	s8,44(sp)
+ 14c:	afb70028 	sw	s7,40(sp)
+ 150:	afb60024 	sw	s6,36(sp)
+ 154:	afb50020 	sw	s5,32(sp)
+ 158:	afb4001c 	sw	s4,28(sp)
+ 15c:	afb30018 	sw	s3,24(sp)
+ 160:	afb20014 	sw	s2,20(sp)
+ 164:	afb10010 	sw	s1,16(sp)
+ 168:	02003825 	move	a3,s0
+ 16c:	0c000000 	jal	0 <fiiox5_pll172_diag_status>
+			16c: R_MIPS_26	snprintf
+ 170:	24c60000 	addiu	a2,a2,0
+			170: R_MIPS_LO16	$LC2
+ 174:	1000ffbf 	b	74 <fiiox5_pll172_diag_status+0x74>
+ 178:	8fbf005c 	lw	ra,92(sp)

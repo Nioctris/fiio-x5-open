@@ -57,6 +57,10 @@
  * Insert LAST_ITEM_IN_LIST at the end of each mapping
  */
 static const struct button_mapping button_context_standard[] = {
+#if CONFIG_KEYPAD == FIIO_X5_PAD
+    { ACTION_STD_PREV,        BUTTON_SCROLL_BACK,              BUTTON_NONE },
+    { ACTION_STD_NEXT,        BUTTON_SCROLL_FWD,               BUTTON_NONE },
+#endif
     { ACTION_STD_PREV,        BUTTON_PREV,                      BUTTON_NONE },
     { ACTION_STD_PREVREPEAT,  BUTTON_PREV|BUTTON_REPEAT,        BUTTON_NONE },
     { ACTION_STD_NEXT,        BUTTON_NEXT,                      BUTTON_NONE },
@@ -71,6 +75,10 @@ static const struct button_mapping button_context_standard[] = {
 }; /* button_context_standard */
 
 static const struct button_mapping button_context_wps[] = {
+#if CONFIG_KEYPAD == FIIO_X5_PAD
+    { ACTION_WPS_VOLUP,       BUTTON_SCROLL_BACK,              BUTTON_NONE },
+    { ACTION_WPS_VOLDOWN,     BUTTON_SCROLL_FWD,               BUTTON_NONE },
+#endif
     { ACTION_WPS_PLAY,        BUTTON_PLAY|BUTTON_REL,           BUTTON_PLAY },
     { ACTION_WPS_STOP,        BUTTON_POWER|BUTTON_REL,          BUTTON_POWER },
     { ACTION_WPS_SKIPPREV,    BUTTON_PREV|BUTTON_REL,           BUTTON_PREV },
@@ -116,6 +124,10 @@ static const struct button_mapping button_context_bmark[] = {
 
 /** Keyboard **/
 static const struct button_mapping button_context_keyboard[] = {
+#if CONFIG_KEYPAD == FIIO_X5_PAD
+    { ACTION_KBD_UP,          BUTTON_SCROLL_BACK,              BUTTON_NONE },
+    { ACTION_KBD_DOWN,        BUTTON_SCROLL_FWD,               BUTTON_NONE },
+#endif
     { ACTION_KBD_LEFT,        BUTTON_PREV,                      BUTTON_NONE },
     { ACTION_KBD_LEFT,        BUTTON_PREV|BUTTON_REPEAT,        BUTTON_NONE },
     { ACTION_KBD_RIGHT,       BUTTON_NEXT,                      BUTTON_NONE },
@@ -139,6 +151,10 @@ static const struct button_mapping button_context_keyboard[] = {
 
 /** Pitchscreen **/
 static const struct button_mapping button_context_pitchscreen[] = {
+#if CONFIG_KEYPAD == FIIO_X5_PAD
+    { ACTION_PS_INC_SMALL,    BUTTON_SCROLL_BACK,              BUTTON_NONE },
+    { ACTION_PS_DEC_SMALL,    BUTTON_SCROLL_FWD,               BUTTON_NONE },
+#endif
     { ACTION_PS_INC_SMALL,    BUTTON_VOL_UP,                    BUTTON_NONE },
     { ACTION_PS_INC_BIG,      BUTTON_VOL_UP|BUTTON_REPEAT,      BUTTON_NONE },
     { ACTION_PS_DEC_SMALL,    BUTTON_VOL_DOWN,                  BUTTON_NONE },
@@ -158,6 +174,10 @@ static const struct button_mapping button_context_pitchscreen[] = {
 
 /** Quickscreen **/
 static const struct button_mapping button_context_quickscreen[] = {
+#if CONFIG_KEYPAD == FIIO_X5_PAD
+    { ACTION_QS_TOP,          BUTTON_SCROLL_BACK,              BUTTON_NONE },
+    { ACTION_QS_DOWN,         BUTTON_SCROLL_FWD,               BUTTON_NONE },
+#endif
     { ACTION_QS_TOP,          BUTTON_VOL_UP,                    BUTTON_NONE },
     { ACTION_QS_TOP,          BUTTON_VOL_UP|BUTTON_REPEAT,      BUTTON_NONE },
     { ACTION_QS_DOWN,         BUTTON_VOL_DOWN,                  BUTTON_NONE },
@@ -173,6 +193,10 @@ static const struct button_mapping button_context_quickscreen[] = {
 
 /** Settings - General Mappings **/
 static const struct button_mapping button_context_settings[] = {
+#if CONFIG_KEYPAD == FIIO_X5_PAD
+    { ACTION_STD_PREV,        BUTTON_SCROLL_BACK,              BUTTON_NONE },
+    { ACTION_STD_NEXT,        BUTTON_SCROLL_FWD,               BUTTON_NONE },
+#endif
     { ACTION_STD_PREV,        BUTTON_PREV,                      BUTTON_NONE },
     { ACTION_STD_PREVREPEAT,  BUTTON_PREV|BUTTON_REPEAT,        BUTTON_NONE },
     { ACTION_STD_NEXT,        BUTTON_NEXT,                      BUTTON_NONE },
@@ -184,6 +208,10 @@ static const struct button_mapping button_context_settings[] = {
 }; /* button_context_settings */
 
 static const struct button_mapping button_context_settings_vol_is_inc[] = {
+#if CONFIG_KEYPAD == FIIO_X5_PAD
+    { ACTION_SETTINGS_INC,    BUTTON_SCROLL_BACK,              BUTTON_NONE },
+    { ACTION_SETTINGS_DEC,    BUTTON_SCROLL_FWD,               BUTTON_NONE },
+#endif
     { ACTION_SETTINGS_INC,    BUTTON_VOL_UP,                    BUTTON_NONE },
     { ACTION_SETTINGS_INCREPEAT,BUTTON_VOL_UP|BUTTON_REPEAT,    BUTTON_NONE },
     { ACTION_SETTINGS_DEC,    BUTTON_VOL_DOWN,                  BUTTON_NONE },

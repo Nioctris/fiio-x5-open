@@ -1,0 +1,79 @@
+[1/3] Attaching the JZ4760 USB ROM
++ <USBIPD_PATH> attach --wsl --busid <BUSID>
+usbipd: info: Using WSL distribution 'Ubuntu-24.04' to attach; the device will be available in all WSL 2 distributions.
+usbipd: info: Detected networking mode 'nat'.
+usbipd: info: Using IP address <IP> to reach the host.
++ /usr/bin/python3 <LOCAL_PATH> probe-rom
+boot ROM: 601a:4760 cpu=b'JZ4760V1'
+[2/3] Initializing DDR and starting hwstub
++ /usr/bin/python3 <LOCAL_PATH> run-stage1 <LOCAL_PATH> --entry 0x800000a0 --wait-stub 0
+loaded 16384-byte stage 1 at 0x80000000 and executed entry 0x800000a0 (RAM/cache only)
++ <USBIPD_PATH> attach --wsl --busid <BUSID>
+usbipd: info: Using WSL distribution 'Ubuntu-24.04' to attach; the device will be available in all WSL 2 distributions.
+usbipd: info: Detected networking mode 'nat'.
+usbipd: info: Using IP address <IP> to reach the host.
+[3/3] Capturing the initial machine state
++ /usr/bin/python3 <LOCAL_PATH> stub-info
+hwstub protocol: 4.3.0
+target: JZ4760(B)
+JZ chip: 4760 revision=B
+layout: code=0xf4000000+0x3250 stack=0xf4003250+0x300 buffer=0xf4003550+0xab0
++ /usr/bin/python3 <LOCAL_PATH> snapshot-boot
+CP0 PRId    (15,0): 0x2ed0024f
+CP0 EBase   (15,1): 0xb32b3000
+CP0 Status  (12,0): 0x00000000
+CP0 Cause   (13,0): 0x20800000
+CP0 Config  (16,0): 0x80000483
+CP0 Config1 (16,1): 0x3e63318a
+CPM_RSR     0xb0000008: 0x00000001
+CPM_CPCCR   0xb0000000: 0x03633310
+CPM_CPPCR0  0xb0000010: 0x60098520
+CPM_CPPCR1  0xb0000030: 0x480900c5
+RTC_RTCCR   0xb0003000: 0x000000d9
+RTC_HWRSR   0xb0003030: 0x00000112
+RTC_HSPR    0xb0003034: 0x00000108
+DDRC_CFG    0xb3020004: 0x0000b669
+DDRC_CTRL   0xb3020008: 0x00000110
+DDRC_MMAP0  0xb3020024: 0x000020f8
+DDRC_MMAP1  0xb3020028: 0x000028f8
++ /usr/bin/python3 <LOCAL_PATH> read-trace
+trace magic:  0x313f4aa2
+trace marker: 0x7dfb5ff2
+trace check:  0xa4d1107e (invalid)
+stage status: 0x39aff28b
+[self-test] Jumping to hwstub from Rockbox's exact load address
++ /usr/bin/python3 <LOCAL_PATH> stub-load-run <LOCAL_PATH> --address 0x80004000 --entry 0x80004000
+uploaded and fully verified 12692 bytes at 0x80004000; jumped to 0x80004000 (RAM only)
++ <USBIPD_PATH> attach --wsl --busid <BUSID>
+usbipd: info: Using WSL distribution 'Ubuntu-24.04' to attach; the device will be available in all WSL 2 distributions.
+usbipd: info: Detected networking mode 'nat'.
+usbipd: info: Using IP address <IP> to reach the host.
++ /usr/bin/python3 <LOCAL_PATH> stub-info
+hwstub protocol: 4.3.0
+target: JZ4760(B)
+JZ chip: 4760 revision=B
+layout: code=0xf4000000+0x3250 stack=0xf4003250+0x300 buffer=0xf4003550+0xab0
++ /usr/bin/python3 <LOCAL_PATH> snapshot-boot
+CP0 PRId    (15,0): 0x2ed0024f
+CP0 EBase   (15,1): 0xb32b3000
+CP0 Status  (12,0): 0x00000000
+CP0 Cause   (13,0): 0x20800000
+CP0 Config  (16,0): 0x80000483
+CP0 Config1 (16,1): 0x3e63318a
+CPM_RSR     0xb0000008: 0x00000001
+CPM_CPCCR   0xb0000000: 0x03633310
+CPM_CPPCR0  0xb0000010: 0x60098520
+CPM_CPPCR1  0xb0000030: 0x480900c5
+RTC_RTCCR   0xb0003000: 0x000000d9
+RTC_HWRSR   0xb0003030: 0x00000112
+RTC_HSPR    0xb0003034: 0x00000108
+DDRC_CFG    0xb3020004: 0x0000b669
+DDRC_CTRL   0xb3020008: 0x00000110
+DDRC_MMAP0  0xb3020024: 0x000020f8
+DDRC_MMAP1  0xb3020028: 0x000028f8
++ /usr/bin/python3 <LOCAL_PATH> read-trace
+trace magic:  0x313f4aa2
+trace marker: 0x7dfb5ff2
+trace check:  0xa4d1107e (invalid)
+stage status: 0x39aff28b
+[self-test] PASS: DDR upload, cache flush, EXEC and USB re-enumeration work

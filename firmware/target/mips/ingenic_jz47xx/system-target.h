@@ -115,12 +115,39 @@ void dma_disable(void);
 #define DMA_IRQ(n)      (IRQ_DMA_0 + (n))
 #define GPIO_IRQ(n)     (IRQ_GPIO_0 + (n))
 
+#ifdef FIIO_X5_SYSTEM_METERS
+#define FIIO_X5_CPU_IDLE_TIMER 2
+extern volatile uint32_t fiiox5_cpu_idle_ticks;
+extern volatile uint32_t fiiox5_cpu_timer_invalid_reads;
+unsigned int fiiox5_cpu_usage(void);
+
+static inline uint16_t fiiox5_cpu_idle_timer_read(void)
+{
+    uint16_t value = 0;
+
+    /* TCU2 counters cross into the APB domain asynchronously. TSTR.REAL2
+     * marks a TCNT2 sample as valid; keep the retry bounded in idle code. */
+    for (int retry = 0; retry < 8; ++retry)
+    {
+        value = REG_TCU_TCNT(FIIO_X5_CPU_IDLE_TIMER);
+        if (__tcu_read_real_value(FIIO_X5_CPU_IDLE_TIMER))
+            return value;
+    }
+
+    ++fiiox5_cpu_timer_invalid_reads;
+    return value;
+}
+#endif
+
 /*---------------------------------------------------------------------------
  * Put core in a power-saving state.
  *---------------------------------------------------------------------------
  */
 static inline void core_sleep(void)
 {
+#ifdef FIIO_X5_SYSTEM_METERS
+    uint16_t idle_start = fiiox5_cpu_idle_timer_read();
+#endif
 #if CONFIG_CPU == JZ4732 || CONFIG_CPU == JZ4760B
     __cpm_idle_mode();
 #endif
@@ -138,6 +165,10 @@ static inline void core_sleep(void)
                  ".set   pop                \n"
                  ::: "t0", "t1", "t2"
                  );
+#ifdef FIIO_X5_SYSTEM_METERS
+    fiiox5_cpu_idle_ticks +=
+        (uint16_t)(fiiox5_cpu_idle_timer_read() - idle_start);
+#endif
     enable_irq();
 }
 

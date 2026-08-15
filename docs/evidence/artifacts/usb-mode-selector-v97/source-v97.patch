@@ -1,0 +1,130 @@
+diff --git a/firmware/target/mips/ingenic_jz47xx/ata-sd-jz4760.c b/firmware/target/mips/ingenic_jz47xx/ata-sd-jz4760.c
+--- a/firmware/target/mips/ingenic_jz47xx/ata-sd-jz4760.c
++++ b/firmware/target/mips/ingenic_jz47xx/ata-sd-jz4760.c
+@@ -31,8 +31,16 @@
+ #include "panic.h"
+ 
+ #define SD_INTERRUPT 0   // COMPLETELY BROKEN!
++#ifdef FIIO_X5
++/* Keep initial X5 bring-up on the bounded PIO path. The inherited JZ4760
++ * DMA interrupt path is explicitly known to hang and is not needed to
++ * validate card power, enumeration, or the first sector read. */
++#define SD_DMA_ENABLE 0
++#define SD_DMA_INTERRUPT 0
++#else
+ #define SD_DMA_ENABLE 1
+ #define SD_DMA_INTERRUPT 1  // HANGS RANDOMLY!
++#endif
+ #define SD_AUTO_CLOCK 1
+ 
+ #if NUM_DRIVES > 2
+@@ -1713,6 +1721,16 @@ int sd_init(void)
+ {
+     static bool inited = false;
+ 
++#ifdef FIIO_X5
++    if (!inited)
++    {
++        /* Stock firmware enables the common card supply/load switch on PF7
++         * before either MSC service touches its controller. */
++        fiiox5_sd_power_on();
++        udelay(10000);
++    }
++#endif
++
+     /* The RAM-only X5 image inherits a 576 MHz PLL with MSCCDR reset to
+      * divide-by-one. Select the SoC's 24 MHz SD parent before CLKRT is used;
+      * otherwise its three-bit divider wraps and card init runs far too fast.
+diff --git a/firmware/target/mips/ingenic_jz47xx/fiio_x5/ata-sd-target.h b/firmware/target/mips/ingenic_jz47xx/fiio_x5/ata-sd-target.h
+--- a/firmware/target/mips/ingenic_jz47xx/fiio_x5/ata-sd-target.h
++++ b/firmware/target/mips/ingenic_jz47xx/fiio_x5/ata-sd-target.h
+@@ -16,21 +16,35 @@
+ #define IRQ_SD2_CD  GPIO_IRQ(PIN_SD2_CD)
+ #define GPIO_SD2_CD GPIO58
+ 
++#define FIIO_X5_SD_POWER_PORT 5
++#define FIIO_X5_SD_POWER_MASK (1u << 7)
++
++static inline void fiiox5_sd_power_on(void)
++{
++    /* sys.bin drives PF7 high while either SD slot is in use. Configure the
++     * pin in the same GPIO/output/no-pull order before raising the rail. */
++    REG_GPIO_PXFUNC(FIIO_X5_SD_POWER_PORT) = FIIO_X5_SD_POWER_MASK;
++    REG_GPIO_PXSELC(FIIO_X5_SD_POWER_PORT) = FIIO_X5_SD_POWER_MASK;
++    REG_GPIO_PXDIRS(FIIO_X5_SD_POWER_PORT) = FIIO_X5_SD_POWER_MASK;
++    REG_GPIO_PXPES(FIIO_X5_SD_POWER_PORT) = FIIO_X5_SD_POWER_MASK;
++    REG_GPIO_PXDATS(FIIO_X5_SD_POWER_PORT) = FIIO_X5_SD_POWER_MASK;
++}
++
+ static inline void sd_init_gpio(void)
+ {
+     /* Stock's MMC1 hotplug path reads PB24 and MMC0 reads PB26. Their data
+      * paths are MSC1 on PD and MSC0 on PE respectively. */
+-    REG_GPIO_PXFUNS(4) = 0x30100000;
+-    REG_GPIO_PXTRGC(4) = 0x30100000;
+-    REG_GPIO_PXSELC(4) = 0x30100000;
+-    REG_GPIO_PXPES(4)  = 0x30100000;
+-    REG_GPIO_PXDS0S(4) = 0x30100000;
++    REG_GPIO_PXFUNS(4) = 0x30f00000;
++    REG_GPIO_PXTRGC(4) = 0x30f00000;
++    REG_GPIO_PXSELC(4) = 0x30f00000;
++    REG_GPIO_PXPES(4)  = 0x30f00000;
++    REG_GPIO_PXDS0S(4) = 0x30f00000;
+ 
+-    REG_GPIO_PXFUNS(3) = 0x03100000;
+-    REG_GPIO_PXTRGC(3) = 0x03100000;
+-    REG_GPIO_PXSELC(3) = 0x03100000;
+-    REG_GPIO_PXPES(3)  = 0x03100000;
+-    REG_GPIO_PXDS0S(3) = 0x03100000;
++    REG_GPIO_PXFUNS(3) = 0x03f00000;
++    REG_GPIO_PXTRGC(3) = 0x03f00000;
++    REG_GPIO_PXSELC(3) = 0x03f00000;
++    REG_GPIO_PXPES(3)  = 0x03f00000;
++    REG_GPIO_PXDS0S(3) = 0x03f00000;
+ 
+     __gpio_as_input(PIN_SD1_CD);
+     __gpio_as_input(PIN_SD2_CD);
+diff --git a/firmware/target/mips/ingenic_jz47xx/fiio_x5/debug-fiio_x5.c b/firmware/target/mips/ingenic_jz47xx/fiio_x5/debug-fiio_x5.c
+--- a/firmware/target/mips/ingenic_jz47xx/fiio_x5/debug-fiio_x5.c
++++ b/firmware/target/mips/ingenic_jz47xx/fiio_x5/debug-fiio_x5.c
+@@ -790,6 +790,20 @@ void fiiox5_debug_serial_receive(const unsigned char *data, int length)
+                  (unsigned long)sd[31], (unsigned long)sd[32]);
+         debug_send(reply);
+     }
++    else if (!strcmp(command, "sdpower"))
++    {
++        snprintf(reply, sizeof(reply),
++                 "SDPOWER pb_pin=%08lx pf_pin=%08lx pf_dat=%08lx "
++                 "pf_fun=%08lx pf_sel=%08lx pf_dir=%08lx pf_pe=%08lx\r\n",
++                 (unsigned long)REG_GPIO_PXPIN(1),
++                 (unsigned long)REG_GPIO_PXPIN(5),
++                 (unsigned long)REG_GPIO_PXDAT(5),
++                 (unsigned long)REG_GPIO_PXFUN(5),
++                 (unsigned long)REG_GPIO_PXSEL(5),
++                 (unsigned long)REG_GPIO_PXDIR(5),
++                 (unsigned long)REG_GPIO_PXPE(5));
++        debug_send(reply);
++    }
+     else if (!strcmp(command, "sdtrace"))
+     {
+         fiiox5_sd_debug_trace(sd);
+@@ -956,7 +970,7 @@ void fiiox5_debug_serial_receive(const unsigned char *data, int length)
+     }
+     else if (!strcmp(command, "help"))
+     {
+-        debug_send("commands: ping lcd storage sector0 sdstate sdtrace sdprobe power clock audio fast-on fast-off key-* fb-info fb <offset> fs-info fs-stat fs-mkdir fs-put fs-abort hwstub help\r\n");
++        debug_send("commands: ping lcd storage sector0 sdstate sdpower sdtrace sdprobe power clock audio fast-on fast-off key-* fb-info fb <offset> fs-info fs-stat fs-mkdir fs-put fs-abort hwstub help\r\n");
+     }
+     else
+     {
+diff --git a/x5-research/x5-control.py b/x5-research/x5-control.py
+--- a/x5-research/x5-control.py
++++ b/x5-research/x5-control.py
+@@ -31,6 +31,7 @@ TEXT_COMMANDS = {
+     "storage",
+     "sector0",
+     "sdstate",
++    "sdpower",
+     "sdtrace",
+     "sdprobe",
+     "power",

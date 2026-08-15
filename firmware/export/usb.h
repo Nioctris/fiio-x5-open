@@ -119,6 +119,10 @@ enum
     USB_NOTIFY_SET_CONFIG,   /* Event */
     USB_NOTIFY_BUS_RESET,    /* Event */
     USB_NOTIFY_CLASS_DRIVER, /* Event - notify_event() of specified class driver */
+#ifdef FIIO_X5_USB_MODE_SELECTOR
+    USB_MODE_CHANGED,        /* Event - detach and enumerate the selected class */
+    USB_MODE_TEARDOWN,       /* Event - retire the old core after soft detach */
+#endif
 #endif
 #ifdef USB_FIREWIRE_HANDLING
     USB_REQUEST_REBOOT,      /* Event */
@@ -137,8 +141,11 @@ enum
 {
     USB_MODE_MASS_STORAGE,
     USB_MODE_CHARGE,
-    USB_MODE_ADB
+    USB_MODE_ADB,
+    USB_MODE_DAC
 };
+
+#define USB_MODE_DEBUG USB_MODE_ADB
 
 #ifdef HAVE_USB_POWER
 /*allow people to define this in config-target.h if they need it*/
@@ -146,7 +153,9 @@ enum
 #define USBPOWER_BTN_IGNORE 0
 #endif
 
-#if defined(BOOTLOADER)
+#if defined(FIIO_X5_USB_MODE_SELECTOR)
+#define USBMODE_DEFAULT USB_MODE_DEBUG
+#elif defined(BOOTLOADER)
 #define USBMODE_DEFAULT USB_MODE_MASS_STORAGE
 #else
 #define USBMODE_DEFAULT USB_MODE_MASS_STORAGE
@@ -229,6 +238,7 @@ void usb_charging_maxcurrent_change(int maxcurrent);
 int usb_charging_maxcurrent(void);
 #endif /* HAVE_USB_CHARGING_ENABLE */
 void usb_set_mode(int mode);
+int usb_get_mode(void);
 #endif /* HAVE_USB_POWER */
 #ifdef HAVE_USBSTACK
 /* USB driver call this function to notify that a transfer has completed */

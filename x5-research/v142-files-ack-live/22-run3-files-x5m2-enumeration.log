@@ -1,0 +1,141 @@
+usbipd: info: Selecting a specific distribution is no longer required. Please file an issue if you believe that the default selection mechanism is not working for you.
+usbipd: info: Using WSL distribution 'Ubuntu-24.04' to attach; the device will be available in all WSL 2 distributions.
+usbipd: info: Detected networking mode 'nat'.
+usbipd: info: Using IP address <IP> to reach the host.
+Bus <USB_BUS> Device <USB_DEVICE>: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus <USB_BUS> Device <USB_DEVICE>: ID 0525:a4af Netchip Technology, Inc. Rockbox media player
+Bus <USB_BUS> Device <USB_DEVICE>: ID 1d6b:0003 Linux Foundation 3.0 root hub
+device=0525:a4af magic=X5M2 version=2 size=176 tick=111740
+usb_state                          1 0x00000001
+usb_mode                           0 0x00000000
+host_present                       1 0x00000001
+exclusive_requested                1 0x00000001
+exclusive_enabled                  1 0x00000001
+acks_remaining                     0 0x00000000
+broadcast_sequence        2147483652 0x80000004
+reconnect_ready                    1 0x00000001
+msc_init_count                     5 0x00000005
+msc_connection_count               4 0x00000004
+msc_disconnect_count               3 0x00000003
+msc_control_count                  4 0x00000004
+msc_transfer_count              9146 0x000023ba
+msc_cbw_count                   3341 0x00000d0d
+msc_last_opcode                   30 0x0000001e
+msc_last_lun                       0 0x00000000
+msc_last_csw_status                0 0x00000000
+msc_test_ready_count             855 0x00000357
+msc_capacity10_count              90 0x0000005a
+msc_capacity16_count               0 0x00000000
+msc_block_size                   512 0x00000200
+msc_block_count_lo         122191872 0x07488000
+msc_block_count_hi                 0 0x00000000
+msc_lun_present                    1 0x00000001
+msc_exclusive_at_cbw               1 0x00000001
+msc_bot_state                      0 0x00000000
+out_rearm_count                 4996 0x00001384
+out_handler_count             207453 0x00032a5d
+out_irq_count                 202465 0x000316e1
+out_complete_count              4988 0x0000137c
+out_last_size                     31 0x0000001f
+out_type_fifo_size             66048 0x00010200
+out_busy                           1 0x00000001
+out_length                        31 0x0000001f
+out_received                       0 0x00000000
+out_csr                            0 0x00000000
+out_count                          0 0x00000000
+out_requested_actual_mps         512 0x00000200
+out_interrupt_enable               2 0x00000002
+out_interrupt_pending              0 0x00000000
+usb_power                        113 0x00000071
+--- lsblk ---
+NAME TYPE          SIZE RO RM FSTYPE LABEL  MOUNTPOINTS      MODEL            TRAN
+<DISK>  disk     758411264  1  0 ext4                           Virtual Disk     
+<DISK>  disk     223170560  1  0 ext4                           Virtual Disk     
+<DISK>  disk    4294971392  0  0 swap          [SWAP]           Virtual Disk     
+<DISK>  disk 1099511627776  0  0 ext4          <HOST_MOUNT>  Virtual Disk     
+                                            <HOST_MOUNT>                             
+                                            <HOST_MOUNT>                  
+                                            /                                 
+<DISK>  disk   62562238464  0  1 vfat   TF1                  <STORAGE_LABEL> usb
+<DISK>  disk             0  0  1                                SD Card Slot     usb
+--- dmesg tail ---
+[14327.949873] usb <USB_BUS_PATH>: Manufacturer: Rockbox.org
+[14333.502039] vhci_hcd: unlink->seqnum 83402
+[14333.502050] vhci_hcd: urb->status -104
+[14333.502500] cdc_acm 1-1:1.0: ttyUSB<n>: USB ACM device
+[14334.370291] vhci_hcd: unlink->seqnum 83433
+[14334.370421] vhci_hcd: urb->status -104
+[14346.870413] vhci_hcd: connection closed
+[14346.870596] vhci_hcd: stop threads
+[14346.870611] vhci_hcd: release socket
+[14346.870682] vhci_hcd: disconnect device
+[14346.870945] usb <USB_BUS_PATH>: USB disconnect, Device number <USB_DEVICE>
+[14364.470636] vhci_hcd vhci_hcd.0: pdev(0) rhport(0) sockfd(3)
+[14364.470643] vhci_hcd vhci_hcd.0: devid(131074) speed(3) speed_str(high-speed)
+[14364.470775] vhci_hcd vhci_hcd.0: Device attached
+[14364.713984] usb <USB_BUS_PATH>: new high-speed USB Device number <USB_DEVICE> using vhci_hcd
+[14364.844890] usb <USB_BUS_PATH>: SetAddress Request (13) to port 0
+[14364.867061] usb <USB_BUS_PATH>: New USB device found, idVendor=fee1, idProduct=dead, bcdDevice= 4.03
+[14364.867072] usb <USB_BUS_PATH>: New USB device strings: Mfr=1, Product=2, SerialNumber=0
+[14364.867074] usb <USB_BUS_PATH>: Product: Rockbox hardware stub
+[14364.867077] usb <USB_BUS_PATH>: Manufacturer: Rockbox.org
+[14849.969342] vhci_hcd: connection closed
+[14849.970429] vhci_hcd: stop threads
+[14849.970440] vhci_hcd: release socket
+[14849.970465] vhci_hcd: disconnect device
+[14849.971057] usb <USB_BUS_PATH>: USB disconnect, Device number <USB_DEVICE>
+[14915.648680] vhci_hcd vhci_hcd.0: pdev(0) rhport(0) sockfd(3)
+[14915.648692] vhci_hcd vhci_hcd.0: devid(131074) speed(3) speed_str(high-speed)
+[14915.648740] vhci_hcd vhci_hcd.0: Device attached
+[14915.893776] usb <USB_BUS_PATH>: new high-speed USB Device number <USB_DEVICE> using vhci_hcd
+[14916.024780] usb <USB_BUS_PATH>: SetAddress Request (14) to port 0
+[14916.050737] usb <USB_BUS_PATH>: New USB device found, idVendor=fee1, idProduct=dead, bcdDevice= 4.03
+[14916.050752] usb <USB_BUS_PATH>: New USB device strings: Mfr=1, Product=2, SerialNumber=0
+[14916.050756] usb <USB_BUS_PATH>: Product: Rockbox hardware stub
+[14916.050763] usb <USB_BUS_PATH>: Manufacturer: Rockbox.org
+[14945.189802] vhci_hcd: connection closed
+[14945.190126] vhci_hcd: stop threads
+[14945.190139] vhci_hcd: release socket
+[14945.190152] vhci_hcd: disconnect device
+[14945.190223] usb <USB_BUS_PATH>: USB disconnect, Device number <USB_DEVICE>
+[15628.805068] vhci_hcd vhci_hcd.0: pdev(0) rhport(0) sockfd(3)
+[15628.805079] vhci_hcd vhci_hcd.0: devid(131074) speed(3) speed_str(high-speed)
+[15628.805127] vhci_hcd vhci_hcd.0: Device attached
+[15629.056372] usb <USB_BUS_PATH>: new high-speed USB Device number <USB_DEVICE> using vhci_hcd
+[15629.186794] usb <USB_BUS_PATH>: SetAddress Request (15) to port 0
+[15629.208275] usb <USB_BUS_PATH>: New USB device found, idVendor=0525, idProduct=a4aa, bcdDevice= 1.00
+[15629.208285] usb <USB_BUS_PATH>: New USB device strings: Mfr=1, Product=2, SerialNumber=0
+[15629.208288] usb <USB_BUS_PATH>: Product: Rockbox media player
+[15629.208292] usb <USB_BUS_PATH>: Manufacturer: Rockbox.org
+[15634.915274] vhci_hcd: unlink->seqnum 124562
+[15634.915304] vhci_hcd: urb->status -104
+[15634.917055] cdc_acm 1-1:1.0: ttyUSB<n>: USB ACM device
+[15684.343549] vhci_hcd: connection closed
+[15684.343741] vhci_hcd: stop threads
+[15684.343745] vhci_hcd: release socket
+[15684.343754] vhci_hcd: disconnect device
+[15684.343802] usb <USB_BUS_PATH>: USB disconnect, Device number <USB_DEVICE>
+[16059.237345] vhci_hcd vhci_hcd.0: pdev(0) rhport(0) sockfd(3)
+[16059.237356] vhci_hcd vhci_hcd.0: devid(131074) speed(3) speed_str(high-speed)
+[16059.237979] vhci_hcd vhci_hcd.0: Device attached
+[16059.489501] usb <USB_BUS_PATH>: new high-speed USB Device number <USB_DEVICE> using vhci_hcd
+[16059.620186] usb <USB_BUS_PATH>: SetAddress Request (16) to port 0
+[16059.648307] usb <USB_BUS_PATH>: New USB device found, idVendor=0525, idProduct=a4af, bcdDevice= 1.00
+[16059.648322] usb <USB_BUS_PATH>: New USB device strings: Mfr=1, Product=2, SerialNumber=0
+[16059.648324] usb <USB_BUS_PATH>: Product: Rockbox media player
+[16059.648328] usb <USB_BUS_PATH>: Manufacturer: Rockbox.org
+[16059.652443] usb-storage 1-1:1.0: USB Mass Storage device detected
+[16059.653766] scsi host1: usb-storage 1-1:1.0
+[16060.781304] scsi 1:0:0:0: Direct-Access     Rockbox  <STORAGE_LABEL> 0.00 PQ: 0 ANSI: 4
+[16060.784984] scsi 1:0:0:1: Direct-Access     Rockbox  SD Card Slot     0.00 PQ: 0 ANSI: 4
+[16060.794930] sd 1:0:0:0: Attached scsi generic sg4 type 0
+[16060.796321] sd 1:0:0:1: Attached scsi generic sg5 type 0
+[16060.827549] sd 1:0:0:1: [sdf] Media removed, stopped polling
+[16060.828906] sd 1:0:0:0: [sde] 122191872 512-byte logical blocks: (62.6 GB/58.3 GiB)
+[16060.830175] sd 1:0:0:0: [sde] Write Protect is off
+[16060.830181] sd 1:0:0:0: [sde] Mode Sense: 0b 00 00 08
+[16060.833815] sd 1:0:0:0: [sde] No Caching mode page found
+[16060.833821] sd 1:0:0:0: [sde] Assuming drive cache: write through
+[16060.839034] sd 1:0:0:1: [sdf] Attached SCSI removable disk
+[16060.917485]  sde:
+[16060.917659] sd 1:0:0:0: [sde] Attached SCSI removable disk

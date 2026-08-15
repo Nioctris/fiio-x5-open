@@ -1,0 +1,43 @@
+=== final USB state ===
+Connected:
+BUSID  VID:PID    DEVICE                                                        STATE
+<BUSID>   152d:0562  USB Attached SCSI (UAS) Mass Storage Device                   Not shared
+<BUSID>   fee1:dead  Rockbox hardware stub                                         Attached
+<BUSID>   05e3:0749  USB Mass Storage Device                                       Not shared
+<BUSID>   1d5c:5100  Generic Billboard Device                                      Not shared
+
+Persisted:
+GUID                                  DEVICE
+<GUID>  JZ4760 USB Boot Device
+<GUID>  USB Mass Storage Device
+<GUID>  USB Input Device, Rockbox media player
+<GUID>  Unknown USB Device (Device Descriptor Request Failed)
+<GUID>  Rockbox hardware stub
+<GUID>  Rockbox media player
+<GUID>  USB Serial Device (COM<n>)
+<GUID>  USB Serial Device (COM<n>)
+<GUID>  USB Serial Device
+<GUID>  Rockbox media player
+<GUID>  USB Serial Device (COM<n>)
+<GUID>  Rockbox hardware stub
+<GUID>  JZ4760 USB Boot Device
+<GUID>  Rockbox media player
+<GUID>  JZ4760 USB Boot Device
+<GUID>  USB Input Device, Rockbox media player
+<GUID>  JZ4760 USB Boot Device
+<GUID>  USB Serial Device (COM<n>)
+<GUID>  USB Input Device, Rockbox media player
+<GUID>  USB Serial Device (COM<n>)
+<GUID>  USB Mass Storage Device
+<GUID>  Rockbox hardware stub
+<GUID>  Rockbox hardware stub
+<GUID>  Rockbox hardware stub
+<GUID>  Rockbox media player
+<GUID>  USB Input Device, Rockbox media player
+<GUID>  JZ4760 USB Boot Device
+<GUID>  JZ4760 USB Boot Device
+
+=== lsusb ===
+Bus <USB_BUS> Device <USB_DEVICE>: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus <USB_BUS> Device <USB_DEVICE>: ID fee1:dead Rockbox.org Rockbox hardware stub
+Bus <USB_BUS> Device <USB_DEVICE>: ID 1d6b:0003 Linux Foundation 3.0 root hub

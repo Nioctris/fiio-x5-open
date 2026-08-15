@@ -634,31 +634,66 @@ static void dma_preinit(void)
     REG_DMAC_DMACR(DMA_SD_TX_CHANNEL(1)) = DMAC_DMACR_DMAE | DMAC_DMACR_FMSC;
 }
 
+#ifdef FIIO_X5_DIAGNOSTICS
+void ICODE_ATTR fiiox5_diag_marker(unsigned int marker)
+{
+    volatile unsigned int *trace = (volatile unsigned int *)0xf4003fe0;
+    unsigned int value = 0x58350000 | marker;
+
+    trace[0] = 0x58355452;
+    trace[1] = value;
+    trace[2] = ~value;
+    asm volatile("sync" ::: "memory");
+
+    if (*(volatile unsigned int *)0xf4003fc0 == (0xb1000000 | marker))
+        ((void (*)(void))0x82000000)();
+}
+#endif
+
 /* Gets called *before* main */
 void ICODE_ATTR system_early_init(void)
 {
     int i;
 
+#ifdef FIIO_X5_DIAGNOSTICS
+    fiiox5_diag_marker(0x01);
+#endif
     commit_discard_idcache();
+#ifdef FIIO_X5_DIAGNOSTICS
+    fiiox5_diag_marker(0x02);
+#endif
 
     write_c0_status(1 << 28 | 1 << 10 ); /* Enable CP | Mask interrupt 2 */
 
     /* Disable all interrupts */
     for(i=0; i<IRQ_INTC_MAX; i++)
         dis_irq(i);
+#ifdef FIIO_X5_DIAGNOSTICS
+    fiiox5_diag_marker(0x03);
+#endif
 
 #ifdef HW_UDELAY_TIMER
     init_delaytimer();
 #endif
+#ifdef FIIO_X5_DIAGNOSTICS
+    fiiox5_diag_marker(0x04);
+#endif
 
     mmu_init();
+#ifdef FIIO_X5_DIAGNOSTICS
+    fiiox5_diag_marker(0x05);
+#endif
 
     /* set ahb arbitrators */
     REG32(HARB0_BASE) = 0x00300000; /* HARB0_PRIOR [bridge, cim, lcd, ipu] */
     REG32(0xb3070048) = 0x00000000; /* Not documented! */
     REG32(HARB2_BASE) = 0x00FFFFFF; /* HARB2_PRIOR [p0b, gps, uhc],[eth, dma, p1br, otg] */
+#ifdef FIIO_X5_DIAGNOSTICS
+    fiiox5_diag_marker(0x06);
+#endif
 
     /* write REG_DDRC_CTRL 8 times to clear ddr fifo */
+#ifndef FIIO_X5
     REG_DDRC_CTRL = 0;
     REG_DDRC_CTRL = 0;
     REG_DDRC_CTRL = 0;
@@ -670,34 +705,63 @@ void ICODE_ATTR system_early_init(void)
 
     pll0_init(CPUFREQ_DEFAULT); // PLL0 drives everything but audio
     pll1_disable();             // Leave PLL1 disabled until audio needs it
+#endif
 
     /* Make sure UARTs are off */
     __cpm_stop_uart0();
     __cpm_stop_uart1();
     __cpm_stop_uart2();
+#ifdef FIIO_X5_DIAGNOSTICS
+    fiiox5_diag_marker(0x07);
+#endif
 #ifdef WITH_SERIAL
     serial_preinit();
 #endif
 
     usb_preinit();
+#ifdef FIIO_X5_DIAGNOSTICS
+    fiiox5_diag_marker(0x08);
+#endif
     dma_preinit();
+#ifdef FIIO_X5_DIAGNOSTICS
+    fiiox5_diag_marker(0x09);
+#endif
 
     /* Enable interrupts at core level */
     enable_interrupt();
+#ifdef FIIO_X5_DIAGNOSTICS
+    fiiox5_diag_marker(0x0a);
+#endif
 }
 
 void system_reboot(void)
 {
+#ifdef FIIO_X5_HOLD_DIAGNOSTIC_SCREEN
+    volatile unsigned int *trace = (volatile unsigned int *)0xf4003fe0;
+
+    trace[0] = 0x58355242; /* X5RB */
+    trace[1] = (unsigned int)__builtin_return_address(0);
+    trace[2] = REG_CPM_RSR;
+    asm volatile("sync" ::: "memory");
+    while (1)
+        asm volatile("ssnop");
+#else
     REG_WDT_WCSR = WCSR_PRESCALE4 | WCSR_CLKIN_EXT;
     REG_WDT_WCNT = 0;
     REG_WDT_WDR = JZ_EXTAL/1000; /* reset after 4ms */
     REG_TCU_TSCR = TSCR_WDT;     /* enable wdt clock */
     REG_WDT_WCER = WCER_TCEN;    /* wdt start */
     while (1);
+#endif
 }
 
 void system_exception_wait(void)
 {
+#ifdef FIIO_X5_HOLD_DIAGNOSTIC_SCREEN
+    /* USB boot can leave Power asserted when an early exception is shown. */
+    while (1)
+        asm volatile("ssnop");
+#else
     /* check for power button without including any .h file */
     while(1)
     {
@@ -705,6 +769,7 @@ void system_exception_wait(void)
             return;
         asm volatile("ssnop");
     }
+#endif
 }
 
 void power_off(void)
@@ -742,6 +807,14 @@ int system_memory_guard(int newmode)
 #ifdef HAVE_ADJUSTABLE_CPU_FREQ
 void set_cpu_frequency(long frequency)
 {
+#ifdef FIIO_X5
+   /* Keep the stock IPL clock tree until its voltage/frequency transitions
+    * have been mapped on hardware. */
+   (void)frequency;
+   cpu_frequency = __cpm_get_pllout2();
+   return;
+#endif
+
    if (frequency == cpu_frequency)
        return;
    else if (frequency < CPUFREQ_MIN)

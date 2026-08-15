@@ -1,0 +1,12 @@
+=== v138 one-shot scope ===
+User explicitly authorized one RAM-only BCLK-divider diagnostic after physical ROM reset.
+Operator confirmed readiness after requested empty-card/disconnected-analog gate.
+No NAND, storage, audio, UAC, DMA, AIC FIFO, GPIO, or Fast-PIO command is permitted.
+=== package / dependency preflight ===
+zip-member-audit.txt: OK
+772c01ca53ee43c4585f164950990443ade56cc175aa644cf2cd2d294973e8ca  artifacts/usb-mode-selector-v138-bclk/rockbox.x5
+e302fe3e3a6313b4cb38f8344c12276804388eed8046956bc666a403840b09d5  x5-research/build/hwstub.bin
+bf37699aa81b9b40df5610cc2dd1818908213f5970a461595d6793e99bc0e372  x5-research/nand-dumps/ddr-hwstub-stage1-v4.bin
+size 1151912 artifacts/usb-mode-selector-v138-bclk/rockbox.x5
+size 12692 x5-research/build/hwstub.bin
+size 16384 x5-research/nand-dumps/ddr-hwstub-stage1-v4.bin

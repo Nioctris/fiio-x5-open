@@ -1,0 +1,15 @@
+=== retained BCLK172 record decode ===
+magic=42313732 version=1 sequence=1
+state=4:PASS phase=26:TERMINAL token=<TOKEN> error=00000000
+before_thread=0000010b before_cp0_status=10000401 before_cpccr=03633310 before_cppcr1=480900c5 before_i2scdr=c000000e before_i2scr=00000010 before_aic_fr=07180057 before_aic_cr=010c4000 before_aic_i2sdiv=00000003 before_aic_sr=02000008 before_aic_i2ssr=00000024 before_dma_dccsr=00000000 before_dma_dsar=00000000 before_dma_dtar=00000000 before_dma_dtcr=00000000 before_dma_drsr=00000000 before_dma_dcmd=00000000 before_dma_dmacr=80000001 before_dma_ipr=00000000 before_dma_cke=00000000 before_dma_irq_mask=00000000 before_gpio_state=00000202
+target_cppcr1=560e0084 target_polls=00002565 target_qualification=00000003
+bclk_target_i2sdiv=00000001 bclk_qualification=00003f3f bclk_restore_i2sdiv=00000003
+rollback_cppcr1=48090084 rollback_polls=00002561 rollback_qualification=00000003
+after_usb_reset_generation=00000003 after_cpccr=03633310 after_cppcr1=480900c5 after_i2scdr=c000000e after_i2scr=00000010 after_aic_fr=07180057 after_aic_cr=010c4000 after_aic_i2sdiv=00000003 after_aic_sr=02000008 after_aic_i2ssr=00000024 after_dma_dccsr=00000000 after_dma_dsar=00000000 after_dma_dtar=00000000 after_dma_dtcr=00000000 after_dma_drsr=00000000 after_dma_dcmd=00000000 after_dma_dmacr=80000001 after_dma_ipr=00000000 after_dma_cke=00000000 after_dma_irq_mask=00000000 after_gpio_state=00000202
+phase_inverse=OK checksum=f169bb51 calculated=f169bb51 OK
+=== final retained evidence hashes ===
+4b9c8a1f235d97894f1ee3356bc6b08b19b7010b8de4fa1b7484152734d5f208  x5-research/v138-bclk-live/bclk172-record.bin
+e302fe3e3a6313b4cb38f8344c12276804388eed8046956bc666a403840b09d5  x5-research/v138-bclk-live/pre-hwstub.bin
+e302fe3e3a6313b4cb38f8344c12276804388eed8046956bc666a403840b09d5  x5-research/v138-bclk-live/post-hwstub.bin
+772c01ca53ee43c4585f164950990443ade56cc175aa644cf2cd2d294973e8ca  artifacts/usb-mode-selector-v138-bclk/rockbox.x5
+e302fe3e3a6313b4cb38f8344c12276804388eed8046956bc666a403840b09d5  x5-research/build/hwstub.bin

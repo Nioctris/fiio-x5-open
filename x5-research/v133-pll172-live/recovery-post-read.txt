@@ -1,0 +1,1 @@
+read 12692 bytes from 0x82000000 to x5-research/v133-pll172-live/recovery-post.bin

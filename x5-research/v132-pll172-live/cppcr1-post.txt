@@ -1,0 +1,2 @@
+CPPCR1 post-recovery=0x48090006
+PLL1EN=0 PLL1S=0

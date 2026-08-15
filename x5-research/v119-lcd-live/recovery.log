@@ -1,0 +1,21 @@
+hwstub jump requested
+usbipd: error: There is no device with busid '<BUSID>'.
+error: Rockbox hwstub not found (fee1:dead)
+usage: jzboot.py [-h]
+                 {probe-rom,run-stage1,stub-info,read-cp0,snapshot-boot,read-trace,prime-trace,select-beacon,restore-diagnostics,stub-load-call,stub-load-run,stub-load,stub-load-recovery-run,read32,write32,write16,write8,read-memory,dump-nand-pages,dump-gpio,watch-gpio,dump-lcd,dump-ddr}
+                 ...
+jzboot.py: error: argument command: invalid choice: 'stub-dump' (choose from 'probe-rom', 'run-stage1', 'stub-info', 'read-cp0', 'snapshot-boot', 'read-trace', 'prime-trace', 'select-beacon', 'restore-diagnostics', 'stub-load-call', 'stub-load-run', 'stub-load', 'stub-load-recovery-run', 'read32', 'write32', 'write16', 'write8', 'read-memory', 'dump-nand-pages', 'dump-gpio', 'watch-gpio', 'dump-lcd', 'dump-ddr')
+sha256sum: x5-research/v119-lcd-live/recovery-post.bin: No such file or directory
+e302fe3e3a6313b4cb38f8344c12276804388eed8046956bc666a403840b09d5  utils/hwstub/stub/jz4760b/build/hwstub.bin
+usbipd: info: Selecting a specific distribution is no longer required. Please file an issue if you believe that the default selection mechanism is not working for you.
+usbipd: info: Using WSL distribution 'Ubuntu-24.04' to attach; the device will be available in all WSL 2 distributions.
+usbipd: info: Detected networking mode 'nat'.
+usbipd: info: Using IP address <IP> to reach the host.
+hwstub protocol: 4.3.0
+target: JZ4760(B)
+JZ chip: 4760 revision=B
+layout: code=0xf4000000+0x3250 stack=0xf4003250+0x300 buffer=0xf4003550+0xab0
+read 12692 bytes from 0x82000000 to x5-research/v119-lcd-live/recovery-post.bin
+e302fe3e3a6313b4cb38f8344c12276804388eed8046956bc666a403840b09d5  x5-research/v119-lcd-live/recovery-post.bin
+e302fe3e3a6313b4cb38f8344c12276804388eed8046956bc666a403840b09d5  utils/hwstub/stub/jz4760b/build/hwstub.bin
+RECOVERY_FULL_CMP_OK

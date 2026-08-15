@@ -1,0 +1,18 @@
+EXCLUDED DIRECTORY
+
+Path:
+  <LOCAL_PATH>
+Requested spelling:
+  --type=boot
+Actual configure result:
+  Normal build selected
+Result:
+  application rockbox.elf/rockbox.x5, not bootloader.elf/bootloader.bin
+
+This directory is not a package origin or baseline. The only checked bootloader
+origin is:
+  <LOCAL_PATH>
+configured with:
+  --type=b
+
+No file from the excluded directory is present in this artifact.

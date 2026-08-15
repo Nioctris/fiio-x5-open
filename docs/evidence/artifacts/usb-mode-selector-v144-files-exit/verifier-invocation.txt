@@ -1,0 +1,14 @@
+Exact full verifier invocation used for the final v144 normal/bootloader pair:
+
+export PATH=/opt/rockbox-toolchain/bin:$PATH
+python3 x5-research/verify-port.py \
+  --source . \
+  --app-build build/usb-mode-selector-v144-files-exit \
+  --selector-build build/usb-mode-selector-v144-files-exit \
+  --boot-build build/fiiox5-bootloader-v144-files-exit-b \
+  --tool-prefix mipsel-elf-
+
+Captured output:
+  build/usb-mode-selector-v144-files-exit/verify-port.log
+Terminal marker:
+  PORT VERIFICATION PASSED

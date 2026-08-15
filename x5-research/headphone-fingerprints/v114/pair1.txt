@@ -1,0 +1,8 @@
+label=PAIR_1
+artifact=artifacts/usb-mode-selector-v114/rockbox.x5
+artifact_sha256=6ab5195bdbbc9b6f9dad9df702baa1ee032cf2a98c728fe88615d5341a22424f
+command=hpfps
+response=HPFPS tick=1129 rc=00000000/00000000/00000000 held=0 orig=80/07/07/07/00 range=00 active=8e/04/04/04/00 final=80/07/07/07/00 adc=b22/b1f/6f8/000,b1c/b18/6fc/000,b12/b0c/6fa/000,b0c/b0a/6f8/000,b07/b02/6f1/000,b02/b00/6ea/000,afa/af8/6f1/000,afa/af5/704/000
+post_baseline=HPFP tick=1135 rc=0/0/0 adc=0000000000000000 enable=cf80b2 control=07a0070700000000 g=0/0/0/0
+recovery=fee1:dead; no persistent output reported
+subjective=brief mild low-frequency roughness at onset and cutoff; middle constant; user said not severe and all good

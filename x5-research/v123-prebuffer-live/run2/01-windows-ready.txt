@@ -1,0 +1,47 @@
+2026-07-21T18:14:59+03:00
+Connected:
+BUSID  VID:PID    DEVICE                                                        STATE
+<BUSID>   152d:0562  USB Attached SCSI (UAS) Mass Storage Device                   Not shared
+<BUSID>   0525:a4b4  USB Input Device, Rockbox media player                        Shared
+<BUSID>   05e3:0749  USB Mass Storage Device                                       Not shared
+<BUSID>   1d5c:5100  Generic Billboard Device                                      Not shared
+
+Persisted:
+GUID                                  DEVICE
+<GUID>  JZ4760 USB Boot Device
+<GUID>  USB Mass Storage Device
+<GUID>  Unknown USB Device (Device Descriptor Request Failed)
+<GUID>  Rockbox hardware stub
+<GUID>  Rockbox media player
+<GUID>  USB Serial Device (COM<n>)
+<GUID>  USB Serial Device (COM<n>)
+<GUID>  Rockbox hardware stub
+<GUID>  USB Serial Device
+<GUID>  Rockbox media player
+<GUID>  USB Serial Device (COM<n>)
+<GUID>  Rockbox hardware stub
+<GUID>  JZ4760 USB Boot Device
+<GUID>  Rockbox media player
+<GUID>  JZ4760 USB Boot Device
+<GUID>  JZ4760 USB Boot Device
+<GUID>  USB Serial Device (COM<n>)
+<GUID>  USB Serial Device (COM<n>)
+<GUID>  USB Mass Storage Device
+<GUID>  Rockbox hardware stub
+<GUID>  Rockbox hardware stub
+<GUID>  Rockbox hardware stub
+<GUID>  Rockbox media player
+<GUID>  USB Input Device, Rockbox media player
+<GUID>  JZ4760 USB Boot Device
+
+
+Profile              Status Class    Service   DriverProvider DriverVersion   FriendlyName                         
+-------              ------ -----    -------   -------------- -------------   ------------                         
+RockboxUAC2Prebuffer OK     USB      usbccgp   Microsoft      10.0.26100.8737 USB Composite Device                 
+RockboxUAC2Prebuffer OK     MEDIA    usbaudio2 Microsoft      10.0.26100.8875 Rockbox media player                 
+RockboxUAC2Prebuffer OK     HIDClass HidUsb    Microsoft      10.0.26100.8875 USB Input Device                     
+RockboxUAC2Prebuffer OK     HIDClass           Microsoft      10.0.26100.1    HID-compliant consumer control device
+RockboxUAC2Prebuffer OK     HIDClass           Microsoft      10.0.26100.8875 HID-compliant vendor-defined device  
+
+
+PASS: healthy X5 USB audio profile: RockboxUAC2Prebuffer.

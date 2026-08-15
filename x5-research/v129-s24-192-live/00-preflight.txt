@@ -1,0 +1,16 @@
+2026-07-22T00:25:49+03:00
+2026-07-22T00:25:54+03:00
+Connected:
+BUSID  VID:PID    DEVICE                                                        STATE
+<BUSID>   152d:0562  USB Attached SCSI (UAS) Mass Storage Device                   Not shared
+<BUSID>   fee1:dead  Rockbox hardware stub                                         Shared
+<BUSID>   05e3:0749  USB Mass Storage Device                                       Not shared
+<BUSID>   1d5c:5100  Generic Billboard Device                                      Not shared
+
+Persisted:
+GUID                                  DEVICE
+<GUID>  JZ4760 USB Boot Device
+<GUID>  USB Mass Storage Device
+<GUID>  USB Input Device, Rockbox media player
+Bus <USB_BUS> Device <USB_DEVICE>: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus <USB_BUS> Device <USB_DEVICE>: ID 1d6b:0003 Linux Foundation 3.0 root hub

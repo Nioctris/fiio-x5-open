@@ -1,0 +1,28 @@
+Final application origin:
+  <LOCAL_PATH>
+Configure:
+  ../../tools/configure --target=fiiox5 --type=normal
+Build:
+  PATH=/opt/rockbox-toolchain/bin:$PATH make -j$(nproc)
+  PATH=/opt/rockbox-toolchain/bin:$PATH make zip
+
+Final checked bootloader origin:
+  <LOCAL_PATH>
+Configure:
+  ../../tools/configure --target=fiiox5 --type=b
+Build:
+  PATH=/opt/rockbox-toolchain/bin:$PATH make -j$(nproc)
+
+Same-day effective-v142 control origins:
+  source: <TEMP_PATH>
+  application: <TEMP_PATH>
+  bootloader: <TEMP_PATH>
+The control was reconstructed from the current source of truth by reversing only
+source-v142-effective-to-v144.patch. Its usb_screen.o hash matches final v142.
+The current .git metadata was present only so RBVERSION matched the same-day
+v144 build and unrelated version objects remained comparable.
+
+Explicitly excluded wrong configuration:
+  <LOCAL_PATH>
+The unsupported --type=boot spelling selected a normal application build. No
+file from that directory supplies this package.

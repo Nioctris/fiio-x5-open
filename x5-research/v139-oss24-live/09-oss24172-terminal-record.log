@@ -1,0 +1,4 @@
+OSS24172 TERMINAL valid=1 magic=4f323431 version=1 seq=1 state=4 phase=34 inv=ffffffdd err=00000000 sum=a8eabc12 words=68 livegen=3
+OSS24172 ACCEPTANCE accepting=1 reason=strict OSS24172 PASS; OSS24 was stopped and restored OSS16
+saved <LOCAL_PATH> (272 bytes sha256=226cb589305f93693e4370f2d77dbd31d09bcac7e26d2026bf9f4b7870457d1d)
+strict-record-exit=0

@@ -2311,7 +2311,10 @@ const struct settings_list settings[] = {
 #endif
 
 #ifdef USB_ENABLE_AUDIO
-    CHOICE_SETTING(0, usb_audio, LANG_USB_DAC, 0, "usb-dac", "never,always,while_charge_only,while_mass_storage", usb_set_audio, 4,
+#ifndef TARGET_USB_AUDIO_DEFAULT
+#define TARGET_USB_AUDIO_DEFAULT 0
+#endif
+    CHOICE_SETTING(0, usb_audio, LANG_USB_DAC, TARGET_USB_AUDIO_DEFAULT, "usb-dac", "never,always,while_charge_only,while_mass_storage", usb_set_audio, 4,
         ID2P(LANG_NEVER), ID2P(LANG_ALWAYS), ID2P(LANG_WHILE_USB_CHARGE_ONLY), ID2P(LANG_WHILE_MASS_STORAGE_USB_ONLY)),
 #endif
 
@@ -2368,6 +2371,21 @@ const struct settings_list settings[] = {
                    "Performance"),
 #endif
 #if !defined(SIMULATOR) && !defined(USB_NONE) && (defined(HAVE_USB_ADB) || defined(HAVE_USB_POWER))
+#ifdef FIIO_X5_USB_MODE_SELECTOR
+    CHOICE_SETTING(F_CB_ON_SELECT_ONLY|F_CB_ONLY_IF_CHANGED,
+                   usb_mode,
+                   LANG_USB_MODE,
+                   USBMODE_DEFAULT,
+                   "usb mode",
+                   "files,charge,dev,dac",
+                   usb_set_mode,
+                   4,
+                   ID2P(LANG_USB_MODE_FILES),
+                   ID2P(LANG_USB_MODE_CHARGE),
+                   ID2P(LANG_USB_MODE_DEV),
+                   ID2P(LANG_USB_MODE_DAC)
+        ),
+#else
     CHOICE_SETTING(0,
                    usb_mode,
                    LANG_USB_MODE,
@@ -2390,6 +2408,7 @@ const struct settings_list settings[] = {
                    ,ID2P(LANG_USB_MODE_ADB)
 #endif
         ),
+#endif
 #endif
 #if defined(BUTTON_REC) || \
     (CONFIG_KEYPAD == GIGABEAT_PAD) || \

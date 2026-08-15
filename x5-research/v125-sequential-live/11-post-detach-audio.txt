@@ -1,0 +1,1 @@
+AUDIO session=18 active=1 playing=1 alt=1 freq=96000 bytes=421380096 queued=51 dropped=77 packets=8778752 statuserr=0 badpkt=0 badgroup=0 ringdrop=77 underevents=0 underflow=0 overflow=0 volume=-33 alloc_failed=0

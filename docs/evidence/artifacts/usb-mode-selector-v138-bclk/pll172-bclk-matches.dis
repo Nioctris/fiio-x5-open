@@ -1,0 +1,56 @@
+
+build/usb-mode-selector-v138-bclk/rockbox.elf:     file format elf32-littlemips
+
+
+Disassembly of section .text:
+
+8008fd8c <pll172_bclk_matches>:
+8008fd8c:	3c02a1ff 	lui	v0,0xa1ff
+8008fd90:	27bdffe0 	addiu	sp,sp,-32
+8008fd94:	3442f000 	ori	v0,v0,0xf000
+8008fd98:	afb20018 	sw	s2,24(sp)
+8008fd9c:	8c520040 	lw	s2,64(v0)
+8008fda0:	3c02b000 	lui	v0,0xb000
+8008fda4:	afb00010 	sw	s0,16(sp)
+8008fda8:	8c500060 	lw	s0,96(v0)
+8008fdac:	3c023fff 	lui	v0,0x3fff
+8008fdb0:	3442fffa 	ori	v0,v0,0xfffa
+8008fdb4:	02028021 	addu	s0,s0,v0
+8008fdb8:	3c02b002 	lui	v0,0xb002
+8008fdbc:	8c420010 	lw	v0,16(v0)
+8008fdc0:	36521000 	ori	s2,s2,0x1000
+8008fdc4:	afb10014 	sw	s1,20(sp)
+8008fdc8:	afbf001c 	sw	ra,28(sp)
+8008fdcc:	00808825 	move	s1,a0
+8008fdd0:	14520002 	bne	v0,s2,8008fddc <pll172_bclk_matches+0x50>
+8008fdd4:	2e100001 	sltiu	s0,s0,1
+8008fdd8:	36100002 	ori	s0,s0,0x2
+8008fddc:	3c02b002 	lui	v0,0xb002
+8008fde0:	8c420030 	lw	v0,48(v0)
+8008fde4:	50510001 	beql	v0,s1,8008fdec <pll172_bclk_matches+0x60>
+8008fde8:	36100004 	ori	s0,s0,0x4
+8008fdec:	0c021d5a 	jal	80087568 <udelay>
+8008fdf0:	24040064 	li	a0,100
+8008fdf4:	3c02b000 	lui	v0,0xb000
+8008fdf8:	8c430060 	lw	v1,96(v0)
+8008fdfc:	3c02c000 	lui	v0,0xc000
+8008fe00:	24420006 	addiu	v0,v0,6
+8008fe04:	50620001 	beql	v1,v0,8008fe0c <pll172_bclk_matches+0x80>
+8008fe08:	36100008 	ori	s0,s0,0x8
+8008fe0c:	3c02b002 	lui	v0,0xb002
+8008fe10:	8c420010 	lw	v0,16(v0)
+8008fe14:	50520001 	beql	v0,s2,8008fe1c <pll172_bclk_matches+0x90>
+8008fe18:	36100010 	ori	s0,s0,0x10
+8008fe1c:	3c02b002 	lui	v0,0xb002
+8008fe20:	8c420030 	lw	v0,48(v0)
+8008fe24:	50510001 	beql	v0,s1,8008fe2c <pll172_bclk_matches+0xa0>
+8008fe28:	36100020 	ori	s0,s0,0x20
+8008fe2c:	8fbf001c 	lw	ra,28(sp)
+8008fe30:	8fb20018 	lw	s2,24(sp)
+8008fe34:	8fb10014 	lw	s1,20(sp)
+8008fe38:	02001025 	move	v0,s0
+8008fe3c:	8fb00010 	lw	s0,16(sp)
+8008fe40:	03e00008 	jr	ra
+8008fe44:	27bd0020 	addiu	sp,sp,32
+
+Disassembly of section .iram:

@@ -1,0 +1,12 @@
+=== v139 one-shot scope ===
+User authorized one RAM-only OSS16->OSS24->OSS16 diagnostic after physical reset.
+Operator confirmed empty-card/disconnected-analog gate.
+No NAND, storage, audio, UAC, DMA, FIFO write/flush, GPIO, or Fast-PIO command is permitted.
+=== package / dependency preflight ===
+zip-member-audit.txt: OK
+07b45809436505ec7cc6f3a77b15ac686b11f4bd48f0fa62c59a5dadd7063d8d  artifacts/usb-mode-selector-v139-oss24/rockbox.x5
+e302fe3e3a6313b4cb38f8344c12276804388eed8046956bc666a403840b09d5  x5-research/build/hwstub.bin
+bf37699aa81b9b40df5610cc2dd1818908213f5970a461595d6793e99bc0e372  x5-research/nand-dumps/ddr-hwstub-stage1-v4.bin
+size 1153128 artifacts/usb-mode-selector-v139-oss24/rockbox.x5
+size 12692 x5-research/build/hwstub.bin
+size 16384 x5-research/nand-dumps/ddr-hwstub-stage1-v4.bin

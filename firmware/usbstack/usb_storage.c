@@ -350,6 +350,39 @@ static enum {
     WAITING_FOR_CSW_COMPLETION
 } state = WAITING_FOR_COMMAND;
 
+#ifdef FIIO_X5_USB_MODE_SELECTOR
+enum x5_msc_diag_index {
+    X5_MSC_INIT_COUNT,
+    X5_MSC_CONNECTION_COUNT,
+    X5_MSC_DISCONNECT_COUNT,
+    X5_MSC_CONTROL_COUNT,
+    X5_MSC_TRANSFER_COUNT,
+    X5_MSC_CBW_COUNT,
+    X5_MSC_LAST_OPCODE,
+    X5_MSC_LAST_LUN,
+    X5_MSC_LAST_CSW_STATUS,
+    X5_MSC_TEST_READY_COUNT,
+    X5_MSC_CAPACITY10_COUNT,
+    X5_MSC_CAPACITY16_COUNT,
+    X5_MSC_BLOCK_SIZE,
+    X5_MSC_BLOCK_COUNT_LO,
+    X5_MSC_BLOCK_COUNT_HI,
+    X5_MSC_LUN_PRESENT,
+    X5_MSC_EXCLUSIVE_AT_CBW,
+    X5_MSC_BOT_STATE,
+    X5_MSC_DIAG_COUNT,
+};
+
+static volatile uint32_t x5_msc_diag[X5_MSC_DIAG_COUNT];
+
+void fiiox5_usb_storage_diag_state(uint32_t *out)
+{
+    for (unsigned int i = 0; i < X5_MSC_DIAG_COUNT; ++i)
+        out[i] = x5_msc_diag[i];
+    out[X5_MSC_BOT_STATE] = state;
+}
+#endif
+
 #if CONFIG_RTC
 static void yearday_to_daymonth(int yd, int y, int *d, int *m)
 {
@@ -402,6 +435,9 @@ void usb_set_skip_first_drive(bool skip)
 /* called by usb_core_init() */
 static void usb_storage_init(void)
 {
+#ifdef FIIO_X5_USB_MODE_SELECTOR
+    x5_msc_diag[X5_MSC_INIT_COUNT]++;
+#endif
     logf("usb_storage_init done");
 }
 
@@ -437,6 +473,9 @@ static int usb_handle = 0;
 #endif
 static int usb_storage_init_connection(void)
 {
+#ifdef FIIO_X5_USB_MODE_SELECTOR
+    x5_msc_diag[X5_MSC_CONNECTION_COUNT]++;
+#endif
     logf("ums: set config");
     /* prime rx endpoint. We only need room for commands */
     state = WAITING_FOR_COMMAND;
@@ -474,7 +513,8 @@ static int usb_storage_init_connection(void)
     ramdisk_buffer = tb.transfer_buffer + ALLOCATE_BUFFER_SIZE;
 #endif
 #endif
-    usb_drv_recv_nonblocking(EP_OUT, cbw_buffer, MAX_CBW_SIZE);
+    usb_drv_recv_nonblocking(EP_OUT, cbw_buffer,
+                             sizeof(struct command_block_wrapper));
 
     int i;
     for(i=0;i<storage_num_drives();i++) {
@@ -487,6 +527,9 @@ static int usb_storage_init_connection(void)
 
 void usb_storage_disconnect(void)
 {
+#ifdef FIIO_X5_USB_MODE_SELECTOR
+    x5_msc_diag[X5_MSC_DISCONNECT_COUNT]++;
+#endif
 #ifndef USB_STATIC_ALLOC
     usb_handle = core_free(usb_handle);
 #endif
@@ -495,6 +538,9 @@ void usb_storage_disconnect(void)
 /* called by usb_core_transfer_complete() */
 static void usb_storage_transfer_complete(int ep,int dir,int status,int length)
 {
+#ifdef FIIO_X5_USB_MODE_SELECTOR
+    x5_msc_diag[X5_MSC_TRANSFER_COUNT]++;
+#endif
     (void)ep;
     struct command_block_wrapper* cbw = (void*)cbw_buffer;
 #if CONFIG_RTC
@@ -696,6 +742,9 @@ static void usb_storage_send_smart(uint8_t cmd)
 /* called by usb_core_control_request() */
 static bool usb_storage_control_request(struct usb_ctrlrequest* req, uint8_t* reqdata, size_t reqdata_size)
 {
+#ifdef FIIO_X5_USB_MODE_SELECTOR
+    x5_msc_diag[X5_MSC_CONTROL_COUNT]++;
+#endif
     (void)reqdata;
     (void)reqdata_size;
 
@@ -776,6 +825,12 @@ static void handle_scsi(struct command_block_wrapper* cbw)
     bool lun_present=true;
     unsigned char lun = cbw->lun;
 
+#ifdef FIIO_X5_USB_MODE_SELECTOR
+    x5_msc_diag[X5_MSC_CBW_COUNT]++;
+    x5_msc_diag[X5_MSC_LAST_OPCODE] = cbw->command_block[0];
+    x5_msc_diag[X5_MSC_LAST_LUN] = lun;
+#endif
+
     if(letoh32(cbw->signature) != CBW_SIGNATURE) {
         logf("ums: bad cbw signature (%x)", cbw->signature);
         usb_drv_stall(EP_IN, true,true);
@@ -814,12 +869,27 @@ static void handle_scsi(struct command_block_wrapper* cbw)
     uint32_t bsize = block_size*block_size_mult;
     sector_t bcount = block_count/block_size_mult;
 
+#ifdef FIIO_X5_USB_MODE_SELECTOR
+    x5_msc_diag[X5_MSC_BLOCK_SIZE] = bsize;
+    x5_msc_diag[X5_MSC_BLOCK_COUNT_LO] = (uint32_t)bcount;
+#ifdef STORAGE_64BIT_SECTOR
+    x5_msc_diag[X5_MSC_BLOCK_COUNT_HI] = (uint32_t)(bcount >> 32);
+#else
+    x5_msc_diag[X5_MSC_BLOCK_COUNT_HI] = 0;
+#endif
+    x5_msc_diag[X5_MSC_LUN_PRESENT] = lun_present;
+    x5_msc_diag[X5_MSC_EXCLUSIVE_AT_CBW] = usb_exclusive_storage();
+#endif
+
     cur_cmd.tag = cbw->tag;
     cur_cmd.lun = lun;
     cur_cmd.cur_cmd = cbw->command_block[0];
 
     switch (cbw->command_block[0]) {
         case SCSI_TEST_UNIT_READY:
+#ifdef FIIO_X5_USB_MODE_SELECTOR
+            x5_msc_diag[X5_MSC_TEST_READY_COUNT]++;
+#endif
             logf("scsi test_unit_ready %d",lun);
             if(!usb_exclusive_storage()) {
                 send_csw(UMS_STATUS_FAIL);
@@ -1061,6 +1131,9 @@ static void handle_scsi(struct command_block_wrapper* cbw)
         }
 
         case SCSI_READ_CAPACITY_10: {
+#ifdef FIIO_X5_USB_MODE_SELECTOR
+            x5_msc_diag[X5_MSC_CAPACITY10_COUNT]++;
+#endif
             logf("scsi read_capacity10 %d",lun);
 
             if(lun_present) {
@@ -1092,6 +1165,9 @@ static void handle_scsi(struct command_block_wrapper* cbw)
             break;
         }
         case SCSI_READ_CAPACITY_16: {
+#ifdef FIIO_X5_USB_MODE_SELECTOR
+            x5_msc_diag[X5_MSC_CAPACITY16_COUNT]++;
+#endif
             logf("scsi read_capacity16 %d",lun);
 
             if(lun_present) {
@@ -1423,6 +1499,9 @@ static void receive_block_data(void *data,int size)
 
 static void send_csw(int status)
 {
+#ifdef FIIO_X5_USB_MODE_SELECTOR
+    x5_msc_diag[X5_MSC_LAST_CSW_STATUS] = status;
+#endif
     tb.csw->signature = htole32(CSW_SIGNATURE);
     tb.csw->tag = cur_cmd.tag;
     tb.csw->data_residue = 0;
@@ -1433,7 +1512,8 @@ static void send_csw(int status)
     state = WAITING_FOR_CSW_COMPLETION_OR_COMMAND;
     //logf("CSW: %X",status);
     /* Already start waiting for the next command */
-    usb_drv_recv_nonblocking(EP_OUT, cbw_buffer, MAX_CBW_SIZE);
+    usb_drv_recv_nonblocking(EP_OUT, cbw_buffer,
+                             sizeof(struct command_block_wrapper));
     /* The next completed transfer will be either the CSW one
      * or the new command */
 

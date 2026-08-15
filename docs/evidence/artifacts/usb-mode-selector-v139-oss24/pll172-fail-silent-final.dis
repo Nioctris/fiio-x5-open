@@ -1,0 +1,34 @@
+
+build/usb-mode-selector-v139-oss24/rockbox.elf:     file format elf32-littlemips
+
+
+Disassembly of section .text:
+
+8008fa74 <pll172_fail_silent>:
+8008fa74:	3c02b001 	lui	v0,0xb001
+8008fa78:	3c030200 	lui	v1,0x200
+8008fa7c:	ac430014 	sw	v1,20(v0)
+8008fa80:	24031000 	li	v1,4096
+8008fa84:	ac430114 	sw	v1,276(v0)
+8008fa88:	3c02b002 	lui	v0,0xb002
+8008fa8c:	8c430004 	lw	v1,4(v0)
+8008fa90:	2404bffd 	li	a0,-16387
+8008fa94:	00641824 	and	v1,v1,a0
+8008fa98:	ac430004 	sw	v1,4(v0)
+8008fa9c:	8c430010 	lw	v1,16(v0)
+8008faa0:	3c047fff 	lui	a0,0x7fff
+8008faa4:	34631000 	ori	v1,v1,0x1000
+8008faa8:	ac430010 	sw	v1,16(v0)
+8008faac:	3c02b000 	lui	v0,0xb000
+8008fab0:	8c430060 	lw	v1,96(v0)
+8008fab4:	3484ffff 	ori	a0,a0,0xffff
+8008fab8:	00641824 	and	v1,v1,a0
+8008fabc:	ac430060 	sw	v1,96(v0)
+8008fac0:	8c430000 	lw	v1,0(v0)
+8008fac4:	3c040040 	lui	a0,0x40
+8008fac8:	00641825 	or	v1,v1,a0
+8008facc:	ac430000 	sw	v1,0(v0)
+8008fad0:	03e00008 	jr	ra
+8008fad4:	00000000 	nop
+
+Disassembly of section .iram:

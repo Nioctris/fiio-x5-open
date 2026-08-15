@@ -1,0 +1,17 @@
+2ba42e36bd9e62e0f004a3f470c0a8e2967353f16f67f45e69685c25f1403ca7  x5-research/sd-factory-rockbox-v5-deploy/sector0-post.bin
+SECTOR0_POST_OK sig=55aa bps=512 FAT32
+SOURCE   TARGET          FSTYPE OPTIONS
+<BLOCK_DEVICE> /mnt/x5-v5-post vfat   ro,nosuid,nodev,noexec,relatime,fmask=0022,dmask=0022,codepage=437,iocharset=ascii,shortname=mixed,utf8,errors=remount-ro
+ROOT POST
+.rockbox	d	32768
+Music	d	32768
+Nebulite - Wedding Waltz (freetouse.com).mp3	f	5363605
+Podcasts	d	32768
+Recordings	d	32768
+System Volume Information	d	32768
+factory.x5	f	1171860
+RO_TRIGGER_POST_OK factory.x5-only
+mounted-final size=1171860 sha256=ff443bdaa621d0bfc00dd7ccecc244eb11ef49ab7250a3c9540ac1cc509f41fc
+ff443bdaa621d0bfc00dd7ccecc244eb11ef49ab7250a3c9540ac1cc509f41fc  artifacts/sd-factory-rockbox-v5/factory.x5
+ff443bdaa621d0bfc00dd7ccecc244eb11ef49ab7250a3c9540ac1cc509f41fc  x5-research/sd-factory-rockbox-v5-deploy/factory-post-reinsert.bin
+RO_SAFE_UNMOUNT_OK

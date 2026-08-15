@@ -1,0 +1,11 @@
+
+Profile                     Status Class    Service   DriverProvider DriverVersion   FriendlyName                      
+-------                     ------ -----    -------   -------------- -------------   ------------                      
+RockboxUAC2S24Direct192Safe OK     HIDClass           Microsoft      10.0.26100.8875 HID-compliant vendor-defined de...
+RockboxUAC2S24Direct192Safe OK     HIDClass HidUsb    Microsoft      10.0.26100.8875 USB Input Device                  
+RockboxUAC2S24Direct192Safe OK     USB      usbccgp   Microsoft      10.0.26100.8737 USB Composite Device              
+RockboxUAC2S24Direct192Safe OK     MEDIA    usbaudio2 Microsoft      10.0.26100.8875 Rockbox media player              
+RockboxUAC2S24Direct192Safe OK     HIDClass           Microsoft      10.0.26100.1    HID-compliant consumer control ...
+
+
+PASS: healthy X5 USB audio profile: RockboxUAC2S24Direct192Safe.

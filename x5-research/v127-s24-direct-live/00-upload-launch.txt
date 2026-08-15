@@ -1,0 +1,27 @@
+2026-07-21T22:29:12+03:00
+Bus <USB_BUS> Device <USB_DEVICE>: ID fee1:dead Rockbox.org Rockbox hardware stub
+hwstub protocol: 4.3.0
+target: JZ4760(B)
+JZ chip: 4760 revision=B
+layout: code=0xf4000000+0x3250 stack=0xf4003250+0x300 buffer=0xf4003550+0xab0
+read 12692 bytes from 0x82000000 to x5-research/v127-s24-direct-live/recovery-pre.bin
+e302fe3e3a6313b4cb38f8344c12276804388eed8046956bc666a403840b09d5  x5-research/v127-s24-direct-live/recovery-pre.bin
+8f3d07e498b9e83c2f9d73d6201b67bf9b2ad7bb95a38f17e22e16b22dbad54c  artifacts/usb-mode-selector-v127/rockbox.x5
+RECOVERY_PRE_FULL_CMP_OK
+uploaded 131072/1141544 bytes
+uploaded 262144/1141544 bytes
+uploaded 393216/1141544 bytes
+uploaded 524288/1141544 bytes
+uploaded 655360/1141544 bytes
+uploaded 786432/1141544 bytes
+uploaded 917504/1141544 bytes
+uploaded 1048576/1141544 bytes
+verified 131072/1141544 bytes
+verified 262144/1141544 bytes
+verified 393216/1141544 bytes
+verified 524288/1141544 bytes
+verified 655360/1141544 bytes
+verified 786432/1141544 bytes
+verified 917504/1141544 bytes
+verified 1048576/1141544 bytes
+uploaded and fully verified 1141544 bytes at 0x80004000; jumped to 0x80004000 (RAM only)

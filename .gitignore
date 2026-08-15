@@ -1,4 +1,7 @@
 # /
+# Local agent/session state is never part of a public source tree.
+/.pi/
+/.pi-subagents/
 /build*
 /sim*
 /output
@@ -334,3 +337,33 @@ __pycache__
 
 # /utils/time-sync/
 /utils/time-sync/time-sync
+
+# Generated/private X5 research trees and payloads.  Selected public evidence
+# is staged under docs/evidence/ rather than under the private artifact tree.
+/artifacts/
+/x5-research/.venv/
+/x5-research/build/
+/x5-research/extracted/
+/x5-research/extracted20/
+/x5-research/extracted27/
+/x5-research/extracted-green/
+/x5-research/green/
+/x5-research/harmony/
+/x5-research/mips-toolchain/
+/x5-research/mips-tools/
+/x5-research/nand-dumps/
+/x5-research/nand-probe/
+/x5-research/nand-read/
+/x5-research/toolchain-debs/
+/x5-research/*.fw
+/x5-research/*.bin
+/x5-research/*.deb
+/x5-research/*.rar
+/x5-research/*.wav
+/x5-research/**/*.x5
+/x5-research/**/*.fw
+/x5-research/**/*.bin
+/x5-research/**/*.elf
+/x5-research/**/*.o
+/x5-research/**/*.zip
+/x5-research/**/*.pyc

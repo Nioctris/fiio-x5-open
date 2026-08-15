@@ -157,6 +157,7 @@
 #define RG_NANO_PAD        77
 #define CTRU_PAD           78
 #define HIBY_R3PROII_PAD   79
+#define FIIO_X5_PAD        80
 
 /* CONFIG_REMOTE_KEYPAD */
 #define H100_REMOTE   1
@@ -273,6 +274,7 @@
 #define LCD_SHANLING_Q1   70 /* as used by the Shanling Q1 */
 #define LCD_EROSQ         71 /* as used by the ErosQ (native) */
 #define LCD_ECHO_R1       72 /* ILI9342, as used by the Echo R1 */
+#define LCD_FIIOX5        73 /* R61509-family panel used by the FiiO X5 */
 
 /* LCD_PIXELFORMAT */
 #define HORIZONTAL_PACKING 1
@@ -554,6 +556,8 @@ Lyre prototype 1 */
 #include "config/agptekrocker.h"
 #elif defined(XDUOO_X3)
 #include "config/xduoox3.h"
+#elif defined(FIIO_X5)
+#include "config/fiiox5.h"
 #elif defined(XDUOO_X3II)
 #include "config/xduoox3ii.h"
 #elif defined(XDUOO_X20)
@@ -1216,6 +1220,16 @@ Lyre prototype 1 */
 #define INITDATA_ATTR
 #endif
 
+/* Keep X5 bring-up code at its linked load address. The generic JZ4760 init
+ * relocation is not needed with 64 MiB RAM and complicates cache diagnosis. */
+#ifdef FIIO_X5_NO_INIT_RELOCATION
+#undef HAVE_INIT_ATTR
+#undef INIT_ATTR
+#undef INITDATA_ATTR
+#define INIT_ATTR
+#define INITDATA_ATTR
+#endif
+
 /* We need to call storage_init more than once only if USB storage mode is
  * handled in hardware:
  * Deinit storage -> let hardware handle USB mode -> storage_init() again
@@ -1380,8 +1394,16 @@ Lyre prototype 1 */
 #define USB_ENABLE_STORAGE
 #endif /* USB_HAS_BULK */
 
+#if defined(FIIO_X5_USB_AUDIO_BRINGUP) && \
+    !defined(FIIO_X5_USB_COMBO_PROFILE) && \
+    !defined(FIIO_X5_USB_MODE_SELECTOR)
+#undef USB_ENABLE_STORAGE
+#endif
+
 #ifdef USB_HAS_INTERRUPT
+#ifndef USB_DISABLE_HID
 #define USB_ENABLE_HID
+#endif
 #else
 #define USB_ENABLE_CHARGING_ONLY
 #endif
@@ -1389,6 +1411,16 @@ Lyre prototype 1 */
 
 #ifdef USB_HAS_ISOCHRONOUS
 #define USB_ENABLE_AUDIO
+#endif
+
+#ifdef FIIO_X5_USB_SERIAL_DIAGNOSTICS
+#define USB_ENABLE_SERIAL
+#undef USB_ENABLE_AUDIO
+#endif
+
+#ifdef FIIO_X5_USB_MODE_SELECTOR
+#define USB_ENABLE_SERIAL
+#define USB_ENABLE_CHARGING_ONLY
 #endif
 
 #if defined(USB_HAS_INTERRUPT) && defined(USB_HAS_ISOCHRONOUS) && USB_VENDOR_ID == 0x05ac

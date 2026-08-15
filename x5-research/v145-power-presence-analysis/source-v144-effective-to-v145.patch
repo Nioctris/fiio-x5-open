@@ -1,0 +1,781 @@
+--- a/firmware/target/mips/ingenic_jz47xx/fiio_x5/power-presence-fiio-x5.h
++++ b/firmware/target/mips/ingenic_jz47xx/fiio_x5/power-presence-fiio-x5.h
+@@ -0,0 +1,221 @@
++/***************************************************************************
++ * Fail-closed AXP192 external-power classification and RAM-only telemetry
++ * for the first-generation FiiO X5.
++ *
++ * Register 0x00 bits 7 and 5 are the documented physical ACIN and VBUS
++ * presence indicators. Bit 0 is only the boot-source latch. Until the X5 is
++ * measured unplugged, every other successful pattern without a presence bit
++ * remains UNKNOWN rather than being allowed to authorize power-off.
++ ****************************************************************************/
++
++#ifndef POWER_PRESENCE_FIIO_X5_H
++#define POWER_PRESENCE_FIIO_X5_H
++
++#include <stdbool.h>
++#include <stddef.h>
++#include <stdint.h>
++
++#define FIIOX5_POWER_PRESENCE_MAGIC       0x58355031u /* "X5P1" */
++#define FIIOX5_POWER_PRESENCE_VERSION     1u
++#define FIIOX5_POWER_PRESENCE_RING_SIZE   8u
++#define FIIOX5_POWER_PRESENCE_PRESENT_MASK 0xa0u
++
++enum fiiox5_power_presence_class
++{
++    FIIOX5_POWER_PRESENCE_UNKNOWN = 0,
++    FIIOX5_POWER_PRESENCE_ABSENT = 1,
++    FIIOX5_POWER_PRESENCE_PRESENT = 2,
++    FIIOX5_POWER_PRESENCE_CLASS_COUNT = 3,
++};
++
++struct fiiox5_power_presence_segment
++{
++    uint32_t start_tick;
++    uint32_t end_tick;
++    uint32_t samples;
++    uint32_t meta;
++};
++
++struct fiiox5_power_presence_record
++{
++    uint32_t magic;
++    uint32_t version;
++    uint32_t total_calls;
++    uint32_t ok_reads;
++    uint32_t read_errors;
++    uint32_t class_counts[FIIOX5_POWER_PRESENCE_CLASS_COUNT];
++    uint32_t transition_count;
++    uint32_t dropped_segments;
++    uint32_t latest_tick;
++    int32_t latest_result;
++    uint32_t latest_input;
++    uint32_t latest_meta;
++    uint32_t last_present_tick;
++    uint32_t last_unknown_tick;
++    uint32_t last_absent_generation;
++    struct fiiox5_power_presence_segment last_absent;
++    uint32_t ring_count;
++    uint32_t ring_head;
++    struct fiiox5_power_presence_segment
++        ring[FIIOX5_POWER_PRESENCE_RING_SIZE];
++};
++
++/* Segment/latest metadata layout. */
++#define FIIOX5_POWER_META_CLASS_MASK  0x3u
++#define FIIOX5_POWER_META_VALID       0x4u
++#define FIIOX5_POWER_META_RAW_AND(m)  (((m) >> 8) & 0xffu)
++#define FIIOX5_POWER_META_RAW_OR(m)   (((m) >> 16) & 0xffu)
++#define FIIOX5_POWER_META_LAST_RAW(m) (((m) >> 24) & 0xffu)
++
++static inline enum fiiox5_power_presence_class
++fiiox5_power_presence_classify(int read_result, uint8_t raw)
++{
++    if (read_result != 0)
++        return FIIOX5_POWER_PRESENCE_UNKNOWN;
++
++    if ((raw & FIIOX5_POWER_PRESENCE_PRESENT_MASK) != 0)
++        return FIIOX5_POWER_PRESENCE_PRESENT;
++
++    if (raw == 0x00 || raw == 0x01)
++        return FIIOX5_POWER_PRESENCE_ABSENT;
++
++    return FIIOX5_POWER_PRESENCE_UNKNOWN;
++}
++
++/* This helper is deliberately unused by v145 policy code. It freezes the
++ * fail-closed rule for later tests: one successful ABSENT sample is necessary
++ * but will not by itself be sufficient for the future 20-minute policy. */
++static inline bool fiiox5_power_presence_sample_allows_shutdown(
++    int read_result, uint8_t raw)
++{
++    return fiiox5_power_presence_classify(read_result, raw) ==
++           FIIOX5_POWER_PRESENCE_ABSENT;
++}
++
++static inline uint32_t fiiox5_power_presence_make_meta(
++    enum fiiox5_power_presence_class power_class, bool valid, uint8_t raw_and,
++    uint8_t raw_or, uint8_t last_raw)
++{
++    return (uint32_t)power_class |
++           (valid ? FIIOX5_POWER_META_VALID : 0u) |
++           ((uint32_t)raw_and << 8) |
++           ((uint32_t)raw_or << 16) |
++           ((uint32_t)last_raw << 24);
++}
++
++static inline void fiiox5_power_presence_init(
++    struct fiiox5_power_presence_record *record)
++{
++    uint32_t *words = (uint32_t *)record;
++    unsigned int i;
++
++    for (i = 0; i < sizeof(*record) / sizeof(*words); ++i)
++        words[i] = 0;
++
++    record->magic = FIIOX5_POWER_PRESENCE_MAGIC;
++    record->version = FIIOX5_POWER_PRESENCE_VERSION;
++    record->latest_result = -1;
++    record->latest_meta = fiiox5_power_presence_make_meta(
++        FIIOX5_POWER_PRESENCE_UNKNOWN, false, 0xff, 0, 0);
++}
++
++static inline enum fiiox5_power_presence_class
++fiiox5_power_presence_segment_class(
++    const struct fiiox5_power_presence_segment *segment)
++{
++    return (enum fiiox5_power_presence_class)
++        (segment->meta & FIIOX5_POWER_META_CLASS_MASK);
++}
++
++static inline bool fiiox5_power_presence_segment_valid(
++    const struct fiiox5_power_presence_segment *segment)
++{
++    return (segment->meta & FIIOX5_POWER_META_VALID) != 0;
++}
++
++static inline void fiiox5_power_presence_note(
++    struct fiiox5_power_presence_record *record, uint32_t tick,
++    int read_result, uint8_t raw, uint32_t input)
++{
++    enum fiiox5_power_presence_class power_class =
++        fiiox5_power_presence_classify(read_result, raw);
++    bool valid = read_result == 0;
++    struct fiiox5_power_presence_segment *segment = NULL;
++    bool same_segment = false;
++
++    if (record->magic != FIIOX5_POWER_PRESENCE_MAGIC ||
++        record->version != FIIOX5_POWER_PRESENCE_VERSION)
++        fiiox5_power_presence_init(record);
++
++    record->total_calls++;
++    if (valid)
++        record->ok_reads++;
++    else
++        record->read_errors++;
++    record->class_counts[power_class]++;
++
++    record->latest_tick = tick;
++    record->latest_result = read_result;
++    record->latest_input = input;
++    record->latest_meta = fiiox5_power_presence_make_meta(
++        power_class, valid, valid ? raw : 0xff, valid ? raw : 0,
++        valid ? raw : 0);
++
++    if (power_class == FIIOX5_POWER_PRESENCE_PRESENT)
++        record->last_present_tick = tick;
++    else if (power_class == FIIOX5_POWER_PRESENCE_UNKNOWN)
++        record->last_unknown_tick = tick;
++
++    if (record->ring_count > 0)
++    {
++        unsigned int active =
++            (record->ring_head + FIIOX5_POWER_PRESENCE_RING_SIZE - 1u) %
++            FIIOX5_POWER_PRESENCE_RING_SIZE;
++        segment = &record->ring[active];
++        same_segment = fiiox5_power_presence_segment_class(segment) ==
++                       power_class &&
++                       fiiox5_power_presence_segment_valid(segment) == valid;
++    }
++
++    if (!same_segment)
++    {
++        if (segment != NULL &&
++            fiiox5_power_presence_segment_class(segment) ==
++                FIIOX5_POWER_PRESENCE_ABSENT)
++        {
++            record->last_absent = *segment;
++            record->last_absent_generation++;
++        }
++
++        if (record->ring_count > 0)
++            record->transition_count++;
++
++        segment = &record->ring[record->ring_head];
++        record->ring_head =
++            (record->ring_head + 1u) % FIIOX5_POWER_PRESENCE_RING_SIZE;
++        if (record->ring_count < FIIOX5_POWER_PRESENCE_RING_SIZE)
++            record->ring_count++;
++        else
++            record->dropped_segments++;
++
++        segment->start_tick = tick;
++        segment->end_tick = tick;
++        segment->samples = 1;
++        segment->meta = fiiox5_power_presence_make_meta(
++            power_class, valid, valid ? raw : 0xff, valid ? raw : 0,
++            valid ? raw : 0);
++        return;
++    }
++
++    segment->end_tick = tick;
++    segment->samples++;
++    if (valid)
++    {
++        uint8_t raw_and = FIIOX5_POWER_META_RAW_AND(segment->meta) & raw;
++        uint8_t raw_or = FIIOX5_POWER_META_RAW_OR(segment->meta) | raw;
++        segment->meta = fiiox5_power_presence_make_meta(
++            power_class, true, raw_and, raw_or, raw);
++    }
++}
++
++#endif /* POWER_PRESENCE_FIIO_X5_H */
+--- a/firmware/target/mips/ingenic_jz47xx/fiio_x5/power-fiio_x5.c
++++ b/firmware/target/mips/ingenic_jz47xx/fiio_x5/power-fiio_x5.c
+@@ -9,6 +9,9 @@
+ #include "power.h"
+ #include "system.h"
+ #include <string.h>
++#ifndef BOOTLOADER
++#include "power-presence-fiio-x5.h"
++#endif
+ 
+ #define AXP192_ADDR                 0x34
+ #define AXP192_REG_POWER_STATUS     0x00
+@@ -48,6 +51,9 @@
+ static bool axp192_i2c_mutex_ready;
+ static volatile bool headphone_probe_active;
+ static unsigned char headphone_probe_original[FIIOX5_HP_PROBE_REGISTERS];
++#ifndef BOOTLOADER
++static struct fiiox5_power_presence_record power_presence_record;
++#endif
+ 
+ static int axp192_read_unlocked(unsigned char reg, unsigned char *buf,
+                                 int count)
+@@ -271,13 +277,67 @@
+     mutex_unlock(&axp192_i2c_mutex);
+ }
+ 
++#ifndef BOOTLOADER
++static void fiiox5_power_presence_record_sample(int result,
++                                                unsigned char status,
++                                                unsigned int input)
++{
++    unsigned int old_irq = disable_irq_save();
++
++    fiiox5_power_presence_note(&power_presence_record, current_tick, result,
++                               status, input);
++    restore_irq(old_irq);
++}
++
++void fiiox5_power_presence_get(
++    struct fiiox5_power_presence_record *snapshot)
++{
++    unsigned int old_irq = disable_irq_save();
++
++    *snapshot = power_presence_record;
++    restore_irq(old_irq);
++}
++#endif
++
+ void power_init(void)
+ {
+     mutex_init(&axp192_i2c_mutex);
+     axp192_i2c_mutex_ready = true;
+     headphone_probe_active = false;
++#ifndef BOOTLOADER
++    {
++        unsigned int old_irq = disable_irq_save();
++
++        fiiox5_power_presence_init(&power_presence_record);
++        restore_irq(old_irq);
++    }
++#endif
+ }
+ 
++#ifndef BOOTLOADER
++unsigned int power_input_status(void)
++{
++    unsigned char status = 0;
++    unsigned int input = POWER_INPUT_NONE;
++    int result = axp192_read(AXP192_REG_POWER_STATUS, &status, 1);
++
++    if (result < 0)
++    {
++        fiiox5_power_presence_record_sample(result, 0, input);
++        return input;
++    }
++
++    if (status & AXP192_STATUS_AC_PRESENT)
++        input |= POWER_INPUT_MAIN_CHARGER;
++
++    if ((status & AXP192_STATUS_VBUS_PRESENT) &&
++        !(status & AXP192_STATUS_AC_VBUS_SHORT))
++        input |= POWER_INPUT_USB_CHARGER;
++
++    fiiox5_power_presence_record_sample(result, status, input);
++    return input;
++}
++#else
+ unsigned int power_input_status(void)
+ {
+     unsigned char status;
+@@ -295,6 +355,7 @@
+ 
+     return input;
+ }
++#endif
+ 
+ bool charging_state(void)
+ {
+--- a/firmware/target/mips/ingenic_jz47xx/fiio_x5/debug-fiio_x5.c
++++ b/firmware/target/mips/ingenic_jz47xx/fiio_x5/debug-fiio_x5.c
+@@ -84,6 +84,7 @@
+ #include "kernel.h"
+ #include "mv.h"
+ #include "pathfuncs.h"
++#include "power-presence-fiio-x5.h"
+ #include "rbpaths.h"
+ #include "rb_namespace.h"
+ #include "stdio.h"
+@@ -111,6 +112,8 @@
+ extern void fiiox5_sd_debug_trace(uint32_t *state);
+ extern void fiiox5_sd_bitbang_probe(uint32_t *state);
+ extern void fiiox5_power_debug_state(uint32_t *state);
++extern void fiiox5_power_presence_get(
++    struct fiiox5_power_presence_record *snapshot);
+ extern void fiiox5_headphone_fingerprint(uint32_t *state);
+ extern void fiiox5_headphone_active_fingerprint(uint32_t *state);
+ extern void fiiox5_cpu_debug_state(uint32_t *state);
+@@ -890,10 +893,19 @@
+     return true;
+ }
+ 
++static char fiiox5_power_presence_class_char(unsigned int power_class)
++{
++    static const char names[FIIOX5_POWER_PRESENCE_CLASS_COUNT] =
++        { 'U', 'A', 'P' };
++
++    return power_class < ARRAYLEN(names) ? names[power_class] : '?';
++}
++
+ void fiiox5_debug_serial_receive(const unsigned char *data, int length)
+ {
+     char command[X5_DEBUG_COMMAND_SIZE];
+     char reply[X5_DEBUG_REPLY_SIZE];
++    struct fiiox5_power_presence_record power_presence;
+     uint32_t lcd[6];
+     uint32_t lcd_perf[8];
+     uint32_t sd[40];
+@@ -1122,6 +1134,107 @@
+                  (long)power[22], (unsigned long)power[23]);
+         debug_send(reply);
+     }
++    else if (!strcmp(command, "pwrpresence"))
++    {
++        const struct fiiox5_power_presence_segment *run =
++            &power_presence.last_absent;
++        unsigned int latest_class;
++
++        fiiox5_power_presence_get(&power_presence);
++        if (power_presence.ring_count > 0)
++        {
++            unsigned int active =
++                (power_presence.ring_head +
++                 FIIOX5_POWER_PRESENCE_RING_SIZE - 1u) %
++                FIIOX5_POWER_PRESENCE_RING_SIZE;
++            run = &power_presence.ring[active];
++        }
++        latest_class = power_presence.latest_meta &
++                       FIIOX5_POWER_META_CLASS_MASK;
++        snprintf(reply, sizeof(reply),
++                 "PWRP1 total=%lu ok=%lu err=%lu u=%lu a=%lu p=%lu "
++                 "trans=%lu drop=%lu latest=%08lx/%ld/%u/%02lx/%c/%08lx "
++                 "run=%08lx/%08lx/%lu/%c/%u/%02lx/%02lx "
++                 "lastabs=%lu/%08lx/%08lx/%lu/%02lx/%02lx "
++                 "lastp=%08lx lastu=%08lx ring=%lu\r\n",
++                 (unsigned long)power_presence.total_calls,
++                 (unsigned long)power_presence.ok_reads,
++                 (unsigned long)power_presence.read_errors,
++                 (unsigned long)power_presence.class_counts[
++                     FIIOX5_POWER_PRESENCE_UNKNOWN],
++                 (unsigned long)power_presence.class_counts[
++                     FIIOX5_POWER_PRESENCE_ABSENT],
++                 (unsigned long)power_presence.class_counts[
++                     FIIOX5_POWER_PRESENCE_PRESENT],
++                 (unsigned long)power_presence.transition_count,
++                 (unsigned long)power_presence.dropped_segments,
++                 (unsigned long)power_presence.latest_tick,
++                 (long)power_presence.latest_result,
++                 (power_presence.latest_meta & FIIOX5_POWER_META_VALID) != 0,
++                 (unsigned long)FIIOX5_POWER_META_LAST_RAW(
++                     power_presence.latest_meta),
++                 fiiox5_power_presence_class_char(latest_class),
++                 (unsigned long)power_presence.latest_input,
++                 (unsigned long)run->start_tick,
++                 (unsigned long)run->end_tick,
++                 (unsigned long)run->samples,
++                 fiiox5_power_presence_class_char(
++                     fiiox5_power_presence_segment_class(run)),
++                 fiiox5_power_presence_segment_valid(run),
++                 (unsigned long)FIIOX5_POWER_META_RAW_AND(run->meta),
++                 (unsigned long)FIIOX5_POWER_META_RAW_OR(run->meta),
++                 (unsigned long)power_presence.last_absent_generation,
++                 (unsigned long)power_presence.last_absent.start_tick,
++                 (unsigned long)power_presence.last_absent.end_tick,
++                 (unsigned long)power_presence.last_absent.samples,
++                 (unsigned long)FIIOX5_POWER_META_RAW_AND(
++                     power_presence.last_absent.meta),
++                 (unsigned long)FIIOX5_POWER_META_RAW_OR(
++                     power_presence.last_absent.meta),
++                 (unsigned long)power_presence.last_present_tick,
++                 (unsigned long)power_presence.last_unknown_tick,
++                 (unsigned long)power_presence.ring_count);
++        debug_send(reply);
++    }
++    else if (!strcmp(command, "pwrsegments"))
++    {
++        int offset;
++        unsigned int oldest;
++
++        fiiox5_power_presence_get(&power_presence);
++        offset = snprintf(reply, sizeof(reply),
++                          "PWRSEG1 count=%lu total=%lu drop=%lu",
++                          (unsigned long)power_presence.ring_count,
++                          (unsigned long)(power_presence.transition_count +
++                                          (power_presence.ring_count != 0)),
++                          (unsigned long)power_presence.dropped_segments);
++        oldest = (power_presence.ring_head +
++                  FIIOX5_POWER_PRESENCE_RING_SIZE -
++                  power_presence.ring_count) %
++                 FIIOX5_POWER_PRESENCE_RING_SIZE;
++        for (unsigned int i = 0; i < power_presence.ring_count &&
++             offset < (int)sizeof(reply) - 48; ++i)
++        {
++            const struct fiiox5_power_presence_segment *segment =
++                &power_presence.ring[(oldest + i) %
++                                     FIIOX5_POWER_PRESENCE_RING_SIZE];
++            offset += snprintf(reply + offset, sizeof(reply) - offset,
++                               " s%u=%08lx,%08lx,%lu,%c,%u,%02lx,%02lx",
++                               i, (unsigned long)segment->start_tick,
++                               (unsigned long)segment->end_tick,
++                               (unsigned long)segment->samples,
++                               fiiox5_power_presence_class_char(
++                                   fiiox5_power_presence_segment_class(
++                                       segment)),
++                               fiiox5_power_presence_segment_valid(segment),
++                               (unsigned long)FIIOX5_POWER_META_RAW_AND(
++                                   segment->meta),
++                               (unsigned long)FIIOX5_POWER_META_RAW_OR(
++                                   segment->meta));
++        }
++        snprintf(reply + offset, sizeof(reply) - offset, "\r\n");
++        debug_send(reply);
++    }
+     else if (!strcmp(command, "hpfp"))
+     {
+         fiiox5_headphone_fingerprint(fingerprint);
+@@ -1268,7 +1381,7 @@
+     }
+     else if (!strcmp(command, "help"))
+     {
+-        debug_send("commands: ping lcd storage sector0 sdstate sdpower sdtrace sdprobe power hpfp hpfpa hpfps clock audio fast-on fast-off key-* fb-info fb <offset> fs-info fs-stat fs-mkdir fs-put fs-abort hwstub help\r\n");
++        debug_send("commands: ping lcd storage sector0 sdstate sdpower sdtrace sdprobe power pwrpresence pwrsegments hpfp hpfpa hpfps clock audio fast-on fast-off key-* fb-info fb <offset> fs-info fs-stat fs-mkdir fs-put fs-abort hwstub help\r\n");
+     }
+     else
+     {
+--- a/x5-research/test_v145_power_presence.py
++++ b/x5-research/test_v145_power_presence.py
+@@ -0,0 +1,275 @@
++#!/usr/bin/env python3
++"""Focused offline checks for the v145 read-only power-presence diagnostic."""
++
++from __future__ import annotations
++
++import re
++import subprocess
++import tempfile
++from pathlib import Path
++
++
++ROOT = Path(__file__).resolve().parents[1]
++HEADER = ROOT / (
++    "firmware/target/mips/ingenic_jz47xx/fiio_x5/"
++    "power-presence-fiio-x5.h"
++)
++POWER = ROOT / (
++    "firmware/target/mips/ingenic_jz47xx/fiio_x5/power-fiio_x5.c"
++)
++DEBUG = ROOT / (
++    "firmware/target/mips/ingenic_jz47xx/fiio_x5/debug-fiio_x5.c"
++)
++CONTROL = ROOT / "x5-research/x5-control.py"
++USB = ROOT / "firmware/target/mips/ingenic_jz47xx/usb-jz4760.c"
++
++
++def require(condition: bool, message: str) -> None:
++    if not condition:
++        raise AssertionError(message)
++
++
++def compile_and_run_header_model() -> str:
++    source = r'''
++#include "power-presence-fiio-x5.h"
++#include <assert.h>
++#include <stdint.h>
++#include <stdio.h>
++
++int main(void)
++{
++    unsigned int counts[FIIOX5_POWER_PRESENCE_CLASS_COUNT] = {0};
++    unsigned int allowed = 0;
++    struct fiiox5_power_presence_record record;
++
++    for (unsigned int raw = 0; raw < 256; ++raw)
++    {
++        enum fiiox5_power_presence_class c =
++            fiiox5_power_presence_classify(0, (uint8_t)raw);
++        assert(c < FIIOX5_POWER_PRESENCE_CLASS_COUNT);
++        counts[c]++;
++        if (fiiox5_power_presence_sample_allows_shutdown(0, (uint8_t)raw))
++            allowed++;
++        assert(fiiox5_power_presence_classify(-1, (uint8_t)raw) ==
++               FIIOX5_POWER_PRESENCE_UNKNOWN);
++        assert(!fiiox5_power_presence_sample_allows_shutdown(-1,
++                                                             (uint8_t)raw));
++    }
++
++    assert(counts[FIIOX5_POWER_PRESENCE_UNKNOWN] == 62);
++    assert(counts[FIIOX5_POWER_PRESENCE_ABSENT] == 2);
++    assert(counts[FIIOX5_POWER_PRESENCE_PRESENT] == 192);
++    assert(allowed == 2);
++    assert(fiiox5_power_presence_classify(0, 0xfb) ==
++           FIIOX5_POWER_PRESENCE_PRESENT);
++    assert(fiiox5_power_presence_classify(0, 0x40) ==
++           FIIOX5_POWER_PRESENCE_UNKNOWN);
++    assert(fiiox5_power_presence_classify(0, 0x10) ==
++           FIIOX5_POWER_PRESENCE_UNKNOWN);
++    assert(fiiox5_power_presence_classify(0, 0x02) ==
++           FIIOX5_POWER_PRESENCE_UNKNOWN);
++    assert(fiiox5_power_presence_classify(0, 0x03) ==
++           FIIOX5_POWER_PRESENCE_UNKNOWN);
++
++    fiiox5_power_presence_init(&record);
++    assert(record.magic == FIIOX5_POWER_PRESENCE_MAGIC);
++    assert(record.version == FIIOX5_POWER_PRESENCE_VERSION);
++    assert(record.total_calls == 0);
++    assert((record.latest_meta & FIIOX5_POWER_META_CLASS_MASK) ==
++           FIIOX5_POWER_PRESENCE_UNKNOWN);
++    assert((record.latest_meta & FIIOX5_POWER_META_VALID) == 0);
++
++    /* Connected raw variations remain one PRESENT segment. */
++    fiiox5_power_presence_note(&record, 10, 0, 0xfb, 0x11);
++    fiiox5_power_presence_note(&record, 11, 0, 0xf7, 0x11);
++    assert(record.ring_count == 1);
++    assert(record.transition_count == 0);
++    assert(record.ring[0].samples == 2);
++    assert(FIIOX5_POWER_META_RAW_AND(record.ring[0].meta) == 0xf3);
++    assert(FIIOX5_POWER_META_RAW_OR(record.ring[0].meta) == 0xff);
++
++    /* A successful 01/00 unplug interval is retained after reconnect. */
++    fiiox5_power_presence_note(&record, 20, 0, 0x01, 0);
++    fiiox5_power_presence_note(&record, 25, 0, 0x00, 0);
++    assert(record.ring_count == 2);
++    assert(record.transition_count == 1);
++    fiiox5_power_presence_note(&record, 30, 0, 0xfb, 0x11);
++    assert(record.last_absent_generation == 1);
++    assert(record.last_absent.start_tick == 20);
++    assert(record.last_absent.end_tick == 25);
++    assert(record.last_absent.samples == 2);
++    assert(FIIOX5_POWER_META_RAW_AND(record.last_absent.meta) == 0x00);
++    assert(FIIOX5_POWER_META_RAW_OR(record.last_absent.meta) == 0x01);
++
++    /* An I2C error starts a distinct invalid UNKNOWN segment and never reuses
++     * the preceding successful raw value. */
++    fiiox5_power_presence_note(&record, 40, -1, 0xfb, 0);
++    assert(record.read_errors == 1);
++    assert((record.latest_meta & FIIOX5_POWER_META_CLASS_MASK) ==
++           FIIOX5_POWER_PRESENCE_UNKNOWN);
++    assert((record.latest_meta & FIIOX5_POWER_META_VALID) == 0);
++    assert(FIIOX5_POWER_META_LAST_RAW(record.latest_meta) == 0);
++
++    /* Exercise bounded overwrite accounting while preserving completed
++     * ABSENT episodes independently of the ring. */
++    for (unsigned int i = 0; i < 12; ++i)
++    {
++        uint8_t raw = (i & 1) ? 0xfb : 0x01;
++        fiiox5_power_presence_note(&record, 50 + i, 0, raw, 0);
++    }
++    fiiox5_power_presence_note(&record, 70, 0, 0xfb, 0x11);
++    assert(record.ring_count == FIIOX5_POWER_PRESENCE_RING_SIZE);
++    assert(record.dropped_segments > 0);
++    assert(record.last_absent_generation > 1);
++    assert(record.last_absent.samples == 1);
++    assert(record.total_calls == record.ok_reads + record.read_errors);
++    assert(record.total_calls ==
++           record.class_counts[FIIOX5_POWER_PRESENCE_UNKNOWN] +
++           record.class_counts[FIIOX5_POWER_PRESENCE_ABSENT] +
++           record.class_counts[FIIOX5_POWER_PRESENCE_PRESENT]);
++
++    printf("classifier unknown=%u absent=%u present=%u allowed=%u "
++           "record_calls=%u transitions=%u dropped=%u last_absent=%u\n",
++           counts[0], counts[1], counts[2], allowed, record.total_calls,
++           record.transition_count, record.dropped_segments,
++           record.last_absent_generation);
++    return 0;
++}
++'''
++    with tempfile.TemporaryDirectory(prefix="v145-power-") as tmp:
++        tmp_path = Path(tmp)
++        c_file = tmp_path / "test.c"
++        binary = tmp_path / "test"
++        c_file.write_text(source, encoding="utf-8")
++        subprocess.run(
++            [
++                "cc",
++                "-std=c99",
++                "-Wall",
++                "-Wextra",
++                "-Werror",
++                "-I",
++                str(HEADER.parent),
++                str(c_file),
++                "-o",
++                str(binary),
++            ],
++            check=True,
++            cwd=ROOT,
++        )
++        result = subprocess.run(
++            [str(binary)], check=True, text=True, capture_output=True, cwd=ROOT
++        )
++        return result.stdout.strip()
++
++
++def test_reply_bounds() -> None:
++    max_u = 0xFFFFFFFF
++    summary = (
++        f"PWRP1 total={max_u} ok={max_u} err={max_u} "
++        f"u={max_u} a={max_u} p={max_u} trans={max_u} drop={max_u} "
++        f"latest={max_u:08x}/-2147483648/1/ff/U/{max_u:08x} "
++        f"run={max_u:08x}/{max_u:08x}/{max_u}/U/1/ff/ff "
++        f"lastabs={max_u}/{max_u:08x}/{max_u:08x}/{max_u}/ff/ff "
++        f"lastp={max_u:08x} lastu={max_u:08x} ring=8\r\n"
++    )
++    segments = f"PWRSEG1 count=8 total={max_u} drop={max_u}"
++    for index in range(8):
++        segments += (
++            f" s{index}={max_u:08x},{max_u:08x},{max_u},U,1,ff,ff"
++        )
++    segments += "\r\n"
++    require(len(summary) < 448,
++            f"worst-case summary reply is {len(summary)} bytes")
++    require(len(segments) < 448,
++            f"worst-case segment reply is {len(segments)} bytes")
++
++
++def test_source_contract() -> None:
++    header = HEADER.read_text(encoding="utf-8")
++    power = POWER.read_text(encoding="utf-8")
++    debug = DEBUG.read_text(encoding="utf-8")
++    control = CONTROL.read_text(encoding="utf-8")
++    usb = USB.read_text(encoding="utf-8")
++
++    require("FIIOX5_POWER_PRESENCE_PRESENT_MASK 0xa0u" in header,
++            "physical ACIN/VBUS presence mask drifted")
++    require("raw == 0x00 || raw == 0x01" in header,
++            "ABSENT whitelist drifted")
++    require("read_result != 0" in header,
++            "read failures are not classified first")
++    require("FIIOX5_POWER_PRESENCE_RING_SIZE   8u" in header,
++            "bounded retained ring size drifted")
++
++    app_match = re.search(
++        r"#ifndef BOOTLOADER\nunsigned int power_input_status\(void\)\n"
++        r"\{(?P<body>.*?)\n\}\n#else",
++        power,
++        re.S,
++    )
++    require(app_match is not None, "instrumented application power path missing")
++    app_body = app_match.group("body")
++    require(app_body.count("axp192_read(") == 1,
++            "v145 must reuse exactly one existing REG00 read")
++    require("fiiox5_power_presence_record_sample(result, 0, input);" in app_body,
++            "I2C failure is not retained as invalid UNKNOWN")
++    require("fiiox5_power_presence_record_sample(result, status, input);" in app_body,
++            "successful REG00 result is not retained")
++
++    boot_match = re.search(
++        r"#else\nunsigned int power_input_status\(void\)\n"
++        r"\{(?P<body>.*?)\n\}\n#endif\n\nbool charging_state",
++        power,
++        re.S,
++    )
++    require(boot_match is not None, "unchanged bootloader power path missing")
++    boot_body = boot_match.group("body")
++    require("fiiox5_power_presence" not in boot_body,
++            "diagnostic leaked into bootloader power path")
++    require(boot_body.count("axp192_read(") == 1,
++            "bootloader baseline read count changed")
++
++    get_match = re.search(
++        r"void fiiox5_power_presence_get\(.*?\n\{(?P<body>.*?)\n\}\n#endif",
++        power,
++        re.S,
++    )
++    require(get_match is not None, "retained GET function missing")
++    require("axp192_" not in get_match.group("body"),
++            "GET path performs a fresh PMIC transaction")
++    require("disable_irq_save" in get_match.group("body") and
++            "restore_irq" in get_match.group("body"),
++            "retained snapshot is not copied coherently")
++
++    for command in ("pwrpresence", "pwrsegments"):
++        require(f'!strcmp(command, "{command}")' in debug,
++                f"firmware command {command} missing")
++        require(f'"{command}"' in control,
++                f"host text command {command} missing")
++    for command in ("pwrpresence", "pwrsegments"):
++        block = re.search(
++            rf'!strcmp\(command, "{command}"\)\).*?\n    \}}', debug, re.S
++        )
++        require(block is not None, f"cannot locate {command} handler")
++        require("fiiox5_power_presence_get" in block.group(0),
++                f"{command} does not use retained state")
++        require("fiiox5_power_debug_state" not in block.group(0),
++                f"{command} performs fresh power debug reads")
++
++    require("return USB_INSERTED;" in usb,
++            "v145 must not change the inherited USB detector")
++    require("power-presence-fiio-x5" not in usb,
++            "v145 classifier leaked into usb_detect")
++
++
++def main() -> None:
++    model = compile_and_run_header_model()
++    test_reply_bounds()
++    test_source_contract()
++    print(model)
++    print("V145_POWER_PRESENCE_OK")
++    print("v145 power-presence focused tests: PASS")
++
++
++if __name__ == "__main__":
++    main()
+--- a/x5-research/x5-control.py
++++ b/x5-research/x5-control.py
+@@ -42,6 +42,8 @@
+     "sdtrace",
+     "sdprobe",
+     "power",
++    "pwrpresence",
++    "pwrsegments",
+     "hpfp",
+     "hpfpa",
+     "hpfps",
+--- a/x5-research/verify-port.py
++++ b/x5-research/verify-port.py
+@@ -1181,6 +1181,11 @@
+                     sys.executable,
+                     str(source / "x5-research" / "test_v144_files_exit.py")),
+                 "Files raw Back/center predicate and lifecycle model pass")
++        require("V145_POWER_PRESENCE_OK" in run(
++                    sys.executable,
++                    str(source / "x5-research" /
++                        "test_v145_power_presence.py")),
++                "AXP192 external-power classifier and retained telemetry are fail-closed")
+         if x5_pll172_diag:
+             set_mode = function_body(usb_manager_text, "usb_set_mode")
+             configure_drivers = function_body(usb_manager_text,

@@ -1,0 +1,164 @@
+LCD tick=223629 ready=1 fast=0 updates=2056 fast_updates=0 failures=0 phase=00000202 req_s=1 pres_s=0 flush_s=0 kpix_s=0 same_s=1 failed_s=0 cfg=00000000 ctrl=00000000 state=00000000 slcd_cfg=00000000 slcd_ctrl=00 slcd_state=00 pc_pin=ffffcd03 pc_fun=00000000 pc_sel=00000000 pc_dir=100c32fc
+usage: x5-control.py [-h]
+                     {audio,clock,dump,fast-off,fast-on,fb-info,fs-info,fs-mkdir,fs-stat,help,hpfp,hpfp-csv,hpfpa,hpfpa-csv,hpfps,hwstub,key,lcd,ping,power,put,sdpower,sdprobe,sdstate,sdtrace,sector0,storage,sync,themes}
+                     [argument] [extra]
+x5-control.py: error: argument command: invalid choice: 'key-down' (choose from 'audio', 'clock', 'dump', 'fast-off', 'fast-on', 'fb-info', 'fs-info', 'fs-mkdir', 'fs-stat', 'help', 'hpfp', 'hpfp-csv', 'hpfpa', 'hpfpa-csv', 'hpfps', 'hwstub', 'key', 'lcd', 'ping', 'power', 'put', 'sdpower', 'sdprobe', 'sdstate', 'sdtrace', 'sector0', 'storage', 'sync', 'themes')
+usage: x5-control.py [-h]
+                     {audio,clock,dump,fast-off,fast-on,fb-info,fs-info,fs-mkdir,fs-stat,help,hpfp,hpfp-csv,hpfpa,hpfpa-csv,hpfps,hwstub,key,lcd,ping,power,put,sdpower,sdprobe,sdstate,sdtrace,sector0,storage,sync,themes}
+                     [argument] [extra]
+x5-control.py: error: argument command: invalid choice: 'key-down' (choose from 'audio', 'clock', 'dump', 'fast-off', 'fast-on', 'fb-info', 'fs-info', 'fs-mkdir', 'fs-stat', 'help', 'hpfp', 'hpfp-csv', 'hpfpa', 'hpfpa-csv', 'hpfps', 'hwstub', 'key', 'lcd', 'ping', 'power', 'put', 'sdpower', 'sdprobe', 'sdstate', 'sdtrace', 'sector0', 'storage', 'sync', 'themes')
+usage: x5-control.py [-h]
+                     {audio,clock,dump,fast-off,fast-on,fb-info,fs-info,fs-mkdir,fs-stat,help,hpfp,hpfp-csv,hpfpa,hpfpa-csv,hpfps,hwstub,key,lcd,ping,power,put,sdpower,sdprobe,sdstate,sdtrace,sector0,storage,sync,themes}
+                     [argument] [extra]
+x5-control.py: error: argument command: invalid choice: 'key-down' (choose from 'audio', 'clock', 'dump', 'fast-off', 'fast-on', 'fb-info', 'fs-info', 'fs-mkdir', 'fs-stat', 'help', 'hpfp', 'hpfp-csv', 'hpfpa', 'hpfpa-csv', 'hpfps', 'hwstub', 'key', 'lcd', 'ping', 'power', 'put', 'sdpower', 'sdprobe', 'sdstate', 'sdtrace', 'sector0', 'storage', 'sync', 'themes')
+usage: x5-control.py [-h]
+                     {audio,clock,dump,fast-off,fast-on,fb-info,fs-info,fs-mkdir,fs-stat,help,hpfp,hpfp-csv,hpfpa,hpfpa-csv,hpfps,hwstub,key,lcd,ping,power,put,sdpower,sdprobe,sdstate,sdtrace,sector0,storage,sync,themes}
+                     [argument] [extra]
+x5-control.py: error: argument command: invalid choice: 'key-down' (choose from 'audio', 'clock', 'dump', 'fast-off', 'fast-on', 'fb-info', 'fs-info', 'fs-mkdir', 'fs-stat', 'help', 'hpfp', 'hpfp-csv', 'hpfpa', 'hpfpa-csv', 'hpfps', 'hwstub', 'key', 'lcd', 'ping', 'power', 'put', 'sdpower', 'sdprobe', 'sdstate', 'sdtrace', 'sector0', 'storage', 'sync', 'themes')
+usage: x5-control.py [-h]
+                     {audio,clock,dump,fast-off,fast-on,fb-info,fs-info,fs-mkdir,fs-stat,help,hpfp,hpfp-csv,hpfpa,hpfpa-csv,hpfps,hwstub,key,lcd,ping,power,put,sdpower,sdprobe,sdstate,sdtrace,sector0,storage,sync,themes}
+                     [argument] [extra]
+x5-control.py: error: argument command: invalid choice: 'key-down' (choose from 'audio', 'clock', 'dump', 'fast-off', 'fast-on', 'fb-info', 'fs-info', 'fs-mkdir', 'fs-stat', 'help', 'hpfp', 'hpfp-csv', 'hpfpa', 'hpfpa-csv', 'hpfps', 'hwstub', 'key', 'lcd', 'ping', 'power', 'put', 'sdpower', 'sdprobe', 'sdstate', 'sdtrace', 'sector0', 'storage', 'sync', 'themes')
+usage: x5-control.py [-h]
+                     {audio,clock,dump,fast-off,fast-on,fb-info,fs-info,fs-mkdir,fs-stat,help,hpfp,hpfp-csv,hpfpa,hpfpa-csv,hpfps,hwstub,key,lcd,ping,power,put,sdpower,sdprobe,sdstate,sdtrace,sector0,storage,sync,themes}
+                     [argument] [extra]
+x5-control.py: error: argument command: invalid choice: 'key-down' (choose from 'audio', 'clock', 'dump', 'fast-off', 'fast-on', 'fb-info', 'fs-info', 'fs-mkdir', 'fs-stat', 'help', 'hpfp', 'hpfp-csv', 'hpfpa', 'hpfpa-csv', 'hpfps', 'hwstub', 'key', 'lcd', 'ping', 'power', 'put', 'sdpower', 'sdprobe', 'sdstate', 'sdtrace', 'sector0', 'storage', 'sync', 'themes')
+usage: x5-control.py [-h]
+                     {audio,clock,dump,fast-off,fast-on,fb-info,fs-info,fs-mkdir,fs-stat,help,hpfp,hpfp-csv,hpfpa,hpfpa-csv,hpfps,hwstub,key,lcd,ping,power,put,sdpower,sdprobe,sdstate,sdtrace,sector0,storage,sync,themes}
+                     [argument] [extra]
+x5-control.py: error: argument command: invalid choice: 'key-down' (choose from 'audio', 'clock', 'dump', 'fast-off', 'fast-on', 'fb-info', 'fs-info', 'fs-mkdir', 'fs-stat', 'help', 'hpfp', 'hpfp-csv', 'hpfpa', 'hpfpa-csv', 'hpfps', 'hwstub', 'key', 'lcd', 'ping', 'power', 'put', 'sdpower', 'sdprobe', 'sdstate', 'sdtrace', 'sector0', 'storage', 'sync', 'themes')
+usage: x5-control.py [-h]
+                     {audio,clock,dump,fast-off,fast-on,fb-info,fs-info,fs-mkdir,fs-stat,help,hpfp,hpfp-csv,hpfpa,hpfpa-csv,hpfps,hwstub,key,lcd,ping,power,put,sdpower,sdprobe,sdstate,sdtrace,sector0,storage,sync,themes}
+                     [argument] [extra]
+x5-control.py: error: argument command: invalid choice: 'key-down' (choose from 'audio', 'clock', 'dump', 'fast-off', 'fast-on', 'fb-info', 'fs-info', 'fs-mkdir', 'fs-stat', 'help', 'hpfp', 'hpfp-csv', 'hpfpa', 'hpfpa-csv', 'hpfps', 'hwstub', 'key', 'lcd', 'ping', 'power', 'put', 'sdpower', 'sdprobe', 'sdstate', 'sdtrace', 'sector0', 'storage', 'sync', 'themes')
+usage: x5-control.py [-h]
+                     {audio,clock,dump,fast-off,fast-on,fb-info,fs-info,fs-mkdir,fs-stat,help,hpfp,hpfp-csv,hpfpa,hpfpa-csv,hpfps,hwstub,key,lcd,ping,power,put,sdpower,sdprobe,sdstate,sdtrace,sector0,storage,sync,themes}
+                     [argument] [extra]
+x5-control.py: error: argument command: invalid choice: 'key-down' (choose from 'audio', 'clock', 'dump', 'fast-off', 'fast-on', 'fb-info', 'fs-info', 'fs-mkdir', 'fs-stat', 'help', 'hpfp', 'hpfp-csv', 'hpfpa', 'hpfpa-csv', 'hpfps', 'hwstub', 'key', 'lcd', 'ping', 'power', 'put', 'sdpower', 'sdprobe', 'sdstate', 'sdtrace', 'sector0', 'storage', 'sync', 'themes')
+usage: x5-control.py [-h]
+                     {audio,clock,dump,fast-off,fast-on,fb-info,fs-info,fs-mkdir,fs-stat,help,hpfp,hpfp-csv,hpfpa,hpfpa-csv,hpfps,hwstub,key,lcd,ping,power,put,sdpower,sdprobe,sdstate,sdtrace,sector0,storage,sync,themes}
+                     [argument] [extra]
+x5-control.py: error: argument command: invalid choice: 'key-down' (choose from 'audio', 'clock', 'dump', 'fast-off', 'fast-on', 'fb-info', 'fs-info', 'fs-mkdir', 'fs-stat', 'help', 'hpfp', 'hpfp-csv', 'hpfpa', 'hpfpa-csv', 'hpfps', 'hwstub', 'key', 'lcd', 'ping', 'power', 'put', 'sdpower', 'sdprobe', 'sdstate', 'sdtrace', 'sector0', 'storage', 'sync', 'themes')
+usage: x5-control.py [-h]
+                     {audio,clock,dump,fast-off,fast-on,fb-info,fs-info,fs-mkdir,fs-stat,help,hpfp,hpfp-csv,hpfpa,hpfpa-csv,hpfps,hwstub,key,lcd,ping,power,put,sdpower,sdprobe,sdstate,sdtrace,sector0,storage,sync,themes}
+                     [argument] [extra]
+x5-control.py: error: argument command: invalid choice: 'key-down' (choose from 'audio', 'clock', 'dump', 'fast-off', 'fast-on', 'fb-info', 'fs-info', 'fs-mkdir', 'fs-stat', 'help', 'hpfp', 'hpfp-csv', 'hpfpa', 'hpfpa-csv', 'hpfps', 'hwstub', 'key', 'lcd', 'ping', 'power', 'put', 'sdpower', 'sdprobe', 'sdstate', 'sdtrace', 'sector0', 'storage', 'sync', 'themes')
+usage: x5-control.py [-h]
+                     {audio,clock,dump,fast-off,fast-on,fb-info,fs-info,fs-mkdir,fs-stat,help,hpfp,hpfp-csv,hpfpa,hpfpa-csv,hpfps,hwstub,key,lcd,ping,power,put,sdpower,sdprobe,sdstate,sdtrace,sector0,storage,sync,themes}
+                     [argument] [extra]
+x5-control.py: error: argument command: invalid choice: 'key-down' (choose from 'audio', 'clock', 'dump', 'fast-off', 'fast-on', 'fb-info', 'fs-info', 'fs-mkdir', 'fs-stat', 'help', 'hpfp', 'hpfp-csv', 'hpfpa', 'hpfpa-csv', 'hpfps', 'hwstub', 'key', 'lcd', 'ping', 'power', 'put', 'sdpower', 'sdprobe', 'sdstate', 'sdtrace', 'sector0', 'storage', 'sync', 'themes')
+usage: x5-control.py [-h]
+                     {audio,clock,dump,fast-off,fast-on,fb-info,fs-info,fs-mkdir,fs-stat,help,hpfp,hpfp-csv,hpfpa,hpfpa-csv,hpfps,hwstub,key,lcd,ping,power,put,sdpower,sdprobe,sdstate,sdtrace,sector0,storage,sync,themes}
+                     [argument] [extra]
+x5-control.py: error: argument command: invalid choice: 'key-down' (choose from 'audio', 'clock', 'dump', 'fast-off', 'fast-on', 'fb-info', 'fs-info', 'fs-mkdir', 'fs-stat', 'help', 'hpfp', 'hpfp-csv', 'hpfpa', 'hpfpa-csv', 'hpfps', 'hwstub', 'key', 'lcd', 'ping', 'power', 'put', 'sdpower', 'sdprobe', 'sdstate', 'sdtrace', 'sector0', 'storage', 'sync', 'themes')
+usage: x5-control.py [-h]
+                     {audio,clock,dump,fast-off,fast-on,fb-info,fs-info,fs-mkdir,fs-stat,help,hpfp,hpfp-csv,hpfpa,hpfpa-csv,hpfps,hwstub,key,lcd,ping,power,put,sdpower,sdprobe,sdstate,sdtrace,sector0,storage,sync,themes}
+                     [argument] [extra]
+x5-control.py: error: argument command: invalid choice: 'key-down' (choose from 'audio', 'clock', 'dump', 'fast-off', 'fast-on', 'fb-info', 'fs-info', 'fs-mkdir', 'fs-stat', 'help', 'hpfp', 'hpfp-csv', 'hpfpa', 'hpfpa-csv', 'hpfps', 'hwstub', 'key', 'lcd', 'ping', 'power', 'put', 'sdpower', 'sdprobe', 'sdstate', 'sdtrace', 'sector0', 'storage', 'sync', 'themes')
+usage: x5-control.py [-h]
+                     {audio,clock,dump,fast-off,fast-on,fb-info,fs-info,fs-mkdir,fs-stat,help,hpfp,hpfp-csv,hpfpa,hpfpa-csv,hpfps,hwstub,key,lcd,ping,power,put,sdpower,sdprobe,sdstate,sdtrace,sector0,storage,sync,themes}
+                     [argument] [extra]
+x5-control.py: error: argument command: invalid choice: 'key-down' (choose from 'audio', 'clock', 'dump', 'fast-off', 'fast-on', 'fb-info', 'fs-info', 'fs-mkdir', 'fs-stat', 'help', 'hpfp', 'hpfp-csv', 'hpfpa', 'hpfpa-csv', 'hpfps', 'hwstub', 'key', 'lcd', 'ping', 'power', 'put', 'sdpower', 'sdprobe', 'sdstate', 'sdtrace', 'sector0', 'storage', 'sync', 'themes')
+usage: x5-control.py [-h]
+                     {audio,clock,dump,fast-off,fast-on,fb-info,fs-info,fs-mkdir,fs-stat,help,hpfp,hpfp-csv,hpfpa,hpfpa-csv,hpfps,hwstub,key,lcd,ping,power,put,sdpower,sdprobe,sdstate,sdtrace,sector0,storage,sync,themes}
+                     [argument] [extra]
+x5-control.py: error: argument command: invalid choice: 'key-down' (choose from 'audio', 'clock', 'dump', 'fast-off', 'fast-on', 'fb-info', 'fs-info', 'fs-mkdir', 'fs-stat', 'help', 'hpfp', 'hpfp-csv', 'hpfpa', 'hpfpa-csv', 'hpfps', 'hwstub', 'key', 'lcd', 'ping', 'power', 'put', 'sdpower', 'sdprobe', 'sdstate', 'sdtrace', 'sector0', 'storage', 'sync', 'themes')
+usage: x5-control.py [-h]
+                     {audio,clock,dump,fast-off,fast-on,fb-info,fs-info,fs-mkdir,fs-stat,help,hpfp,hpfp-csv,hpfpa,hpfpa-csv,hpfps,hwstub,key,lcd,ping,power,put,sdpower,sdprobe,sdstate,sdtrace,sector0,storage,sync,themes}
+                     [argument] [extra]
+x5-control.py: error: argument command: invalid choice: 'key-down' (choose from 'audio', 'clock', 'dump', 'fast-off', 'fast-on', 'fb-info', 'fs-info', 'fs-mkdir', 'fs-stat', 'help', 'hpfp', 'hpfp-csv', 'hpfpa', 'hpfpa-csv', 'hpfps', 'hwstub', 'key', 'lcd', 'ping', 'power', 'put', 'sdpower', 'sdprobe', 'sdstate', 'sdtrace', 'sector0', 'storage', 'sync', 'themes')
+usage: x5-control.py [-h]
+                     {audio,clock,dump,fast-off,fast-on,fb-info,fs-info,fs-mkdir,fs-stat,help,hpfp,hpfp-csv,hpfpa,hpfpa-csv,hpfps,hwstub,key,lcd,ping,power,put,sdpower,sdprobe,sdstate,sdtrace,sector0,storage,sync,themes}
+                     [argument] [extra]
+x5-control.py: error: argument command: invalid choice: 'key-down' (choose from 'audio', 'clock', 'dump', 'fast-off', 'fast-on', 'fb-info', 'fs-info', 'fs-mkdir', 'fs-stat', 'help', 'hpfp', 'hpfp-csv', 'hpfpa', 'hpfpa-csv', 'hpfps', 'hwstub', 'key', 'lcd', 'ping', 'power', 'put', 'sdpower', 'sdprobe', 'sdstate', 'sdtrace', 'sector0', 'storage', 'sync', 'themes')
+usage: x5-control.py [-h]
+                     {audio,clock,dump,fast-off,fast-on,fb-info,fs-info,fs-mkdir,fs-stat,help,hpfp,hpfp-csv,hpfpa,hpfpa-csv,hpfps,hwstub,key,lcd,ping,power,put,sdpower,sdprobe,sdstate,sdtrace,sector0,storage,sync,themes}
+                     [argument] [extra]
+x5-control.py: error: argument command: invalid choice: 'key-down' (choose from 'audio', 'clock', 'dump', 'fast-off', 'fast-on', 'fb-info', 'fs-info', 'fs-mkdir', 'fs-stat', 'help', 'hpfp', 'hpfp-csv', 'hpfpa', 'hpfpa-csv', 'hpfps', 'hwstub', 'key', 'lcd', 'ping', 'power', 'put', 'sdpower', 'sdprobe', 'sdstate', 'sdtrace', 'sector0', 'storage', 'sync', 'themes')
+usage: x5-control.py [-h]
+                     {audio,clock,dump,fast-off,fast-on,fb-info,fs-info,fs-mkdir,fs-stat,help,hpfp,hpfp-csv,hpfpa,hpfpa-csv,hpfps,hwstub,key,lcd,ping,power,put,sdpower,sdprobe,sdstate,sdtrace,sector0,storage,sync,themes}
+                     [argument] [extra]
+x5-control.py: error: argument command: invalid choice: 'key-down' (choose from 'audio', 'clock', 'dump', 'fast-off', 'fast-on', 'fb-info', 'fs-info', 'fs-mkdir', 'fs-stat', 'help', 'hpfp', 'hpfp-csv', 'hpfpa', 'hpfpa-csv', 'hpfps', 'hwstub', 'key', 'lcd', 'ping', 'power', 'put', 'sdpower', 'sdprobe', 'sdstate', 'sdtrace', 'sector0', 'storage', 'sync', 'themes')
+usage: x5-control.py [-h]
+                     {audio,clock,dump,fast-off,fast-on,fb-info,fs-info,fs-mkdir,fs-stat,help,hpfp,hpfp-csv,hpfpa,hpfpa-csv,hpfps,hwstub,key,lcd,ping,power,put,sdpower,sdprobe,sdstate,sdtrace,sector0,storage,sync,themes}
+                     [argument] [extra]
+x5-control.py: error: argument command: invalid choice: 'key-up' (choose from 'audio', 'clock', 'dump', 'fast-off', 'fast-on', 'fb-info', 'fs-info', 'fs-mkdir', 'fs-stat', 'help', 'hpfp', 'hpfp-csv', 'hpfpa', 'hpfpa-csv', 'hpfps', 'hwstub', 'key', 'lcd', 'ping', 'power', 'put', 'sdpower', 'sdprobe', 'sdstate', 'sdtrace', 'sector0', 'storage', 'sync', 'themes')
+usage: x5-control.py [-h]
+                     {audio,clock,dump,fast-off,fast-on,fb-info,fs-info,fs-mkdir,fs-stat,help,hpfp,hpfp-csv,hpfpa,hpfpa-csv,hpfps,hwstub,key,lcd,ping,power,put,sdpower,sdprobe,sdstate,sdtrace,sector0,storage,sync,themes}
+                     [argument] [extra]
+x5-control.py: error: argument command: invalid choice: 'key-up' (choose from 'audio', 'clock', 'dump', 'fast-off', 'fast-on', 'fb-info', 'fs-info', 'fs-mkdir', 'fs-stat', 'help', 'hpfp', 'hpfp-csv', 'hpfpa', 'hpfpa-csv', 'hpfps', 'hwstub', 'key', 'lcd', 'ping', 'power', 'put', 'sdpower', 'sdprobe', 'sdstate', 'sdtrace', 'sector0', 'storage', 'sync', 'themes')
+usage: x5-control.py [-h]
+                     {audio,clock,dump,fast-off,fast-on,fb-info,fs-info,fs-mkdir,fs-stat,help,hpfp,hpfp-csv,hpfpa,hpfpa-csv,hpfps,hwstub,key,lcd,ping,power,put,sdpower,sdprobe,sdstate,sdtrace,sector0,storage,sync,themes}
+                     [argument] [extra]
+x5-control.py: error: argument command: invalid choice: 'key-up' (choose from 'audio', 'clock', 'dump', 'fast-off', 'fast-on', 'fb-info', 'fs-info', 'fs-mkdir', 'fs-stat', 'help', 'hpfp', 'hpfp-csv', 'hpfpa', 'hpfpa-csv', 'hpfps', 'hwstub', 'key', 'lcd', 'ping', 'power', 'put', 'sdpower', 'sdprobe', 'sdstate', 'sdtrace', 'sector0', 'storage', 'sync', 'themes')
+usage: x5-control.py [-h]
+                     {audio,clock,dump,fast-off,fast-on,fb-info,fs-info,fs-mkdir,fs-stat,help,hpfp,hpfp-csv,hpfpa,hpfpa-csv,hpfps,hwstub,key,lcd,ping,power,put,sdpower,sdprobe,sdstate,sdtrace,sector0,storage,sync,themes}
+                     [argument] [extra]
+x5-control.py: error: argument command: invalid choice: 'key-up' (choose from 'audio', 'clock', 'dump', 'fast-off', 'fast-on', 'fb-info', 'fs-info', 'fs-mkdir', 'fs-stat', 'help', 'hpfp', 'hpfp-csv', 'hpfpa', 'hpfpa-csv', 'hpfps', 'hwstub', 'key', 'lcd', 'ping', 'power', 'put', 'sdpower', 'sdprobe', 'sdstate', 'sdtrace', 'sector0', 'storage', 'sync', 'themes')
+usage: x5-control.py [-h]
+                     {audio,clock,dump,fast-off,fast-on,fb-info,fs-info,fs-mkdir,fs-stat,help,hpfp,hpfp-csv,hpfpa,hpfpa-csv,hpfps,hwstub,key,lcd,ping,power,put,sdpower,sdprobe,sdstate,sdtrace,sector0,storage,sync,themes}
+                     [argument] [extra]
+x5-control.py: error: argument command: invalid choice: 'key-up' (choose from 'audio', 'clock', 'dump', 'fast-off', 'fast-on', 'fb-info', 'fs-info', 'fs-mkdir', 'fs-stat', 'help', 'hpfp', 'hpfp-csv', 'hpfpa', 'hpfpa-csv', 'hpfps', 'hwstub', 'key', 'lcd', 'ping', 'power', 'put', 'sdpower', 'sdprobe', 'sdstate', 'sdtrace', 'sector0', 'storage', 'sync', 'themes')
+usage: x5-control.py [-h]
+                     {audio,clock,dump,fast-off,fast-on,fb-info,fs-info,fs-mkdir,fs-stat,help,hpfp,hpfp-csv,hpfpa,hpfpa-csv,hpfps,hwstub,key,lcd,ping,power,put,sdpower,sdprobe,sdstate,sdtrace,sector0,storage,sync,themes}
+                     [argument] [extra]
+x5-control.py: error: argument command: invalid choice: 'key-up' (choose from 'audio', 'clock', 'dump', 'fast-off', 'fast-on', 'fb-info', 'fs-info', 'fs-mkdir', 'fs-stat', 'help', 'hpfp', 'hpfp-csv', 'hpfpa', 'hpfpa-csv', 'hpfps', 'hwstub', 'key', 'lcd', 'ping', 'power', 'put', 'sdpower', 'sdprobe', 'sdstate', 'sdtrace', 'sector0', 'storage', 'sync', 'themes')
+usage: x5-control.py [-h]
+                     {audio,clock,dump,fast-off,fast-on,fb-info,fs-info,fs-mkdir,fs-stat,help,hpfp,hpfp-csv,hpfpa,hpfpa-csv,hpfps,hwstub,key,lcd,ping,power,put,sdpower,sdprobe,sdstate,sdtrace,sector0,storage,sync,themes}
+                     [argument] [extra]
+x5-control.py: error: argument command: invalid choice: 'key-up' (choose from 'audio', 'clock', 'dump', 'fast-off', 'fast-on', 'fb-info', 'fs-info', 'fs-mkdir', 'fs-stat', 'help', 'hpfp', 'hpfp-csv', 'hpfpa', 'hpfpa-csv', 'hpfps', 'hwstub', 'key', 'lcd', 'ping', 'power', 'put', 'sdpower', 'sdprobe', 'sdstate', 'sdtrace', 'sector0', 'storage', 'sync', 'themes')
+usage: x5-control.py [-h]
+                     {audio,clock,dump,fast-off,fast-on,fb-info,fs-info,fs-mkdir,fs-stat,help,hpfp,hpfp-csv,hpfpa,hpfpa-csv,hpfps,hwstub,key,lcd,ping,power,put,sdpower,sdprobe,sdstate,sdtrace,sector0,storage,sync,themes}
+                     [argument] [extra]
+x5-control.py: error: argument command: invalid choice: 'key-up' (choose from 'audio', 'clock', 'dump', 'fast-off', 'fast-on', 'fb-info', 'fs-info', 'fs-mkdir', 'fs-stat', 'help', 'hpfp', 'hpfp-csv', 'hpfpa', 'hpfpa-csv', 'hpfps', 'hwstub', 'key', 'lcd', 'ping', 'power', 'put', 'sdpower', 'sdprobe', 'sdstate', 'sdtrace', 'sector0', 'storage', 'sync', 'themes')
+usage: x5-control.py [-h]
+                     {audio,clock,dump,fast-off,fast-on,fb-info,fs-info,fs-mkdir,fs-stat,help,hpfp,hpfp-csv,hpfpa,hpfpa-csv,hpfps,hwstub,key,lcd,ping,power,put,sdpower,sdprobe,sdstate,sdtrace,sector0,storage,sync,themes}
+                     [argument] [extra]
+x5-control.py: error: argument command: invalid choice: 'key-up' (choose from 'audio', 'clock', 'dump', 'fast-off', 'fast-on', 'fb-info', 'fs-info', 'fs-mkdir', 'fs-stat', 'help', 'hpfp', 'hpfp-csv', 'hpfpa', 'hpfpa-csv', 'hpfps', 'hwstub', 'key', 'lcd', 'ping', 'power', 'put', 'sdpower', 'sdprobe', 'sdstate', 'sdtrace', 'sector0', 'storage', 'sync', 'themes')
+usage: x5-control.py [-h]
+                     {audio,clock,dump,fast-off,fast-on,fb-info,fs-info,fs-mkdir,fs-stat,help,hpfp,hpfp-csv,hpfpa,hpfpa-csv,hpfps,hwstub,key,lcd,ping,power,put,sdpower,sdprobe,sdstate,sdtrace,sector0,storage,sync,themes}
+                     [argument] [extra]
+x5-control.py: error: argument command: invalid choice: 'key-up' (choose from 'audio', 'clock', 'dump', 'fast-off', 'fast-on', 'fb-info', 'fs-info', 'fs-mkdir', 'fs-stat', 'help', 'hpfp', 'hpfp-csv', 'hpfpa', 'hpfpa-csv', 'hpfps', 'hwstub', 'key', 'lcd', 'ping', 'power', 'put', 'sdpower', 'sdprobe', 'sdstate', 'sdtrace', 'sector0', 'storage', 'sync', 'themes')
+usage: x5-control.py [-h]
+                     {audio,clock,dump,fast-off,fast-on,fb-info,fs-info,fs-mkdir,fs-stat,help,hpfp,hpfp-csv,hpfpa,hpfpa-csv,hpfps,hwstub,key,lcd,ping,power,put,sdpower,sdprobe,sdstate,sdtrace,sector0,storage,sync,themes}
+                     [argument] [extra]
+x5-control.py: error: argument command: invalid choice: 'key-up' (choose from 'audio', 'clock', 'dump', 'fast-off', 'fast-on', 'fb-info', 'fs-info', 'fs-mkdir', 'fs-stat', 'help', 'hpfp', 'hpfp-csv', 'hpfpa', 'hpfpa-csv', 'hpfps', 'hwstub', 'key', 'lcd', 'ping', 'power', 'put', 'sdpower', 'sdprobe', 'sdstate', 'sdtrace', 'sector0', 'storage', 'sync', 'themes')
+usage: x5-control.py [-h]
+                     {audio,clock,dump,fast-off,fast-on,fb-info,fs-info,fs-mkdir,fs-stat,help,hpfp,hpfp-csv,hpfpa,hpfpa-csv,hpfps,hwstub,key,lcd,ping,power,put,sdpower,sdprobe,sdstate,sdtrace,sector0,storage,sync,themes}
+                     [argument] [extra]
+x5-control.py: error: argument command: invalid choice: 'key-up' (choose from 'audio', 'clock', 'dump', 'fast-off', 'fast-on', 'fb-info', 'fs-info', 'fs-mkdir', 'fs-stat', 'help', 'hpfp', 'hpfp-csv', 'hpfpa', 'hpfpa-csv', 'hpfps', 'hwstub', 'key', 'lcd', 'ping', 'power', 'put', 'sdpower', 'sdprobe', 'sdstate', 'sdtrace', 'sector0', 'storage', 'sync', 'themes')
+usage: x5-control.py [-h]
+                     {audio,clock,dump,fast-off,fast-on,fb-info,fs-info,fs-mkdir,fs-stat,help,hpfp,hpfp-csv,hpfpa,hpfpa-csv,hpfps,hwstub,key,lcd,ping,power,put,sdpower,sdprobe,sdstate,sdtrace,sector0,storage,sync,themes}
+                     [argument] [extra]
+x5-control.py: error: argument command: invalid choice: 'key-up' (choose from 'audio', 'clock', 'dump', 'fast-off', 'fast-on', 'fb-info', 'fs-info', 'fs-mkdir', 'fs-stat', 'help', 'hpfp', 'hpfp-csv', 'hpfpa', 'hpfpa-csv', 'hpfps', 'hwstub', 'key', 'lcd', 'ping', 'power', 'put', 'sdpower', 'sdprobe', 'sdstate', 'sdtrace', 'sector0', 'storage', 'sync', 'themes')
+usage: x5-control.py [-h]
+                     {audio,clock,dump,fast-off,fast-on,fb-info,fs-info,fs-mkdir,fs-stat,help,hpfp,hpfp-csv,hpfpa,hpfpa-csv,hpfps,hwstub,key,lcd,ping,power,put,sdpower,sdprobe,sdstate,sdtrace,sector0,storage,sync,themes}
+                     [argument] [extra]
+x5-control.py: error: argument command: invalid choice: 'key-up' (choose from 'audio', 'clock', 'dump', 'fast-off', 'fast-on', 'fb-info', 'fs-info', 'fs-mkdir', 'fs-stat', 'help', 'hpfp', 'hpfp-csv', 'hpfpa', 'hpfpa-csv', 'hpfps', 'hwstub', 'key', 'lcd', 'ping', 'power', 'put', 'sdpower', 'sdprobe', 'sdstate', 'sdtrace', 'sector0', 'storage', 'sync', 'themes')
+usage: x5-control.py [-h]
+                     {audio,clock,dump,fast-off,fast-on,fb-info,fs-info,fs-mkdir,fs-stat,help,hpfp,hpfp-csv,hpfpa,hpfpa-csv,hpfps,hwstub,key,lcd,ping,power,put,sdpower,sdprobe,sdstate,sdtrace,sector0,storage,sync,themes}
+                     [argument] [extra]
+x5-control.py: error: argument command: invalid choice: 'key-up' (choose from 'audio', 'clock', 'dump', 'fast-off', 'fast-on', 'fb-info', 'fs-info', 'fs-mkdir', 'fs-stat', 'help', 'hpfp', 'hpfp-csv', 'hpfpa', 'hpfpa-csv', 'hpfps', 'hwstub', 'key', 'lcd', 'ping', 'power', 'put', 'sdpower', 'sdprobe', 'sdstate', 'sdtrace', 'sector0', 'storage', 'sync', 'themes')
+usage: x5-control.py [-h]
+                     {audio,clock,dump,fast-off,fast-on,fb-info,fs-info,fs-mkdir,fs-stat,help,hpfp,hpfp-csv,hpfpa,hpfpa-csv,hpfps,hwstub,key,lcd,ping,power,put,sdpower,sdprobe,sdstate,sdtrace,sector0,storage,sync,themes}
+                     [argument] [extra]
+x5-control.py: error: argument command: invalid choice: 'key-up' (choose from 'audio', 'clock', 'dump', 'fast-off', 'fast-on', 'fb-info', 'fs-info', 'fs-mkdir', 'fs-stat', 'help', 'hpfp', 'hpfp-csv', 'hpfpa', 'hpfpa-csv', 'hpfps', 'hwstub', 'key', 'lcd', 'ping', 'power', 'put', 'sdpower', 'sdprobe', 'sdstate', 'sdtrace', 'sector0', 'storage', 'sync', 'themes')
+usage: x5-control.py [-h]
+                     {audio,clock,dump,fast-off,fast-on,fb-info,fs-info,fs-mkdir,fs-stat,help,hpfp,hpfp-csv,hpfpa,hpfpa-csv,hpfps,hwstub,key,lcd,ping,power,put,sdpower,sdprobe,sdstate,sdtrace,sector0,storage,sync,themes}
+                     [argument] [extra]
+x5-control.py: error: argument command: invalid choice: 'key-up' (choose from 'audio', 'clock', 'dump', 'fast-off', 'fast-on', 'fb-info', 'fs-info', 'fs-mkdir', 'fs-stat', 'help', 'hpfp', 'hpfp-csv', 'hpfpa', 'hpfpa-csv', 'hpfps', 'hwstub', 'key', 'lcd', 'ping', 'power', 'put', 'sdpower', 'sdprobe', 'sdstate', 'sdtrace', 'sector0', 'storage', 'sync', 'themes')
+usage: x5-control.py [-h]
+                     {audio,clock,dump,fast-off,fast-on,fb-info,fs-info,fs-mkdir,fs-stat,help,hpfp,hpfp-csv,hpfpa,hpfpa-csv,hpfps,hwstub,key,lcd,ping,power,put,sdpower,sdprobe,sdstate,sdtrace,sector0,storage,sync,themes}
+                     [argument] [extra]
+x5-control.py: error: argument command: invalid choice: 'key-up' (choose from 'audio', 'clock', 'dump', 'fast-off', 'fast-on', 'fb-info', 'fs-info', 'fs-mkdir', 'fs-stat', 'help', 'hpfp', 'hpfp-csv', 'hpfpa', 'hpfpa-csv', 'hpfps', 'hwstub', 'key', 'lcd', 'ping', 'power', 'put', 'sdpower', 'sdprobe', 'sdstate', 'sdtrace', 'sector0', 'storage', 'sync', 'themes')
+usage: x5-control.py [-h]
+                     {audio,clock,dump,fast-off,fast-on,fb-info,fs-info,fs-mkdir,fs-stat,help,hpfp,hpfp-csv,hpfpa,hpfpa-csv,hpfps,hwstub,key,lcd,ping,power,put,sdpower,sdprobe,sdstate,sdtrace,sector0,storage,sync,themes}
+                     [argument] [extra]
+x5-control.py: error: argument command: invalid choice: 'key-up' (choose from 'audio', 'clock', 'dump', 'fast-off', 'fast-on', 'fb-info', 'fs-info', 'fs-mkdir', 'fs-stat', 'help', 'hpfp', 'hpfp-csv', 'hpfpa', 'hpfpa-csv', 'hpfps', 'hwstub', 'key', 'lcd', 'ping', 'power', 'put', 'sdpower', 'sdprobe', 'sdstate', 'sdtrace', 'sector0', 'storage', 'sync', 'themes')
+usage: x5-control.py [-h]
+                     {audio,clock,dump,fast-off,fast-on,fb-info,fs-info,fs-mkdir,fs-stat,help,hpfp,hpfp-csv,hpfpa,hpfpa-csv,hpfps,hwstub,key,lcd,ping,power,put,sdpower,sdprobe,sdstate,sdtrace,sector0,storage,sync,themes}
+                     [argument] [extra]
+x5-control.py: error: argument command: invalid choice: 'key-up' (choose from 'audio', 'clock', 'dump', 'fast-off', 'fast-on', 'fb-info', 'fs-info', 'fs-mkdir', 'fs-stat', 'help', 'hpfp', 'hpfp-csv', 'hpfpa', 'hpfpa-csv', 'hpfps', 'hwstub', 'key', 'lcd', 'ping', 'power', 'put', 'sdpower', 'sdprobe', 'sdstate', 'sdtrace', 'sector0', 'storage', 'sync', 'themes')
+LCD tick=223793 ready=1 fast=0 updates=2056 fast_updates=0 failures=0 phase=00000202 req_s=0 pres_s=0 flush_s=0 kpix_s=0 same_s=0 failed_s=0 cfg=00000000 ctrl=00000000 state=00000000 slcd_cfg=00000000 slcd_ctrl=00 slcd_state=00 pc_pin=ffffcd03 pc_fun=00000000 pc_sel=00000000 pc_dir=100c32fc
+CLOCK busy=5 idle=95 cclk=576000000 pll0=576000000 cpccr=03633310 cppcr0=60098520 tcu2=001c2901 idle_ticks=89196 tstr=00060000 invalid=0
+POWER status=0:fb mode=0:30 outputs=0:5f ldo23=0:f0 gpio0=0:07 gpio1=0:a0 gpio2=0:07 gpio_sig=0:07 dcdc2=0:1c:1400mV temp=0:758:43.3C adc2=0:80

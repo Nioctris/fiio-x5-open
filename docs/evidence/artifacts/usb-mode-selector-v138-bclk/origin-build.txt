@@ -1,0 +1,7 @@
+source-head=c35271a3f060dc16e63786d5cf34510774910e39
+created-utc=2026-07-22T17:07:35Z
+source tree intentionally retains user/untracked port work. source-current is the
+focused audited snapshot of every v137->v138 delta and its direct diagnostic,
+host, verifier and test inputs; it is not a standalone whole-tree rebuild export.
+normal build and zip were complete before staging; test-only model coverage change
+was made before final verifier rerun.

@@ -1,0 +1,13 @@
+v131 record-only host/build dependencies
+
+- Rockbox MIPS toolchain: /opt/rockbox-toolchain/bin
+- Python 3 + pyusb
+- Host C compiler for x5-research/test_pll172_record_parser.py
+- usbipd-win and sudo/libusb access from WSL
+- validated build/boot-v60/bootloader.elf verifier input
+- audited recovery hwstub: x5-research/build/hwstub.bin
+  12,692 bytes, SHA-256
+  e302fe3e3a6313b4cb38f8344c12276804388eed8046956bc666a403840b09d5
+
+Both SD slots must remain empty during the live run. No audio, storage, card,
+NAND, PLL, ARM or GO action is part of v131.

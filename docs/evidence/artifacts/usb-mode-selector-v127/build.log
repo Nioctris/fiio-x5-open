@@ -1,0 +1,9 @@
+CC firmware/usbstack/usb_audio.c
+CC firmware/target/mips/ingenic_jz47xx/pcm-jz4760.c
+AR libfirmware.a
+LD rockbox.elf
+OC rockbox.bin
+SCRAMBLE rockbox.x5
+Creating rockbox-info.txt
+ZIP rockbox.zip
+ZIP rockbox.zip

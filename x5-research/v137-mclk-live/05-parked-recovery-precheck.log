@@ -1,0 +1,14 @@
+=== immutable package and source preflight ===
+b4a9b462fdcccfcbc415e5b7a0bc18f9fe0b48dc8a90997faf2483cf8ab1bd8d  artifacts/usb-mode-selector-v137-mclk/rockbox.x5
+e302fe3e3a6313b4cb38f8344c12276804388eed8046956bc666a403840b09d5  x5-research/build/hwstub.bin
+bf37699aa81b9b40df5610cc2dd1818908213f5970a461595d6793e99bc0e372  x5-research/nand-dumps/ddr-hwstub-stage1-v4.bin
+size 1151176 artifacts/usb-mode-selector-v137-mclk/rockbox.x5
+size 12692 x5-research/build/hwstub.bin
+artifact manifest: 71/71 OK
+=== park audited recovery at 0x82000000 (RAM only; fully verified) ===
+uploaded and fully verified 12692 bytes at 0x82000000 (not executed)
+=== independent full pre-launch recovery readback ===
+read 12692 bytes from 0x82000000 to x5-research/v137-mclk-live/pre-hwstub.bin
+e302fe3e3a6313b4cb38f8344c12276804388eed8046956bc666a403840b09d5  x5-research/v137-mclk-live/pre-hwstub.bin
+e302fe3e3a6313b4cb38f8344c12276804388eed8046956bc666a403840b09d5  x5-research/build/hwstub.bin
+pre-recovery-cmp=OK

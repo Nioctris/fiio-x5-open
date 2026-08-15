@@ -1,0 +1,17 @@
+uploaded 131072/1146184 bytes
+uploaded 262144/1146184 bytes
+uploaded 393216/1146184 bytes
+uploaded 524288/1146184 bytes
+uploaded 655360/1146184 bytes
+uploaded 786432/1146184 bytes
+uploaded 917504/1146184 bytes
+uploaded 1048576/1146184 bytes
+verified 131072/1146184 bytes
+verified 262144/1146184 bytes
+verified 393216/1146184 bytes
+verified 524288/1146184 bytes
+verified 655360/1146184 bytes
+verified 786432/1146184 bytes
+verified 917504/1146184 bytes
+verified 1048576/1146184 bytes
+uploaded and fully verified 1146184 bytes at 0x80004000; jumped to 0x80004000 (RAM only)

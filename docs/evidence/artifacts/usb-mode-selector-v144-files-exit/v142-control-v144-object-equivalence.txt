@@ -1,0 +1,7 @@
+control_objects=615
+v144_objects=615
+common_objects=615
+control_only=0
+v144_only=0
+changed_common=1
+CHANGED apps/gui/usb_screen.o 43eede42143a559689f6ec0cec42e45badbaa3bb627894c0a4feb005401829a5 4ddb30f47bae72bf54bc92441d5573b8d16a0a6b6fa4bf1111abafa8a18ea9a8

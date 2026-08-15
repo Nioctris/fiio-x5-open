@@ -1,0 +1,2 @@
+session=14 freq=44100 active=1 playing=1 alt=1 queue=7 bytes=17893288 packets=811487 statuserr=0 badpkt=0 badgroup=2 ringdrop=0 underevents=0 dropped=2 underflow=0 overflow=0 alloc_failed=0
+cppcr1=7f1800c1 i2scdr=c000002c i2sdiv=03 aic_sr=02003120 aic_i2ssr=00000034 pll1=508000000.000 mclk=11288888.889 bclk=2822222.222 lrclk=44097.222222 ppm=-62.988

@@ -1,0 +1,21 @@
+Final build origin:
+  <LOCAL_PATH>
+
+Source origin:
+  <LOCAL_PATH>
+
+Commands:
+  export PATH=/opt/rockbox-toolchain/bin:$PATH
+  make bundle
+  cc -O2 -std=c99 -Wall -Wextra -Werror \
+    -Wno-unused-function -Wno-unused-const-variable \
+    -DHOST_SHA_TEST factory-loader.c -o host-sha-test
+  ./host-sha-test
+  python3 verify_bundle.py factory-loader.bin \
+    ../../artifacts/usb-mode-selector-v142-files-ack/rockbox.x5 \
+    ../../utils/hwstub/stub/jz4760b/build/hwstub.bin \
+    factory-bundle.dec.bin factory.x5
+
+The first development build before two comment-only provenance corrections is
+build/sd-factory-rockbox-v5/. Final loader and factory outputs are byte-identical
+to that build; only the `-final` directory supplies this package.

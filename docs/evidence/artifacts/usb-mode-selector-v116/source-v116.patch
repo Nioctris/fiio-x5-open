@@ -1,0 +1,10 @@
+v116 exact single firmware change from accepted prompt-recovery v115:
+GPIO_LINE_MUTE changes from PB25 (32*1+25) to stock PA25 (32*0+25).
+v115 protected allocator and v113 audio-quiesced recovery remain unchanged.
+No PMIC, headphone mute/power, PCM1792, USB, storage, classifier, stimulus, or NAND change.
+
+e8418e176a50954a4855222a79ad87883735e3d31f92489e292f4747a614122b  firmware/target/mips/ingenic_jz47xx/app.lds
+3b0c709eb59906501722a889e8527d32bcf0958efcb270daccf5c3d3a2189235  firmware/target/mips/ingenic_jz47xx/fiio_x5/audiohw-fiio_x5.c
+9f51ced64bc21021d959625fe9e1b8d3bbb1744e6521a5023ad9004bc37eae0d  x5-research/HARDWARE.md
+f08a63739767bb9bd05647f66ee92bf2d048c1b1cad4976c24b2af463db44d9d  x5-research/USB_AUDIO_WINDOWS.md
+883fe003ab34da34faa8f2c7f8cfe96a15acb8d9069c9f8a3df1de72ede11012  x5-research/verify-port.py

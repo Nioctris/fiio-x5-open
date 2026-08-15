@@ -266,4 +266,97 @@ struct usb_as_format_type_i_discrete {
 
 #define USB_AS_SIZEOF_FORMAT_TYPE_I_DISCRETE(n) (8 + (n * 3))
 
+/* USB Audio Class 2.0 definitions used by target-gated implementations. UAC2
+ * is not descriptor-compatible with the UAC1 structures above. */
+#define USB_AUDIO_PROTOCOL_V2                 0x20
+#define USB_AC_CLOCK_SOURCE                   0x0a
+#define USB_AC2_FUNCTION_CONVERTER            0x06
+#define USB_AC2_CLOCK_INTERNAL_PROGRAMMABLE   0x03
+#define USB_AC2_CLOCK_FREQ_CONTROL_RW         0x03
+#define USB_AC2_REQUEST_CUR                    0x01
+#define USB_AC2_REQUEST_RANGE                  0x02
+#define USB_AC2_CLOCK_FREQ_CONTROL             0x01
+#define USB_AC2_FORMAT_PCM                     0x00000001u
+
+struct usb_ac2_header {
+    uint8_t  bLength;
+    uint8_t  bDescriptorType;
+    uint8_t  bDescriptorSubType;
+    uint16_t bcdADC;
+    uint8_t  bCategory;
+    uint16_t wTotalLength;
+    uint8_t  bmControls;
+} __attribute__ ((packed));
+
+struct usb_ac2_clock_source {
+    uint8_t bLength;
+    uint8_t bDescriptorType;
+    uint8_t bDescriptorSubType;
+    uint8_t bClockId;
+    uint8_t bmAttributes;
+    uint8_t bmControls;
+    uint8_t bAssocTerminal;
+    uint8_t iClockSource;
+} __attribute__ ((packed));
+
+struct usb_ac2_input_terminal {
+    uint8_t  bLength;
+    uint8_t  bDescriptorType;
+    uint8_t  bDescriptorSubType;
+    uint8_t  bTerminalId;
+    uint16_t wTerminalType;
+    uint8_t  bAssocTerminal;
+    uint8_t  bCSourceId;
+    uint8_t  bNrChannels;
+    uint32_t bmChannelConfig;
+    uint8_t  iChannelNames;
+    uint16_t bmControls;
+    uint8_t  iTerminal;
+} __attribute__ ((packed));
+
+struct usb_ac2_output_terminal {
+    uint8_t  bLength;
+    uint8_t  bDescriptorType;
+    uint8_t  bDescriptorSubType;
+    uint8_t  bTerminalId;
+    uint16_t wTerminalType;
+    uint8_t  bAssocTerminal;
+    uint8_t  bSourceId;
+    uint8_t  bCSourceId;
+    uint16_t bmControls;
+    uint8_t  iTerminal;
+} __attribute__ ((packed));
+
+struct usb_as2_interface {
+    uint8_t  bLength;
+    uint8_t  bDescriptorType;
+    uint8_t  bDescriptorSubType;
+    uint8_t  bTerminalLink;
+    uint8_t  bmControls;
+    uint8_t  bFormatType;
+    uint32_t bmFormats;
+    uint8_t  bNrChannels;
+    uint32_t bmChannelConfig;
+    uint8_t  iChannelNames;
+} __attribute__ ((packed));
+
+struct usb_as2_format_type_i {
+    uint8_t bLength;
+    uint8_t bDescriptorType;
+    uint8_t bDescriptorSubType;
+    uint8_t bFormatType;
+    uint8_t bSubslotSize;
+    uint8_t bBitResolution;
+} __attribute__ ((packed));
+
+struct usb_as2_iso_ctrldata_endpoint {
+    uint8_t  bLength;
+    uint8_t  bDescriptorType;
+    uint8_t  bDescriptorSubType;
+    uint8_t  bmAttributes;
+    uint8_t  bmControls;
+    uint8_t  bLockDelayUnits;
+    uint16_t wLockDelay;
+} __attribute__ ((packed));
+
 #endif /* USB_AUDIO_DEF_H */

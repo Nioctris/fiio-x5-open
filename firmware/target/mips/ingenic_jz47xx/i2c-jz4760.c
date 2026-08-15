@@ -339,6 +339,11 @@ int i2c_read(int device, unsigned char* buf, int count)
     return xfer_read_subaddr(i2c_subaddr, device, &buf[0], count);
 }
 
+int i2c_readmem(int device, int address, unsigned char* buf, int count)
+{
+    return xfer_read_subaddr(address, device, buf, count);
+}
+
 int i2c_write(int device, const unsigned char* buf, int count)
 {
     if (count < 2)

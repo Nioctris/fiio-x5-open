@@ -1,0 +1,23 @@
+--- artifacts/sd-factory-rockbox-v1/source/factory-loader.c	2026-07-20 20:17:32.436954111 +0300
++++ x5-research/sd-factory-loader-v2/factory-loader.c	2026-07-20 21:13:23.346823794 +0300
+@@ -10,6 +10,8 @@
+ #define CACHE_BASE 0x80000000u
+ #define CACHE_SIZE 0x00004000u
+ #define CACHE_LINE 32u
++#define GPIOF_PXDATS 0xb0010514u
++#define TF_POWER_MASK 0x00000080u
+ 
+ struct sha256_ctx {
+     uint32_t state[8];
+@@ -240,6 +242,11 @@
+     void (*rockbox)(void) = (void (*)(void))ROCKBOX_ADDRESS;
+ 
+     disable_interrupts();
++
++    /* X-Boot drops the shared TF rail after closing factory.x5. Restore PF7
++     * before verification so the SHA passes also provide card-settle time. */
++    *(volatile uint32_t *)GPIOF_PXDATS = TF_POWER_MASK;
++
+     if (!verify_sha256((const void *)ROCKBOX_ADDRESS, ROCKBOX_SIZE,
+                        rockbox_sha256))
+         for (;;)

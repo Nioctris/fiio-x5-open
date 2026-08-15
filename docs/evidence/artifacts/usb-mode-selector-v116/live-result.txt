@@ -1,0 +1,9 @@
+ROM/self-test: PASS
+stub pre: e302fe3e3a6313b4cb38f8344c12276804388eed8046956bc666a403840b09d5
+Dev: PONG; TF1 mounted; fs-info mounted=1 root=/
+recovery: fee1:dead; hwstub protocol 4.3.0
+stub post: e302fe3e3a6313b4cb38f8344c12276804388eed8046956bc666a403840b09d5
+cmp pre/post: identical
+PA25 post: DAT=1 DIR=1 FUN=0 SEL=0 PIN=0 (pad remained low in five stable reads; requires interpretation before audio acceptance)
+PB25 post: DAT=0 DIR=0 FUN=0 SEL=0 PIN=1 (input pad level only; not commanded by v116)
+NAND untouched; no tone/playback/active PMIC command.

@@ -1,0 +1,70 @@
+=== read-only post-recovery registers ===
+0xb0000030: 0x48090006
+0xb0000060: 0xc000000e
+0xb0020004: 0x010c4000
+0xb0020010: 0x00000010
+0xb0020030: 0x00000003
+=== final WSL USB identity ===
+Bus <USB_BUS> Device <USB_DEVICE>: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus <USB_BUS> Device <USB_DEVICE>: ID fee1:dead Rockbox.org Rockbox hardware stub
+Bus <USB_BUS> Device <USB_DEVICE>: ID 1d6b:0003 Linux Foundation 3.0 root hub
+=== final usbipd identity ===
+Connected:
+BUSID  VID:PID    DEVICE                                                        STATE
+<BUSID>   152d:0562  USB Attached SCSI (UAS) Mass Storage Device                   Not shared
+<BUSID>   fee1:dead  Rockbox hardware stub                                         Attached
+<BUSID>   05e3:0749  USB Mass Storage Device                                       Not shared
+<BUSID>   1d5c:5100  Generic Billboard Device                                      Not shared
+
+Persisted:
+GUID                                  DEVICE
+<GUID>  JZ4760 USB Boot Device
+<GUID>  USB Mass Storage Device
+<GUID>  USB Input Device, Rockbox media player
+<GUID>  Unknown USB Device (Device Descriptor Request Failed)
+<GUID>  Rockbox hardware stub
+<GUID>  Rockbox media player
+<GUID>  USB Serial Device (COM<n>)
+<GUID>  USB Serial Device (COM<n>)
+<GUID>  Rockbox hardware stub
+<GUID>  USB Serial Device
+<GUID>  Rockbox media player
+<GUID>  USB Serial Device (COM<n>)
+<GUID>  Rockbox hardware stub
+<GUID>  JZ4760 USB Boot Device
+<GUID>  Rockbox media player
+<GUID>  JZ4760 USB Boot Device
+<GUID>  USB Input Device, Rockbox media player
+<GUID>  JZ4760 USB Boot Device
+<GUID>  USB Serial Device (COM<n>)
+<GUID>  USB Input Device, Rockbox media player
+<GUID>  USB Serial Device (COM<n>)
+<GUID>  USB Mass Storage Device
+<GUID>  Rockbox hardware stub
+<GUID>  Rockbox hardware stub
+<GUID>  Rockbox media player
+<GUID>  USB Input Device, Rockbox media player
+<GUID>  JZ4760 USB Boot Device
+<GUID>  JZ4760 USB Boot Device
+
+=== retained B241 record decode ===
+magic=42323431 version=1 sequence=1
+state=4:PASS phase=42:TERMINAL token=<TOKEN> error=00000000
+before_thread=0000010b before_cp0_status=10000401 before_cpccr=03633310 before_cppcr1=480900c5 before_i2scdr=c000000e before_i2scr=00000010 before_aic_fr=07180057 before_aic_cr=010c4000 before_aic_i2sdiv=00000003 before_aic_sr=02000008 before_aic_i2ssr=00000024 before_dma_dccsr=00000000 before_dma_dsar=00000000 before_dma_dtar=00000000 before_dma_dtcr=00000000 before_dma_drsr=00000000 before_dma_dcmd=00000000 before_dma_dmacr=80000001 before_dma_ipr=00000000 before_dma_cke=00000000 before_dma_irq_mask=00000000 before_gpio_state=00000202 before_i2s_pin_state=000002cd
+target_cppcr1=560e0084 target_polls=00002561 target_qualification=00000003
+bclk_target_i2sdiv=00000001 bclk_qualification=00003f3f bclk_on_i2scr=00000010 bclk_on_aic_cr=01240000 bclk_on_aic_sr=02000008 bclk_on_aic_i2ssr=00000024 bclk_on_qualification=03ff03ff bclk_stop_i2scr=00001010 bclk_stop_aic_cr=01240000 bclk_stop_aic_sr=02000008 bclk_stop_aic_i2ssr=00000024 bclk_stop_qualification=03ff03ff bclk_restore_i2sdiv=00000003
+oss24_target_aic_cr=01240000 oss24_qualification=3f3f3f3f oss24_restore_aic_cr=010c0000
+rollback_cppcr1=48090084 rollback_polls=00002559 rollback_qualification=00000003
+after_usb_reset_generation=00000003 after_cpccr=03633310 after_cppcr1=480900c5 after_i2scdr=c000000e after_i2scr=00000010 after_aic_fr=07180057 after_aic_cr=010c4000 after_aic_i2sdiv=00000003 after_aic_sr=02000008 after_aic_i2ssr=00000024 after_dma_dccsr=00000000 after_dma_dsar=00000000 after_dma_dtar=00000000 after_dma_dtcr=00000000 after_dma_drsr=00000000 after_dma_dcmd=00000000 after_dma_dmacr=80000001 after_dma_ipr=00000000 after_dma_cke=00000000 after_dma_irq_mask=00000000 after_gpio_state=00000202 after_i2s_pin_state=000002cd
+phase_inverse=OK checksum=4067a339 calculated=4067a339 OK
+=== strict host acceptance replay, offline only ===
+BCLKON241_OFFLINE_ACCEPTANCE accepting=1 reason=strict BCLKON241 PASS; BCLK opened and re-stopped under OSS24
+=== final immutable inputs and evidence hashes ===
+v140-package-manifest=108/108-OK
+a50b656794ad174f94b7c45ef2ec51d1516b9e59b911cb0d1f4e871684b6e28c  x5-research/v140-bclk-on-live/bclkon241-record.bin
+e302fe3e3a6313b4cb38f8344c12276804388eed8046956bc666a403840b09d5  x5-research/v140-bclk-on-live/pre-hwstub.bin
+e302fe3e3a6313b4cb38f8344c12276804388eed8046956bc666a403840b09d5  x5-research/v140-bclk-on-live/post-hwstub.bin
+b13b35e60c2755206985fa1bb4bd9740c9b12800004be7e6fb665281c8407964  artifacts/usb-mode-selector-v140-bclk-on/rockbox.x5
+e302fe3e3a6313b4cb38f8344c12276804388eed8046956bc666a403840b09d5  utils/hwstub/stub/jz4760b/build/hwstub.bin
+pre-post-recovery-cmp=OK
+post-audited-recovery-cmp=OK

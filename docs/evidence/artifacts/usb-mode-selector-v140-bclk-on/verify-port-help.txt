@@ -1,0 +1,14 @@
+usage: verify-port.py [-h] --source SOURCE --app-build APP_BUILD
+                      [--audio-build AUDIO_BUILD] [--combo-build COMBO_BUILD]
+                      [--selector-build SELECTOR_BUILD] --boot-build
+                      BOOT_BUILD [--tool-prefix TOOL_PREFIX]
+
+options:
+  -h, --help            show this help message and exit
+  --source SOURCE
+  --app-build APP_BUILD
+  --audio-build AUDIO_BUILD
+  --combo-build COMBO_BUILD
+  --selector-build SELECTOR_BUILD
+  --boot-build BOOT_BUILD
+  --tool-prefix TOOL_PREFIX

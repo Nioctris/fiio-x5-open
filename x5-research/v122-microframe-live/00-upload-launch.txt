@@ -1,0 +1,24 @@
+2026-07-21T17:16:57+03:00
+Bus <USB_BUS> Device <USB_DEVICE>: ID fee1:dead Rockbox.org Rockbox hardware stub
+hwstub protocol: 4.3.0
+target: JZ4760(B)
+JZ chip: 4760 revision=B
+layout: code=0xf4000000+0x3250 stack=0xf4003250+0x300 buffer=0xf4003550+0xab0
+7d7abfbb3b41b5d1cae6f1656ffe6c51cec07544419611669a111ee513eede56  artifacts/usb-mode-selector-v122/rockbox.x5
+uploaded 131072/1144724 bytes
+uploaded 262144/1144724 bytes
+uploaded 393216/1144724 bytes
+uploaded 524288/1144724 bytes
+uploaded 655360/1144724 bytes
+uploaded 786432/1144724 bytes
+uploaded 917504/1144724 bytes
+uploaded 1048576/1144724 bytes
+verified 131072/1144724 bytes
+verified 262144/1144724 bytes
+verified 393216/1144724 bytes
+verified 524288/1144724 bytes
+verified 655360/1144724 bytes
+verified 786432/1144724 bytes
+verified 917504/1144724 bytes
+verified 1048576/1144724 bytes
+uploaded and fully verified 1144724 bytes at 0x80004000; jumped to 0x80004000 (RAM only)

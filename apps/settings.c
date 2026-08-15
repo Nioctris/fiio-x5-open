@@ -1126,7 +1126,9 @@ void settings_apply(bool read_disk)
 #endif
 
 #if !defined(SIMULATOR) && !defined(USB_NONE) && (defined(HAVE_USB_ADB) || defined(HAVE_USB_POWER))
+#ifndef FIIO_X5_USB_MODE_SELECTOR
     usb_set_mode(global_settings.usb_mode);
+#endif
 #endif
 #if defined(HAVE_GENERAL_PURPOSE_LED)
     led_hw_on();

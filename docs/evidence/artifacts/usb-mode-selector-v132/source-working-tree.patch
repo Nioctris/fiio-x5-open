@@ -1,0 +1,1794 @@
+diff --git a/firmware/SOURCES b/firmware/SOURCES
+index 58bc753f..c4e2c7df 100644
+--- a/firmware/SOURCES
++++ b/firmware/SOURCES
+@@ -1732,7 +1732,9 @@ target/mips/ingenic_jz47xx/system-jz4760.c
+ target/mips/ingenic_jz47xx/timer-jz4760.c
+ #ifndef BOOTLOADER
+ target/mips/ingenic_jz47xx/usb-jz4760.c
++#if !defined(FIIO_X5)
+ target/mips/ingenic_jz47xx/codec-jz4760.c
++#endif
+ target/mips/ingenic_jz47xx/pcm-jz4760.c
+ #endif /* BOOTLOADER */
+ drivers/nand_id.c
+@@ -1799,6 +1801,18 @@ target/mips/ingenic_jz47xx/xduoo_x3/power-xduoo_x3.c
+ target/mips/ingenic_jz47xx/xduoo_x3/sadc-xduoo_x3.c
+ #endif /* XDUOO_X3 */
+ 
++#if defined(FIIO_X5)
++target/mips/ingenic_jz47xx/fiio_x5/audiohw-fiio_x5.c
++target/mips/ingenic_jz47xx/fiio_x5/backlight-fiio_x5.c
++target/mips/ingenic_jz47xx/fiio_x5/button-fiio_x5.c
++target/mips/ingenic_jz47xx/fiio_x5/debug-fiio_x5.c
++target/mips/ingenic_jz47xx/fiio_x5/lcd-fiio-x5.c
++target/mips/ingenic_jz47xx/fiio_x5/power-fiio_x5.c
++#ifdef FIIO_X5_PLL172_DIAGNOSTIC
++target/mips/ingenic_jz47xx/fiio_x5/pll172-diag-fiio-x5.c
++#endif
++#endif /* FIIO_X5 */
++
+ #if defined(FIIO_M3K)
+ target/mips/ingenic_x1000/fiiom3k/audiohw-fiiom3k.c
+ target/mips/ingenic_x1000/fiiom3k/backlight-fiiom3k.c
+diff --git a/firmware/target/mips/ingenic_jz47xx/pcm-jz4760.c b/firmware/target/mips/ingenic_jz47xx/pcm-jz4760.c
+index 37718d08..62eaa3e4 100644
+--- a/firmware/target/mips/ingenic_jz47xx/pcm-jz4760.c
++++ b/firmware/target/mips/ingenic_jz47xx/pcm-jz4760.c
+@@ -27,6 +27,12 @@
+ #include "pcm-internal.h"
+ #include "pcm_sink.h"
+ #include "cpu.h"
++#ifdef FIIO_X5_USB_AUDIO_DIRECT_24
++#include "fiio_x5/pcm-fiio-x5-direct.h"
++#endif
++#ifdef FIIO_X5_PLL172_DIAGNOSTIC
++#include "fiio_x5/pll172-diag-fiio-x5.h"
++#endif
+ 
+ /****************************************************************************
+  ** Playback DMA transfer
+@@ -48,12 +54,43 @@ static void sink_dma_init(void)
+     audiohw_init();
+ }
+ 
++#ifdef FIIO_X5_USB_AUDIO_DIRECT_24
++static bool pcm24_direct_owned;
++static bool pcm24_direct_active;
++#endif
++
+ static void sink_set_freq(uint16_t freq)
+ {
++#ifdef FIIO_X5_PLL172_DIAGNOSTIC
++    if (fiiox5_pll172_diag_reserved())
++        return;
++#endif
++#ifdef FIIO_X5_USB_AUDIO_DIRECT_24
++    if (pcm24_direct_owned)
++        return;
++#endif
+     audiohw_set_frequency(freq);
+ }
+ 
+ static const void* playback_address;
++#ifdef FIIO_X5_USB_AUDIO_DIRECT_24
++static void set_dma24(const void *addr, size_t size)
++{
++    commit_discard_dcache_range(addr, size);
++    REG_DMAC_DCCSR(DMA_AIC_TX_CHANNEL) = 0;
++    REG_DMAC_DSAR(DMA_AIC_TX_CHANNEL) =
++        PHYSADDR((unsigned long)addr);
++    REG_DMAC_DTAR(DMA_AIC_TX_CHANNEL) = PHYSADDR(AIC_DR);
++    REG_DMAC_DTCR(DMA_AIC_TX_CHANNEL) = size / sizeof(uint32_t);
++    REG_DMAC_DRSR(DMA_AIC_TX_CHANNEL) = DMAC_DRSR_RS_AICOUT;
++    REG_DMAC_DCMD(DMA_AIC_TX_CHANNEL) =
++        DMAC_DCMD_SAI | DMAC_DCMD_SWDH_32 | DMAC_DCMD_DS_32BIT |
++        DMAC_DCMD_DWDH_32 | DMAC_DCMD_TIE;
++    REG_DMAC_DCCSR(DMA_AIC_TX_CHANNEL) =
++        DMAC_DCCSR_NDES | DMAC_DCCSR_EN;
++}
++#endif
++
+ static inline void set_dma(const void *addr, size_t size)
+ {
+     int burst_size;
+@@ -122,12 +159,26 @@ void DMA_CALLBACK(DMA_AIC_TX_CHANNEL)(void)
+     if (REG_DMAC_DCCSR(DMA_AIC_TX_CHANNEL) & DMAC_DCCSR_TT)
+     {
+         REG_DMAC_DCCSR(DMA_AIC_TX_CHANNEL) &= ~DMAC_DCCSR_TT;
++#ifdef FIIO_X5_USB_AUDIO_DIRECT_24
++        if (pcm24_direct_active)
++        {
++            const void *start;
++            size_t size;
++            if (fiiox5_usb_pcm24_get_more(&start, &size))
++                set_dma24(start, size);
++            return;
++        }
++#endif
+         play_dma_callback();
+     }
+ }
+ 
+ static void sink_dma_stop(void)
+ {
++#ifdef FIIO_X5_USB_AUDIO_DIRECT_24
++    if (pcm24_direct_owned)
++        return;
++#endif
+     int flags = disable_irq_save();
+ 
+     REG_DMAC_DCCSR(DMA_AIC_TX_CHANNEL) = (REG_DMAC_DCCSR(DMA_AIC_TX_CHANNEL) | DMAC_DCCSR_HLT) & ~DMAC_DCCSR_EN;
+@@ -141,6 +192,14 @@ static void sink_dma_stop(void)
+ 
+ static void sink_dma_start(const void *addr, size_t size)
+ {
++#ifdef FIIO_X5_PLL172_DIAGNOSTIC
++    if (fiiox5_pll172_diag_reserved())
++        return;
++#endif
++#ifdef FIIO_X5_USB_AUDIO_DIRECT_24
++    if (pcm24_direct_owned)
++        return;
++#endif
+     sink_dma_stop();
+ 
+     __dmac_channel_enable_clk(DMA_AIC_TX_CHANNEL);
+@@ -152,12 +211,109 @@ static void sink_dma_start(const void *addr, size_t size)
+     __dmac_channel_enable_irq(DMA_AIC_TX_CHANNEL);
+ }
+ 
++#ifdef FIIO_X5_USB_AUDIO_DIRECT_24
++void fiiox5_pcm24_claim(void)
++{
++#ifdef FIIO_X5_PLL172_DIAGNOSTIC
++    if (fiiox5_pll172_diag_reserved())
++        return;
++#endif
++    int flags = disable_irq_save();
++    pcm24_direct_owned = true;
++    restore_irq(flags);
++}
++
++void fiiox5_pcm24_start(const void *addr, size_t size)
++{
++#ifdef FIIO_X5_PLL172_DIAGNOSTIC
++    if (fiiox5_pll172_diag_reserved())
++        return;
++#endif
++    if (!pcm24_direct_owned || addr == NULL || size == 0 ||
++        ((uintptr_t)addr & (sizeof(uint32_t) - 1)) != 0 ||
++        (size & (sizeof(uint32_t) - 1)) != 0)
++        return;
++    int flags = disable_irq_save();
++    REG_DMAC_DCCSR(DMA_AIC_TX_CHANNEL) = 0;
++    __dmac_channel_enable_clk(DMA_AIC_TX_CHANNEL);
++    __aic_enable_unpack16();
++    __i2s_set_oss_sample_size(24);
++    __aic_flush_tfifo();
++    __aic_unflush_tfifo();
++    pcm24_direct_active = true;
++    set_dma24(addr, size);
++    __aic_enable_replay();
++    __dmac_channel_enable_irq(DMA_AIC_TX_CHANNEL);
++    restore_irq(flags);
++}
++
++void fiiox5_pcm24_stop(void)
++{
++    int flags = disable_irq_save();
++    if (pcm24_direct_active)
++    {
++        __dmac_channel_disable_irq(DMA_AIC_TX_CHANNEL);
++        REG_DMAC_DCCSR(DMA_AIC_TX_CHANNEL) =
++            (REG_DMAC_DCCSR(DMA_AIC_TX_CHANNEL) | DMAC_DCCSR_HLT) &
++            ~DMAC_DCCSR_EN;
++        unsigned int timeout = 100000;
++        while (__aic_get_transmit_resident() != 0 && --timeout != 0) { }
++        __aic_disable_replay();
++        __aic_flush_tfifo();
++        __aic_unflush_tfifo();
++        /* Clear stale channel and controller completion/error state while IRQ
++         * dispatch is masked. */
++        __dmac_channel_clear_transmit_end(DMA_AIC_TX_CHANNEL);
++        __dmac_channel_clear_count_terminated(DMA_AIC_TX_CHANNEL);
++        __dmac_channel_clear_address_error(DMA_AIC_TX_CHANNEL);
++        __dmac_channel_clear_transmit_halt(DMA_AIC_TX_CHANNEL);
++        REG_DMAC_DCCSR(DMA_AIC_TX_CHANNEL) = 0;
++        __dmac_channel_disable_clk(DMA_AIC_TX_CHANNEL);
++        pcm24_direct_active = false;
++    }
++
++    if (pcm24_direct_owned)
++    {
++        /* Restore the complete disabled ordinary PCM contract even if alt1
++         * ended before its prebuffer ever started direct DMA. */
++        __i2s_set_oss_sample_size(16);
++        __aic_enable_unpack16();
++        REG_DMAC_DCMD(DMA_AIC_TX_CHANNEL) =
++            DMAC_DCMD_SAI | DMAC_DCMD_SWDH_32 | DMAC_DCMD_DS_16BYTE |
++            DMAC_DCMD_DWDH_16 | DMAC_DCMD_TIE;
++        REG_DMAC_DCCSR(DMA_AIC_TX_CHANNEL) = 0;
++    }
++    restore_irq(flags);
++}
++
++void fiiox5_pcm24_release(void)
++{
++    int flags = disable_irq_save();
++    pcm24_direct_owned = false;
++    restore_irq(flags);
++}
++
++bool fiiox5_pcm24_active(void)
++{
++    return pcm24_direct_active;
++}
++
++bool fiiox5_pcm24_owned(void)
++{
++    return pcm24_direct_owned;
++}
++#endif
++
+ static unsigned int play_lock = 0;
+ static void sink_lock(void)
+ {
+     int flags = disable_irq_save();
+ 
+-    if (++play_lock == 1)
++    if (++play_lock == 1
++#ifdef FIIO_X5_USB_AUDIO_DIRECT_24
++        && !pcm24_direct_owned
++#endif
++       )
+         __dmac_channel_disable_irq(DMA_AIC_TX_CHANNEL);
+ 
+     restore_irq(flags);
+@@ -167,7 +323,11 @@ static void sink_unlock(void)
+ {
+     int flags = disable_irq_save();
+ 
+-    if (--play_lock == 0)
++    if (--play_lock == 0
++#ifdef FIIO_X5_USB_AUDIO_DIRECT_24
++        && !pcm24_direct_owned
++#endif
++       )
+         __dmac_channel_enable_irq(DMA_AIC_TX_CHANNEL);
+ 
+     restore_irq(flags);
+diff --git a/firmware/target/mips/ingenic_jz47xx/usb-jz4760.c b/firmware/target/mips/ingenic_jz47xx/usb-jz4760.c
+index 217b097a..9180ad4e 100644
+--- a/firmware/target/mips/ingenic_jz47xx/usb-jz4760.c
++++ b/firmware/target/mips/ingenic_jz47xx/usb-jz4760.c
+@@ -22,12 +22,16 @@
+ #include "config.h"
+ //#define LOGF_ENABLE
+ #include "logf.h"
++#include "panic.h"
+ #include "system.h"
+ #include "usb_ch9.h"
+ #include "usb_drv.h"
+ #include "usb_core.h"
+ #include "cpu.h"
+ #include "thread.h"
++#ifdef FIIO_X5_PLL172_DIAGNOSTIC
++#include "pll172-diag-fiio-x5.h"
++#endif
+ 
+ #define USE_USB_DMA
+ 
+@@ -61,7 +65,7 @@ enum ep_type {
+ };
+ 
+ struct usb_endpoint {
+-    const enum ep_type type;
++    enum ep_type type;
+     const long fifo_addr;
+     unsigned short fifo_size;
+     bool allocated;
+@@ -95,8 +99,212 @@ static union {
+     struct usb_ctrlrequest request;
+ } ep0_rx;
+ 
++#ifdef FIIO_X5_PLL172_DIAGNOSTIC
++static volatile uint32_t x5_usb_reset_generation;
++
++uint32_t fiiox5_usb_reset_generation(void)
++{
++    return x5_usb_reset_generation;
++}
++#endif
++
+ static volatile bool ep0_data_supplied = false;
+ static volatile bool ep0_data_requested = false;
++static volatile bool ep0_ack_pending = false;
++static volatile bool ep0_status_in_pending = false;
++static volatile bool ep0_status_out_pending = false;
++static volatile bool ep0_set_address_request = false;
++static volatile int ep0_pending_address = -1;
++
++enum ep0_hw_status {
++    EP0_HW_STATUS_NONE,
++    EP0_HW_STATUS_IN_ACTIVE,
++    EP0_HW_STATUS_IN_DONE,
++    EP0_HW_STATUS_OUT_ACTIVE,
++    EP0_HW_STATUS_OUT_DONE,
++};
++
++static volatile enum ep0_hw_status ep0_hw_status = EP0_HW_STATUS_NONE;
++
++#ifdef HAVE_USB_DEVICE_VENDOR_REQUEST
++#define X5_DIAG_REQUEST 0x5a
++#define X5_DIAG_VERSION 1
++#define X5_DIAG_MAGIC 0x31443558u /* "X5D1" */
++#define X5_MSC_DIAG_REQUEST 0x5c
++#define X5_MSC_DIAG_VERSION 2
++#define X5_MSC_DIAG_MAGIC 0x324d3558u /* "X5M2" */
++#define X5_RECOVERY_REQUEST 0x5b
++#define X5_RECOVERY_VALUE 0x4857u /* "HW" */
++
++#ifdef FIIO_X5_HWSTUB_RECOVERY
++static volatile bool x5_recovery_pending;
++extern void fiiox5_return_to_hwstub(void);
++
++static void x5_finish_recovery_request(void)
++{
++    if (x5_recovery_pending)
++    {
++        x5_recovery_pending = false;
++        fiiox5_return_to_hwstub();
++    }
++}
++#else
++#define x5_finish_recovery_request() do { } while (0)
++#endif
++
++extern void fiiox5_lcd_diag_state(uint32_t *state);
++extern void fiiox5_backlight_diag_state(uint32_t *state);
++#ifdef FIIO_X5_USB_MODE_SELECTOR
++extern void fiiox5_usb_mode_diag_state(uint32_t *state);
++extern void fiiox5_usb_storage_diag_state(uint32_t *state);
++extern void fiiox5_usb_out_state(uint32_t *state);
++#endif
++
++static void x5_diag_put_u16(uint8_t **out, uint16_t value)
++{
++    *(*out)++ = value;
++    *(*out)++ = value >> 8;
++}
++
++static void x5_diag_put_u32(uint8_t **out, uint32_t value)
++{
++    *(*out)++ = value;
++    *(*out)++ = value >> 8;
++    *(*out)++ = value >> 16;
++    *(*out)++ = value >> 24;
++}
++
++int usb_drv_device_vendor_request(const struct usb_ctrlrequest *req,
++                                  uint8_t *response,
++                                  size_t response_capacity)
++{
++    enum { HEADER_SIZE = 12, VALUE_COUNT = 37, SNAPSHOT_SIZE =
++           HEADER_SIZE + VALUE_COUNT * sizeof(uint32_t),
++           MSC_USB_VALUE_COUNT = 8, MSC_STORAGE_VALUE_COUNT = 18,
++           MSC_OUT_VALUE_COUNT = 15,
++           MSC_VALUE_COUNT = MSC_USB_VALUE_COUNT + MSC_STORAGE_VALUE_COUNT +
++                             MSC_OUT_VALUE_COUNT,
++           MSC_SNAPSHOT_SIZE = HEADER_SIZE + MSC_VALUE_COUNT * sizeof(uint32_t) };
++    uint32_t value[MSC_VALUE_COUNT];
++    uint8_t *out = response;
++    int flags;
++    unsigned int i;
++
++#ifdef FIIO_X5_HWSTUB_RECOVERY
++    if (req->bRequestType == (USB_DIR_OUT | USB_TYPE_VENDOR | USB_RECIP_DEVICE) &&
++        req->bRequest == X5_RECOVERY_REQUEST &&
++        req->wValue == X5_RECOVERY_VALUE && req->wIndex == 0 &&
++        req->wLength == 0)
++    {
++        x5_recovery_pending = true;
++        return 0;
++    }
++#endif
++
++#ifdef FIIO_X5_USB_MODE_SELECTOR
++    if (req->bRequestType == (USB_DIR_IN | USB_TYPE_VENDOR | USB_RECIP_DEVICE) &&
++        req->bRequest == X5_MSC_DIAG_REQUEST &&
++        req->wValue == X5_MSC_DIAG_VERSION && req->wIndex == 0 &&
++        response_capacity >= MSC_SNAPSHOT_SIZE)
++    {
++        flags = disable_irq_save();
++        fiiox5_usb_mode_diag_state(&value[0]);
++        fiiox5_usb_storage_diag_state(&value[MSC_USB_VALUE_COUNT]);
++        fiiox5_usb_out_state(&value[MSC_USB_VALUE_COUNT +
++                                    MSC_STORAGE_VALUE_COUNT]);
++        restore_irq(flags);
++
++        x5_diag_put_u32(&out, X5_MSC_DIAG_MAGIC);
++        x5_diag_put_u16(&out, X5_MSC_DIAG_VERSION);
++        x5_diag_put_u16(&out, MSC_SNAPSHOT_SIZE);
++        x5_diag_put_u32(&out, current_tick);
++        for (i = 0; i < MSC_VALUE_COUNT; ++i)
++            x5_diag_put_u32(&out, value[i]);
++        return MSC_SNAPSHOT_SIZE;
++    }
++#endif
++
++    if (req->bRequestType != (USB_DIR_IN | USB_TYPE_VENDOR | USB_RECIP_DEVICE) ||
++        req->bRequest != X5_DIAG_REQUEST || req->wValue != X5_DIAG_VERSION ||
++        req->wIndex != 0 || response_capacity < SNAPSHOT_SIZE)
++        return -1;
++
++    flags = disable_irq_save();
++    fiiox5_lcd_diag_state(&value[0]);
++    value[4] = REG_CPM_CPCCR;
++    value[5] = REG_CPM_CLKGR0;
++    value[6] = REG_CPM_LPCDR;
++    value[7] = REG_LCD_CFG;
++    value[8] = REG_LCD_CTRL;
++    value[9] = REG_LCD_STATE;
++    value[10] = REG_SLCD_CFG;
++    value[11] = REG_SLCD_CTRL;
++    value[12] = REG_SLCD_STATE;
++    value[13] = REG_GPIO_PXPIN(2);
++    value[14] = REG_GPIO_PXDAT(2);
++    value[15] = REG_GPIO_PXFUN(2);
++    value[16] = REG_GPIO_PXSEL(2);
++    value[17] = REG_GPIO_PXDIR(2);
++    value[18] = REG_GPIO_PXPIN(4);
++    value[19] = REG_GPIO_PXDAT(4);
++    value[20] = REG_GPIO_PXFUN(4);
++    value[21] = REG_GPIO_PXSEL(4);
++    value[22] = REG_GPIO_PXDIR(4);
++    value[23] = REG_GPIO_PXPIN(5);
++    value[24] = REG_GPIO_PXDAT(5);
++    value[25] = REG_GPIO_PXFUN(5);
++    value[26] = REG_GPIO_PXSEL(5);
++    value[27] = REG_GPIO_PXDIR(5);
++    value[28] = REG_TCU_TER;
++    value[29] = REG_TCU_TSR;
++    value[30] = ((uint32_t)REG_TCU_TCSR(1) << 16) | REG_TCU_TCNT(1);
++    value[31] = ((uint32_t)REG_TCU_TDHR(1) << 16) | REG_TCU_TDFR(1);
++    fiiox5_backlight_diag_state(&value[32]);
++    restore_irq(flags);
++
++    x5_diag_put_u32(&out, X5_DIAG_MAGIC);
++    x5_diag_put_u16(&out, X5_DIAG_VERSION);
++    x5_diag_put_u16(&out, SNAPSHOT_SIZE);
++    x5_diag_put_u32(&out, current_tick);
++    for (i = 0; i < VALUE_COUNT; ++i)
++        x5_diag_put_u32(&out, value[i]);
++
++    return SNAPSHOT_SIZE;
++}
++#else
++#define x5_finish_recovery_request() do { } while (0)
++#endif
++
++#ifdef FIIO_X5_USB_TRACE
++#define X5_USB_TRACE_WORDS ((volatile uint32_t *)0xa3f00000)
++#define X5_USB_TRACE_LIMIT 120
++#ifdef FIIO_X5_USB_TRACE_RETURN
++#define X5_USB_TRACE_RETURN_EVENTS 112
++#endif
++
++static void x5_usb_trace(uint32_t event, uint32_t a, uint32_t b, uint32_t c)
++{
++    volatile uint32_t *trace = X5_USB_TRACE_WORDS;
++    uint32_t index = trace[1];
++
++    if (index >= X5_USB_TRACE_LIMIT)
++        return;
++    trace[2 + index * 4] = event;
++    trace[3 + index * 4] = a;
++    trace[4 + index * 4] = b;
++    trace[5 + index * 4] = c;
++    asm volatile("sync" ::: "memory");
++    trace[1] = index + 1;
++#ifdef FIIO_X5_USB_TRACE_RETURN
++    if (index + 1 >= X5_USB_TRACE_RETURN_EVENTS) {
++        asm volatile("sync" ::: "memory");
++        ((void (*)(void))0x82000000)();
++    }
++#endif
++}
++#else
++#define x5_usb_trace(event, a, b, c) do { } while (0)
++#endif
+ 
+ static struct usb_endpoint endpoints[] =
+ {
+@@ -108,10 +316,50 @@ static struct usb_endpoint endpoints[] =
+     EP_INIT(ep_interrupt, USB_FIFO_EP(2), 512, NULL),
+ };
+ 
++#if defined(FIIO_X5_USB_STATE_TRACE) || defined(FIIO_X5_USB_MODE_SELECTOR)
++static volatile uint32_t x5_out_rearm_count;
++static volatile uint32_t x5_out_handler_count;
++static volatile uint32_t x5_out_irq_count;
++static volatile uint32_t x5_out_complete_count;
++static volatile uint32_t x5_out_last_size;
++static volatile uint32_t x5_out_requested_mps;
++
++void fiiox5_usb_out_state(uint32_t *state)
++{
++    int flags = disable_irq_save();
++    unsigned int saved_index = REG_USB_INDEX;
++    struct usb_endpoint *ep = &endpoints[3];
++
++    REG_USB_INDEX = 1;
++    state[0] = x5_out_rearm_count;
++    state[1] = x5_out_handler_count;
++    state[2] = x5_out_irq_count;
++    state[3] = x5_out_complete_count;
++    state[4] = x5_out_last_size;
++    state[5] = (ep->type << 16) | ep->fifo_size;
++    state[6] = ep->busy;
++    state[7] = ep->length;
++    state[8] = ep->received;
++    state[9] = REG_USB_OUTCSR;
++    state[10] = REG_USB_OUTCOUNT;
++    state[11] = (x5_out_requested_mps << 16) | REG_USB_OUTMAXP;
++    state[12] = REG_USB_INTROUTE;
++    state[13] = REG_USB_INTROUT;
++    state[14] = REG_USB_POWER;
++    REG_USB_INDEX = saved_index;
++    restore_irq(flags);
++}
++#endif
++
+ struct usb_drv_ep_spec usb_drv_ep_specs[USB_NUM_ENDPOINTS] = {
+     {.type = {USB_ENDPOINT_XFER_CONTROL, USB_ENDPOINT_XFER_CONTROL}},
++#ifdef USB_HAS_ISOCHRONOUS
++    {.type = {USB_ENDPOINT_TYPE_ANY, USB_ENDPOINT_TYPE_ANY}},
++    {.type = {USB_ENDPOINT_TYPE_ANY, USB_ENDPOINT_TYPE_ANY}},
++#else
+     {.type = {USB_ENDPOINT_XFER_BULK, USB_ENDPOINT_XFER_BULK}},
+     {.type = {USB_ENDPOINT_XFER_INT, USB_ENDPOINT_XFER_INT}},
++#endif
+ };
+ uint8_t usb_drv_ep_specs_flags = 0;
+ 
+@@ -120,6 +368,13 @@ static inline void select_endpoint(int ep)
+     REG_USB_INDEX = ep;
+ }
+ 
++static inline void ep0_csr_command(unsigned short command)
++{
++    /* CSR0 mixes live status with write-one command bits. Preserve the live
++     * value exactly as the proven polling hwstub does. */
++    REG_USB_CSR0 |= command;
++}
++
+ static void readFIFO(struct usb_endpoint *ep, unsigned int size)
+ {
+     logf("%s(EP%d, %d)", __func__, EP_NUMBER2(ep), size);
+@@ -212,6 +467,20 @@ static inline void ep_transfer_completed(struct usb_endpoint* ep)
+     }
+ }
+ 
++static void ep_transfer_complete_and_notify(struct usb_endpoint *ep,
++                                            int endpoint, int dir,
++                                            int status, int length)
++{
++    bool notify = !ep->wait;
++
++    ep->rc = status;
++    ep_transfer_completed(ep);
++
++    /* Fast class callbacks may immediately queue the next transfer. */
++    if (notify)
++        usb_core_transfer_complete(endpoint, dir, status, length);
++}
++
+ static void EP0_send(void)
+ {
+     struct usb_endpoint* ep = &endpoints[0];
+@@ -220,12 +489,17 @@ static void EP0_send(void)
+ 
+     select_endpoint(0);
+     csr0 = REG_USB_CSR0;
++    (void)csr0;
++    x5_usb_trace(0x40000000 | csr0, ep->sent, ep->length, REG_USB_FADDR);
+ 
+     logf("%s(): 0x%x %d %d", __func__, csr0, ep->sent, ep->length);
+ 
+     if (ep->sent == 0) {
+         length = MIN(ep->length, ep->fifo_size);
+-        REG_USB_CSR0 = (csr0 | USB_CSR0_FLUSHFIFO);
++        if (ep0_ack_pending) {
++            ep0_csr_command(USB_CSR0_SVDOUTPKTRDY);
++            ep0_ack_pending = false;
++        }
+     } else {
+         length = MIN(EP_BUF_LEFT(ep), ep->fifo_size);
+     }
+@@ -234,15 +508,62 @@ static void EP0_send(void)
+     ep->sent += length;
+ 
+     if (ep->sent >= ep->length) {
+-        REG_USB_CSR0 = (csr0 | USB_CSR0_INPKTRDY | USB_CSR0_DATAEND); /* Set data end! */
+-        if (!ep->wait) {
+-            usb_core_transfer_complete(EP_CONTROL, USB_DIR_IN, 0, ep->sent);
+-	}
++        bool notify = !ep->wait;
++        unsigned int sent = ep->sent;
++
++        ep0_hw_status = EP0_HW_STATUS_OUT_ACTIVE;
++        ep0_csr_command(USB_CSR0_INPKTRDY | USB_CSR0_DATAEND);
+         ep->rc = 0;
+         ep_transfer_completed(ep);
++        if (notify)
++            usb_core_transfer_complete(EP_CONTROL, USB_DIR_IN, 0, sent);
+     } else {
+-        REG_USB_CSR0 = (csr0 | USB_CSR0_INPKTRDY);
++        ep0_csr_command(USB_CSR0_INPKTRDY);
++    }
++}
++
++static bool ep0_finish_status_in(void)
++{
++    if (!ep0_status_in_pending || ep0_hw_status != EP0_HW_STATUS_IN_DONE)
++        return false;
++
++    /* The shared core arms status before supplying SET_ADDRESS. Do not expose
++     * a completed status stage until FADDR can be updated atomically with it. */
++    if (ep0_set_address_request && ep0_pending_address < 0)
++        return false;
++
++    if (ep0_pending_address >= 0) {
++        x5_usb_trace(0x51000000 | ep0_pending_address, REG_USB_CSR0,
++                     REG_USB_FADDR, 0);
++        REG_USB_FADDR = ep0_pending_address;
++        ep0_pending_address = -1;
+     }
++
++    ep0_set_address_request = false;
++    ep0_status_in_pending = false;
++    ep0_hw_status = EP0_HW_STATUS_NONE;
++    return true;
++}
++
++static bool ep0_finish_status_out(void)
++{
++    if (!ep0_status_out_pending || ep0_hw_status != EP0_HW_STATUS_OUT_DONE)
++        return false;
++
++    ep0_status_out_pending = false;
++    ep0_hw_status = EP0_HW_STATUS_NONE;
++    return true;
++}
++
++static void ep0_latch_hw_status(unsigned short csr0)
++{
++    if (csr0 & USB_CSR0_DATAEND)
++        return;
++
++    if (ep0_hw_status == EP0_HW_STATUS_IN_ACTIVE)
++        ep0_hw_status = EP0_HW_STATUS_IN_DONE;
++    else if (ep0_hw_status == EP0_HW_STATUS_OUT_ACTIVE)
++        ep0_hw_status = EP0_HW_STATUS_OUT_DONE;
+ }
+ 
+ static void EP0_handler(void)
+@@ -256,12 +577,27 @@ static void EP0_handler(void)
+     csr0 = REG_USB_CSR0;
+ 
+     logf("%s(): 0x%x %d", __func__, csr0, ep_send->busy);
++    x5_usb_trace(0x20000000 | csr0, ep0_pending_address,
++                 ep_send->busy | (ep_send->sent << 8), ep_send->length);
++
++    /* DATAEND remains set until the hardware has finished the status stage.
++     * Treating a clear OUTPKTRDY as completion fires during ordinary control
++     * IN data transfers and loses coalesced status-plus-SETUP interrupts. */
++    if (csr0 & USB_CSR0_DATAEND)
++        return;
++    ep0_latch_hw_status(csr0);
+ 
+     /* Check for SentStall:
+         This bit is set when a STALL handshake is transmitted. The CPU should clear this bit.
+      */
+     if (csr0 & USB_CSR0_SENTSTALL) {
+         REG_USB_CSR0 = csr0 & ~USB_CSR0_SENTSTALL;
++        ep0_ack_pending = false;
++        ep0_status_in_pending = false;
++        ep0_status_out_pending = false;
++        ep0_hw_status = EP0_HW_STATUS_NONE;
++        ep0_set_address_request = false;
++        ep0_pending_address = -1;
+         return;
+     }
+ 
+@@ -271,10 +607,16 @@ static void EP0_handler(void)
+         The bit is cleared by the CPU writing a 1 to the ServicedSetupEnd bit.
+      */
+     if (csr0 & USB_CSR0_SETUPEND) {
+-        csr0 |= USB_CSR0_SVDSETUPEND;
+-        REG_USB_CSR0 = csr0;
++        ep0_csr_command(USB_CSR0_SVDSETUPEND);
++        csr0 = REG_USB_CSR0;
+         ep0_data_supplied = false;
+         ep0_data_requested = false;
++        ep0_ack_pending = false;
++        ep0_status_in_pending = false;
++        ep0_status_out_pending = false;
++        ep0_hw_status = EP0_HW_STATUS_NONE;
++        ep0_set_address_request = false;
++        ep0_pending_address = -1;
+         if (ep_send->busy) {
+             if (!ep_send->wait)
+                 usb_core_transfer_complete(EP_CONTROL, USB_DIR_IN, -1, 0);
+@@ -286,6 +628,17 @@ static void EP0_handler(void)
+         }
+     }
+ 
++    /* Complete the old status before consuming a next SETUP that may have
++     * arrived in the same interrupt. */
++    if (ep0_finish_status_in()) {
++        x5_usb_trace(0x52000080, csr0, REG_USB_FADDR, 0);
++        usb_core_transfer_complete(EP_CONTROL, USB_DIR_IN, 0, 0);
++        x5_finish_recovery_request();
++    } else if (ep0_finish_status_out()) {
++        x5_usb_trace(0x52000000, csr0, REG_USB_FADDR, 0);
++        usb_core_transfer_complete(EP_CONTROL, USB_DIR_OUT, 0, 0);
++    }
++
+     /* Call relevant routines for endpoint 0 state */
+     if (csr0 & USB_CSR0_OUTPKTRDY) { /* There is a packet in the fifo */
+         if (ep_send->busy) {
+@@ -299,28 +652,53 @@ static void EP0_handler(void)
+             readFIFO(ep_recv, size);
+             ep_recv->received += size;
+             if (size < ep_recv->fifo_size || ep_recv->received >= ep_recv->length) {
+-                REG_USB_CSR0 = csr0 | USB_CSR0_SVDOUTPKTRDY | USB_CSR0_DATAEND; /* Set data end! */
+-                usb_core_transfer_complete(EP_CONTROL, USB_DIR_OUT, 0, ep_recv->received);
++                unsigned int received = ep_recv->received;
++
++                /* Leave the final OUT packet pending. Status-IN must combine
++                 * SVDOUTPKTRDY with DATAEND when the core accepts the data. */
++                ep0_ack_pending = true;
+                 ep_transfer_completed(ep_recv);
++                usb_core_transfer_complete(EP_CONTROL, USB_DIR_OUT, 0, received);
+             } else {
+-                REG_USB_CSR0 = csr0 | USB_CSR0_SVDOUTPKTRDY; /* clear OUTPKTRDY bit */
++                REG_USB_CSR0 = USB_CSR0_SVDOUTPKTRDY;
+             }
+         } else if (!ep0_data_supplied) {
+             ep_recv->buf = ep0_rx.buf;
+             readFIFO(ep_recv, REG_USB_COUNT0);
+-            csr0 |= USB_CSR0_SVDOUTPKTRDY;
++            ep0_set_address_request =
++                ep0_rx.request.bRequestType ==
++                    (USB_DIR_OUT | USB_TYPE_STANDARD | USB_RECIP_DEVICE) &&
++                ep0_rx.request.bRequest == USB_REQ_SET_ADDRESS;
++            ep0_ack_pending = true;
++            ep0_hw_status = EP0_HW_STATUS_NONE;
+             if (!ep0_rx.request.wLength) {
+-                csr0 |= USB_CSR0_DATAEND; /* Set data end! */
+                 ep0_data_requested = false;
+                 ep0_data_supplied = false;
++                /* The working v27 driver completed a no-data SET_ADDRESS
++                 * SETUP before entering the shared core. Keep that ordering:
++                 * the core can cancel stale endpoint work without delaying
++                 * the hardware status handshake. */
++                if (ep0_set_address_request) {
++                    ep0_ack_pending = false;
++                    ep0_hw_status = EP0_HW_STATUS_IN_ACTIVE;
++                    ep0_csr_command(USB_CSR0_SVDOUTPKTRDY |
++                                    USB_CSR0_DATAEND);
++                    x5_usb_trace(0x56000080, REG_USB_CSR0,
++                                 REG_USB_FADDR, ep0_hw_status);
++                }
+             } else if (ep0_rx.request.bRequestType & USB_DIR_IN) {
+                 ep0_data_requested = true;
+             } else {
+         	ep0_data_supplied = true;
+ 	    }
+-            REG_USB_CSR0 = csr0;
+-            usb_core_setup_received(&ep0_rx.request);
++            x5_usb_trace(0x30000000 | ep0_rx.request.bRequest,
++                         ep0_rx.request.bRequestType,
++                         ep0_rx.request.wValue | (ep0_rx.request.wIndex << 16),
++                         ep0_rx.request.wLength);
++            /* The core may synchronously arm an OUT data receive. Retire the
++             * temporary SETUP receive first so it cannot erase that re-arm. */
+             ep_transfer_completed(ep_recv);
++            usb_core_setup_received(&ep0_rx.request);
+         }
+     }
+     else if (ep_send->busy) {
+@@ -371,6 +749,15 @@ static void EPIN_send(unsigned int endpoint)
+ 
+ #ifdef USE_USB_DMA
+     /* Can we use DMA? */
++#ifdef FIIO_X5_USB_MODE_SELECTOR
++    /* The JZ4760 USB DMA path shifts aligned bulk-IN payloads by four bytes
++     * and cannot retire a short CBW from a 512-byte mode-1 receive. Keep the
++     * selector's bulk transport on the proven FIFO path; isochronous DAC
++     * traffic remains unchanged. */
++    if (ep->type == ep_bulk)
++        ep->use_dma = -1;
++    else
++#endif
+     if (ep->type == ep_bulk && ep->length && (!(((unsigned long)ep->buf + ep->sent) % 4)) && !button_hold()) {
+         if (ep->length >= ep->fifo_size)
+             ep->use_dma = 1;
+@@ -478,10 +865,8 @@ static void EPIN_complete(unsigned int endpoint)
+     logf("EP%d: %d -> %d", endpoint, ep->sent, ep->length);
+ 
+     if (ep->sent >= ep->length) {
+-        if (!ep->wait)
+-            usb_core_transfer_complete(endpoint, USB_DIR_IN, 0, ep->sent);
+-        ep->rc = 0;
+-        ep_transfer_completed(ep);
++        int sent = ep->sent;
++        ep_transfer_complete_and_notify(ep, endpoint, USB_DIR_IN, 0, sent);
+         logf("send complete");
+     } else {
+         EPIN_send(endpoint);
+@@ -493,6 +878,11 @@ static void EPOUT_handler(unsigned int endpoint)
+     struct usb_endpoint* ep = &endpoints[endpoint*2+1];
+     unsigned int size, csr;
+ 
++#if defined(FIIO_X5_USB_STATE_TRACE) || defined(FIIO_X5_USB_MODE_SELECTOR)
++    if (endpoint == 1)
++        x5_out_handler_count++;
++#endif
++
+     if(!ep->busy) {
+         logf("Entered EPOUT handler without work!");
+         return;
+@@ -515,6 +905,11 @@ static void EPOUT_handler(unsigned int endpoint)
+         }
+ 
+         /* Can we use DMA? */
++#ifdef FIIO_X5_USB_MODE_SELECTOR
++        if (ep->type == ep_bulk)
++            ep->use_dma = -1;
++        else
++#endif
+         if (ep->type == ep_bulk && ep->length && (!(((unsigned long)ep->buf + ep->received) % 4)) && !button_hold()) {
+             if (ep->length >= ep->fifo_size && short_not_ok)
+                 ep->use_dma = 1;
+@@ -566,6 +961,11 @@ static void EPOUT_handler(unsigned int endpoint)
+         if (csr & USB_OUTCSR_OUTPKTRDY) {
+             size = REG_USB_OUTCOUNT;
+ 
++#if defined(FIIO_X5_USB_STATE_TRACE) || defined(FIIO_X5_USB_MODE_SELECTOR)
++            if (endpoint == 1)
++                x5_out_last_size = size;
++#endif
++
+             readFIFO(ep, size);
+             ep->received += size;
+ 
+@@ -576,9 +976,15 @@ static void EPOUT_handler(unsigned int endpoint)
+ 
+             logf("received: %d max length: %d", ep->received, ep->length);
+ 
+-            if (size < ep->fifo_size || ep->received >= ep->length) {
+-                usb_core_transfer_complete(endpoint, USB_DIR_OUT, 0, ep->received);
+-                ep_transfer_completed(ep);
++            if (ep->type == ep_isochronous ||
++                size < ep->fifo_size || ep->received >= ep->length) {
++                int received = ep->received;
++#if defined(FIIO_X5_USB_STATE_TRACE) || defined(FIIO_X5_USB_MODE_SELECTOR)
++                if (endpoint == 1)
++                    x5_out_complete_count++;
++#endif
++                ep_transfer_complete_and_notify(ep, endpoint, USB_DIR_OUT,
++                                                0, received);
+                 logf("receive transfer_complete");
+             }
+         }
+@@ -589,6 +995,11 @@ static void EPOUT_ready(unsigned int endpoint)
+ {
+     logf("%s(%d)", __func__, endpoint);
+ 
++#if defined(FIIO_X5_USB_STATE_TRACE) || defined(FIIO_X5_USB_MODE_SELECTOR)
++    if (endpoint == 1)
++        x5_out_irq_count++;
++#endif
++
+ #ifdef USE_USB_DMA
+     struct usb_endpoint* ep = &endpoints[endpoint*2+1];
+     unsigned int csr;
+@@ -632,9 +1043,10 @@ static void EPOUT_ready(unsigned int endpoint)
+ 
+         /* It we're done, clean up */
+         if (size < ep->fifo_size || ep->received >= ep->length) {
++            int received = ep->received;
+             ep->use_dma = -1;
+-            usb_core_transfer_complete(endpoint, USB_DIR_OUT, 0, ep->received);
+-            ep_transfer_completed(ep);
++            ep_transfer_complete_and_notify(ep, endpoint, USB_DIR_OUT,
++                                            0, received);
+             logf("DMA RX transfer_complete");
+             return;
+         }
+@@ -692,7 +1104,7 @@ static void EPDMA_handler(int number)
+ }
+ #endif
+ 
+-static void setup_endpoint(struct usb_endpoint *ep)
++static void setup_endpoint(struct usb_endpoint *ep, bool notify)
+ {
+     int endpoint = EP_NUMBER2(ep);
+     unsigned char csr, csrh;
+@@ -703,9 +1115,9 @@ static void setup_endpoint(struct usb_endpoint *ep)
+         if (EP_IS_IN(ep)) {
+             if (ep->wait)
+                 semaphore_release(&ep->complete);
+-            else
++            else if (notify)
+                 usb_core_transfer_complete(endpoint, USB_DIR_IN, -1, 0);
+-        } else {
++        } else if (notify) {
+              usb_core_transfer_complete(endpoint, USB_DIR_OUT, -1, 0);
+         }
+     }
+@@ -715,7 +1127,7 @@ static void setup_endpoint(struct usb_endpoint *ep)
+     ep->sent = 0;
+     ep->length = 0;
+ 
+-    if (ep->type != ep_control)
++    if (ep->type != ep_control && ep->fifo_size == 0)
+         ep->fifo_size = usb_drv_port_speed() ? 512 : 64;
+ 
+     ep->config = REG_USB_CONFIGDATA;
+@@ -726,6 +1138,8 @@ static void setup_endpoint(struct usb_endpoint *ep)
+ 
+         if (ep->type == ep_interrupt)
+             csrh |= USB_INCSRH_FRCDATATOG;
++        else if (ep->type == ep_isochronous)
++            csrh |= USB_INCSRH_ISO;
+ 
+         REG_USB_INMAXP   = ep->fifo_size;
+         REG_USB_INCSR    = csr;
+@@ -741,8 +1155,16 @@ static void setup_endpoint(struct usb_endpoint *ep)
+ 
+         if(ep->type == ep_interrupt)
+             csrh |= USB_OUTCSRH_DNYT;
++        else if (ep->type == ep_isochronous)
++            csrh |= USB_OUTCSRH_ISO;
+ 
+-        REG_USB_OUTMAXP   = ep->fifo_size;
++#ifdef FIIO_X5_USB_AUDIO_HS_MICROFRAMES
++        if (ep->type == ep_isochronous)
++            REG_USB_OUTMAXP = usb_drv_port_speed() ?
++                USB_AUDIO_HS_MAX_PACKET_SIZE : USB_AUDIO_FS_MAX_PACKET_SIZE;
++        else
++#endif
++            REG_USB_OUTMAXP = ep->fifo_size;
+         REG_USB_OUTCSR    = csr;
+         REG_USB_OUTCSRH   = csrh;
+ 
+@@ -755,6 +1177,10 @@ static void setup_endpoint(struct usb_endpoint *ep)
+ 
+ static void udc_reset(void)
+ {
++#ifdef FIIO_X5_PLL172_DIAGNOSTIC
++    x5_usb_reset_generation++;
++    fiiox5_pll172_diag_usb_reset();
++#endif
+     /* From the datasheet:
+ 
+        When a reset condition is detected on the USB, the controller performs the following actions:
+@@ -767,10 +1193,22 @@ static void udc_reset(void)
+     */
+ 
+     logf("%s()", __func__);
++    x5_usb_trace(0x60000000, REG_USB_POWER, REG_USB_FADDR, 0);
++
++    /* Queue the bus reset before cancelling stale endpoint work. The USB
++     * thread must disconnect the old class configuration before it sees any
++     * completion generated while the hardware endpoints are rebuilt. */
++    usb_core_bus_reset();
+ 
+     unsigned int i;
+ 
+     REG_USB_FADDR = 0;
++    ep0_pending_address = -1;
++    ep0_ack_pending = false;
++    ep0_status_in_pending = false;
++    ep0_status_out_pending = false;
++    ep0_hw_status = EP0_HW_STATUS_NONE;
++    ep0_set_address_request = false;
+     REG_USB_INDEX = 0;
+ 
+     /* Disable interrupts */
+@@ -782,9 +1220,6 @@ static void udc_reset(void)
+     REG_USB_CNTL(USB_INTR_DMA_BULKIN) = 0;
+     REG_USB_CNTL(USB_INTR_DMA_BULKOUT) = 0;
+ 
+-    /* High speed, softconnect */
+-    REG_USB_POWER = (USB_POWER_SOFTCONN | USB_POWER_HSENAB);
+-
+     /* Reset EP0 */
+     select_endpoint(0);
+     REG_USB_CSR0 = (USB_CSR0_SVDOUTPKTRDY | USB_CSR0_SVDSETUPEND | USB_CSR0_FLUSHFIFO);
+@@ -793,10 +1228,10 @@ static void udc_reset(void)
+     endpoints[1].config = REG_USB_CONFIGDATA;
+ 
+     if (endpoints[0].busy) {
+-        if (endpoints[0].wait)
++        if (endpoints[0].wait) {
++            endpoints[0].rc = -1;
+             semaphore_release(&endpoints[0].complete);
+-        else
+-            usb_core_transfer_complete(EP_CONTROL, USB_DIR_IN, -1, 0);
++        }
+     }
+ 
+     endpoints[0].busy = false;
+@@ -805,27 +1240,37 @@ static void udc_reset(void)
+     endpoints[0].length = 0;
+     endpoints[0].allocated = true;
+ 
+-    if (endpoints[1].busy)
+-        usb_core_transfer_complete(EP_CONTROL, USB_DIR_OUT, -1, 0);
+-
+     endpoints[1].busy = false;
+     endpoints[1].wait = false;
+     endpoints[1].received = 0;
+     endpoints[1].length = 0;
+     endpoints[1].allocated = true;
+ 
+-    /* Reset other endpoints */
+-    for (i=2; i<TOTAL_EP(); i++)
+-        setup_endpoint(&endpoints[i]);
++    /* A bus reset returns the device to configuration zero. Leave every
++     * non-control endpoint disabled until the next SET_CONFIGURATION instead
++     * of restoring MAXP/CSR values from the previous bus generation. */
++    for (i=2; i<TOTAL_EP(); i++) {
++        if (endpoints[i].busy && endpoints[i].wait) {
++            endpoints[i].rc = -1;
++            semaphore_release(&endpoints[i].complete);
++        }
++        endpoints[i].busy = false;
++        endpoints[i].wait = false;
++        endpoints[i].buf = NULL;
++        endpoints[i].sent = 0;
++        endpoints[i].received = 0;
++        endpoints[i].length = 0;
++        endpoints[i].allocated = false;
++    }
+ 
+     ep0_data_supplied = false;
+     ep0_data_requested = false;
+ 
+     /* Enable interrupts */
+-    REG_USB_INTRINE  |= USB_INTR_EP(0);
+-    REG_USB_INTRUSBE |= USB_INTR_RESET;
++    REG_USB_INTRINE  = USB_INTR_EP(0);
++    REG_USB_INTROUTE = 0;
++    REG_USB_INTRUSBE = USB_INTR_RESET;
+ 
+-    usb_core_bus_reset();
+ }
+ 
+ /* Interrupt handler */
+@@ -839,8 +1284,17 @@ void OTG(void)
+     unsigned char    intrDMA = REG_USB_INTR;
+ #endif
+ 
++    x5_usb_trace(0x10000000 | intrUSB, intrIn, intrOut, REG_USB_FADDR);
++
+     logf("IRQ %x %x %x %x", intrUSB, intrIn, intrOut, intrDMA);
+ 
++    /* A bus reset invalidates every endpoint CSR and FIFO. Do not process
++     * endpoint interrupt bits sampled in the same IRQ against stale state. */
++    if (intrUSB & USB_INTR_RESET) {
++        udc_reset();
++        return;
++    }
++
+     /* EPIN & EPOUT are all handled in DMA */
+     if (intrIn & USB_INTR_EP(0))
+         EP0_handler();
+@@ -852,8 +1306,6 @@ void OTG(void)
+         EPOUT_ready(1);
+     if (intrOut & USB_INTR_EP(2))
+         EPOUT_ready(2);
+-    if (intrUSB & USB_INTR_RESET)
+-        udc_reset();
+     if (intrUSB & USB_INTR_SUSPEND)
+         logf("USB suspend");
+     if (intrUSB & USB_INTR_RESUME)
+@@ -893,8 +1345,15 @@ void usb_drv_stall(int endpoint, bool stall, bool in)
+     select_endpoint(endpoint);
+ 
+     if(endpoint == EP_CONTROL) {
+-        if(stall)
+-            REG_USB_CSR0 |= USB_CSR0_SENDSTALL;
++        if(stall) {
++            unsigned int command = USB_CSR0_SENDSTALL;
++            if (ep0_ack_pending) {
++                command |= USB_CSR0_SVDOUTPKTRDY;
++                ep0_ack_pending = false;
++            }
++            ep0_hw_status = EP0_HW_STATUS_NONE;
++            ep0_csr_command(command);
++        }
+         else
+             REG_USB_CSR0 &= ~USB_CSR0_SENDSTALL;
+     } else {
+@@ -914,12 +1373,19 @@ void usb_drv_stall(int endpoint, bool stall, bool in)
+ 
+ int usb_detect(void)
+ {
++#ifdef FIIO_X5
++    /* The X5 VBUS-detect GPIO is not mapped yet. RAM-boot diagnostics are
++     * launched with USB already connected, so report that known state. */
++    return USB_INSERTED;
++#else
+     return (__gpio_get_pin(PIN_USB_DET) == 1)
+         ? USB_INSERTED : USB_EXTRACTED;
++#endif
+ }
+ 
+ void usb_init_device(void)
+ {
++#ifndef FIIO_X5
+     __gpio_clear_pin(PIN_USB_DRVVBUS);
+     __gpio_as_output(PIN_USB_DRVVBUS);
+ 
+@@ -928,10 +1394,13 @@ void usb_init_device(void)
+ 
+     __gpio_disable_pull(PIN_USB_OTG_ID);
+     __gpio_disable_pull(PIN_USB_DET);
++#endif
+ 
+ #ifdef USB_STATUS_BY_EVENT
++#ifndef FIIO_X5
+     __gpio_as_irq_rise_edge(PIN_USB_DET);
+     system_enable_irq(IRQ_USB_DET);
++#endif
+ #endif
+ 
+     system_enable_irq(IRQ_OTG);
+@@ -941,6 +1410,7 @@ void usb_init_device(void)
+ }
+ 
+ #ifdef USB_STATUS_BY_EVENT
++#ifndef FIIO_X5
+ static int usb_oneshot_callback(struct timeout *tmo)
+ {
+     (void)tmo;
+@@ -964,6 +1434,7 @@ void GPIO_USB_DET(void)
+     timeout_register(&usb_oneshot, usb_oneshot_callback, (HZ/16), 0);
+ }
+ #endif
++#endif
+ 
+ void usb_enable(bool on)
+ {
+@@ -976,19 +1447,54 @@ void usb_enable(bool on)
+ void usb_attach(void)
+ {
+     usb_enable(true);
++#ifdef FIIO_X5_USB_MODE_SELECTOR
++    /* usb_core_init() intentionally leaves the X5 selector disconnected so
++     * the mode-specific PID, class and enabled drivers can be committed
++     * before the host can issue its first descriptor request. */
++    REG_USB_POWER |= USB_POWER_SOFTCONN;
++    (void)REG_USB_POWER;
++    asm volatile("sync" ::: "memory");
++    mdelay(20);
++#endif
+ }
+ 
+ void usb_drv_init(void)
+ {
+     logf("%s()", __func__);
+ 
+-    /* Dis- and reconnect from USB */
++#ifdef FIIO_X5_USB_STATE_TRACE
++    x5_out_rearm_count = 0;
++    x5_out_handler_count = 0;
++    x5_out_irq_count = 0;
++    x5_out_complete_count = 0;
++    x5_out_last_size = 0;
++    x5_out_requested_mps = 0;
++#endif
++
++#ifdef FIIO_X5_USB_TRACE
++#ifdef FIIO_X5_USB_TRACE_APPEND
++    if (X5_USB_TRACE_WORDS[0] != 0x58355542) {
++        X5_USB_TRACE_WORDS[0] = 0x58355542;
++        X5_USB_TRACE_WORDS[1] = 0;
++    }
++#else
++    X5_USB_TRACE_WORDS[0] = 0x58355542;
++    X5_USB_TRACE_WORDS[1] = 0;
++#endif
++    asm volatile("sync" ::: "memory");
++#endif
++
++    /* Configure high-speed negotiation while disconnected. A later bus reset
++     * preserves POWER; rewriting it from the reset ISR is too late for the
++     * current negotiation and can clobber live status bits. */
+     REG_USB_POWER &= ~USB_POWER_SOFTCONN;
+     mdelay(20);
++    REG_USB_POWER |= USB_POWER_HSENAB;
++    udc_reset();
++#ifndef FIIO_X5_USB_MODE_SELECTOR
+     REG_USB_POWER |= USB_POWER_SOFTCONN;
+     mdelay(20);
+-
+-    udc_reset();
++#endif
+ }
+ 
+ void usb_drv_exit(void)
+@@ -1016,13 +1522,37 @@ void usb_drv_exit(void)
+ 
+     /* Disconnect from USB */
+     REG_USB_POWER &= ~USB_POWER_SOFTCONN;
++    (void)REG_USB_POWER;
++    asm volatile("sync" ::: "memory");
++    mdelay(20);
+ }
+ 
+ void usb_drv_set_address(int address)
+ {
++    bool complete_status = false;
++    int flags;
++
+     logf("%s(%d)", __func__, address);
+ 
+-    REG_USB_FADDR = address;
++    flags = disable_irq_save();
++    select_endpoint(0);
++    x5_usb_trace(0x50000000 | address, REG_USB_CSR0,
++                 REG_USB_FADDR, ep0_pending_address);
++    ep0_pending_address = address;
++    x5_usb_trace(0x54000000 | ((uint32_t)ep0_hw_status << 8) |
++                 (ep0_status_in_pending ? 2 : 0) |
++                 (ep0_set_address_request ? 1 : 0),
++                 REG_USB_CSR0, ep0_pending_address, REG_USB_FADDR);
++    complete_status = ep0_finish_status_in();
++    x5_usb_trace(0x55000000 | (complete_status ? 1 : 0),
++                 ep0_hw_status, ep0_pending_address, REG_USB_FADDR);
++    restore_irq(flags);
++
++    if (complete_status) {
++        x5_usb_trace(0x52000080, REG_USB_CSR0, REG_USB_FADDR, 1);
++        usb_core_transfer_complete(EP_CONTROL, USB_DIR_IN, 0, 0);
++        x5_finish_recovery_request();
++    }
+ }
+ 
+ static void usb_drv_send_internal(struct usb_endpoint* ep, void* ptr, int length, bool blocking)
+@@ -1030,7 +1560,29 @@ static void usb_drv_send_internal(struct usb_endpoint* ep, void* ptr, int length
+     int flags = disable_irq_save();
+ 
+     if (ep->type == ep_control) {
+-        if ((ptr == NULL && length == 0) || !ep0_data_requested) {
++        select_endpoint(0);
++        if (ptr == NULL && length == 0) {
++            bool complete_status;
++
++            ep0_status_in_pending = true;
++            if (ep0_ack_pending) {
++                ep0_ack_pending = false;
++                ep0_hw_status = EP0_HW_STATUS_IN_ACTIVE;
++                ep0_csr_command(USB_CSR0_SVDOUTPKTRDY |
++                                USB_CSR0_DATAEND);
++            }
++            complete_status = ep0_finish_status_in();
++            x5_usb_trace(0x53000080, REG_USB_CSR0, REG_USB_FADDR, 0);
++            restore_irq(flags);
++            if (complete_status) {
++                x5_usb_trace(0x52000080, REG_USB_CSR0,
++                             REG_USB_FADDR, 2);
++                usb_core_transfer_complete(EP_CONTROL, USB_DIR_IN, 0, 0);
++                x5_finish_recovery_request();
++            }
++            return;
++        }
++        if (!ep0_data_requested) {
+             restore_irq(flags);
+             return;
+         }
+@@ -1098,24 +1650,81 @@ int usb_drv_recv_nonblocking(int endpoint, void* ptr, int length)
+ 
+     logf("%s(%d, 0x%x, %d)", __func__, endpoint, (int)ptr, length);
+ 
+-    if (ptr == NULL || length == 0)
++    if (ptr == NULL || length == 0) {
++        if (endpoint == EP_CONTROL) {
++            bool complete_status;
++
++            flags = disable_irq_save();
++            select_endpoint(0);
++            ep0_status_out_pending = true;
++            /* For a control-IN data transfer the shared core arms status-OUT
++             * before it queues the IN descriptor. Leave the SETUP pending for
++             * EP0_send(); DATAEND on the final IN packet starts status-OUT.
++             * Only a genuinely data-less control-IN request starts here. */
++            if (ep0_ack_pending && !ep0_data_requested) {
++                ep0_ack_pending = false;
++                ep0_hw_status = EP0_HW_STATUS_OUT_ACTIVE;
++                ep0_csr_command(USB_CSR0_SVDOUTPKTRDY |
++                                USB_CSR0_DATAEND);
++            }
++            complete_status = ep0_finish_status_out();
++            x5_usb_trace(0x53000000, REG_USB_CSR0, REG_USB_FADDR, 0);
++            restore_irq(flags);
++            if (complete_status) {
++                x5_usb_trace(0x52000000, REG_USB_CSR0,
++                             REG_USB_FADDR, 2);
++                usb_core_transfer_complete(EP_CONTROL, USB_DIR_OUT, 0, 0);
++            }
++        }
+         return 0;
++    }
+ 
+     ep = &endpoints[endpoint*2+1];
+ 
+     if (!ep->allocated)
+         return -1;
+ 
++#if defined(FIIO_X5_USB_STATE_TRACE) || defined(FIIO_X5_USB_MODE_SELECTOR)
++    if (endpoint == 1)
++        x5_out_rearm_count++;
++#endif
++
+     flags = disable_irq_save();
+ 
++    if (endpoint == EP_CONTROL)
++        select_endpoint(0);
++
+     ep->buf = ptr;
+     ep->received = 0;
+     ep->length = length;
+     ep->busy = true;
+ 
++    /* Accept a pending SETUP only after the core has supplied the OUT buffer.
++     * The host cannot send the first data packet before this acknowledgement. */
++    bool accepted_setup = endpoint == EP_CONTROL && ep0_ack_pending;
++    if (accepted_setup) {
++        ep0_ack_pending = false;
++        ep0_csr_command(USB_CSR0_SVDOUTPKTRDY);
++    }
++
++#ifdef FIIO_X5_USB_AUDIO_BRINGUP
++    if (ep->type == ep_isochronous) {
++        select_endpoint(endpoint);
++#ifdef FIIO_X5_USB_AUDIO_HS_MICROFRAMES
++        REG_USB_OUTMAXP = usb_drv_port_speed() ?
++            USB_AUDIO_HS_MAX_PACKET_SIZE : USB_AUDIO_FS_MAX_PACKET_SIZE;
++#else
++        ep->fifo_size = USB_AUDIO_EP_ALLOC_MAX_PACKET_SIZE;
++        REG_USB_OUTMAXP = ep->fifo_size;
++#endif
++        REG_USB_OUTCSRH |= USB_OUTCSRH_ISO;
++    }
++#endif
++
+     if (endpoint == EP_CONTROL) {
+         ep0_data_supplied = false;
+-        EP0_handler();
++        if (!accepted_setup)
++            EP0_handler();
+     } else {
+         EPOUT_handler(endpoint);
+     }
+@@ -1153,12 +1762,22 @@ int usb_drv_port_speed(void)
+     return (REG_USB_POWER & USB_POWER_HSMODE) ? 1 : 0;
+ }
+ 
++#ifdef USB_HAS_ISOCHRONOUS
++int usb_drv_get_frame_number(void)
++{
++    return REG_USB_FRAME & 0x7ff;
++}
++#endif
++
+ void usb_drv_cancel_all_transfers(void)
+ {
+     logf("%s()", __func__);
+ 
+     unsigned int i;
+     unsigned int flags = disable_irq_save();
++    bool preserve_setup_ack = ep0_ack_pending;
++    bool preserve_set_address = ep0_set_address_request;
++    enum ep0_hw_status preserve_hw_status = ep0_hw_status;
+ 
+ #ifdef USE_USB_DMA
+     /* Disable DMA */
+@@ -1166,39 +1785,93 @@ void usb_drv_cancel_all_transfers(void)
+     REG_USB_CNTL(USB_INTR_DMA_BULKOUT) = 0;
+ #endif
+ 
++    ep0_status_in_pending = false;
++    ep0_status_out_pending = false;
++    ep0_ack_pending = false;
++    ep0_hw_status = EP0_HW_STATUS_NONE;
++    ep0_set_address_request = false;
++    ep0_pending_address = -1;
++
+     for(i=0; i<TOTAL_EP(); i++)
+     {
+-        if (endpoints[i].busy)
+-        {
+-            if (i & 1)
+-                usb_core_transfer_complete(i >> 1, USB_DIR_OUT, -1, 0);
+-            else if (endpoints[i].wait)
+-                semaphore_release(&endpoints[i].complete);
+-            else
+-                usb_core_transfer_complete(i >> 1, USB_DIR_IN, -1, 0);
+-        }
++        bool was_busy = endpoints[i].busy;
++        bool was_waiting = endpoints[i].wait;
+ 
+-        if(i != 1) /* ep0 out needs special handling */
++        endpoints[i].busy = false;
++        endpoints[i].wait = false;
++        if(i != 1) /* ep0 out owns the permanent SETUP buffer */
+             endpoints[i].buf = NULL;
+-
+         endpoints[i].sent = 0;
++        endpoints[i].received = 0;
+         endpoints[i].length = 0;
+ 
+         select_endpoint(i/2);
+         flushFIFO(&endpoints[i]);
++
++        /* All state is idle before callbacks can synchronously re-arm. */
++        if (was_busy) {
++            if (was_waiting)
++                semaphore_release(&endpoints[i].complete);
++            else
++                usb_core_transfer_complete(i >> 1,
++                    (i & 1) ? USB_DIR_OUT : USB_DIR_IN, -1, 0);
++        }
+     }
+ 
++    select_endpoint(0);
++
++    /* SET_ADDRESS and SET_CONFIGURATION deliberately cancel stale endpoint
++     * work before responding. Their current EP0 SETUP is not stale: keep its
++     * deferred acknowledgement (and address identity) for the status stage. */
++    ep0_ack_pending = preserve_setup_ack;
++    ep0_set_address_request = preserve_set_address;
++    if (preserve_set_address)
++        ep0_hw_status = preserve_hw_status;
++
+     restore_irq(flags);
+ }
+ 
+ void usb_drv_ep_init(const struct usb_drv_ep_alloc_ctx* ctx, int ep)
+ {
+-    /* FIXME: support max packet size override */
+-    (void)ctx;
+     int num = EP_NUM(ep);
+     int dir = EP_DIR(ep);
+     int index = num * 2 + (dir == DIR_OUT ? 1 : 0);
++    int type = ctx->type[num][dir];
++    int mps = ctx->max_packet_size[num][dir];
++
++#ifdef FIIO_X5_USB_STATE_TRACE
++    if (dir == DIR_OUT && type == USB_ENDPOINT_XFER_ISOC)
++        x5_out_requested_mps = mps;
++#endif
++#ifdef FIIO_X5_USB_AUDIO_BRINGUP
++    if (dir == DIR_OUT && type == USB_ENDPOINT_XFER_ISOC)
++        mps = USB_AUDIO_EP_ALLOC_MAX_PACKET_SIZE;
++#endif
++
++    switch (type) {
++    case USB_ENDPOINT_XFER_CONTROL:
++        endpoints[index].type = ep_control;
++        break;
++    case USB_ENDPOINT_XFER_BULK:
++        endpoints[index].type = ep_bulk;
++        break;
++    case USB_ENDPOINT_XFER_INT:
++        endpoints[index].type = ep_interrupt;
++        break;
++    case USB_ENDPOINT_XFER_ISOC:
++        endpoints[index].type = ep_isochronous;
++        break;
++    default:
++        panicf("invalid USB endpoint type %d", type);
++    }
++
++    if (mps < 0)
++        mps = endpoints[index].type == ep_isochronous ? 1023 :
++              (usb_drv_port_speed() ? 512 : 64);
++    endpoints[index].fifo_size = mps;
+     endpoints[index].allocated = true;
++
++    setup_endpoint(&endpoints[index], true);
+     if(dir == DIR_IN)
+         REG_USB_INTRINE |= USB_INTR_EP(num);
+     else
+diff --git a/firmware/usb.c b/firmware/usb.c
+index 1e91efd9..7c369b64 100644
+--- a/firmware/usb.c
++++ b/firmware/usb.c
+@@ -37,6 +37,9 @@
+ #include "string.h"
+ #ifdef HAVE_USBSTACK
+ #include "usb_core.h"
++#ifdef FIIO_X5_USB_MODE_SELECTOR
++#include "usb_drv.h"
++#endif
+ #endif
+ #include "logf.h"
+ #include "screendump.h"
+@@ -86,15 +89,61 @@ static int usb_mmc_countdown = 0;
+ static bool usb_power_only = false;
+ #endif
+ static int usb_mode = USBMODE_DEFAULT;
++#ifdef FIIO_X5_USB_MODE_SELECTOR
++static void usb_schedule_mode_change(void);
++static uint16_t usb_mode_product_id(int mode)
++{
++    switch (mode)
++    {
++    case USB_MODE_MASS_STORAGE:
++        return FIIO_X5_USB_PID_FILES;
++    case USB_MODE_DAC:
++        return FIIO_X5_USB_PID_DAC;
++    case USB_MODE_DEBUG:
++        return FIIO_X5_USB_PID_DEV;
++    default:
++        return FIIO_X5_USB_PID_CHARGE;
++    }
++}
++
++static void usb_mode_apply_identity(int mode)
++{
++    usb_core_set_product_id(usb_mode_product_id(mode));
++#ifdef FIIO_X5_USB_AUDIO_UAC2
++    if (mode == USB_MODE_DAC)
++        usb_core_set_device_class(USB_CLASS_MISC, 0x02, 0x01);
++    else
++#endif
++        usb_core_set_device_class(USB_CLASS_PER_INTERFACE, 0, 0);
++}
++#endif
+ void usb_set_mode(int mode)
+ {
++#ifdef FIIO_X5_PLL172_DIAGNOSTIC
++    /* v130 must never expose Files, Charge, HID or UAC while the one-shot PLL
++     * probe is present. Calls from saved settings and the selector are pinned. */
++    mode = USB_MODE_DEBUG;
++#endif
++#ifdef FIIO_X5_USB_MODE_SELECTOR
++    if (mode < USB_MODE_MASS_STORAGE || mode > USB_MODE_DAC)
++        mode = USB_MODE_CHARGE;
++    if (usb_mode == mode)
++        return;
++#endif
+     usb_mode = mode;
+ #if defined(DX50) || defined(DX90)
+     ibasso_set_usb_mode(mode);
+ #elif defined(HIBY_R3PROII) || defined(HIBY_R1)
+     hiby_set_usb_mode(mode);
++#elif defined(FIIO_X5_USB_MODE_SELECTOR)
++    usb_schedule_mode_change();
+ #endif
+ }
++
++int usb_get_mode(void)
++{
++    return usb_mode;
++}
+ #endif
+ 
+ #ifdef USB_FULL_INIT
+@@ -114,6 +163,35 @@ static bool usb_monitor_enabled = false;
+ static bool exclusive_storage_enabled = false;
+ static bool exclusive_storage_requested = false;
+ static struct event_queue usb_queue SHAREDBSS_ATTR;
++#ifdef FIIO_X5_USB_MODE_SELECTOR
++static bool usb_mode_reconnect_ready;
++static struct timeout usb_mode_reconnect_timeout;
++static struct timeout usb_mode_teardown_timeout;
++
++static int usb_mode_teardown_callback(struct timeout *tmo)
++{
++    (void)tmo;
++    queue_post(&usb_queue, USB_MODE_TEARDOWN, 0);
++    return 0;
++}
++
++static int usb_mode_reconnect_callback(struct timeout *tmo)
++{
++    (void)tmo;
++    if (usb_detect() == USB_INSERTED)
++        queue_post(&usb_queue, USB_INSERTED, 0);
++    return 0;
++}
++
++static void usb_schedule_mode_change(void)
++{
++    /* A RAM-booted X5 can enumerate before Rockbox observes an insertion
++     * event, leaving the logical state stale.  Reapplying the mode must still
++     * force a clean detach/reconnect cycle in that case. */
++    if (usb_mode_reconnect_ready)
++        queue_post(&usb_queue, USB_MODE_CHANGED, 0);
++}
++#endif
+ #ifdef USB_ENABLE_HID
+ static bool usb_hid = true;
+ #endif
+@@ -198,6 +276,37 @@ static inline void usb_handle_hotswap(long id)
+ 
+ static inline void usb_configure_drivers(int for_state)
+ {
++#ifdef FIIO_X5_USB_MODE_SELECTOR
++    if (for_state == USB_EXTRACTED)
++        return;
++
++#ifdef FIIO_X5_PLL172_DIAGNOSTIC
++    usb_mode = USB_MODE_DEBUG;
++    const bool files = false;
++    const bool dac = false;
++    const bool dev = true;
++    const bool charge = false;
++#else
++    bool files = usb_mode == USB_MODE_MASS_STORAGE;
++    bool dac = usb_mode == USB_MODE_DAC;
++    bool dev = usb_mode == USB_MODE_DEBUG;
++    bool charge = usb_mode == USB_MODE_CHARGE;
++#endif
++
++    usb_core_enable_driver(USB_DRIVER_MASS_STORAGE, files);
++    usb_core_enable_driver(USB_DRIVER_AUDIO, dac);
++#ifdef USB_ENABLE_HID
++    /* DAC alone owns media keys and the X5 Link metadata interface. Volume
++     * keys remain local and are never emitted as HID consumer controls. */
++    usb_core_enable_driver(USB_DRIVER_HID, dac);
++#endif
++    usb_core_enable_driver(USB_DRIVER_SERIAL, dev);
++    usb_core_enable_driver(USB_DRIVER_CHARGING_ONLY, charge);
++
++    usb_mode_apply_identity(usb_mode);
++    usb_attach();
++    return;
++#else
+ #ifdef USB_ENABLE_AUDIO
+     // FIXME: doesn't seem to get set when loaded at boot...
+     usb_audio = global_settings.usb_audio;
+@@ -205,6 +314,9 @@ static inline void usb_configure_drivers(int for_state)
+     switch(for_state)
+     {
+     case USB_POWERED:
++#if defined(USB_ENABLE_SERIAL) && defined(FIIO_X5_USB_SERIAL_DIAGNOSTICS)
++        usb_core_enable_driver(USB_DRIVER_SERIAL, true);
++#endif
+ #ifdef USB_ENABLE_STORAGE
+         usb_core_enable_driver(USB_DRIVER_MASS_STORAGE, false);
+ #endif
+@@ -231,6 +343,9 @@ static inline void usb_configure_drivers(int for_state)
+         /* USB_POWERED: */
+ 
+     case USB_INSERTED:
++#if defined(USB_ENABLE_SERIAL) && defined(FIIO_X5_USB_SERIAL_DIAGNOSTICS)
++        usb_core_enable_driver(USB_DRIVER_SERIAL, true);
++#endif
+ #ifdef USB_ENABLE_STORAGE
+         usb_core_enable_driver(USB_DRIVER_MASS_STORAGE, true);
+ #endif
+@@ -257,6 +372,7 @@ static inline void usb_configure_drivers(int for_state)
+         break;
+         /* USB_EXTRACTED: */
+     }
++#endif /* FIIO_X5_USB_MODE_SELECTOR */
+ }
+ 
+ static inline void usb_slave_mode(bool on)
+@@ -271,8 +387,17 @@ static inline void usb_slave_mode(bool on)
+     {
+         /* Entered exclusive mode */
+         rc = disk_mount_all();
+-        if(rc <= 0) /* no partition */
++        if(rc <= 0) { /* no partition */
++#if defined(FIIO_X5_USB_COMBO_PROFILE) || \
++    defined(FIIO_X5_USB_MODE_SELECTOR)
++            /* A host bus reset briefly releases exclusive storage. An SD card
++             * without a locally mountable partition must not take down the
++             * independent USB Audio and EP0 recovery paths. */
++            DEBUGF("usb: no local partition after slave mode (%d)\n", rc);
++#else
+             panicf("mount: %d",rc);
++#endif
++        }
+     }
+ }
+ 
+@@ -464,11 +589,15 @@ static void NORETURN_ATTR usb_thread(void)
+ #endif
+ #ifdef HAVE_USB_POWER
+             /* Power (charging-only) button */
++#ifdef FIIO_X5_USB_MODE_SELECTOR
++            usb_power_only = usb_mode == USB_MODE_CHARGE;
++#else
+             usb_power_only = usb_mode != USB_MODE_MASS_STORAGE;
+             if(button_status() & ~USBPOWER_BTN_IGNORE) {
+                 usb_power_only = !usb_power_only;
+             }
+ #endif
++#endif
+ 
+ #ifndef USB_DETECT_BY_REQUEST
+             usb_state = USB_INSERTED;
+@@ -518,6 +647,30 @@ static void NORETURN_ATTR usb_thread(void)
+             break;
+             /* USB_EXTRACTED: */
+ 
++#ifdef FIIO_X5_USB_MODE_SELECTOR
++        case USB_MODE_CHANGED:
++            /* Disconnect hardware before class teardown. This prevents the
++             * host from starting another EP0 request while the old drivers
++             * are being deconfigured. */
++            usb_drv_exit();
++            usb_state = USB_EXTRACTED;
++#ifndef BOOTLOADER
++            send_event(SYS_EVENT_USB_EXTRACTED, NULL);
++#endif
++            usb_set_host_present(false);
++            timeout_register(&usb_mode_teardown_timeout,
++                             usb_mode_teardown_callback, HZ / 20, 0);
++            break;
++
++        case USB_MODE_TEARDOWN:
++            /* Transfer and notify events queued before the detach have now
++             * been discarded while usb_state was EXTRACTED. */
++            usb_stack_enable(false);
++            timeout_register(&usb_mode_reconnect_timeout,
++                             usb_mode_reconnect_callback, (HZ * 3) / 4, 0);
++            break;
++#endif
++
+         /*** Miscellaneous USB thread duties ***/
+ 
+         /* HOTSWAP */
+@@ -733,6 +886,10 @@ void usb_init(void)
+                        sizeof(usb_stack), 0, usb_thread_name
+                        IF_PRIO(, PRIORITY_SYSTEM) IF_COP(, CPU));
+ 
++#ifdef FIIO_X5_USB_MODE_SELECTOR
++    usb_mode_reconnect_ready = true;
++#endif
++
+ #ifndef USB_STATUS_BY_EVENT
+     tick_add_task(usb_tick);
+ #endif
+@@ -807,6 +964,28 @@ bool usb_exclusive_storage(void)
+     return exclusive_storage_enabled;
+ }
+ 
++#ifdef FIIO_X5_USB_MODE_SELECTOR
++#ifdef FIIO_X5_PLL172_DIAGNOSTIC
++bool fiiox5_usb_pll172_probe_ready(void)
++{
++    return usb_mode == USB_MODE_DEBUG && usb_host_present &&
++           usb_state == USB_INSERTED;
++}
++#endif
++
++void fiiox5_usb_mode_diag_state(uint32_t *state)
++{
++    state[0] = usb_state;
++    state[1] = usb_mode;
++    state[2] = usb_host_present;
++    state[3] = exclusive_storage_requested;
++    state[4] = exclusive_storage_enabled;
++    state[5] = usb_num_acks_to_expect;
++    state[6] = usb_broadcast_seqnum;
++    state[7] = usb_mode_reconnect_ready;
++}
++#endif
++
+ /* exclusive storage mode transision
+  * HAVE_USBSTACK:
+  * (inserted)

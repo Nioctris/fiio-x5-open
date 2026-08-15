@@ -1,0 +1,5 @@
+freq=96000 active=1 playing=1 alt=1 queue=28 underflow=0 overflow=0
+aic_fr=07180057 aic_cr=010c4002 oss=16 pack16=0 aic_sr=02003120 i2ssr=00000034 i2sdiv=00000001
+dma_dccsr=80000001 dsar=001b7490 dtar=10020034 dtcr=000002b5 drsr=00000018 dcmd=00802302 swdh=32 dwdh=16 unit=16-byte
+session=12 freq=96000 active=1 playing=1 alt=1 queue=46 bytes=9586464 packets=199718 statuserr=0 badpkt=0 badgroup=0 ringdrop=0 underevents=0 dropped=0 underflow=0 overflow=0 alloc_failed=0
+cppcr1=560f00c1 i2scdr=c0000006 i2sdiv=01 aic_sr=02003120 aic_i2ssr=00000034 pll1=86000000.000 mclk=12285714.286 bclk=6142857.143 lrclk=95982.142857 ppm=-186.012

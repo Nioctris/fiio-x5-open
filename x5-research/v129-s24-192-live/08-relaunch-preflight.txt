@@ -1,0 +1,6 @@
+read 12692 bytes from 0x82000000 to x5-research/v129-s24-192-live/recovery-relaunch-pre.bin
+e302fe3e3a6313b4cb38f8344c12276804388eed8046956bc666a403840b09d5  x5-research/v129-s24-192-live/recovery-relaunch-pre.bin
+RECOVERY_RELAUNCH_FULL_CMP_OK
+rockbox.elf: OK
+rockbox.x5: OK
+rockbox.zip: OK
