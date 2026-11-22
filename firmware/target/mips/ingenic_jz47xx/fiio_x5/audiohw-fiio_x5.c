@@ -176,11 +176,162 @@ static void pcm1792_target_apply_clock(unsigned int pll1_speed,
     audiohw_unmute();
 }
 
+/* Exact audio clocks copied from the stock FW2.7 table at 0x802f13c0
+ * (re/AUDIO_SD_STOCK_RU.md). Stock feeds PLL1 from PLL0 (P1SCS) through
+ * the P1SDIV source divider, which gives exact 48/96/192 kHz and <=36 ppm
+ * for the 44.1 kHz family. Rows are keyed by the inherited PLL0 frequency
+ * (Rockbox does not reprogram PLL0 on the X5; it is normally 576 MHz).
+ * Each row was checked offline: fs = PLL0/(P1SDIV+1)*2M/(N*OD)
+ * /(I2SCDR+1)/(I2SDIV+1)/64. i2sdiv is the line/headset (div_a) column. */
+struct fiiox5_stock_clk {
+    unsigned short pll0_mhz;
+    unsigned int fs;
+    unsigned int cppcr1;
+    unsigned short i2scdr;
+    unsigned char i2sdiv;
+};
+
+static const struct fiiox5_stock_clk fiiox5_stock_clks[] = {
+    { 288,  44100, 0x62291200, 0x018, 3 }, /* PLL1 282.240 MHz, MCLK 256fs,  +0 ppm */
+    { 288,  48000, 0x10150400, 0x018, 3 }, /* PLL1 307.200 MHz, MCLK 256fs,  +0 ppm */
+    { 288,  88200, 0x62151200, 0x018, 3 }, /* PLL1 564.480 MHz, MCLK 256fs,  +0 ppm */
+    { 288,  96000, 0x20150400, 0x018, 3 }, /* PLL1 614.400 MHz, MCLK 256fs,  +0 ppm */
+    { 288, 176400, 0x62151200, 0x018, 1 }, /* PLL1 564.480 MHz, MCLK 128fs,  +0 ppm */
+    { 288, 192000, 0x20150400, 0x018, 1 }, /* PLL1 614.400 MHz, MCLK 128fs,  +0 ppm */
+    { 336,  44100, 0x2a290800, 0x018, 3 }, /* PLL1 282.240 MHz, MCLK 256fs,  +0 ppm */
+    { 336,  48000, 0x201d0800, 0x018, 3 }, /* PLL1 307.200 MHz, MCLK 256fs,  +0 ppm */
+    { 336,  88200, 0x2a150800, 0x018, 3 }, /* PLL1 564.480 MHz, MCLK 256fs,  +0 ppm */
+    { 336,  96000, 0x40150c00, 0x018, 3 }, /* PLL1 614.400 MHz, MCLK 256fs,  +0 ppm */
+    { 336, 176400, 0x2a150800, 0x018, 1 }, /* PLL1 564.480 MHz, MCLK 128fs,  +0 ppm */
+    { 336, 192000, 0x40150c00, 0x018, 1 }, /* PLL1 614.400 MHz, MCLK 128fs,  +0 ppm */
+    { 384,  44100, 0x4c151400, 0x02e, 3 }, /* PLL1 530.618 MHz, MCLK 256fs, +13 ppm */
+    { 384,  48000, 0x08290800, 0x004, 3 }, /* PLL1  61.440 MHz, MCLK 256fs,  +0 ppm */
+    { 384,  88200, 0x4c155c00, 0x00a, 1 }, /* PLL1 124.187 MHz, MCLK 128fs, +13 ppm */
+    { 384,  96000, 0x303d0800, 0x013, 1 }, /* PLL1 245.760 MHz, MCLK 128fs,  +0 ppm */
+    { 384, 176400, 0x7c0d4800, 0x012, 1 }, /* PLL1 428.973 MHz, MCLK 128fs, -74 ppm */
+    { 384, 192000, 0x303e3000, 0x000, 1 }, /* PLL1  24.576 MHz, MCLK 128fs,  +0 ppm */
+    { 432,  44100, 0x62151200, 0x04a, 3 }, /* PLL1 846.720 MHz, MCLK 256fs,  +0 ppm */
+    { 432,  48000, 0x20150800, 0x02c, 3 }, /* PLL1 552.960 MHz, MCLK 256fs,  +0 ppm */
+    { 432,  88200, 0x62151c00, 0x018, 3 }, /* PLL1 564.480 MHz, MCLK 256fs,  +0 ppm */
+    { 432,  96000, 0x40151000, 0x018, 3 }, /* PLL1 614.400 MHz, MCLK 256fs,  +0 ppm */
+    { 432, 176400, 0x62151c00, 0x018, 1 }, /* PLL1 564.480 MHz, MCLK 128fs,  +0 ppm */
+    { 432, 192000, 0x40151000, 0x018, 1 }, /* PLL1 614.400 MHz, MCLK 128fs,  +0 ppm */
+    { 480,  44100, 0x7a0d2400, 0x05a, 3 }, /* PLL1 1027.368 MHz, MCLK 256fs, +14 ppm */
+    { 480,  48000, 0x10150800, 0x018, 3 }, /* PLL1 307.200 MHz, MCLK 256fs,  +0 ppm */
+    { 480,  88200, 0x7a0d2400, 0x05a, 1 }, /* PLL1 1027.368 MHz, MCLK 128fs, +14 ppm */
+    { 480,  96000, 0x20150800, 0x018, 3 }, /* PLL1 614.400 MHz, MCLK 256fs,  +0 ppm */
+    { 480, 192000, 0x20150800, 0x018, 1 }, /* PLL1 614.400 MHz, MCLK 128fs,  +0 ppm */
+    { 528,  44100, 0x1a0a0e00, 0x025, 3 }, /* PLL1 429.000 MHz, MCLK 256fs, -11 ppm */
+    { 528,  48000, 0x7c0a4800, 0x023, 3 }, /* PLL1 442.378 MHz, MCLK 256fs, +23 ppm */
+    { 528,  88200, 0x1a0a0e00, 0x025, 1 }, /* PLL1 429.000 MHz, MCLK 128fs, -11 ppm */
+    { 528,  96000, 0x7c0a4800, 0x011, 3 }, /* PLL1 442.378 MHz, MCLK 256fs, +23 ppm */
+    { 528, 176400, 0x1a0a0e00, 0x012, 1 }, /* PLL1 429.000 MHz, MCLK 128fs, -11 ppm */
+    { 528, 192000, 0x7c0a4800, 0x011, 1 }, /* PLL1 442.378 MHz, MCLK 128fs, +23 ppm */
+    { 576,  44100, 0x6a0a3200, 0x033, 3 }, /* PLL1 587.077 MHz, MCLK 256fs, +30 ppm */
+    { 576,  48000, 0x20110800, 0x04a, 3 }, /* PLL1 921.600 MHz, MCLK 256fs,  +0 ppm */
+    { 576,  88200, 0x5a093600, 0x028, 3 }, /* PLL1 925.714 MHz, MCLK 256fs, -36 ppm */
+    { 576,  96000, 0x20160800, 0x00e, 3 }, /* PLL1 368.640 MHz, MCLK 256fs,  +0 ppm */
+    { 576, 176400, 0x62152600, 0x018, 1 }, /* PLL1 564.480 MHz, MCLK 128fs,  +0 ppm */
+    { 576, 192000, 0x20160800, 0x00e, 1 }, /* PLL1 368.640 MHz, MCLK 128fs,  +0 ppm */
+    { 600,  44100, 0x6e094800, 0x04e, 3 }, /* PLL1 891.892 MHz, MCLK 256fs, +15 ppm */
+};
+
+#define FIIOX5_STOCK_PLL1_LOCK_POLLS 1000000U
+
+/* Exported for the Dev "audioclk" command. */
+static volatile unsigned int fiiox5_clk_last_fs;
+static volatile unsigned int fiiox5_clk_last_source; /* 0 none, 1 stock, 2 fallback, 3 stock lock fail */
+static volatile unsigned int fiiox5_clk_last_pll0_mhz;
+
+void fiiox5_audio_clock_state(unsigned int *state)
+{
+    state[0] = fiiox5_clk_last_fs;
+    state[1] = fiiox5_clk_last_source;
+    state[2] = fiiox5_clk_last_pll0_mhz;
+    state[3] = REG_CPM_CPPCR1;
+    state[4] = REG_CPM_I2SCDR;
+    state[5] = REG_AIC_I2SDIV;
+    state[6] = REG_CPM_CPPCR0;
+}
+
+static const struct fiiox5_stock_clk *fiiox5_stock_clk_find(unsigned int fs)
+{
+    unsigned int pll0_mhz = (__cpm_get_pllout() + 500000) / 1000000;
+    fiiox5_clk_last_pll0_mhz = pll0_mhz;
+
+    for (unsigned int i = 0; i < ARRAYLEN(fiiox5_stock_clks); i++)
+    {
+        if (fiiox5_stock_clks[i].fs == fs &&
+            fiiox5_stock_clks[i].pll0_mhz == pll0_mhz)
+            return &fiiox5_stock_clks[i];
+    }
+    return NULL;
+}
+
+/* Same register order as stock FUN_8001e718: I2SCDR, CPPCR1, CPCCR.CE,
+ * wait PLL1S, then AIC I2SDIV. Returns false (and restores the previous
+ * PLL1 setting) if PLL1 does not report stable within the poll bound. */
+static bool pcm1792_target_apply_stock_clock(const struct fiiox5_stock_clk *c)
+{
+    unsigned int old_cppcr1 = REG_CPM_CPPCR1;
+    unsigned int old_i2scdr = REG_CPM_I2SCDR;
+    unsigned int polls = FIIOX5_STOCK_PLL1_LOCK_POLLS;
+
+    audiohw_mute();
+    __i2s_stop_bitclk();
+
+    REG_CPM_I2SCDR = I2SCDR_I2CS | I2SCDR_I2PCS | c->i2scdr;
+    REG_CPM_CPPCR1 = c->cppcr1 | CPPCR1_P1SCS | CPPCR1_PLL1EN;
+    __cpm_enable_pll_change();
+    while (!(REG_CPM_CPPCR1 & CPPCR1_PLL1S) && --polls)
+        ;
+
+    if (!polls)
+    {
+        REG_CPM_CPPCR1 = old_cppcr1;
+        REG_CPM_I2SCDR = old_i2scdr;
+        __cpm_enable_pll_change();
+        polls = FIIOX5_STOCK_PLL1_LOCK_POLLS;
+        while (!(REG_CPM_CPPCR1 & CPPCR1_PLL1S) && --polls)
+            ;
+        return false;
+    }
+
+    __i2s_set_i2sdiv(c->i2sdiv);
+    __i2s_start_bitclk();
+    mdelay(20);
+    audiohw_unmute();
+    return true;
+}
+
 void pcm1792_target_set_frequency(int fsel)
 {
     unsigned int pll1_speed;
     unsigned short mclk_div;
     unsigned short bclk_div;
+
+    static const unsigned int fsel_rate[] = {
+        [HW_FREQ_44] = 44100, [HW_FREQ_48] = 48000,
+        [HW_FREQ_88] = 88200, [HW_FREQ_96] = 96000,
+    };
+    const struct fiiox5_stock_clk *stock;
+
+    if (fsel >= 0 && fsel < (int)ARRAYLEN(fsel_rate) && fsel_rate[fsel])
+    {
+        fiiox5_clk_last_fs = fsel_rate[fsel];
+        stock = fiiox5_stock_clk_find(fsel_rate[fsel]);
+        if (stock)
+        {
+            if (pcm1792_target_apply_stock_clock(stock))
+            {
+                fiiox5_clk_last_source = 1;
+                return;
+            }
+            fiiox5_clk_last_source = 3;
+        }
+        else
+            fiiox5_clk_last_source = 2;
+    }
 
     switch (fsel) {
     case HW_FREQ_44:

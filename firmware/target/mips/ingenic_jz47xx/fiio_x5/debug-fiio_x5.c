@@ -108,6 +108,7 @@ void fiiox5_return_to_hwstub(void)
 extern void fiiox5_lcd_debug_state(uint32_t *state);
 extern void fiiox5_lcd_perf_state(uint32_t *state);
 extern void fiiox5_sd_debug_state(int drive, uint32_t *state);
+extern void fiiox5_audio_clock_state(unsigned int *state);
 extern void fiiox5_sd_debug_trace(uint32_t *state);
 extern void fiiox5_sd_bitbang_probe(uint32_t *state);
 extern void fiiox5_power_debug_state(uint32_t *state);
@@ -1006,11 +1007,12 @@ void fiiox5_debug_serial_receive(const unsigned char *data, int length)
         snprintf(reply + offset, sizeof(reply) - offset, "\r\n");
         debug_send(reply);
     }
-    else if (!strcmp(command, "sdstate"))
+    else if (!strcmp(command, "sdstate") || !strcmp(command, "sdstate1"))
     {
-        fiiox5_sd_debug_state(0, sd);
+        const int sd_drive = command[7] == '1' ? 1 : 0;
+        fiiox5_sd_debug_state(sd_drive, sd);
         snprintf(reply, sizeof(reply),
-                 "SDSTATE d=0 msc=%lu det=%lu init=%lu init_rc=%ld "
+                 "SDSTATE d=%d msc=%lu det=%lu init=%lu init_rc=%ld "
                  "cmd=%ld cmd_rc=%ld blocks=%lu stat=%08lx ireg=%08lx "
                  "cmdat=%08lx clkrt=%lu arg=%08lx msccdr=%08lx "
                  "pd_fun=%08lx pd_sel=%08lx pd_dir=%08lx lpm=%08lx "
@@ -1018,7 +1020,7 @@ void fiiox5_debug_serial_receive(const unsigned char *data, int length)
                  "resp=%02lx%02lx%02lx%02lx%02lx parse=%ld r1=%08lx "
                  "bb=%lu/%lu c55=%04lx%08lx c41=%04lx%08lx ocr=%08lx "
                  "res=%04lx/%04lx/%04lx\r\n",
-                 (unsigned long)sd[0], (unsigned long)sd[1],
+                 sd_drive, (unsigned long)sd[0], (unsigned long)sd[1],
                  (unsigned long)sd[2], (long)sd[3], (long)sd[4],
                  (long)sd[5], (unsigned long)sd[6],
                  (unsigned long)sd[7], (unsigned long)sd[8],
@@ -1162,6 +1164,16 @@ void fiiox5_debug_serial_receive(const unsigned char *data, int length)
                                  (fingerprint[6] & 0x0f)),
                  (unsigned long)((fingerprint[7] << 4) |
                                  (fingerprint[8] & 0x0f)));
+        debug_send(reply);
+    }
+    else if (!strcmp(command, "audioclk"))
+    {
+        unsigned int c[7];
+        fiiox5_audio_clock_state(c);
+        snprintf(reply, sizeof(reply),
+                 "AUDIOCLK fs=%u source=%u pll0=%u cppcr1=%08x i2scdr=%08x "
+                 "i2sdiv=%08x cppcr0=%08x\r\n",
+                 c[0], c[1], c[2], c[3], c[4], c[5], c[6]);
         debug_send(reply);
     }
     else if (!strcmp(command, "clock"))

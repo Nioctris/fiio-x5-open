@@ -38,6 +38,8 @@ TEXT_COMMANDS = {
     "storage",
     "sector0",
     "sdstate",
+    "sdstate1",
+    "audioclk",
     "sdpower",
     "sdtrace",
     "sdprobe",
