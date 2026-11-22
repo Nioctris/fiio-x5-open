@@ -84,7 +84,6 @@ void fiiox5_return_to_hwstub(void)
 #include "kernel.h"
 #include "mv.h"
 #include "pathfuncs.h"
-#include "power-presence-fiio-x5.h"
 #include "rbpaths.h"
 #include "rb_namespace.h"
 #include "stdio.h"
@@ -112,8 +111,6 @@ extern void fiiox5_sd_debug_state(int drive, uint32_t *state);
 extern void fiiox5_sd_debug_trace(uint32_t *state);
 extern void fiiox5_sd_bitbang_probe(uint32_t *state);
 extern void fiiox5_power_debug_state(uint32_t *state);
-extern void fiiox5_power_presence_get(
-    struct fiiox5_power_presence_record *snapshot);
 extern void fiiox5_headphone_fingerprint(uint32_t *state);
 extern void fiiox5_headphone_active_fingerprint(uint32_t *state);
 extern void fiiox5_cpu_debug_state(uint32_t *state);
@@ -893,19 +890,10 @@ static bool sync_enqueue(const unsigned char *data, int length)
     return true;
 }
 
-static char fiiox5_power_presence_class_char(unsigned int power_class)
-{
-    static const char names[FIIOX5_POWER_PRESENCE_CLASS_COUNT] =
-        { 'U', 'A', 'P' };
-
-    return power_class < ARRAYLEN(names) ? names[power_class] : '?';
-}
-
 void fiiox5_debug_serial_receive(const unsigned char *data, int length)
 {
     char command[X5_DEBUG_COMMAND_SIZE];
     char reply[X5_DEBUG_REPLY_SIZE];
-    struct fiiox5_power_presence_record power_presence;
     uint32_t lcd[6];
     uint32_t lcd_perf[8];
     uint32_t sd[40];
@@ -1134,107 +1122,6 @@ void fiiox5_debug_serial_receive(const unsigned char *data, int length)
                  (long)power[22], (unsigned long)power[23]);
         debug_send(reply);
     }
-    else if (!strcmp(command, "pwrpresence"))
-    {
-        const struct fiiox5_power_presence_segment *run =
-            &power_presence.last_absent;
-        unsigned int latest_class;
-
-        fiiox5_power_presence_get(&power_presence);
-        if (power_presence.ring_count > 0)
-        {
-            unsigned int active =
-                (power_presence.ring_head +
-                 FIIOX5_POWER_PRESENCE_RING_SIZE - 1u) %
-                FIIOX5_POWER_PRESENCE_RING_SIZE;
-            run = &power_presence.ring[active];
-        }
-        latest_class = power_presence.latest_meta &
-                       FIIOX5_POWER_META_CLASS_MASK;
-        snprintf(reply, sizeof(reply),
-                 "PWRP1 total=%lu ok=%lu err=%lu u=%lu a=%lu p=%lu "
-                 "trans=%lu drop=%lu latest=%08lx/%ld/%u/%02lx/%c/%08lx "
-                 "run=%08lx/%08lx/%lu/%c/%u/%02lx/%02lx "
-                 "lastabs=%lu/%08lx/%08lx/%lu/%02lx/%02lx "
-                 "lastp=%08lx lastu=%08lx ring=%lu\r\n",
-                 (unsigned long)power_presence.total_calls,
-                 (unsigned long)power_presence.ok_reads,
-                 (unsigned long)power_presence.read_errors,
-                 (unsigned long)power_presence.class_counts[
-                     FIIOX5_POWER_PRESENCE_UNKNOWN],
-                 (unsigned long)power_presence.class_counts[
-                     FIIOX5_POWER_PRESENCE_ABSENT],
-                 (unsigned long)power_presence.class_counts[
-                     FIIOX5_POWER_PRESENCE_PRESENT],
-                 (unsigned long)power_presence.transition_count,
-                 (unsigned long)power_presence.dropped_segments,
-                 (unsigned long)power_presence.latest_tick,
-                 (long)power_presence.latest_result,
-                 (power_presence.latest_meta & FIIOX5_POWER_META_VALID) != 0,
-                 (unsigned long)FIIOX5_POWER_META_LAST_RAW(
-                     power_presence.latest_meta),
-                 fiiox5_power_presence_class_char(latest_class),
-                 (unsigned long)power_presence.latest_input,
-                 (unsigned long)run->start_tick,
-                 (unsigned long)run->end_tick,
-                 (unsigned long)run->samples,
-                 fiiox5_power_presence_class_char(
-                     fiiox5_power_presence_segment_class(run)),
-                 fiiox5_power_presence_segment_valid(run),
-                 (unsigned long)FIIOX5_POWER_META_RAW_AND(run->meta),
-                 (unsigned long)FIIOX5_POWER_META_RAW_OR(run->meta),
-                 (unsigned long)power_presence.last_absent_generation,
-                 (unsigned long)power_presence.last_absent.start_tick,
-                 (unsigned long)power_presence.last_absent.end_tick,
-                 (unsigned long)power_presence.last_absent.samples,
-                 (unsigned long)FIIOX5_POWER_META_RAW_AND(
-                     power_presence.last_absent.meta),
-                 (unsigned long)FIIOX5_POWER_META_RAW_OR(
-                     power_presence.last_absent.meta),
-                 (unsigned long)power_presence.last_present_tick,
-                 (unsigned long)power_presence.last_unknown_tick,
-                 (unsigned long)power_presence.ring_count);
-        debug_send(reply);
-    }
-    else if (!strcmp(command, "pwrsegments"))
-    {
-        int offset;
-        unsigned int oldest;
-
-        fiiox5_power_presence_get(&power_presence);
-        offset = snprintf(reply, sizeof(reply),
-                          "PWRSEG1 count=%lu total=%lu drop=%lu",
-                          (unsigned long)power_presence.ring_count,
-                          (unsigned long)(power_presence.transition_count +
-                                          (power_presence.ring_count != 0)),
-                          (unsigned long)power_presence.dropped_segments);
-        oldest = (power_presence.ring_head +
-                  FIIOX5_POWER_PRESENCE_RING_SIZE -
-                  power_presence.ring_count) %
-                 FIIOX5_POWER_PRESENCE_RING_SIZE;
-        for (unsigned int i = 0; i < power_presence.ring_count &&
-             offset < (int)sizeof(reply) - 48; ++i)
-        {
-            const struct fiiox5_power_presence_segment *segment =
-                &power_presence.ring[(oldest + i) %
-                                     FIIOX5_POWER_PRESENCE_RING_SIZE];
-            offset += snprintf(reply + offset, sizeof(reply) - offset,
-                               " s%u=%08lx,%08lx,%lu,%c,%u,%02lx,%02lx",
-                               i, (unsigned long)segment->start_tick,
-                               (unsigned long)segment->end_tick,
-                               (unsigned long)segment->samples,
-                               fiiox5_power_presence_class_char(
-                                   fiiox5_power_presence_segment_class(
-                                       segment)),
-                               fiiox5_power_presence_segment_valid(segment),
-                               (unsigned long)FIIOX5_POWER_META_RAW_AND(
-                                   segment->meta),
-                               (unsigned long)FIIOX5_POWER_META_RAW_OR(
-                                   segment->meta));
-        }
-        snprintf(reply + offset, sizeof(reply) - offset, "\r\n");
-        debug_send(reply);
-    }
     else if (!strcmp(command, "hpfp"))
     {
         fiiox5_headphone_fingerprint(fingerprint);
@@ -1381,7 +1268,7 @@ void fiiox5_debug_serial_receive(const unsigned char *data, int length)
     }
     else if (!strcmp(command, "help"))
     {
-        debug_send("commands: ping lcd storage sector0 sdstate sdpower sdtrace sdprobe power pwrpresence pwrsegments hpfp hpfpa hpfps clock audio fast-on fast-off key-* fb-info fb <offset> fs-info fs-stat fs-mkdir fs-put fs-abort hwstub help\r\n");
+        debug_send("commands: ping lcd storage sector0 sdstate sdpower sdtrace sdprobe power hpfp hpfpa hpfps clock audio fast-on fast-off key-* fb-info fb <offset> fs-info fs-stat fs-mkdir fs-put fs-abort hwstub help\r\n");
     }
     else
     {

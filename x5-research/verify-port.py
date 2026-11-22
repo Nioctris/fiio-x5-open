@@ -1181,11 +1181,6 @@ def main() -> int:
                     sys.executable,
                     str(source / "x5-research" / "test_v144_files_exit.py")),
                 "Files raw Back/center predicate and lifecycle model pass")
-        require("V145_POWER_PRESENCE_OK" in run(
-                    sys.executable,
-                    str(source / "x5-research" /
-                        "test_v145_power_presence.py")),
-                "AXP192 external-power classifier and retained telemetry are fail-closed")
         if x5_pll172_diag:
             set_mode = function_body(usb_manager_text, "usb_set_mode")
             configure_drivers = function_body(usb_manager_text,

@@ -9,9 +9,6 @@
 #include "power.h"
 #include "system.h"
 #include <string.h>
-#ifndef BOOTLOADER
-#include "power-presence-fiio-x5.h"
-#endif
 
 #define AXP192_ADDR                 0x34
 #define AXP192_REG_POWER_STATUS     0x00
@@ -51,9 +48,6 @@ static struct mutex axp192_i2c_mutex;
 static bool axp192_i2c_mutex_ready;
 static volatile bool headphone_probe_active;
 static unsigned char headphone_probe_original[FIIOX5_HP_PROBE_REGISTERS];
-#ifndef BOOTLOADER
-static struct fiiox5_power_presence_record power_presence_record;
-#endif
 
 static int axp192_read_unlocked(unsigned char reg, unsigned char *buf,
                                 int count)
@@ -277,67 +271,13 @@ final_read:
     mutex_unlock(&axp192_i2c_mutex);
 }
 
-#ifndef BOOTLOADER
-static void fiiox5_power_presence_record_sample(int result,
-                                                unsigned char status,
-                                                unsigned int input)
-{
-    unsigned int old_irq = disable_irq_save();
-
-    fiiox5_power_presence_note(&power_presence_record, current_tick, result,
-                               status, input);
-    restore_irq(old_irq);
-}
-
-void fiiox5_power_presence_get(
-    struct fiiox5_power_presence_record *snapshot)
-{
-    unsigned int old_irq = disable_irq_save();
-
-    *snapshot = power_presence_record;
-    restore_irq(old_irq);
-}
-#endif
-
 void power_init(void)
 {
     mutex_init(&axp192_i2c_mutex);
     axp192_i2c_mutex_ready = true;
     headphone_probe_active = false;
-#ifndef BOOTLOADER
-    {
-        unsigned int old_irq = disable_irq_save();
-
-        fiiox5_power_presence_init(&power_presence_record);
-        restore_irq(old_irq);
-    }
-#endif
 }
 
-#ifndef BOOTLOADER
-unsigned int power_input_status(void)
-{
-    unsigned char status = 0;
-    unsigned int input = POWER_INPUT_NONE;
-    int result = axp192_read(AXP192_REG_POWER_STATUS, &status, 1);
-
-    if (result < 0)
-    {
-        fiiox5_power_presence_record_sample(result, 0, input);
-        return input;
-    }
-
-    if (status & AXP192_STATUS_AC_PRESENT)
-        input |= POWER_INPUT_MAIN_CHARGER;
-
-    if ((status & AXP192_STATUS_VBUS_PRESENT) &&
-        !(status & AXP192_STATUS_AC_VBUS_SHORT))
-        input |= POWER_INPUT_USB_CHARGER;
-
-    fiiox5_power_presence_record_sample(result, status, input);
-    return input;
-}
-#else
 unsigned int power_input_status(void)
 {
     unsigned char status;
@@ -355,7 +295,6 @@ unsigned int power_input_status(void)
 
     return input;
 }
-#endif
 
 bool charging_state(void)
 {

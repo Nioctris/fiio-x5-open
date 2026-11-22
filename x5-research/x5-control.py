@@ -42,8 +42,6 @@ TEXT_COMMANDS = {
     "sdtrace",
     "sdprobe",
     "power",
-    "pwrpresence",
-    "pwrsegments",
     "hpfp",
     "hpfpa",
     "hpfps",

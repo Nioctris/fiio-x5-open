@@ -41,9 +41,6 @@
 #include "playlist.h"
 #include "misc.h"
 #include "icons.h"
-#ifdef FIIO_X5_USB_MODE_SELECTOR
-#include "fiiox5_usb_exit.h"
-#endif
 
 #include "bitmaps/usblogo.h"
 
@@ -91,12 +88,7 @@ static bool handle_usb_events(struct viewport *title)
     /* Don't return until we get SYS_USB_DISCONNECTED */
     while(1)
     {
-#ifdef FIIO_X5_USB_MODE_SELECTOR
-        /* Files does not expose HID; keep local exit buttons as raw events. */
-        (void)title;
-        send_event(GUI_EVENT_ACTIONUPDATE, NULL);
-        button = button_get_w_tmo(HZ/2);
-#elif !defined(USB_ENABLE_HID)
+#if !defined(USB_ENABLE_HID)
         (void)title;
         send_event(GUI_EVENT_ACTIONUPDATE, NULL);
         button = button_get_w_tmo(HZ/2);
@@ -122,7 +114,8 @@ static bool handle_usb_events(struct viewport *title)
             return false;
 #endif
 #ifdef FIIO_X5_USB_MODE_SELECTOR
-        if (fiiox5_usb_exit_button(button) && !mode_changed)
+        if ((button & (BUTTON_SELECT | BUTTON_REL)) ==
+            (BUTTON_SELECT | BUTTON_REL) && !mode_changed)
         {
             global_settings.usb_mode = USB_MODE_CHARGE;
             usb_set_mode(USB_MODE_CHARGE);
@@ -246,7 +239,7 @@ static void usb_screens_draw(struct usb_screen_vps_t *usb_screen_vps_ar)
             screen->setfont(FONT_SYSFIXED);
             screen->puts(0, 3, "USB MODE");
             screen->puts(0, 5, "FILES");
-            screen->puts(0, 8, "BACK/CENTER: MODES");
+            screen->puts(0, 8, "CENTER: MODES");
             screen->set_viewport(last_vp);
             continue;
         }
