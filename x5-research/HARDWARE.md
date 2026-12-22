@@ -166,6 +166,24 @@ X5. The voltage-to-percentage tables in the port are provisional Li-polymer
 curves and must be calibrated from live discharge/charge logs before they are
 treated as accurate.
 
+### Registers used by this fork
+
+The defaults of the settings write nothing. All three were tested on a player.
+
+| Register | Bits | Use |
+|---|---|---|
+| `0x30` | 1:0 | USB input current limit: `10` = 500 mA, `11` = 100 mA |
+| `0x32` | 7 | set to turn all outputs off, as stock does to power off |
+| `0x33` | 7 | battery charging enable |
+
+Measured at the USB port: about 500 mA while charging and 300 mA with charging
+disabled, which is what the running player itself draws.
+
+Hibernating the SoC, as on the xDuoo X3, leaves the X5 powered. A watchdog reset
+always starts the stock firmware, unless Shortcuts is held. To disarm the
+watchdog, also stop its clock (`TSSR` bit 16): clearing `WCER` alone still let it
+reset the player.
+
 ## PCM1792A control interface
 
 The PCM1792A control port is a 16-bit, MSB-first, three-wire serial interface
@@ -234,7 +252,29 @@ Stock startup enables headphone power before programming the PCM1792, waits
 mutes headphones, waits 5 ms, and disables headphone power. The Rockbox target
 preserves this ordering and additionally asserts line-out mute on close.
 
+### Sample rate clocks
+
+Stock firmware 2.7 derives PLL1 from PLL0 and selects its settings by the PLL0
+frequency, 576 MHz here. This fork uses the same values for local playback:
+
+| Rate | `CPPCR1` | `I2SCDR` | AIC `I2SDIV` | Error |
+|---:|---:|---:|---:|---:|
+| 44.1 kHz | `0x6a0a3200` | `0x33` | 3 | +30 ppm |
+| 48 kHz | `0x20110800` | `0x4a` | 3 | 0 |
+| 88.2 kHz | `0x5a093600` | `0x28` | 3 | -36 ppm |
+| 96 kHz | `0x20160800` | `0x0e` | 3 | 0 |
+
+The control bits for the PLL1 source, enable and lock are not included in
+`CPPCR1`. The values for other PLL0 frequencies and for 176.4 and 192 kHz are in
+`audiohw-fiio_x5.c`; the two high rates are not enabled.
+
 ## USB DAC target
+
+> **In this fork** the DAC is an asynchronous UAC2 device, `0525:a4c0`. A
+> feedback endpoint reports the player's sample rate in 16.16 format per
+> microframe at high speed, or 10.14 per frame at full speed. The rate is
+> steered so that the audio buffer stays about half full (63 of 127). The
+> adaptive UAC1 profile below is the original author's earlier work.
 
 There are two distinct USB-audio identities in this investigation. The X5's
 stock firmware exposes its dedicated USB Audio 2.0 controller as `2972:0005`,
@@ -295,6 +335,37 @@ timing sequence. The exact X5 DDR setup therefore lives in the earlier IPL/SPL,
 outside the main `x5.fw` payload. A safe stage 1 needs either a live register
 capture after stock boot or a verified SPL extraction, not generic 64 MB DDR2
 parameters.
+
+## LCD output by DMA
+
+This fork sends frames as the stock firmware does. It was tested on a player: a
+full frame takes 25 ms, against 550 ms when the CPU drives the pins.
+
+- X-Boot leaves the LCD controller running with the stock settings, so only the
+  descriptors and their addresses have to be replaced. Clear `LCD_CTRL.ENA`, write
+  `LCD_DA0` and `LCD_DA1`, set `ENA` again.
+- Do not stop the LCD clock. A build that repeated the whole stock setup,
+  including `CLKGR0` bit 28, hung the player. The clock is the likely cause, but
+  this was not isolated.
+- `LPCDR` was `0x18` after X-Boot, not the `0x0d` that stock sets later.
+- The frame holds 32-bit `0x00RRGGBB` pixels in panel order, 400 lines of 360:
+  `frame[x * 360 + y]` is the pixel at logical `(x, y)`.
+- To send it, wait until `SLCD_STATE` bit 0 is clear, write the data cache back,
+  select `SLCD_CFG` pixel mode `0x0d00` and set `SLCD_CTRL` bit 1. The panel's
+  write address wraps after a full frame, so the window is set only once.
+
+Descriptors are eight words, read from uncached memory:
+
+| Word | Command (`DA0`) | 1x1 foreground 0 | Frame (`DA1`) |
+|---:|---:|---:|---:|
+| 0, next | foreground 0 | command | itself |
+| 1, source | 0 | any small buffer | frame |
+| 2, ID | any | any | any |
+| 3, length | `0x20000000` | 1 | 144000 |
+| 4-6 | 0 | 0 | 0 |
+| 7, size | 0 | `0x00010001` | `0x01680190` |
+
+The next section is the original author's record and predates this work.
 
 ## Stock LCD memory layout
 

@@ -1,3 +1,53 @@
+# Rockbox for the FiiO X5 (first generation)
+
+This is a fork of [shaggitza/fiio-x5-open](https://github.com/shaggitza/fiio-x5-open)
+that turns the research port into a player for daily use. Rockbox runs from RAM:
+the stock firmware loads it from a memory card, and the player's internal NAND is
+never written. Without the card, or without holding **Shortcuts** at power-on,
+the player starts its stock firmware as usual.
+
+Work happens on the `x5` branch. `main` mirrors the original repository.
+
+## What works
+
+Checked on one player with stock firmware 2.7:
+
+- local playback with the stock clock settings, confirmed at 44.1 kHz; 48, 88.2
+  and 96 kHz are enabled too;
+- both card slots;
+- asynchronous USB DAC (UAC2, 16-bit, up to 96 kHz), tested with Linux:
+  no audio lost in 50 minutes;
+- the display, a full frame in 25 ms;
+- USB modes Files, Charging, DAC and Dev;
+- power off, reboot, and control of USB charging and input current.
+
+## What does not work yet
+
+- 24-bit output, 176.4 and 192 kHz, S/PDIF output;
+- detecting headphones or an unplugged USB cable;
+- plugins, which are disabled for this target;
+- installation in NAND, which is not planned.
+
+## Building and installing
+
+[`x5-research/BUILD.md`](x5-research/BUILD.md) covers the toolchain and the build.
+The result has to be wrapped into `factory.x5`: use
+[`x5-research/sd-factory-loader-v5`](x5-research/sd-factory-loader-v5) and update
+the image size, its SHA-256 and the recovery stub's location for your build. Copy
+`factory.x5` and the complete `.rockbox` directory **from the same build** to the
+first card, then hold **Shortcuts** while turning the player on.
+
+There are no ready-made packages of this fork yet. The files in
+[`release/`](release/) are the original author's and older than the list above.
+
+[`CHANGELOG.md`](CHANGELOG.md) lists the changes, and
+[`x5-research/HARDWARE.md`](x5-research/HARDWARE.md) describes the hardware.
+
+Everything below is the original author's README. Its status notes describe their
+last version, not this fork.
+
+---
+
 # FiiO X5 Research Clone
 
 > An AI-assisted, public research snapshot for the first-generation FiiO X5.
