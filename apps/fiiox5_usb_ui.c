@@ -24,6 +24,7 @@
 #include "settings.h"
 #include "timefuncs.h"
 #include "usb.h"
+#include "usb_drv.h"
 #include "usbstack/usb_audio.h"
 #ifdef FIIO_X5_USB_HID_LINK
 #include "usbstack/usb_hid.h"
@@ -616,13 +617,15 @@ static void draw_stream_state(bool streaming)
     lcd_update_rect(225, 12, 151, 36);
 }
 
-static void draw_format(unsigned long frequency)
+static void draw_format(unsigned long frequency, bool async)
 {
     char line[48];
     clear_status_rect(20, 248, LCD_WIDTH - 40, 26);
     lcd_set_foreground(DASH_TEXT);
-    snprintf(line, sizeof(line), "%lu.%lu kHz   16-bit   Stereo",
-             frequency / 1000, (frequency % 1000) / 100);
+    snprintf(line, sizeof(line), "%lu.%lu kHz   16-bit   %s%s",
+             frequency / 1000, (frequency % 1000) / 100,
+             global_settings.fiiox5_pure_dac ? "PURE" : "DSP",
+             async ? "   ASYNC" : "");
     lcd_putsxy(24, 254, (const unsigned char *)line);
     lcd_update_rect(20, 248, LCD_WIDTH - 40, 26);
 }
@@ -703,8 +706,11 @@ static void draw_health(const struct usb_audio_debug_snapshot *s)
 #endif
 
 #ifdef FIIO_X5_USB_RECORDING
+/* Audio gaps since the stream started: the host and the player run on
+ * different clocks, so the buffer slowly fills up or runs dry. */
 static void draw_recording_status(bool armed,
-                                  const struct usb_recorder_snapshot *status)
+                                  const struct usb_recorder_snapshot *status,
+                                  uint32_t lost, uint32_t stream_seconds)
 {
     char line[56];
     uint32_t seconds = 0;
@@ -757,7 +763,13 @@ static void draw_recording_status(bool armed,
                      status->error);
             break;
         default:
-            snprintf(line, sizeof(line), "REC READY");
+            if (lost != 0)
+                colour = DASH_RED;
+            snprintf(line, sizeof(line), "LOST %lu   in %lu:%02lu:%02lu",
+                     (unsigned long)lost,
+                     (unsigned long)(stream_seconds / 3600),
+                     (unsigned long)(stream_seconds / 60 % 60),
+                     (unsigned long)(stream_seconds % 60));
             break;
         }
     }
@@ -775,6 +787,9 @@ int fiiox5_usb_dac_screen(void)
     int display_r = 0;
     int last_streaming = -1;
     unsigned long last_frequency = ~0ul;
+    int last_async = -1;
+    bool async = false;
+    uint32_t last_feedback_packets = 0;
     int last_volume = 1;
     int last_muted = -1;
     int slow_status_divider = 0;
@@ -787,6 +802,8 @@ int fiiox5_usb_dac_screen(void)
     enum usb_recorder_state last_rec_state = -1;
     uint32_t last_rec_second = UINT32_MAX;
     uint32_t last_rec_dropped = UINT32_MAX;
+    uint32_t last_lost = UINT32_MAX;
+    uint32_t last_stream_second = UINT32_MAX;
     bool last_armed = false;
     bool armed = false;
     bool restart_after_rate_change = false;
@@ -893,9 +910,10 @@ int fiiox5_usb_dac_screen(void)
             draw_stream_state(streaming);
             last_streaming = streaming;
         }
-        if (last_frequency != snapshot.frequency)
+        if (last_frequency != snapshot.frequency || last_async != async)
         {
-            draw_format(snapshot.frequency);
+            draw_format(snapshot.frequency, async);
+            last_async = async;
             last_frequency = snapshot.frequency;
         }
 
@@ -925,7 +943,11 @@ int fiiox5_usb_dac_screen(void)
         if (++slow_status_divider >= 20)
         {
             draw_lcd_performance();
-            draw_buffer(snapshot.prebuffered);
+            draw_buffer(streaming ? snapshot.buffer_average : 0);
+            /* Shown while the host really reads the rate feedback */
+            async = streaming &&
+                    snapshot.feedback_packets != last_feedback_packets;
+            last_feedback_packets = snapshot.feedback_packets;
 #ifndef FIIO_X5_USB_RECORDING
             draw_health(&snapshot);
 #endif
@@ -967,11 +989,18 @@ int fiiox5_usb_dac_screen(void)
 
         uint32_t rec_second = recording.frequency == 0 ? 0 :
             recording.data_bytes / (recording.frequency * 4);
+        /* Time by received data, so a paused or stopped stream holds it. */
+        uint32_t lost = snapshot.frames_dropped + snapshot.underflow_events;
+        uint32_t stream_second = snapshot.packets_received /
+                                 (usb_drv_port_speed() ? 8000 : 1000);
         if (last_rec_state != recording.state || last_armed != armed ||
+            last_lost != lost || last_stream_second != stream_second ||
             last_rec_second != rec_second ||
             last_rec_dropped != recording.dropped_bytes)
         {
-            draw_recording_status(armed, &recording);
+            draw_recording_status(armed, &recording, lost, stream_second);
+            last_lost = lost;
+            last_stream_second = stream_second;
             last_rec_state = recording.state;
             last_armed = armed;
             last_rec_second = rec_second;

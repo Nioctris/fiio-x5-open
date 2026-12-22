@@ -192,6 +192,7 @@ def main() -> int:
     x5_sequential_microframes = (
         "usb_audio_microframe_finish_packet" in audio_text
     )
+    x5_async_feedback = "usb_audio_send_feedback" in audio_text
     x5_dma_diagnostics = (
         "#define FIIO_X5_USB_AUDIO_DMA_DIAGNOSTICS" in config_text
     )
@@ -1481,6 +1482,7 @@ def main() -> int:
                 "selector links a live DAC dashboard and shows the current mode in root")
         expected_dac_pid = (0xa4ba if x5_direct24 else
                             0xa4b7 if x5_dma_diagnostics else
+                            0xa4c0 if x5_async_feedback else
                             0xa4b6 if x5_sequential_microframes else
                             0xa4b5 if x5_audio_live_diag else
                             0xa4b4 if x5_uac2_prebuffer else
@@ -1621,6 +1623,7 @@ def main() -> int:
                             "v124 exposes read-only live transport and AIC clock telemetry through a separate HID Feature report")
                 if x5_sequential_microframes:
                     require(("PID_DAC_LINK = 0xA4B6" in x5_link_host_text or
+                             x5_async_feedback or
                              x5_dma_diagnostics) and
                             "RockboxUAC2Sequential" in windows_audio_text and
                             "usb_audio_microframe_finish_packet" in audio_text and

@@ -36,6 +36,9 @@
 #ifdef FIIO_X5_USB_AUDIO_HS_MICROFRAMES
 #include "usb_audio_microframe.h"
 #endif
+#ifdef FIIO_X5_USB_AUDIO_ASYNC_FEEDBACK
+#include "usb_audio_feedback.h"
+#endif
 #ifdef FIIO_X5_USB_AUDIO_PREBUFFER_POLICY
 #include "usb_audio_prebuffer.h"
 #include "pcm-internal.h"
@@ -186,7 +189,11 @@ static struct usb_interface_descriptor as_interface_alt_playback =
     .bDescriptorType    = USB_DT_INTERFACE,
     .bInterfaceNumber   = 0,
     .bAlternateSetting  = 1,
+#ifdef FIIO_X5_USB_AUDIO_ASYNC_FEEDBACK
+    .bNumEndpoints      = 2, /* audio and feedback */
+#else
     .bNumEndpoints      = 1,
+#endif
     .bInterfaceClass    = USB_CLASS_AUDIO,
     .bInterfaceSubClass = USB_SUBCLASS_AUDIO_STREAMING,
     .bInterfaceProtocol = USB_AUDIO_PROTOCOL_V2,
@@ -222,8 +229,13 @@ static struct usb_endpoint_descriptor as_iso_audio_out_ep =
     .bLength          = sizeof(struct usb_endpoint_descriptor),
     .bDescriptorType  = USB_DT_ENDPOINT,
     .bEndpointAddress = USB_DIR_OUT,
+#ifdef FIIO_X5_USB_AUDIO_ASYNC_FEEDBACK
+    .bmAttributes     = USB_ENDPOINT_XFER_ISOC | USB_ENDPOINT_SYNC_ASYNC |
+                        USB_ENDPOINT_USAGE_DATA,
+#else
     .bmAttributes     = USB_ENDPOINT_XFER_ISOC | USB_ENDPOINT_SYNC_ADAPTIVE |
                         USB_ENDPOINT_USAGE_DATA,
+#endif
     .wMaxPacketSize   = 0,
     .bInterval        = 0,
 };
@@ -238,6 +250,19 @@ static struct usb_as2_iso_ctrldata_endpoint as_iso_ctrldata_samfreq =
     .bLockDelayUnits    = 0,
     .wLockDelay         = 0,
 };
+
+#ifdef FIIO_X5_USB_AUDIO_ASYNC_FEEDBACK
+static struct usb_endpoint_descriptor as_iso_feedback_in_ep =
+{
+    .bLength          = sizeof(struct usb_endpoint_descriptor),
+    .bDescriptorType  = USB_DT_ENDPOINT,
+    .bEndpointAddress = USB_DIR_IN,
+    .bmAttributes     = USB_ENDPOINT_XFER_ISOC | USB_ENDPOINT_SYNC_NONE |
+                        USB_ENDPOINT_USAGE_FEEDBACK,
+    .wMaxPacketSize   = 4,
+    .bInterval        = 0,
+};
+#endif
 
 static const struct usb_descriptor_header* const ac_cs_descriptors_list[] =
 {
@@ -263,6 +288,9 @@ static const struct usb_descriptor_header* const usb_descriptors_list[] =
     (struct usb_descriptor_header *)&as_playback_format_type_i,
     (struct usb_descriptor_header *)&as_iso_audio_out_ep,
     (struct usb_descriptor_header *)&as_iso_ctrldata_samfreq,
+#ifdef FIIO_X5_USB_AUDIO_ASYNC_FEEDBACK
+    (struct usb_descriptor_header *)&as_iso_feedback_in_ep,
+#endif
 };
 
 #define USB_DESCRIPTORS_LIST_SIZE ARRAYLEN(usb_descriptors_list)
@@ -541,14 +569,16 @@ static int as_playback_freq_idx; /* audio playback streaming frequency index (in
 static struct usb_class_driver_ep_allocation ep_allocs[] = {
     /* output isochronous endpoint */
     {.type = USB_ENDPOINT_XFER_ISOC, .dir = DIR_OUT, .optional = false, .mps = USB_AUDIO_EP_ALLOC_MAX_PACKET_SIZE},
-#ifndef USB_AUDIO_ADAPTIVE_MODE
+#if !defined(USB_AUDIO_ADAPTIVE_MODE) || \
+    defined(FIIO_X5_USB_AUDIO_ASYNC_FEEDBACK)
     /* input feedback isochronous endpoint */
     {.type = USB_ENDPOINT_XFER_ISOC, .dir = DIR_IN, .optional = false, .mps = USB_AUDIO_FEEDBACK_EP_ALLOC_MAX_PACKET_SIZE},
 #endif
 };
 
 #define EP_ISO_OUT (ep_allocs[0].ep)
-#ifndef USB_AUDIO_ADAPTIVE_MODE
+#if !defined(USB_AUDIO_ADAPTIVE_MODE) || \
+    defined(FIIO_X5_USB_AUDIO_ASYNC_FEEDBACK)
 #define EP_ISO_FEEDBACK_IN (ep_allocs[1].ep)
 #endif
 
@@ -628,6 +658,8 @@ static uint16_t *dsp_buf;
 int dsp_buf_handle;
 static int dsp_buf_size[NR_BUFFERS];
 struct dsp_config *dsp = NULL;
+/* Hand the received samples to the mixer untouched */
+static volatile bool usb_audio_pure;
 
 /* feedback variables */
 #define USB_FRAME_MAX 0x7FF
@@ -682,6 +714,12 @@ static uint32_t underflow_events;
 static unsigned char hs_group_buffer[USB_AUDIO_HS_GROUP_BUFFER_SIZE]
     USB_DEVBSS_ATTR;
 static struct usb_audio_microframe_state hs_group_state;
+#endif
+
+#ifdef FIIO_X5_USB_AUDIO_ASYNC_FEEDBACK
+static struct usb_audio_feedback_state feedback_state;
+static uint32_t feedback_packet; /* little endian, as sent */
+static uint32_t feedback_packets_sent;
 #endif
 
 /* for blocking normal playback */
@@ -803,6 +841,10 @@ static void usb_audio_capture_debug_snapshot(void)
     last_debug_snapshot.underflow_events = underflow_events;
     last_debug_snapshot.underflow = playback_audio_underflow;
     last_debug_snapshot.overflow = usb_rx_overflow;
+#ifdef FIIO_X5_USB_AUDIO_ASYNC_FEEDBACK
+    last_debug_snapshot.feedback_packets = feedback_packets_sent;
+    last_debug_snapshot.buffer_average = feedback_state.average >> 16;
+#endif
     last_debug_snapshot.volume = sound_current(SOUND_VOLUME);
     last_debug_snapshot.alloc_failed = alloc_failed;
 #ifdef FIIO_X5_USB_AUDIO_LIVE_DIAGNOSTICS
@@ -1013,7 +1055,8 @@ unsigned int usb_audio_get_out_ep(void)
 
 unsigned int usb_audio_get_in_ep(void)
 {
-#ifdef USB_AUDIO_ADAPTIVE_MODE
+#if defined(USB_AUDIO_ADAPTIVE_MODE) && \
+    !defined(FIIO_X5_USB_AUDIO_ASYNC_FEEDBACK)
     return 0;
 #else
     return EP_ISO_FEEDBACK_IN;
@@ -1118,6 +1161,10 @@ static int usb_audio_get_config_descriptor(unsigned char *dest, int max_packet_s
 #ifndef USB_AUDIO_ADAPTIVE_MODE
     as_iso_synch_in_ep.bInterval = descriptor_high_speed ? 4 : 1; // per spec
 #endif
+#ifdef FIIO_X5_USB_AUDIO_ASYNC_FEEDBACK
+    as_iso_feedback_in_ep.bEndpointAddress = EP_ISO_FEEDBACK_IN;
+    as_iso_feedback_in_ep.bInterval = descriptor_high_speed ? 4 : 1; /* 1 ms */
+#endif
     logf("usbaudio: descriptor_speed=%s mps=%u interval=%u",
          descriptor_high_speed?"hs":"fs",
          as_iso_audio_out_ep.wMaxPacketSize,
@@ -1173,6 +1220,29 @@ static void playback_audio_get_more(const void **start, size_t *size)
     restore_irq(oldlevel);
 }
 
+#ifdef FIIO_X5_USB_AUDIO_ASYNC_FEEDBACK
+/* The endpoint is kept loaded: each completion queues the next value. */
+static void usb_audio_send_feedback(void)
+{
+    bool high_speed = usb_drv_port_speed();
+
+    feedback_packet = usb_audio_feedback_value(&feedback_state,
+        hw_freq_sampr[as_playback_freq_idx], high_speed);
+    usb_drv_send_nonblocking(EP_ISO_FEEDBACK_IN, &feedback_packet,
+                             high_speed ? 4 : 3);
+}
+
+/* One group was queued. The level means nothing while prebuffering. */
+static void usb_audio_track_level(void)
+{
+    if (playback_audio_underflow)
+        usb_audio_feedback_reset(&feedback_state);
+    else
+        usb_audio_feedback_update(&feedback_state,
+                                  usb_audio_get_prebuffering());
+}
+#endif
+
 static void usb_audio_start_playback(void)
 {
     debug_session++;
@@ -1219,6 +1289,11 @@ static void usb_audio_start_playback(void)
     mixer_set_frequency(hw_freq_sampr[as_playback_freq_idx]);
     mixer_channel_set_amplitude(PCM_MIXER_CHAN_USBAUDIO, MIX_AMP_UNITY);
 
+#ifdef FIIO_X5_USB_AUDIO_ASYNC_FEEDBACK
+    feedback_packets_sent = 0;
+    usb_audio_feedback_reset(&feedback_state);
+    usb_audio_send_feedback();
+#endif
     usb_drv_recv_nonblocking(EP_ISO_OUT, rx_buffer, BUFFER_SIZE);
 }
 
@@ -1924,6 +1999,11 @@ static void usb_audio_disconnect(void)
     usbaudio_active = false;
 }
 
+void usb_audio_set_pure(bool enable)
+{
+    usb_audio_pure = enable;
+}
+
 bool usb_audio_get_active(void)
 {
     return usbaudio_active;
@@ -2018,26 +2098,42 @@ static void usb_audio_transfer_complete(int ep, int dir, int status, int length)
     (void) length;
 }
 
+/* Fill the current slot of the playback ring from 16-bit stereo input. The
+ * input never exceeds BUFFER_SIZE, a quarter of a slot. */
+static void usb_audio_process(const void *pcm, unsigned int size)
+{
+    uint16_t *out = dsp_buf +
+        (rx_usb_idx * REAL_DSP_BUF_SIZE / sizeof(*dsp_buf));
+
+    if (usb_audio_pure)
+    {
+        memcpy(out, pcm, size);
+        dsp_buf_size[rx_usb_idx] = size;
+        return;
+    }
+
+    struct dsp_buffer src;
+    src.remcount = size / 4; /* in samples */
+    src.pin[0] = pcm;
+    src.proc_mask = 0;
+
+    struct dsp_buffer dst;
+    dst.remcount = 0;
+    dst.bufcount = DSP_BUF_SIZE / 4; /* in samples */
+    dst.p16out = (int16_t *)out;
+
+    dsp_process(dsp, &src, &dst, false);
+    dsp_buf_size[rx_usb_idx] = dst.remcount * 2 * sizeof(*dsp_buf);
+}
+
 #ifdef FIIO_X5_USB_AUDIO_HS_MICROFRAMES
 static void usb_audio_commit_hs_group(unsigned int group_size)
 {
     if (group_size == 0)
         return;
 
-    struct dsp_buffer src;
-    src.remcount = group_size / 4;
-    src.pin[0] = hs_group_buffer;
-    src.proc_mask = 0;
-
-    struct dsp_buffer dst;
-    dst.remcount = 0;
-    dst.bufcount = DSP_BUF_SIZE / 4;
-    dst.p16out = dsp_buf +
-        (rx_usb_idx * REAL_DSP_BUF_SIZE / sizeof(*dsp_buf));
-
-    dsp_process(dsp, &src, &dst, false);
+    usb_audio_process(hs_group_buffer, group_size);
     rx_buf_size[rx_usb_idx] = group_size;
-    dsp_buf_size[rx_usb_idx] = dst.remcount * 2 * sizeof(*dsp_buf);
     rx_usb_idx = (rx_usb_idx + 1) % NR_BUFFERS;
 
     int oldlevel = disable_irq_save();
@@ -2059,6 +2155,9 @@ static void usb_audio_commit_hs_group(unsigned int group_size)
         };
         mixer_channel_play_data(PCM_MIXER_CHAN_USBAUDIO, &cbs, NULL, 0);
     }
+#ifdef FIIO_X5_USB_AUDIO_ASYNC_FEEDBACK
+    usb_audio_track_level();
+#endif
     restore_irq(oldlevel);
 }
 
@@ -2138,6 +2237,19 @@ static bool usb_audio_fast_transfer_complete(int ep, int dir, int status, int le
 {
     bool retval = false;
 
+#ifdef FIIO_X5_USB_AUDIO_ASYNC_FEEDBACK
+    if (ep == EP_NUM(EP_ISO_FEEDBACK_IN) && dir == USB_DIR_IN)
+    {
+        /* A nonzero status is a cancellation: do not rearm. */
+        if (status == 0 && usb_as_playback_intf_alt == 1)
+        {
+            feedback_packets_sent++;
+            usb_audio_send_feedback();
+        }
+        return true;
+    }
+#endif
+
     if(ep == EP_NUM(EP_ISO_OUT) && dir == USB_DIR_OUT &&
        usb_as_playback_intf_alt == 1)
     {
@@ -2202,18 +2314,7 @@ static bool usb_audio_fast_transfer_complete(int ep, int dir, int status, int le
 #endif
 
         // process through DSP right away!
-        struct dsp_buffer src;
-        src.remcount = length/4; // in samples
-        src.pin[0] = rx_buffer;
-        src.proc_mask = 0;
-
-        struct dsp_buffer dst;
-        dst.remcount = 0;
-        dst.bufcount = DSP_BUF_SIZE/4; // in samples
-        dst.p16out = dsp_buf + (rx_usb_idx * REAL_DSP_BUF_SIZE/sizeof(*dsp_buf)); // array index
-
-        dsp_process(dsp, &src, &dst, false);
-        dsp_buf_size[rx_usb_idx] = dst.remcount * 2 * sizeof(*dsp_buf); // need value in bytes
+        usb_audio_process(rx_buffer, length);
 
         rx_usb_idx = (rx_usb_idx + 1) % NR_BUFFERS;
 
@@ -2253,6 +2354,9 @@ static bool usb_audio_fast_transfer_complete(int ep, int dir, int status, int le
             };
             mixer_channel_play_data(PCM_MIXER_CHAN_USBAUDIO, &cbs, NULL, 0);
         }
+#ifdef FIIO_X5_USB_AUDIO_ASYNC_FEEDBACK
+        usb_audio_track_level();
+#endif
         restore_irq(oldlevel);
         retval =  true;
     }

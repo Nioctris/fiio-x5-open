@@ -17104,3 +17104,20 @@
     fiiox5: "Не в режиме ЦАП"
   </voice>
 </phrase>
+<phrase>
+  id: LANG_FIIOX5_PURE_DAC
+  desc: in the USB menu, FiiO X5; bypass EQ and tone for USB audio
+  user: core
+  <source>
+    *: none
+    fiiox5: "Pure DAC (No Sound Processing)"
+  </source>
+  <dest>
+    *: none
+    fiiox5: "Чистый ЦАП (без обработки)"
+  </dest>
+  <voice>
+    *: none
+    fiiox5: "Чистый ЦАП (без обработки)"
+  </voice>
+</phrase>

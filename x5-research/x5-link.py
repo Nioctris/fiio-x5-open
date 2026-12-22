@@ -18,7 +18,8 @@ import time
 from typing import Iterable, Sequence
 
 VID = 0x0525
-PID_DAC_LINK = 0xA4B6
+PID_DAC_LINK = 0xA4C0
+PID_DAC_LINK_ADAPTIVE = 0xA4B6  # up to v142pure
 USAGE_PAGE_X5_LINK = 0xFF31
 REPORT_ID = 4
 AUDIO_DIAG_REPORT_ID = 5
@@ -329,7 +330,11 @@ class X5LinkDevice:
         self._device = None
 
     def open(self) -> None:
-        candidates = self._hid.enumerate(VID, PID_DAC_LINK)
+        candidates = [
+            item
+            for pid in (PID_DAC_LINK, PID_DAC_LINK_ADAPTIVE)
+            for item in self._hid.enumerate(VID, pid)
+        ]
         preferred = [
             item
             for item in candidates
@@ -355,7 +360,7 @@ class X5LinkDevice:
                 except Exception:
                     pass
         if not candidates:
-            raise RuntimeError("X5 DAC Link 0525:a4b6 not found")
+            raise RuntimeError("X5 DAC Link 0525:a4c0 or 0525:a4b6 not found")
         raise RuntimeError("X5 Link HID collection not usable: " + "; ".join(errors))
 
     def close(self) -> None:

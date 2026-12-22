@@ -106,6 +106,8 @@
 #define FIIO_X5_USB_AUDIO_UAC2
 #define FIIO_X5_USB_AUDIO_HS_MICROFRAMES
 #define FIIO_X5_USB_AUDIO_PREBUFFER_POLICY
+/* Tell the host how fast to send, so that the two clocks cannot drift apart */
+#define FIIO_X5_USB_AUDIO_ASYNC_FEEDBACK
 #define FIIO_X5_USB_AUDIO_LIVE_DIAGNOSTICS
 #define FIIO_X5_USB_HID_LINK
 #define FIIO_X5_USB_RECORDING
@@ -141,8 +143,9 @@
 #define USB_AUDIO_EP_ALLOC_MAX_PACKET_SIZE 388
 #define USB_AUDIO_FEEDBACK_EP_ALLOC_MAX_PACKET_SIZE 4
 #define USB_VENDOR_ID  0x0525
-/* Fresh PID prevents Windows from reusing the v118/v119 UAC1 descriptors. */
-#define FIIO_X5_USB_PID_DAC      0xa4b6
+/* A fresh PID keeps Windows from reusing the cached descriptors of the older
+ * profiles; 0xa4b6 was the adaptive one. */
+#define FIIO_X5_USB_PID_DAC      0xa4c0
 #define FIIO_X5_USB_PID_DEV      0xa4aa
 #define FIIO_X5_USB_PID_FILES    0xa4af
 #define FIIO_X5_USB_PID_CHARGE   0xa4ae

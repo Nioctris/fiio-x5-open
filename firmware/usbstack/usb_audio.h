@@ -184,6 +184,10 @@ struct usb_audio_debug_snapshot
     uint32_t overflow;
     int32_t volume;
     uint32_t alloc_failed;
+#ifdef FIIO_X5_USB_AUDIO_ASYNC_FEEDBACK
+    uint32_t feedback_packets; /* taken by the host since the stream began */
+    uint32_t buffer_average;   /* groups */
+#endif
 #ifdef FIIO_X5_USB_AUDIO_LIVE_DIAGNOSTICS
     uint32_t cppcr1;
     uint32_t i2scdr;
@@ -204,6 +208,9 @@ struct usb_audio_debug_snapshot
 };
 
 void usb_audio_get_debug_snapshot(struct usb_audio_debug_snapshot *snapshot);
+
+/* Bypass the DSP (EQ, tone, crossfeed...) for the USB stream */
+void usb_audio_set_pure(bool enable);
 
 #ifdef FIIO_X5_USB_RECORDING
 /* Lock-free PCM tap for the X5 DAC recorder. File I/O is performed by an

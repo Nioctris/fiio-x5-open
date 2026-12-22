@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param(
-    [ValidateSet('Auto', 'Stock', 'Rockbox', 'RockboxUAC2', 'RockboxUAC2Microframe', 'RockboxUAC2Prebuffer', 'RockboxUAC2ClockDiag', 'RockboxUAC2Sequential')]
-    [string]$Profile = 'RockboxUAC2Sequential'
+    [ValidateSet('Auto', 'Stock', 'Rockbox', 'RockboxUAC2', 'RockboxUAC2Microframe', 'RockboxUAC2Prebuffer', 'RockboxUAC2ClockDiag', 'RockboxUAC2Sequential', 'RockboxUAC2Async')]
+    [string]$Profile = 'RockboxUAC2Async'
 )
 
 $profiles = [ordered]@{
@@ -37,6 +37,11 @@ $profiles = [ordered]@{
     }
     RockboxUAC2Sequential = [pscustomobject]@{
         Pattern = 'VID_0525&PID_A4B6'
+        Services = '^usbaudio2$'
+        Providers = '^Microsoft$'
+    }
+    RockboxUAC2Async = [pscustomobject]@{
+        Pattern = 'VID_0525&PID_A4C0'
         Services = '^usbaudio2$'
         Providers = '^Microsoft$'
     }
