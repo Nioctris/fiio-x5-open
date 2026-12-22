@@ -4,6 +4,17 @@ Changes of this fork, newest first. The base is v142 of the original repository;
 its later versions v143-v145 are not included, except where noted. All versions
 run from RAM. "Tested" means tested on a player.
 
+## v142te2 - 2026-12-22, tested
+
+- Lists and menus scroll smoothly, and the selection bar glides between lines.
+  Setting *Smooth List Scrolling* in Display > Scrolling, on by default. It needs
+  a color or gradient selection bar; other lists are drawn as before.
+- No tearing: frames start on the panel's frame mark (PB30), as in the stock
+  firmware. Without the mark they are sent at once, as before.
+- Two frame buffers: the next picture is prepared while the last one is sent.
+- GPIO interrupts of masked pins are ignored, spurious ones no longer panic.
+- Dev commands `lcd-sync [0|1]`, `lcd-mark LINE [US]` and `lcd-tear`.
+
 ## v142lcd - 2026-12-22, tested
 
 - The LCD controller sends frames by DMA: 25 ms for a full frame instead of

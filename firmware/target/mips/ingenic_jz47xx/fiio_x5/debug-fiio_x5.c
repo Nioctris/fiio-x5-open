@@ -120,6 +120,10 @@ extern bool fiiox5_lcd_dma_step(unsigned int step);
 extern bool fiiox5_lcd_dma_part(char part);
 extern unsigned int fiiox5_lcd_bench(void);
 extern void fiiox5_lcd_test_pattern(void);
+extern void fiiox5_lcd_sync_state(uint32_t *state);
+extern void fiiox5_lcd_sync_set(bool on);
+extern bool fiiox5_lcd_sync_tune(unsigned int line, unsigned int delay_us);
+extern void fiiox5_lcd_sync_test(void);
 extern unsigned int fiiox5_lcd_convert_bench(void);
 extern void fiiox5_lcd_gpio_delay(unsigned int nops);
 extern struct frame_buffer_t lcd_framebuffer_default;
@@ -1296,6 +1300,36 @@ void fiiox5_debug_serial_receive(const unsigned char *data, int length)
         fiiox5_lcd_test_pattern();
         debug_send("OK lcd-test\r\n");
     }
+    else if (!strcmp(command, "lcd-sync") || !strcmp(command, "lcd-sync 0") ||
+             !strcmp(command, "lcd-sync 1"))
+    {
+        uint32_t sync[5];
+
+        if (command[8] == ' ')
+            fiiox5_lcd_sync_set(command[9] == '1');
+        fiiox5_lcd_sync_state(sync);
+        snprintf(reply, sizeof(reply),
+                 "OK marks=%lu/500ms missed=%lu sync=%lu buffers=%lu "
+                 "period_us=%lu\r\n",
+                 (unsigned long)sync[0], (unsigned long)sync[1],
+                 (unsigned long)sync[2], (unsigned long)sync[3],
+                 (unsigned long)sync[4]);
+        debug_send(reply);
+    }
+    else if (!strncmp(command, "lcd-mark ", 9) &&
+             command[9] >= '0' && command[9] <= '9')
+    {
+        /* Panel line, then optionally microseconds to wait after the mark */
+        const char *delay = strchr(command + 9, ' ');
+        bool ok = fiiox5_lcd_sync_tune(atoi(command + 9),
+                                       delay ? atoi(delay + 1) : 0);
+        debug_send(ok ? "OK lcd-mark\r\n" : "ERR lcd-mark\r\n");
+    }
+    else if (!strcmp(command, "lcd-tear"))
+    {
+        fiiox5_lcd_sync_test();
+        debug_send("OK lcd-tear\r\n");
+    }
     else if (!strcmp(command, "lcd-bench"))
     {
         debug_watchdog(true);
@@ -1364,7 +1398,7 @@ void fiiox5_debug_serial_receive(const unsigned char *data, int length)
     }
     else if (!strcmp(command, "help"))
     {
-        debug_send("commands: ping lcd storage sector0 sdstate sdpower sdtrace sdprobe power hpfp hpfpa hpfps clock audio lcd-dma <0-3> lcd-part <a-k|=> lcd-peek <hex> lcd-test lcd-bench lcd-gpio <nops> key-* fb-info fb <offset> fs-info fs-stat fs-mkdir fs-put fs-abort hwstub help\r\n");
+        debug_send("commands: ping lcd storage sector0 sdstate sdpower sdtrace sdprobe power hpfp hpfpa hpfps clock audio lcd-dma <0-3> lcd-part <a-k|=> lcd-peek <hex> lcd-test lcd-sync [0|1] lcd-mark <line> [us] lcd-tear lcd-bench lcd-gpio <nops> key-* fb-info fb <offset> fs-info fs-stat fs-mkdir fs-put fs-abort hwstub help\r\n");
     }
     else
     {

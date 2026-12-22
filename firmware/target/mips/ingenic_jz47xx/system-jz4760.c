@@ -215,6 +215,21 @@ static void ack_irq(unsigned int irq)
     }
 }
 
+#define IRQ_SPURIOUS (-2)
+
+/* A pin with its interrupt enabled and pending, or IRQ_SPURIOUS. Pins that
+ * are masked may have their flag set, too. */
+static int get_gpio_irq(void)
+{
+    for (int port = 0; port < 6; port++)
+    {
+        unsigned int flags = REG_GPIO_PXFLG(port) & ~REG_GPIO_PXIM(port);
+        if (flags)
+            return IRQ_GPIO_0 + 32 * port + __builtin_ctz(flags);
+    }
+    return IRQ_SPURIOUS;
+}
+
 static int get_irq_number(void)
 {
     static unsigned long ipl0, ipl1;
@@ -272,7 +287,7 @@ static int get_irq_number(void)
         case IRQ_GPIO3:
         case IRQ_GPIO4:
         case IRQ_GPIO5:
-            irq = __gpio_get_irq() + IRQ_GPIO_0;
+            irq = get_gpio_irq();
             break;
         case IRQ_DMAC0:
         case IRQ_DMAC1:
@@ -294,6 +309,8 @@ void intr_handler(void)
     register int irq;
 top:
     irq = get_irq_number();
+    if(UNLIKELY(irq == IRQ_SPURIOUS))
+        goto top;
     if(UNLIKELY(irq < 0))
         return;
 

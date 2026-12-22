@@ -367,6 +367,21 @@ Descriptors are eight words, read from uncached memory:
 
 The next section is the original author's record and predates this work.
 
+### Frame mark
+
+- The panel signals each scan with a rising edge on PB30, every 16.15 ms (62 Hz,
+  measured). The stock firmware sets `SLCD_CTRL` bit 1 in that pin's interrupt
+  handler.
+- The panel scans in the order in which a frame is written, along the 400-pixel
+  side, but faster: a frame takes 25 ms. A frame sent at a random time is passed
+  by the scan and tears vertically.
+- Panel register `0x000d` is `0x8000` in the stock table: mark enabled, line 0.
+  With that a frame still tore at a fixed place, at about a quarter of the
+  width. With line 160 (`0x80a0`) no tear is visible. The limits have not been
+  measured; the estimate is 2.3 to 9.6 ms after line 0, line 160 is about 5.8 ms.
+- Channel 1 descriptors can be chained: with two that point to each other the
+  controller takes the two frame buffers in turns.
+
 ## Stock LCD memory layout
 
 The JZ4760B LCD/SLCD controller is at `0xb3050000`. In the decoded FW2.6 image,

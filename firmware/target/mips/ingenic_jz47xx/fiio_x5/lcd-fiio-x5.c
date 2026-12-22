@@ -14,6 +14,7 @@
 #include "cpu.h"
 #include "kernel.h"
 #include "lcd.h"
+#include "system.h"
 #include <string.h>
 
 #define LCD_BUS_MASK           0x000c30fcu
@@ -23,6 +24,15 @@
 #define LCD_WRITE_STROBE       (32 * 2 + 19)
 #define LCD_RESET              (32 * 4 + 4)
 #define LCD_PANEL_POWER        (32 * 5 + 0)
+#define LCD_FRAME_MARK         (32 * 1 + 30) /* high as the panel starts a scan */
+#define LCD_FRAME_MARK_IRQ     GPIO_IRQ(LCD_FRAME_MARK)
+#define LCD_FRAME_MARK_HANDLER GPIO62
+/* Panel line at which the mark comes. At line 0 a frame starts too early: the
+ * scan passes it in the first quarter of the screen. */
+#define LCD_FRAME_MARK_LINE    160
+#define LCD_FRAME_MARK_REG     0x000d
+#define LCD_UDELAY_TIMER       3 /* HW_UDELAY_TIMER, always running */
+#define LCD_FRAME_MARK_ENABLE  0x8000
 
 #define LCD_PHYSICAL_X_OFFSET  60
 #define LCD_CFG_STOCK          0x9000008du
@@ -67,7 +77,8 @@ static const struct panel_register panel_init[] = {
     {0x0401, 0x0000,   0}, {0x0403, 0x0000,   0},
     {0x06f4, 0x0001, 100}, {0x0008, 0x0880,   0},
     {0x0009, 0x8001,   0}, {0x000a, 0x0001,   0},
-    {0x000d, 0x8000,   0}, {0x0010, 0x0018,   0},
+    {LCD_FRAME_MARK_REG, LCD_FRAME_MARK_ENABLE | LCD_FRAME_MARK_LINE, 0},
+    {0x0010, 0x0018,   0},
     {0x0021, 0x0323,   0}, {0x0022, 0x0203,   0},
     {0x0023, 0x0004,   0}, {0x0100, 0x0030,   0},
     {0x0101, 0x4047,   0}, {0x0102, 0x0193,   0},
@@ -156,10 +167,28 @@ struct lcd_dma_descriptor
     uint32_t command_count;
     uint32_t size;
 };
-static struct lcd_dma_descriptor lcd_dma_descriptors[3]
+static struct lcd_dma_descriptor lcd_dma_descriptors[4]
     __attribute__((aligned(64)));
 /* 0x00RRGGBB in panel order: LCD_WIDTH lines of LCD_HEIGHT pixels */
-static uint32_t lcd_dma_frame[LCD_FRAME_PIXELS] __attribute__((aligned(64)));
+static uint32_t lcd_dma_frame[2][LCD_FRAME_PIXELS]
+    __attribute__((aligned(64)));
+/* With two buffers the controller takes them in turns, so the next picture can
+ * be prepared while the last one is being sent. */
+static bool lcd_dma_double;
+static unsigned int lcd_dma_front; /* the buffer sent last */
+/* What the other buffer has not got yet */
+static struct { int left, top, right, bottom; } lcd_dma_stale;
+
+/* The panel scans in the order in which it is written, but faster. A frame that
+ * starts together with a scan stays behind it and never shows half drawn. */
+static bool lcd_sync = true;
+static volatile bool lcd_sync_pending; /* a frame waits for the mark */
+static volatile uint32_t lcd_sync_marks;
+static volatile uint16_t lcd_sync_time;   /* of the last mark, 3 MHz */
+static volatile uint16_t lcd_sync_period; /* between the last two */
+static unsigned int lcd_sync_delay_us;    /* for trials only */
+static uint32_t lcd_sync_missed;
+static unsigned int lcd_sync_missed_in_row;
 static uint32_t lcd_dma_pixel0[16] __attribute__((aligned(64)));
 extern struct frame_buffer_t lcd_framebuffer_default;
 #ifdef FIIO_X5_LCD_LIVE_DIAGNOSTIC
@@ -922,9 +951,72 @@ static bool lcd_flush_rect_locked(int x, int y, int width, int height,
 
 /* ---- Frame transfer by the LCD controller ---- */
 
+static void lcd_dma_kick(void)
+{
+    REG_SLCD_CTRL |= SLCD_CTRL_DMA_START;
+}
+
+void LCD_FRAME_MARK_HANDLER(void)
+{
+    uint16_t now = REG_TCU_TCNT(LCD_UDELAY_TIMER);
+
+    lcd_sync_period = now - lcd_sync_time;
+    lcd_sync_time = now;
+    ++lcd_sync_marks;
+    if (lcd_sync_pending)
+    {
+        if (lcd_sync_delay_us)
+            udelay(lcd_sync_delay_us);
+        lcd_sync_pending = false;
+        lcd_dma_kick();
+    }
+}
+
+static void lcd_sync_init(void)
+{
+    REG_GPIO_PXPES(1) = 1u << (LCD_FRAME_MARK & 31); /* no pull, like stock */
+    __gpio_as_irq_rise_edge(LCD_FRAME_MARK);
+    system_enable_irq(LCD_FRAME_MARK_IRQ);
+}
+
+/* Send the waiting frame, without the mark if that does not come. */
+static void lcd_sync_wait(void)
+{
+    long deadline = current_tick + HZ/20 + 1;
+    bool missed = false;
+
+    while (lcd_sync_pending && (read_c0_status() & ST0_IE) &&
+           TIME_BEFORE(current_tick, deadline))
+    {
+        udelay(20);
+        yield();
+    }
+
+    int oldlevel = disable_irq_save();
+    if (lcd_sync_pending)
+    {
+        lcd_sync_pending = false;
+        missed = true;
+        lcd_dma_kick();
+    }
+    restore_irq(oldlevel);
+
+    if (!missed)
+        lcd_sync_missed_in_row = 0;
+    else
+    {
+        ++lcd_sync_missed;
+        if (++lcd_sync_missed_in_row >= 3)
+            lcd_sync = false;
+    }
+}
+
 /* Bounded, and safe with interrupts off. A frame takes a few milliseconds. */
 static bool lcd_dma_wait(void)
 {
+    if (lcd_sync_pending)
+        lcd_sync_wait();
+
     for (unsigned int i = 0; i < 5000; ++i)
     {
         if (!(REG_SLCD_CTRL & SLCD_CTRL_DMA_START) &&
@@ -972,14 +1064,19 @@ static bool lcd_dma_init_part(char part)
         desc[1].page_width = 0;
         desc[1].command_count = 0;
         desc[1].size = (1u << 16) | 1;
-        desc[2].next = PHYSADDR((uint32_t)&lcd_dma_descriptors[2]);
-        desc[2].source = PHYSADDR((uint32_t)lcd_dma_frame);
-        desc[2].id = 2;
-        desc[2].command = LCD_FRAME_PIXELS;
-        desc[2].offset = 0;
-        desc[2].page_width = 0;
-        desc[2].command_count = 0;
-        desc[2].size = (LCD_HEIGHT << 16) | LCD_WIDTH;
+        for (unsigned int i = 0; i < 2; ++i)
+        {
+            unsigned int next = lcd_dma_double ? !i : i;
+
+            desc[2 + i].next = PHYSADDR((uint32_t)&lcd_dma_descriptors[2 + next]);
+            desc[2 + i].source = PHYSADDR((uint32_t)lcd_dma_frame[i]);
+            desc[2 + i].id = 2 + i;
+            desc[2 + i].command = LCD_FRAME_PIXELS;
+            desc[2 + i].offset = 0;
+            desc[2 + i].page_width = 0;
+            desc[2 + i].command_count = 0;
+            desc[2 + i].size = (LCD_HEIGHT << 16) | LCD_WIDTH;
+        }
         asm volatile("sync" ::: "memory");
         break;
     case 'c':
@@ -1064,11 +1161,12 @@ static inline uint32_t lcd_dma_colour(fb_data pixel)
 }
 
 /* Turn a rectangle of the framebuffer into panel order. Eight rows at a time
- * fill one cache line per column. Returns false if nothing changed. */
-static bool lcd_dma_convert(int x, int y, int width, int height,
+ * fill one cache line per column. Returns false if it is what "shown" has. */
+static bool lcd_dma_convert(uint32_t *frame, const uint32_t *shown,
+                            int x, int y, int width, int height,
                             lcd_fbaddr_fn fbaddr)
 {
-    bool changed = false;
+    uint32_t changed = 0;
 
     while (height > 0)
     {
@@ -1080,22 +1178,22 @@ static bool lcd_dma_convert(int x, int y, int width, int height,
 
         for (int column = 0; column < width; ++column)
         {
-            uint32_t *dst = &lcd_dma_frame[(x + column) * LCD_HEIGHT + y];
+            unsigned int index = (x + column) * LCD_HEIGHT + y;
+            const uint32_t *old = &shown[index];
+            uint32_t *dst = &frame[index];
 
             for (int row = 0; row < rows; ++row)
             {
                 uint32_t colour = lcd_dma_colour(src[row][column]);
-                if (dst[row] != colour)
-                {
-                    dst[row] = colour;
-                    changed = true;
-                }
+
+                changed |= old[row] ^ colour;
+                dst[row] = colour;
             }
         }
         y += rows;
         height -= rows;
     }
-    return changed;
+    return changed != 0;
 }
 
 /* The panel window always covers the whole screen, so its write address wraps
@@ -1104,7 +1202,62 @@ static void lcd_dma_start(void)
 {
     ++lcd_dma_frames;
     slcd_pixel_mode();
-    REG_SLCD_CTRL |= SLCD_CTRL_DMA_START;
+    if (lcd_sync)
+        lcd_sync_pending = true; /* the interrupt handler does the rest */
+    else
+        lcd_dma_kick();
+}
+
+static void lcd_dma_stale_none(void)
+{
+    lcd_dma_stale.left = lcd_dma_stale.top = 0;
+    lcd_dma_stale.right = lcd_dma_stale.bottom = 0;
+}
+
+/* Clear both buffers and start the controller on the first one. */
+static void lcd_dma_restart(bool two)
+{
+    REG_LCD_CTRL &= ~LCD_CTRL_ENA;
+    memset(lcd_dma_frame, 0, sizeof(lcd_dma_frame));
+    commit_dcache_range(lcd_dma_frame, sizeof(lcd_dma_frame));
+    lcd_dma_double = two;
+    lcd_dma_front = two ? 1 : 0; /* so that the first one is next */
+    lcd_dma_stale_none();
+    (void)lcd_dma_init_part('b');
+    (void)lcd_dma_init_part('j');
+    (void)lcd_dma_init_part('k');
+}
+
+static bool lcd_dma_send_blank(void)
+{
+    ++lcd_dma_frames;
+    slcd_pixel_mode();
+    lcd_dma_kick();
+    if (!lcd_dma_wait())
+        return false;
+    if (lcd_dma_double)
+        lcd_dma_front ^= 1;
+    return true;
+}
+
+/* Use both buffers if the controller is seen to alternate between them. */
+static bool lcd_dma_choose_buffers(void)
+{
+    uint32_t seen[4];
+
+    lcd_dma_restart(true);
+    for (unsigned int i = 0; i < ARRAYLEN(seen); ++i)
+    {
+        if (!lcd_dma_send_blank())
+            return false;
+        udelay(100);
+        seen[i] = REG_LCD_SA1;
+    }
+    if (seen[0] != seen[1] && seen[0] == seen[2] && seen[1] == seen[3])
+        return true;
+
+    lcd_dma_restart(false);
+    return lcd_dma_send_blank();
 }
 
 /* Give the pins back to the CPU and set the panel up again: the stream may
@@ -1132,12 +1285,10 @@ static bool lcd_dma_autostart(void)
     lcd_bus = LCD_BUS_SLCD;
     if (panel_power_on())
     {
-        /* The panel's memory holds noise: send the empty frame. */
-        memset(lcd_dma_frame, 0, sizeof(lcd_dma_frame));
-        commit_dcache_range(lcd_dma_frame, sizeof(lcd_dma_frame));
-        lcd_dma_start();
-        if (lcd_dma_wait())
+        /* The panel's memory holds noise: this sends empty frames. */
+        if (lcd_dma_choose_buffers())
         {
+            lcd_sync_init();
             lcd_bus = LCD_BUS_DMA;
             lcd_dma_step = 3;
             return true;
@@ -1153,18 +1304,57 @@ static bool lcd_dma_autostart(void)
 static bool lcd_dma_update_locked(int x, int y, int width, int height,
                                   lcd_fbaddr_fn fbaddr, bool force)
 {
-    /* Do not touch the frame while it is being sent. */
-    if (!lcd_dma_wait())
+    const uint32_t *shown = lcd_dma_frame[lcd_dma_front];
+    unsigned int back = lcd_dma_double ? !lcd_dma_front : lcd_dma_front;
+    uint32_t *frame = lcd_dma_frame[back];
+    int first = x;
+    int last = x + width;
+
+    /* Do not touch the only buffer while it is being sent. The other one is
+     * free: at most one frame is under way. */
+    if (!lcd_dma_double && !lcd_dma_wait())
         return false;
 
-    if (!lcd_dma_convert(x, y, width, height, fbaddr) && !force)
+    /* Bring the buffer up to date where the new rectangle does not. The
+     * framebuffer may hold things there that are not to be shown yet. */
+    if (lcd_dma_stale.left < lcd_dma_stale.right &&
+        (lcd_dma_stale.left < x || lcd_dma_stale.right > x + width ||
+         lcd_dma_stale.top < y || lcd_dma_stale.bottom > y + height))
+    {
+        for (int column = lcd_dma_stale.left; column < lcd_dma_stale.right;
+             ++column)
+        {
+            unsigned int index = column * LCD_HEIGHT + lcd_dma_stale.top;
+
+            memcpy(&frame[index], &shown[index],
+                   (lcd_dma_stale.bottom - lcd_dma_stale.top) *
+                   sizeof(*frame));
+        }
+        first = MIN(first, lcd_dma_stale.left);
+        last = MAX(last, lcd_dma_stale.right);
+    }
+
+    bool changed = lcd_dma_convert(frame, shown, x, y, width, height, fbaddr);
+
+    commit_dcache_range(&frame[first * LCD_HEIGHT],
+                        (last - first) * LCD_HEIGHT * sizeof(*frame));
+    lcd_dma_stale_none();
+    if (!changed && !force)
     {
         ++lcd_perf_unchanged;
         return true;
     }
 
-    commit_dcache_range(&lcd_dma_frame[x * LCD_HEIGHT],
-                        width * LCD_HEIGHT * sizeof(lcd_dma_frame[0]));
+    if (lcd_dma_double && !lcd_dma_wait())
+        return false;
+    if (lcd_dma_double)
+    {
+        lcd_dma_stale.left = x;
+        lcd_dma_stale.top = y;
+        lcd_dma_stale.right = x + width;
+        lcd_dma_stale.bottom = y + height;
+    }
+    lcd_dma_front = back;
     lcd_dma_start();
     ++lcd_perf_presented;
     ++lcd_perf_flush_completed;
@@ -1200,7 +1390,14 @@ bool fiiox5_lcd_dma_step(unsigned int step)
     else if (!lcd_ready || step != lcd_dma_step + 1)
         ok = false;
     else if (step == 1)
+    {
+        /* One buffer and no waiting for the panel in these trials */
+        lcd_dma_double = false;
+        lcd_dma_front = 0;
+        lcd_dma_stale_none();
+        lcd_sync = false;
         lcd_dma_controller_init();
+    }
     else if (step == 2)
     {
         lcd_bus = LCD_BUS_SLCD;
@@ -1239,6 +1436,10 @@ bool fiiox5_lcd_dma_part(char part)
     mutex_lock(&lcd_mutex);
     if (lcd_ready && lcd_bus == LCD_BUS_GPIO)
     {
+        lcd_dma_double = false;
+        lcd_dma_front = 0;
+        lcd_dma_stale_none();
+        lcd_sync = false;
         if (part == '=')
         {
             lcd_dma_step = 1;
@@ -1287,12 +1488,17 @@ unsigned int fiiox5_lcd_bench(void)
     long start;
 
     mutex_lock(&lcd_mutex);
+    if (lcd_bus == LCD_BUS_DMA)
+        ok = lcd_dma_wait();
     start = current_tick;
+    /* An even number, so that the buffers keep their turns */
     for (unsigned int i = 0; i < frames && ok; ++i)
     {
         if (lcd_bus == LCD_BUS_DMA)
         {
-            lcd_dma_start();
+            ++lcd_dma_frames;
+            slcd_pixel_mode();
+            lcd_dma_kick();
             ok = lcd_dma_wait();
         }
         else
@@ -1314,13 +1520,91 @@ unsigned int fiiox5_lcd_convert_bench(void)
     start = current_tick;
     for (unsigned int i = 0; i < 20; ++i)
     {
-        (void)lcd_dma_convert(0, 0, LCD_WIDTH, LCD_HEIGHT,
+        unsigned int back = lcd_dma_double ? !lcd_dma_front : lcd_dma_front;
+
+        (void)lcd_dma_convert(lcd_dma_frame[back],
+                              lcd_dma_frame[lcd_dma_front],
+                              0, 0, LCD_WIDTH, LCD_HEIGHT,
                               lcd_screen_address);
-        commit_dcache_range(lcd_dma_frame, sizeof(lcd_dma_frame));
+        commit_dcache_range(lcd_dma_frame[back], sizeof(lcd_dma_frame[back]));
     }
     start = current_tick - start;
+    /* It now holds the framebuffer, not what is shown: copy it all next time */
+    if (lcd_dma_double)
+    {
+        lcd_dma_stale.left = lcd_dma_stale.top = 0;
+        lcd_dma_stale.right = LCD_WIDTH;
+        lcd_dma_stale.bottom = LCD_HEIGHT;
+    }
     mutex_unlock(&lcd_mutex);
     return start * (1000000 / HZ) / 20;
+}
+
+/* Marks from the panel in half a second, frames sent without one, whether
+ * frames wait for the mark, and the number of buffers in use */
+void fiiox5_lcd_sync_state(uint32_t *state)
+{
+    uint32_t marks = lcd_sync_marks;
+
+    sleep(HZ/2);
+    state[0] = lcd_sync_marks - marks;
+    state[1] = lcd_sync_missed;
+    state[2] = lcd_sync;
+    state[3] = lcd_dma_double ? 2 : 1;
+    state[4] = lcd_sync_period / 3;
+}
+
+/* Move the mark to another panel line, and add a delay after it. */
+bool fiiox5_lcd_sync_tune(unsigned int line, unsigned int delay_us)
+{
+    bool ok = false;
+
+    if (line > 0x1ff || delay_us > 12000)
+        return false;
+    mutex_lock(&lcd_mutex);
+    if (lcd_bus == LCD_BUS_DMA && lcd_dma_wait())
+    {
+        slcd_command_mode();
+        ok = panel_write(LCD_FRAME_MARK_REG, LCD_FRAME_MARK_ENABLE | line) &&
+             panel_command(0x0202);
+        lcd_sync_delay_us = delay_us;
+    }
+    mutex_unlock(&lcd_mutex);
+    return ok;
+}
+
+/* A bar that runs down the screen for five seconds. Where a frame shows half
+ * drawn the bar has a step; the columns tell the place, 40 pixels each. */
+void fiiox5_lcd_sync_test(void)
+{
+    long end = current_tick + 5 * HZ;
+
+    for (int top = 0; TIME_BEFORE(current_tick, end);
+         top = (top + 8) % (LCD_HEIGHT - 40))
+    {
+        for (int y = 0; y < LCD_HEIGHT; ++y)
+        {
+            fb_data *row = lcd_screen_address(0, y);
+            bool bar = y >= top && y < top + 40;
+
+            for (int x = 0; x < LCD_WIDTH; ++x)
+                row[x] = bar ? 0x3cdf : x % 40 == 0 ? 0x4208 : 0;
+        }
+        lcd_update();
+        yield();
+    }
+}
+
+/* Turn waiting for the panel on or off. */
+void fiiox5_lcd_sync_set(bool on)
+{
+    mutex_lock(&lcd_mutex);
+    if (lcd_bus == LCD_BUS_DMA && lcd_dma_wait())
+    {
+        lcd_sync_missed_in_row = 0;
+        lcd_sync = on;
+    }
+    mutex_unlock(&lcd_mutex);
 }
 
 /* Length of each half of the write strobe when the CPU drives the bus */
