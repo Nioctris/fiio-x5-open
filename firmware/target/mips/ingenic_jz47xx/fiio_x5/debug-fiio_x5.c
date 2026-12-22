@@ -124,6 +124,8 @@ extern void fiiox5_lcd_sync_state(uint32_t *state);
 extern void fiiox5_lcd_sync_set(bool on);
 extern bool fiiox5_lcd_sync_tune(unsigned int line, unsigned int delay_us);
 extern void fiiox5_lcd_sync_test(void);
+extern bool fiiox5_lcd_clock(unsigned int divider);
+extern void fiiox5_lcd_pace(uint32_t *state);
 extern unsigned int fiiox5_lcd_convert_bench(void);
 extern void fiiox5_lcd_gpio_delay(unsigned int nops);
 extern struct frame_buffer_t lcd_framebuffer_default;
@@ -1325,6 +1327,27 @@ void fiiox5_debug_serial_receive(const unsigned char *data, int length)
                                        delay ? atoi(delay + 1) : 0);
         debug_send(ok ? "OK lcd-mark\r\n" : "ERR lcd-mark\r\n");
     }
+    else if (!strncmp(command, "lcd-clock ", 10))
+    {
+        /* If the controller hangs the bus, the watchdog reboots the player. */
+        debug_watchdog(true);
+        bool ok = fiiox5_lcd_clock(strtoul(command + 10, NULL, 16)) &&
+                  fiiox5_lcd_bench() != 0;
+        debug_watchdog(false);
+        debug_send(ok ? "OK lcd-clock\r\n" : "ERR lcd-clock\r\n");
+    }
+    else if (!strcmp(command, "lcd-pace"))
+    {
+        uint32_t pace[6];
+
+        fiiox5_lcd_pace(pace);
+        snprintf(reply, sizeof(reply),
+                 "OK scans per frame: 0=%lu 1=%lu 2=%lu 3=%lu 4=%lu more=%lu\r\n",
+                 (unsigned long)pace[0], (unsigned long)pace[1],
+                 (unsigned long)pace[2], (unsigned long)pace[3],
+                 (unsigned long)pace[4], (unsigned long)pace[5]);
+        debug_send(reply);
+    }
     else if (!strcmp(command, "lcd-tear"))
     {
         fiiox5_lcd_sync_test();
@@ -1398,7 +1421,7 @@ void fiiox5_debug_serial_receive(const unsigned char *data, int length)
     }
     else if (!strcmp(command, "help"))
     {
-        debug_send("commands: ping lcd storage sector0 sdstate sdpower sdtrace sdprobe power hpfp hpfpa hpfps clock audio lcd-dma <0-3> lcd-part <a-k|=> lcd-peek <hex> lcd-test lcd-sync [0|1] lcd-mark <line> [us] lcd-tear lcd-bench lcd-gpio <nops> key-* fb-info fb <offset> fs-info fs-stat fs-mkdir fs-put fs-abort hwstub help\r\n");
+        debug_send("commands: ping lcd storage sector0 sdstate sdpower sdtrace sdprobe power hpfp hpfpa hpfps clock audio lcd-dma <0-3> lcd-part <a-k|=> lcd-peek <hex> lcd-test lcd-sync [0|1] lcd-mark <line> [us] lcd-tear lcd-clock <hex> lcd-pace lcd-bench lcd-gpio <nops> key-* fb-info fb <offset> fs-info fs-stat fs-mkdir fs-put fs-abort hwstub help\r\n");
     }
     else
     {

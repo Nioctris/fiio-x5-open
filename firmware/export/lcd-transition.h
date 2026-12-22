@@ -21,6 +21,16 @@ enum lcd_transition
     LCD_TRANSITION_BACK,    /* the new screen comes from the left */
 };
 
+/* Time for animations, in scans of the panel */
+#define LCD_ANIM_HZ 62
+unsigned int lcd_anim_clock(void);
+
+#ifdef HAVE_LCD_SLIDE
+/* Slide from what is shown to what the framebuffer holds and show that.
+ * Returns false if it can't; then nothing has been shown. */
+bool lcd_slide_run(bool forward);
+#endif
+
 #ifdef HAVE_LCD_TRANSITIONS
 /* The calling thread is about to draw another screen. Updates are held back
  * until it waits for a button. Of several calls until then the first decides

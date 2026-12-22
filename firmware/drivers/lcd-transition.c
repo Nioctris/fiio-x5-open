@@ -18,14 +18,18 @@
 #include "lcd-transition.h"
 #include "thread.h"
 
+#ifndef HAVE_LCD_SLIDE
 #define SLIDE_TICKS (HZ/5)
+#endif
 /* A screen that keeps drawing without asking for a button shows up then. */
 #define HOLD_TICKS  (HZ/3)
 
 extern struct frame_buffer_t lcd_framebuffer_default;
 
+#ifndef HAVE_LCD_SLIDE
 static fb_data old_screen[LCD_WIDTH * LCD_HEIGHT];
 static fb_data new_screen[LCD_WIDTH * LCD_HEIGHT];
+#endif
 
 static volatile bool holding;
 static bool drawn;   /* an update has been held back */
@@ -46,13 +50,21 @@ void lcd_transition_begin(enum lcd_transition direction, bool sure)
         return;
     }
 
+#ifndef HAVE_LCD_SLIDE
     memcpy(old_screen, lcd_framebuffer_default.fb_ptr, sizeof(old_screen));
+#endif
     way = direction;
     certain = sure;
     drawn = false;
     owner = thread_self();
     hold_end = current_tick + HOLD_TICKS;
     holding = true;
+}
+
+#ifndef HAVE_LCD_SLIDE
+unsigned int lcd_anim_clock(void)
+{
+    return (unsigned long)current_tick * LCD_ANIM_HZ / HZ;
 }
 
 /* The left "split" columns show the right part of one screen, the others the
@@ -96,14 +108,11 @@ static void slide_screens(void)
         else
             draw_split(new_screen, old_screen, LCD_WIDTH - rest);
         lcd_update();
-#ifdef SIMULATOR
         sleep(HZ/50);
-#else
-        yield();
-#endif
     }
     memcpy(lcd_framebuffer_default.fb_ptr, new_screen, size);
 }
+#endif /* !HAVE_LCD_SLIDE */
 
 void lcd_transition_end(bool slide)
 {
@@ -115,9 +124,14 @@ void lcd_transition_end(bool slide)
         return;
 
     struct viewport *last_vp = lcd_set_viewport(NULL);
+#ifdef HAVE_LCD_SLIDE
+    if (!slide || !lcd_slide_run(way == LCD_TRANSITION_FORWARD))
+        lcd_update();
+#else
     if (slide)
         slide_screens();
     lcd_update();
+#endif
     lcd_set_viewport(last_vp);
 }
 

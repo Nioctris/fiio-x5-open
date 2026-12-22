@@ -21,6 +21,7 @@
 #include <stdio.h>
 #include "config.h"
 #include "lcd.h"
+#include "lcd-transition.h"
 #include "font.h"
 #include "button.h"
 #include "string.h"
@@ -230,17 +231,17 @@ static struct
 {
     struct gui_synclist *list;
     int view, bar;
-    long tick;
+    unsigned int tick; /* lcd_anim_clock() */
 } list_anim;
 
-/* Cover a sixth of the way for each 10 ms, at least a quarter pixel. */
+/* Cover a quarter of the way in each scan of the panel, at least 0.4 pixels. */
 static int list_anim_step(int from, int to, int ticks)
 {
     while (ticks-- > 0 && from != to)
     {
-        int step = (to - from) / 6;
-        if (abs(step) < 64)
-            step = to > from ? MIN(64, to - from) : MAX(-64, to - from);
+        int step = (to - from) / 4;
+        if (abs(step) < 102)
+            step = to > from ? MIN(102, to - from) : MAX(-102, to - from);
         from += step;
     }
     return from;
@@ -255,9 +256,20 @@ static void list_anim_run(struct gui_synclist *list)
 
     while (1)
     {
-        long now = current_tick;
-        int ticks = MIN(MAX(now - list_anim.tick, 1), HZ/20);
+        unsigned int now = lcd_anim_clock();
+        int ticks = MIN(now - list_anim.tick, 3u);
 
+        if (ticks == 0)
+        {
+            if (button_queue_count() > 0)
+                return;
+#ifdef SIMULATOR
+            sleep(1);
+#else
+            yield(); /* a scan takes 16 ms, sleep(1) could miss its end */
+#endif
+            continue;
+        }
         list_anim.tick = now;
         list_anim.view = list_anim_step(list_anim.view, view, ticks);
         list_anim.bar = list_anim_step(list_anim.bar, bar, ticks);
@@ -269,10 +281,7 @@ static void list_anim_run(struct gui_synclist *list)
         list_draw_animated(list, list_anim.view >> 8, list_anim.bar >> 8);
         if (button_queue_count() > 0)
             return;
-        if (current_tick == now)
-            sleep(1);
-        else
-            yield();
+        yield();
     }
 }
 
@@ -293,7 +302,7 @@ static void list_draw_moved(struct gui_synclist *list, int start, int selected)
         list_anim.list = list;
         list_anim.view = start * height;
         list_anim.bar = selected * height;
-        list_anim.tick = current_tick;
+        list_anim.tick = lcd_anim_clock() - 1; /* move at once */
     }
     /* Wrapping around or falling far behind the wheel: do not fly there. */
     if (abs(list->start_item[SCREEN_MAIN] * height - list_anim.view) > limit ||

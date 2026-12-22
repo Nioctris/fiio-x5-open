@@ -4,12 +4,29 @@ Changes of this fork, newest first. The base is v142 of the original repository;
 its later versions v143-v145 are not included, except where noted. All versions
 run from RAM. "Tested" means tested on a player.
 
-## v142tr - not tested on a player yet
+## v142hz
+
+- The LCD controller sends a frame in 14 ms instead of 25, with the clock of the
+  stock firmware. That is less than a scan of the panel, so animations can run
+  at the full 62 frames per second. The clock is changed at start, after the
+  first frames.
+- Tested on a player: starts normally, lists keep up with the wheel. While
+  scrolling lists with music playing, 704 of 820 frames that followed another
+  within four scans took one scan, 100 two, 13 three and 3 four.
+
+## v142fps
 
 - A new screen slides in from the right, and from the left on the way back:
   menus, settings, folders, playback. Setting *Screen Transitions* in Display, on
   by default. Pressing a button cuts it short. Plugins, the USB screens, the
   quick screen and the pitch screen appear at once.
+- Slides cost no copying: only the address that the LCD controller reads from
+  moves. Animations are timed by the panel's scans.
+- Dev commands `lcd-clock HEX` (speed of the transfer until the next start) and
+  `lcd-pace` (how many scans each frame took).
+- Tested on a player with `lcd-clock d`: no tearing, no stutter in the music, no
+  failed transfers. Of 1819 frames that followed another within four scans, 1478
+  took one scan, 260 two, 23 three and 58 four.
 
 ## v142te2 - 2026-12-22, tested
 

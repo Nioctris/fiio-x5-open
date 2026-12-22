@@ -11,6 +11,7 @@
 
 #include "config.h"
 #include "backlight-target.h"
+#include "button.h"
 #include "cpu.h"
 #include "kernel.h"
 #include "lcd.h"
@@ -187,9 +188,17 @@ static volatile bool lcd_sync_pending; /* a frame waits for the mark */
 static volatile uint32_t lcd_sync_marks;
 static volatile uint16_t lcd_sync_time;   /* of the last mark, 3 MHz */
 static volatile uint16_t lcd_sync_period; /* between the last two */
+/* How many scans passed from one frame to the next: 0, 1, 2, 3, 4, more */
+static uint32_t lcd_pace[6];
+static uint32_t lcd_pace_mark; /* of the last frame */
+static unsigned int lcd_pace_last = 2;
 static unsigned int lcd_sync_delay_us;    /* for trials only */
 static uint32_t lcd_sync_missed;
 static unsigned int lcd_sync_missed_in_row;
+/* For sliding: three screens side by side, the old one in the middle. As frames
+ * are stored by columns, any 400 columns of it are a frame. */
+static uint32_t lcd_strip[3 * LCD_FRAME_PIXELS] __attribute__((aligned(64)));
+#define LCD_SLIDE_SCANS 12
 static uint32_t lcd_dma_pixel0[16] __attribute__((aligned(64)));
 extern struct frame_buffer_t lcd_framebuffer_default;
 #ifdef FIIO_X5_LCD_LIVE_DIAGNOSTIC
@@ -954,6 +963,12 @@ static bool lcd_flush_rect_locked(int x, int y, int width, int height,
 
 static void lcd_dma_kick(void)
 {
+    uint32_t scans = lcd_sync_marks - lcd_pace_mark;
+
+    lcd_pace_mark = lcd_sync_marks;
+    ++lcd_pace[MIN(scans, ARRAYLEN(lcd_pace) - 1)];
+    if (scans >= 1 && scans <= 3)
+        lcd_pace_last = scans;
     REG_SLCD_CTRL |= SLCD_CTRL_DMA_START;
 }
 
@@ -971,6 +986,12 @@ void LCD_FRAME_MARK_HANDLER(void)
         lcd_sync_pending = false;
         lcd_dma_kick();
     }
+}
+
+unsigned int lcd_anim_clock(void)
+{
+    return lcd_sync && lcd_bus == LCD_BUS_DMA ? lcd_sync_marks :
+           (unsigned long)current_tick * LCD_ANIM_HZ / HZ;
 }
 
 static void lcd_sync_init(void)
@@ -1183,13 +1204,17 @@ static bool lcd_dma_convert(uint32_t *frame, const uint32_t *shown,
             const uint32_t *old = &shown[index];
             uint32_t *dst = &frame[index];
 
-            for (int row = 0; row < rows; ++row)
-            {
-                uint32_t colour = lcd_dma_colour(src[row][column]);
+            if (changed) /* no need to look at the old picture any more */
+                for (int row = 0; row < rows; ++row)
+                    dst[row] = lcd_dma_colour(src[row][column]);
+            else
+                for (int row = 0; row < rows; ++row)
+                {
+                    uint32_t colour = lcd_dma_colour(src[row][column]);
 
-                changed |= old[row] ^ colour;
-                dst[row] = colour;
-            }
+                    changed |= old[row] ^ colour;
+                    dst[row] = colour;
+                }
         }
         y += rows;
         height -= rows;
@@ -1276,7 +1301,17 @@ static void lcd_dma_stop(void)
     lcd_ready = panel_power_on();
 }
 
-/* Use the controller from the start, but only as the boot loader left it. */
+/* Only between frames. The clock keeps running. */
+static bool lcd_dma_set_clock(unsigned int divider)
+{
+    REG_CPM_LPCDR = (REG_CPM_LPCDR & ~0x7ffu) | divider;
+    udelay(100);
+    return (REG_CPM_LPCDR & 0x7ffu) == divider;
+}
+
+/* Use the controller from the start as the boot loader left it, except for the
+ * clock: with the one of the stock firmware a frame takes 14 ms instead of 25,
+ * less than a scan of the panel. */
 static bool lcd_dma_autostart(void)
 {
     if (!lcd_dma_preconfigured())
@@ -1289,6 +1324,7 @@ static bool lcd_dma_autostart(void)
         /* The panel's memory holds noise: this sends empty frames. */
         if (lcd_dma_choose_buffers())
         {
+            (void)lcd_dma_set_clock(LCD_CLOCK_DIVIDER);
             lcd_sync_init();
             lcd_bus = LCD_BUS_DMA;
             lcd_dma_step = 3;
@@ -1300,6 +1336,15 @@ static bool lcd_dma_autostart(void)
     REG_SLCD_CTRL = 0;
     lcd_bus = LCD_BUS_GPIO;
     return false;
+}
+
+/* Write back a part of a frame. For large ones flush the whole cache. */
+static void lcd_dma_commit(const uint32_t *start, unsigned int pixels)
+{
+    if (pixels * sizeof(*start) > 2 * CACHE_SIZE)
+        commit_dcache();
+    else
+        commit_dcache_range(start, pixels * sizeof(*start));
 }
 
 static bool lcd_dma_update_locked(int x, int y, int width, int height,
@@ -1337,8 +1382,7 @@ static bool lcd_dma_update_locked(int x, int y, int width, int height,
 
     bool changed = lcd_dma_convert(frame, shown, x, y, width, height, fbaddr);
 
-    commit_dcache_range(&frame[first * LCD_HEIGHT],
-                        (last - first) * LCD_HEIGHT * sizeof(*frame));
+    lcd_dma_commit(&frame[first * LCD_HEIGHT], (last - first) * LCD_HEIGHT);
     lcd_dma_stale_none();
     if (!changed && !force)
     {
@@ -1367,6 +1411,107 @@ static bool lcd_dma_update_locked(int x, int y, int width, int height,
 static void *lcd_screen_address(int x, int y)
 {
     return lcd_framebuffer_default.fb_ptr + y * LCD_WIDTH + x;
+}
+
+static void lcd_dma_set_source(unsigned int buffer, const uint32_t *source)
+{
+    struct lcd_dma_descriptor *desc =
+        (struct lcd_dma_descriptor *)UNCACHED_ADDR(lcd_dma_descriptors);
+
+    desc[2 + buffer].source = PHYSADDR((uint32_t)source);
+    asm volatile("sync" ::: "memory");
+}
+
+/* Only the address that the controller reads from changes from frame to frame.
+ * It may fetch a descriptor as soon as the frame before is through, so the
+ * address is always set while that one is still waiting or being sent. */
+bool lcd_slide_run(bool forward)
+{
+    uint32_t *old = &lcd_strip[LCD_FRAME_PIXELS];
+    uint32_t *new = &lcd_strip[forward ? 2 * LCD_FRAME_PIXELS : 0];
+    bool ok = false;
+
+    mutex_lock(&lcd_mutex);
+    if (!lcd_ready || lcd_bus != LCD_BUS_DMA || !lcd_dma_double ||
+        !lcd_dma_wait())
+        goto out;
+
+    memcpy(old, lcd_dma_frame[lcd_dma_front], sizeof(lcd_dma_frame[0]));
+    if (!lcd_dma_convert(new, old, 0, 0, LCD_WIDTH, LCD_HEIGHT,
+                         lcd_screen_address))
+        goto out;
+    /* The next descriptor may have been fetched already: its frame has to be
+     * what is shown now. */
+    unsigned int now = !lcd_dma_front;
+    memcpy(lcd_dma_frame[now], old, sizeof(lcd_dma_frame[0]));
+    commit_dcache();
+    lcd_dma_start();
+
+    unsigned int start = lcd_anim_clock() + lcd_pace_last;
+    ok = true;
+    while (button_queue_count() <= 1) /* one may be the release of the last */
+    {
+        /* When the next frame will be sent */
+        unsigned int time = lcd_anim_clock() - start + 1 + lcd_pace_last;
+        if (time >= LCD_SLIDE_SCANS)
+            break;
+
+        /* Fast at first: the way left shrinks with the square of the time */
+        int left = LCD_SLIDE_SCANS - time;
+        int shift = LCD_WIDTH - LCD_WIDTH * left * left /
+                                (LCD_SLIDE_SCANS * LCD_SLIDE_SCANS);
+        int column = forward ? LCD_WIDTH + shift : LCD_WIDTH - shift;
+
+        lcd_dma_set_source(!now, &lcd_strip[column * LCD_HEIGHT]);
+        ok = lcd_dma_wait();
+        if (!ok)
+            break;
+        lcd_dma_start();
+        now = !now;
+    }
+
+    /* Back to the two buffers. The other one takes the new screen. */
+    lcd_dma_set_source(!now, lcd_dma_frame[!now]);
+    ok = ok && lcd_dma_wait();
+    lcd_dma_set_source(now, lcd_dma_frame[now]);
+    lcd_dma_front = now;
+    lcd_dma_stale_none(); /* all of it is about to be drawn */
+    /* Twice, in case the controller fetches descriptors even earlier */
+    for (int i = 0; i < 2 && ok; ++i)
+        ok = lcd_dma_update_locked(0, 0, LCD_WIDTH, LCD_HEIGHT,
+                                   lcd_screen_address, true);
+    if (!ok)
+    {
+        ++lcd_dma_failures;
+        lcd_dma_stop();
+    }
+out:
+    mutex_unlock(&lcd_mutex);
+    return ok;
+}
+
+/* Change the speed of the transfer until the next start: 0x0d is the default,
+ * 0x18 is what the boot loader leaves. */
+bool fiiox5_lcd_clock(unsigned int divider)
+{
+    bool ok = false;
+
+    if (divider < LCD_CLOCK_DIVIDER || divider > 0x18)
+        return false;
+    mutex_lock(&lcd_mutex);
+    if (lcd_bus == LCD_BUS_DMA && lcd_dma_wait())
+        ok = lcd_dma_set_clock(divider);
+    mutex_unlock(&lcd_mutex);
+    return ok;
+}
+
+/* Frames by the number of scans since the one before, and start over */
+void fiiox5_lcd_pace(uint32_t *state)
+{
+    int oldlevel = disable_irq_save();
+    memcpy(state, lcd_pace, sizeof(lcd_pace));
+    memset(lcd_pace, 0, sizeof(lcd_pace));
+    restore_irq(oldlevel);
 }
 
 /* Bring-up in steps: 1 = controller only, the CPU keeps the pins;
@@ -1527,7 +1672,7 @@ unsigned int fiiox5_lcd_convert_bench(void)
                               lcd_dma_frame[lcd_dma_front],
                               0, 0, LCD_WIDTH, LCD_HEIGHT,
                               lcd_screen_address);
-        commit_dcache_range(lcd_dma_frame[back], sizeof(lcd_dma_frame[back]));
+        lcd_dma_commit(lcd_dma_frame[back], LCD_FRAME_PIXELS);
     }
     start = current_tick - start;
     /* It now holds the framebuffer, not what is shown: copy it all next time */

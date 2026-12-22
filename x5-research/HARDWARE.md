@@ -339,7 +339,8 @@ parameters.
 ## LCD output by DMA
 
 This fork sends frames as the stock firmware does. It was tested on a player: a
-full frame takes 25 ms, against 550 ms when the CPU drives the pins.
+full frame takes 14 ms (25 ms with the clock that X-Boot leaves), against 550 ms
+when the CPU drives the pins.
 
 - X-Boot leaves the LCD controller running with the stock settings, so only the
   descriptors and their addresses have to be replaced. Clear `LCD_CTRL.ENA`, write
@@ -348,6 +349,9 @@ full frame takes 25 ms, against 550 ms when the CPU drives the pins.
   including `CLKGR0` bit 28, hung the player. The clock is the likely cause, but
   this was not isolated.
 - `LPCDR` was `0x18` after X-Boot, not the `0x0d` that stock sets later.
+  Changing the divider between frames, with the LCD clock running, works: with
+  `0x0d` a full frame takes 14 ms instead of 25, less than a scan of the panel
+  (16.15 ms). Measured on a player; no tearing seen, no failed transfers.
 - The frame holds 32-bit `0x00RRGGBB` pixels in panel order, 400 lines of 360:
   `frame[x * 360 + y]` is the pixel at logical `(x, y)`.
 - To send it, wait until `SLCD_STATE` bit 0 is clear, write the data cache back,
@@ -371,12 +375,13 @@ Descriptors are eight words, read from uncached memory:
   measured). The stock firmware sets `SLCD_CTRL` bit 1 in that pin's interrupt
   handler.
 - The panel scans in the order in which a frame is written, along the 400-pixel
-  side, but faster: a frame takes 25 ms. A frame sent at a random time is passed
-  by the scan and tears vertically.
+  side. A frame sent at a random time tears vertically: with the clock that
+  X-Boot leaves the scan passes it, as the frame takes 25 ms.
 - Panel register `0x000d` is `0x8000` in the stock table: mark enabled, line 0.
   With that a frame still tore at a fixed place, at about a quarter of the
   width. With line 160 (`0x80a0`) no tear is visible. The limits have not been
-  measured; the estimate is 2.3 to 9.6 ms after line 0, line 160 is about 5.8 ms.
+  measured; the estimate for 25 ms frames is 2.3 to 9.6 ms after line 0, line 160
+  is about 5.8 ms. Line 160 shows no tear with 14 ms frames either.
 - Channel 1 descriptors can be chained: with two that point to each other the
   controller takes the two frame buffers in turns.
 
