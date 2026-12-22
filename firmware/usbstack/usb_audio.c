@@ -2276,7 +2276,10 @@ static bool usb_audio_fast_transfer_complete(int ep, int dir, int status, int le
         {
             if ((((last_frame + 1) % (USB_FRAME_MAX + 1)) != usb_drv_get_frame_number()) && (last_frame != -1))
             {
-                frames_dropped++;
+                /* If the buffer ran empty the gap is counted already, in
+                 * underflow_events: the host paused the stream. */
+                if (!playback_audio_underflow)
+                    frames_dropped++;
             }
             last_frame = usb_drv_get_frame_number();
         }

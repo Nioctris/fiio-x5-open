@@ -4,6 +4,14 @@ Changes of this fork, newest first. The base is v142 of the original repository;
 its later versions v143-v145 are not included, except where noted. All versions
 run from RAM. "Tested" means tested on a player.
 
+## v142brk - 2026-12-22, tested
+
+- The DAC screen counts pauses of the stream apart from lost audio: `LOST` is
+  for packets missing while the buffer still had audio, `BREAKS` for the times
+  the host sent nothing until the buffer was empty. One pause at full speed used
+  to add two to LOST. Tested on a player: changing tracks in USB Audio Player
+  PRO adds one to BREAKS and nothing to LOST.
+
 ## v142auto - 2026-12-22, tested
 
 - The setting "usb dac full speed" became "usb dac speed": auto (default), high
@@ -19,8 +27,8 @@ run from RAM. "Tested" means tested on a player.
 - Tested on a player: the phone below is recognised without changing a setting,
   and has sound; a PC still works; the reboot with both keys works. The recovery
   after an aborted transfer was tested in an emulator only.
-- Known: when USB Audio Player PRO changes tracks, LOST grows by two. Probably
-  the stream pauses, and one pause counts as an empty buffer and as a gap.
+- Known: when USB Audio Player PRO changes tracks, LOST grows by two. Fixed in
+  v142brk.
 
 ## v142usb3
 
