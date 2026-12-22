@@ -125,14 +125,43 @@ static uint64_t lcd_perf_sample_flushes;
 static uint64_t lcd_perf_sample_pixels;
 static long lcd_perf_sample_tick;
 static uint32_t lcd_perf_rates[6];
+static uint32_t lcd_update_count;
+
+/* Who drives the panel's data pins and write strobe */
+enum lcd_bus_owner
+{
+    LCD_BUS_GPIO,  /* the CPU, pin by pin */
+    LCD_BUS_SLCD,  /* the LCD controller, panel set up but no frames yet */
+    LCD_BUS_DMA,   /* the LCD controller, reading frames from memory */
+};
+static volatile enum lcd_bus_owner lcd_bus;
+static unsigned int gpio_bus_nops = 40;
+
+static uint32_t lcd_dma_step;
+static uint32_t lcd_dma_frames;
+static uint32_t lcd_dma_failures;
+static uint32_t lcd_dma_stuck; /* SLCD control and state after a timeout */
+
+/* Same layout as the stock firmware: channel 0 loops over an empty command
+ * list and a one pixel foreground 0, channel 1 holds the picture as
+ * foreground 1. The hardware reads both the descriptors and the frame. */
+struct lcd_dma_descriptor
+{
+    uint32_t next;
+    uint32_t source;
+    uint32_t id;
+    uint32_t command;
+    uint32_t offset;
+    uint32_t page_width;
+    uint32_t command_count;
+    uint32_t size;
+};
+static struct lcd_dma_descriptor lcd_dma_descriptors[3]
+    __attribute__((aligned(64)));
+/* 0x00RRGGBB in panel order: LCD_WIDTH lines of LCD_HEIGHT pixels */
+static uint32_t lcd_dma_frame[LCD_FRAME_PIXELS] __attribute__((aligned(64)));
+static uint32_t lcd_dma_pixel0[16] __attribute__((aligned(64)));
 extern struct frame_buffer_t lcd_framebuffer_default;
-#ifdef FIIO_X5_LCD_HYBRID_PIO
-static bool lcd_fast_pio_ready;
-static volatile uint32_t lcd_update_count;
-static volatile uint32_t lcd_fast_update_count;
-static volatile uint32_t lcd_fast_failure_count;
-static volatile uint32_t lcd_debug_phase;
-#endif
 #ifdef FIIO_X5_LCD_LIVE_DIAGNOSTIC
 static volatile uint32_t lcd_diag_step;
 static volatile uint32_t lcd_diag_result;
@@ -221,10 +250,6 @@ static bool slcd_wait(void);
 static void slcd_probe_bus(void);
 static void slcd_command_mode(void);
 static void slcd_pixel_mode(void);
-#ifdef FIIO_X5_LCD_HYBRID_PIO
-static bool slcd_pixel_bus_begin(void);
-static bool slcd_pixel_bus_end(void);
-#endif
 static bool panel_command(unsigned short command);
 static bool panel_write(unsigned short reg, unsigned short value);
 static bool panel_write_test_strip(void);
@@ -251,7 +276,7 @@ static void gpio_bus_delay(void)
 {
     unsigned int i;
 
-    for (i = 0; i < 40; ++i)
+    for (i = 0; i < gpio_bus_nops; ++i)
         asm volatile("nop");
 }
 
@@ -417,19 +442,6 @@ static bool slcd_wait(void)
     return timeout != 0;
 }
 
-#ifdef FIIO_X5_LCD_HYBRID_PIO
-static bool slcd_wait_budget(unsigned int *budget)
-{
-    while (REG_SLCD_STATE & SLCD_STATE_BUSY)
-    {
-        if (*budget == 0)
-            return false;
-        --*budget;
-    }
-
-    return true;
-}
-#endif
 
 static bool slcd_probe_byte(unsigned int value, uint32_t *last_pin,
                             uint32_t *transitions, bool *busy_seen)
@@ -498,56 +510,15 @@ static void slcd_pixel_mode(void)
                    SLCD_CFG_DWIDTH_8BIT_x2;
 }
 
-#ifdef FIIO_X5_LCD_HYBRID_PIO
-static bool slcd_pixel_bus_begin(void)
-{
-    if (!slcd_wait())
-        return false;
-
-    /* Give only the data pins and write strobe to the SLCD peripheral. PC18
-     * remains a GPIO because the X5 board drives command/data separately. */
-    REG_GPIO_PXFUNS(2) = LCD_DATA_MASK | (1u << 19);
-    REG_GPIO_PXTRGC(2) = LCD_DATA_MASK | (1u << 19);
-    REG_GPIO_PXSELC(2) = LCD_DATA_MASK | (1u << 19);
-    REG_GPIO_PXPES(2) = LCD_DATA_MASK | (1u << 19);
-    __gpio_as_output(LCD_COMMAND_DATA);
-    __gpio_set_pin(LCD_COMMAND_DATA);
-    slcd_pixel_mode();
-    return true;
-}
-
-static bool slcd_pixel_bus_end(void)
-{
-    bool complete = slcd_wait();
-
-    gpio_bus_init();
-    return complete;
-}
-
-void fiiox5_lcd_enable_fast_pio(void)
-{
-    mutex_lock(&lcd_mutex);
-    lcd_debug_phase = 0x100;
-    lcd_controller_init_pio();
-    lcd_fast_pio_ready = true;
-    lcd_debug_phase = 0x101;
-    mutex_unlock(&lcd_mutex);
-}
-
-void fiiox5_lcd_disable_fast_pio(void)
-{
-    lcd_fast_pio_ready = false;
-    lcd_debug_phase = 0x1ff;
-}
 
 void fiiox5_lcd_debug_state(uint32_t *state)
 {
     state[0] = lcd_ready;
-    state[1] = lcd_fast_pio_ready;
+    state[1] = lcd_bus;
     state[2] = lcd_update_count;
-    state[3] = lcd_fast_update_count;
-    state[4] = lcd_fast_failure_count;
-    state[5] = lcd_debug_phase;
+    state[3] = lcd_dma_frames;
+    state[4] = lcd_dma_failures;
+    state[5] = lcd_dma_stuck | lcd_dma_step;
 }
 
 void fiiox5_lcd_perf_state(uint32_t *state)
@@ -588,12 +559,10 @@ void fiiox5_lcd_perf_state(uint32_t *state)
     }
     for (unsigned int i = 0; i < ARRAYLEN(lcd_perf_rates); ++i)
         state[i] = lcd_perf_rates[i];
-    state[6] = lcd_fast_pio_ready;
-    state[7] = lcd_fast_failure_count;
+    state[6] = lcd_bus;
+    state[7] = lcd_dma_failures;
     mutex_unlock(&lcd_mutex);
 }
-#endif
-
 static bool slcd_command_byte(unsigned int value)
 {
     if (!slcd_wait())
@@ -625,6 +594,8 @@ static bool slcd_data_byte(unsigned int value)
 static bool panel_command(unsigned short command)
 {
 #ifdef FIIO_X5_LCD_GPIO_BITBANG
+    if (lcd_bus != LCD_BUS_GPIO)
+        return slcd_command_byte(command >> 8) && slcd_command_byte(command);
     gpio_bus_byte(command >> 8, false);
     gpio_bus_byte(command, false);
     return true;
@@ -637,7 +608,10 @@ static bool panel_command(unsigned short command)
 static bool panel_write(unsigned short reg, unsigned short value)
 {
 #ifdef FIIO_X5_LCD_GPIO_BITBANG
-    panel_command(reg);
+    if (!panel_command(reg))
+        return false;
+    if (lcd_bus != LCD_BUS_GPIO)
+        return slcd_data_byte(value >> 8) && slcd_data_byte(value);
     gpio_data16(value);
     return true;
 #else
@@ -699,6 +673,18 @@ static bool panel_write_test_strip(void)
 #endif
 }
 
+/* The controller gets the data pins and the write strobe. PC18 stays a GPIO:
+ * the board selects command or data with it. */
+static void slcd_take_pins(void)
+{
+    const uint32_t pins = LCD_DATA_MASK | (1u << 19);
+
+    REG_GPIO_PXFUNS(2) = pins;
+    REG_GPIO_PXTRGC(2) = pins;
+    REG_GPIO_PXSELC(2) = pins;
+    REG_GPIO_PXPES(2) = pins;
+}
+
 static bool panel_power_on(void)
 {
     unsigned int i;
@@ -708,7 +694,13 @@ static bool panel_power_on(void)
     mdelay(5);
 
 #ifdef FIIO_X5_LCD_GPIO_BITBANG
-    gpio_bus_init();
+    if (lcd_bus != LCD_BUS_GPIO)
+    {
+        slcd_command_mode();
+        slcd_take_pins();
+    }
+    else
+        gpio_bus_init();
 #else
     REG_GPIO_PXFUNS(2) = LCD_BUS_MASK;
     REG_GPIO_PXTRGC(2) = LCD_BUS_MASK;
@@ -752,6 +744,11 @@ static bool panel_power_on(void)
 
     udelay(200);
 #ifdef FIIO_X5_LCD_GPIO_BITBANG
+    if (lcd_bus != LCD_BUS_GPIO)
+    {
+        slcd_pixel_mode();
+        return slcd_wait();
+    }
     return true;
 #else
     slcd_pixel_mode();
@@ -759,11 +756,15 @@ static bool panel_power_on(void)
 #endif
 }
 
+static bool lcd_dma_autostart(void);
+
 void lcd_init_device(void)
 {
     mutex_init(&lcd_mutex);
     lcd_ready = false;
     memset(lcd_shadow_valid, 0, sizeof(lcd_shadow_valid));
+    lcd_bus = LCD_BUS_GPIO;
+    lcd_update_count = 0;
     lcd_perf_requests = 0;
     lcd_perf_unchanged = 0;
     lcd_perf_presented = 0;
@@ -778,13 +779,6 @@ void lcd_init_device(void)
     lcd_perf_sample_pixels = 0;
     lcd_perf_sample_tick = 0;
     memset(lcd_perf_rates, 0, sizeof(lcd_perf_rates));
-#ifdef FIIO_X5_LCD_HYBRID_PIO
-    lcd_fast_pio_ready = false;
-    lcd_update_count = 0;
-    lcd_fast_update_count = 0;
-    lcd_fast_failure_count = 0;
-    lcd_debug_phase = 0;
-#endif
 
 #ifdef FIIO_X5_LCD_LIVE_DIAGNOSTIC
 #ifdef FIIO_X5_LCD_TRACE_RETURN
@@ -797,7 +791,7 @@ void lcd_init_device(void)
     lcd_controller_init_pio();
 #endif
 
-    lcd_ready = panel_power_on();
+    lcd_ready = lcd_dma_autostart() || panel_power_on();
     if (lcd_ready)
     {
         (void)backlight_hw_init();
@@ -874,18 +868,11 @@ static bool lcd_flush_rect_locked(int x, int y, int width, int height,
 {
     int row;
     int column;
-#ifdef FIIO_X5_LCD_HYBRID_PIO
-    bool use_fast_pio;
-    unsigned int fast_wait_budget = SLCD_FRAME_WAIT_BUDGET;
-#endif
 
-#ifdef FIIO_X5_LCD_HYBRID_PIO
-    ++lcd_update_count;
-    lcd_debug_phase = 0x200;
-#endif
 
     /* Freeze this damage run before touching the slow panel bus. The GUI may
      * draw the next frame while the transfer is in progress. */
+    ++lcd_update_count;
     lcd_shadow_stage_rect(x, y, width, height, fbaddr);
 
     if (!panel_set_window(x, y, width, height))
@@ -894,89 +881,13 @@ static bool lcd_flush_rect_locked(int x, int y, int width, int height,
         return false;
     }
 
-#ifdef FIIO_X5_LCD_HYBRID_PIO
-    lcd_debug_phase = 0x201;
-    use_fast_pio = lcd_fast_pio_ready;
-    if (use_fast_pio)
-    {
-        ++lcd_fast_update_count;
-        lcd_debug_phase = 0x300;
-        if (!slcd_pixel_bus_begin())
-        {
-            ++lcd_fast_failure_count;
-            lcd_fast_pio_ready = false;
-            use_fast_pio = false;
-            lcd_debug_phase = 0x3e0;
-        }
-        else
-        {
-            lcd_debug_phase = 0x301;
-        }
-    }
-#elif !defined(FIIO_X5_LCD_GPIO_BITBANG)
+#if !defined(FIIO_X5_LCD_GPIO_BITBANG)
     slcd_pixel_mode();
 #endif
 
     /* GRAM advances from right to left across the 360-pixel physical axis.
      * Stream logical columns so each physical row receives exactly one
      * complete logical Y column. */
-#ifdef FIIO_X5_LCD_HYBRID_PIO
-    if (use_fast_pio)
-    {
-        for (column = 0; column < width; ++column)
-        {
-            for (row = 0; row < height; ++row)
-            {
-                fb_data *pixel = &lcd_shadow[(y + row) * LCD_WIDTH +
-                                             x + column];
-
-                if (!slcd_wait_budget(&fast_wait_budget))
-                    goto fast_pio_failed_active;
-
-                REG_SLCD_DATA = *pixel;
-            }
-        }
-
-        if (!slcd_pixel_bus_end())
-            goto fast_pio_failed_ended;
-
-        lcd_debug_phase = 0x302;
-        lcd_shadow_validate_rect(x, y, width, height);
-        ++lcd_perf_flush_completed;
-        lcd_perf_presented_pixels += (uint64_t)width * height;
-        return true;
-
-fast_pio_failed_active:
-        (void)slcd_pixel_bus_end();
-fast_pio_failed_ended:
-        ++lcd_fast_failure_count;
-        lcd_fast_pio_ready = false;
-        lcd_debug_phase = 0x3e1;
-
-        /* The failed transfer may have advanced GRAM. Restart the same rect
-         * from its first pixel on the proven GPIO path. */
-        if (!panel_set_window(x, y, width, height))
-        {
-            lcd_ready = false;
-            return false;
-        }
-    }
-
-    for (column = 0; column < width; ++column)
-    {
-        for (row = 0; row < height; ++row)
-        {
-            fb_data *pixel = &lcd_shadow[(y + row) * LCD_WIDTH +
-                                         x + column];
-            gpio_data16(*pixel);
-        }
-    }
-    lcd_debug_phase = 0x202;
-    lcd_shadow_validate_rect(x, y, width, height);
-    ++lcd_perf_flush_completed;
-    lcd_perf_presented_pixels += (uint64_t)width * height;
-    return true;
-#else
     for (column = 0; column < width; ++column)
     {
         for (row = 0; row < height; ++row)
@@ -1007,7 +918,415 @@ fast_pio_failed_ended:
     ++lcd_perf_flush_completed;
     lcd_perf_presented_pixels += (uint64_t)width * height;
     return true;
-#endif
+}
+
+/* ---- Frame transfer by the LCD controller ---- */
+
+/* Bounded, and safe with interrupts off. A frame takes a few milliseconds. */
+static bool lcd_dma_wait(void)
+{
+    for (unsigned int i = 0; i < 5000; ++i)
+    {
+        if (!(REG_SLCD_CTRL & SLCD_CTRL_DMA_START) &&
+            !(REG_SLCD_STATE & SLCD_STATE_BUSY))
+            return true;
+        udelay(20);
+        if (read_c0_status() & ST0_IE)
+            yield();
+    }
+    lcd_dma_stuck = (REG_SLCD_CTRL << 16) | (REG_SLCD_STATE << 8);
+    return false;
+}
+
+/* Register values are those of the stock firmware (0x800212e4 in FW2.7), in
+ * parts that can be tried one by one from Dev mode. */
+static bool lcd_dma_init_part(char part)
+{
+    struct lcd_dma_descriptor *desc;
+
+    switch (part)
+    {
+    case 'a':
+        __cpm_start_lcd();
+        udelay(10);
+        REG_LCD_CTRL &= ~LCD_CTRL_ENA;
+        break;
+    case 'b':
+        commit_discard_dcache_range(lcd_dma_descriptors,
+                                    sizeof(lcd_dma_descriptors));
+        commit_discard_dcache_range(lcd_dma_pixel0, sizeof(lcd_dma_pixel0));
+        desc = (struct lcd_dma_descriptor *)UNCACHED_ADDR(lcd_dma_descriptors);
+        desc[0].next = PHYSADDR((uint32_t)&lcd_dma_descriptors[1]);
+        desc[0].source = 0;
+        desc[0].id = 0;
+        desc[0].command = LCD_CMD_CMD; /* no panel commands */
+        desc[0].offset = 0;
+        desc[0].page_width = 0;
+        desc[0].command_count = 0;
+        desc[0].size = 0;
+        desc[1].next = PHYSADDR((uint32_t)&lcd_dma_descriptors[0]);
+        desc[1].source = PHYSADDR((uint32_t)lcd_dma_pixel0);
+        desc[1].id = 1;
+        desc[1].command = 1; /* words */
+        desc[1].offset = 0;
+        desc[1].page_width = 0;
+        desc[1].command_count = 0;
+        desc[1].size = (1u << 16) | 1;
+        desc[2].next = PHYSADDR((uint32_t)&lcd_dma_descriptors[2]);
+        desc[2].source = PHYSADDR((uint32_t)lcd_dma_frame);
+        desc[2].id = 2;
+        desc[2].command = LCD_FRAME_PIXELS;
+        desc[2].offset = 0;
+        desc[2].page_width = 0;
+        desc[2].command_count = 0;
+        desc[2].size = (LCD_HEIGHT << 16) | LCD_WIDTH;
+        asm volatile("sync" ::: "memory");
+        break;
+    case 'c':
+        REG_LCD_CTRL = LCD_CTRL_STOCK;
+        REG_LCD_VSYNC = 0;
+        REG_LCD_DAV = LCD_HEIGHT;
+        REG_LCD_VAT = (LCD_WIDTH << 16) | LCD_HEIGHT;
+        REG_LCD_HSYNC = 0;
+        REG_LCD_DAH = LCD_WIDTH;
+        REG_LCD_CFG = LCD_CFG_STOCK;
+        break;
+    case 'd':
+        REG_SLCD_CFG = SLCD_CFG_STOCK;
+        REG_SLCD_CTRL = SLCD_CTRL_DMA_MODE | SLCD_CTRL_DMA_EN;
+        break;
+    case 'e':
+        REG_LCD_OSDC = LCD_OSDC_F1EN | LCD_OSDC_F0EN | LCD_OSDC_ALPHAEN |
+                       LCD_OSDC_ALPHAMD | LCD_OSDC_OSDEN;
+        REG_LCD_OSDCTRL = LCD_OSDCTRL_OSDBPP_18_24;
+        REG_LCD_RGBC = 0;
+        REG_LCD_BGC = 0;
+        REG_LCD_KEY0 = 0;
+        REG_LCD_KEY1 = 0;
+        REG_LCD_ALPHA = 0;
+        REG_LCD_IPUR = LCD_IPUR_IPUREN | 0x100;
+        REG_LCD_XYP0 = 0;
+        REG_LCD_XYP1 = 0;
+        REG_LCD_SIZE0 = (1u << 16) | 1;
+        REG_LCD_SIZE1 = (LCD_HEIGHT << 16) | LCD_WIDTH;
+        break;
+    case 'f':
+        __cpm_stop_lcd();
+        break;
+    case 'g':
+        REG_CPM_LPCDR = LCD_CLOCK_DIVIDER;
+        break;
+    case 'h':
+        REG_CPM_CPCCR |= CPCCR_CE;
+        break;
+    case 'i':
+        __cpm_start_lcd();
+        break;
+    case 'j':
+        REG_LCD_DA0 = PHYSADDR((uint32_t)&lcd_dma_descriptors[0]);
+        REG_LCD_DA1 = PHYSADDR((uint32_t)&lcd_dma_descriptors[2]);
+        break;
+    case 'k':
+        REG_LCD_CTRL |= LCD_CTRL_ENA;
+        break;
+    default:
+        return false;
+    }
+    return true;
+}
+
+/* The boot loader leaves the controller running and set up like the stock
+ * firmware does. Stopping its clock then may hang the player. */
+static bool lcd_dma_preconfigured(void)
+{
+    return !(REG_CPM_CLKGR0 & CLKGR0_LCD) &&
+           REG_LCD_CFG == LCD_CFG_STOCK &&
+           REG_LCD_DAH == LCD_WIDTH && REG_LCD_DAV == LCD_HEIGHT;
+}
+
+static void lcd_dma_controller_init(void)
+{
+    const char *part = "abcdefghijk";
+
+    if (lcd_dma_preconfigured())
+        part = REG_SLCD_CTRL == (SLCD_CTRL_DMA_MODE | SLCD_CTRL_DMA_EN) ?
+               "bajk" : "badjk"; /* the latter after lcd_dma_stop() */
+
+    while (*part)
+        (void)lcd_dma_init_part(*part++);
+}
+
+static inline uint32_t lcd_dma_colour(fb_data pixel)
+{
+    return ((uint32_t)(pixel & 0xf800) << 8) |
+           ((uint32_t)(pixel & 0x07e0) << 5) |
+           ((uint32_t)(pixel & 0x001f) << 3);
+}
+
+/* Turn a rectangle of the framebuffer into panel order. Eight rows at a time
+ * fill one cache line per column. Returns false if nothing changed. */
+static bool lcd_dma_convert(int x, int y, int width, int height,
+                            lcd_fbaddr_fn fbaddr)
+{
+    bool changed = false;
+
+    while (height > 0)
+    {
+        int rows = MIN(height, 8 - (y & 7));
+        const fb_data *src[8];
+
+        for (int row = 0; row < rows; ++row)
+            src[row] = fbaddr(x, y + row);
+
+        for (int column = 0; column < width; ++column)
+        {
+            uint32_t *dst = &lcd_dma_frame[(x + column) * LCD_HEIGHT + y];
+
+            for (int row = 0; row < rows; ++row)
+            {
+                uint32_t colour = lcd_dma_colour(src[row][column]);
+                if (dst[row] != colour)
+                {
+                    dst[row] = colour;
+                    changed = true;
+                }
+            }
+        }
+        y += rows;
+        height -= rows;
+    }
+    return changed;
+}
+
+/* The panel window always covers the whole screen, so its write address wraps
+ * to the start after each frame. */
+static void lcd_dma_start(void)
+{
+    ++lcd_dma_frames;
+    slcd_pixel_mode();
+    REG_SLCD_CTRL |= SLCD_CTRL_DMA_START;
+}
+
+/* Give the pins back to the CPU and set the panel up again: the stream may
+ * have stopped in the middle of a pixel. */
+static void lcd_dma_stop(void)
+{
+    if (lcd_bus == LCD_BUS_GPIO)
+        return;
+
+    REG_LCD_CTRL &= ~LCD_CTRL_ENA;
+    REG_SLCD_CTRL = 0;
+    lcd_bus = LCD_BUS_GPIO;
+    lcd_dma_step = 0;
+    memset(lcd_shadow_valid, 0, sizeof(lcd_shadow_valid));
+    lcd_ready = panel_power_on();
+}
+
+/* Use the controller from the start, but only as the boot loader left it. */
+static bool lcd_dma_autostart(void)
+{
+    if (!lcd_dma_preconfigured())
+        return false;
+
+    lcd_dma_controller_init();
+    lcd_bus = LCD_BUS_SLCD;
+    if (panel_power_on())
+    {
+        /* The panel's memory holds noise: send the empty frame. */
+        memset(lcd_dma_frame, 0, sizeof(lcd_dma_frame));
+        commit_dcache_range(lcd_dma_frame, sizeof(lcd_dma_frame));
+        lcd_dma_start();
+        if (lcd_dma_wait())
+        {
+            lcd_bus = LCD_BUS_DMA;
+            lcd_dma_step = 3;
+            return true;
+        }
+    }
+    ++lcd_dma_failures;
+    REG_LCD_CTRL &= ~LCD_CTRL_ENA;
+    REG_SLCD_CTRL = 0;
+    lcd_bus = LCD_BUS_GPIO;
+    return false;
+}
+
+static bool lcd_dma_update_locked(int x, int y, int width, int height,
+                                  lcd_fbaddr_fn fbaddr, bool force)
+{
+    /* Do not touch the frame while it is being sent. */
+    if (!lcd_dma_wait())
+        return false;
+
+    if (!lcd_dma_convert(x, y, width, height, fbaddr) && !force)
+    {
+        ++lcd_perf_unchanged;
+        return true;
+    }
+
+    commit_dcache_range(&lcd_dma_frame[x * LCD_HEIGHT],
+                        width * LCD_HEIGHT * sizeof(lcd_dma_frame[0]));
+    lcd_dma_start();
+    ++lcd_perf_presented;
+    ++lcd_perf_flush_completed;
+    lcd_perf_presented_pixels += (uint64_t)width * height;
+    return true;
+}
+
+/* The screen itself, whatever viewport the calling thread finds current */
+static void *lcd_screen_address(int x, int y)
+{
+    return lcd_framebuffer_default.fb_ptr + y * LCD_WIDTH + x;
+}
+
+/* Bring-up in steps: 1 = controller only, the CPU keeps the pins;
+ * 2 = panel set up again through the controller; 3 = first frame, and all
+ * updates from then on. 0 = back to the CPU. */
+bool fiiox5_lcd_dma_step(unsigned int step)
+{
+    bool ok = true;
+
+    mutex_lock(&lcd_mutex);
+    if (step == 0)
+    {
+        if (lcd_bus == LCD_BUS_GPIO)
+            lcd_dma_step = 0;
+        else
+        {
+            (void)lcd_dma_wait();
+            lcd_dma_stop();
+        }
+        ok = lcd_ready;
+    }
+    else if (!lcd_ready || step != lcd_dma_step + 1)
+        ok = false;
+    else if (step == 1)
+        lcd_dma_controller_init();
+    else if (step == 2)
+    {
+        lcd_bus = LCD_BUS_SLCD;
+        ok = panel_power_on();
+    }
+    else if (step == 3)
+    {
+        ok = lcd_dma_update_locked(0, 0, LCD_WIDTH, LCD_HEIGHT,
+                                   lcd_screen_address,
+                                   true) && lcd_dma_wait();
+        if (ok)
+            lcd_bus = LCD_BUS_DMA;
+    }
+    else
+        ok = false;
+
+    if (ok)
+        lcd_dma_step = step;
+    else if (lcd_bus != LCD_BUS_GPIO)
+    {
+        ++lcd_dma_failures;
+        lcd_dma_stop();
+    }
+    mutex_unlock(&lcd_mutex);
+
+    if (step == 0)
+        lcd_update();
+    return ok;
+}
+
+/* One part of step 1; '=' accepts the parts done so far as step 1. */
+bool fiiox5_lcd_dma_part(char part)
+{
+    bool ok = false;
+
+    mutex_lock(&lcd_mutex);
+    if (lcd_ready && lcd_bus == LCD_BUS_GPIO)
+    {
+        if (part == '=')
+        {
+            lcd_dma_step = 1;
+            ok = true;
+        }
+        else
+            ok = lcd_dma_init_part(part);
+    }
+    mutex_unlock(&lcd_mutex);
+    return ok;
+}
+
+/* Bars from left to right: red, green, blue, white, black, grey ramp, inside
+ * a one pixel white frame. A red square marks the top left corner. */
+void fiiox5_lcd_test_pattern(void)
+{
+    static const fb_data bars[5] = { 0xf800, 0x07e0, 0x001f, 0xffff, 0x0000 };
+
+    for (int y = 0; y < LCD_HEIGHT; ++y)
+    {
+        fb_data *row = lcd_screen_address(0, y);
+
+        for (int x = 0; x < LCD_WIDTH; ++x)
+        {
+            int bar = x * 6 / LCD_WIDTH;
+            int level = y * 32 / LCD_HEIGHT;
+
+            if (x == 0 || y == 0 || x == LCD_WIDTH - 1 || y == LCD_HEIGHT - 1)
+                row[x] = 0xffff;
+            else if (x >= 2 && x < 22 && y >= 2 && y < 22)
+                row[x] = x < 4 || y < 4 || x >= 20 || y >= 20 ? 0 : 0xf800;
+            else if (bar < 5)
+                row[x] = bars[bar];
+            else
+                row[x] = (level << 11) | (level << 6) | level;
+        }
+    }
+    lcd_update();
+}
+
+/* Microseconds for a full frame on the bus in use, 0 on failure */
+unsigned int fiiox5_lcd_bench(void)
+{
+    unsigned int frames = lcd_bus == LCD_BUS_DMA ? 50 : 2;
+    bool ok = true;
+    long start;
+
+    mutex_lock(&lcd_mutex);
+    start = current_tick;
+    for (unsigned int i = 0; i < frames && ok; ++i)
+    {
+        if (lcd_bus == LCD_BUS_DMA)
+        {
+            lcd_dma_start();
+            ok = lcd_dma_wait();
+        }
+        else
+            ok = lcd_flush_rect_locked(0, 0, LCD_WIDTH, LCD_HEIGHT,
+                                lcd_screen_address);
+    }
+    start = current_tick - start;
+    mutex_unlock(&lcd_mutex);
+    return ok ? start * (1000000 / HZ) / frames : 0;
+}
+
+/* Microseconds to convert a full frame into panel order */
+unsigned int fiiox5_lcd_convert_bench(void)
+{
+    long start;
+
+    mutex_lock(&lcd_mutex);
+    (void)lcd_dma_wait();
+    start = current_tick;
+    for (unsigned int i = 0; i < 20; ++i)
+    {
+        (void)lcd_dma_convert(0, 0, LCD_WIDTH, LCD_HEIGHT,
+                              lcd_screen_address);
+        commit_dcache_range(lcd_dma_frame, sizeof(lcd_dma_frame));
+    }
+    start = current_tick - start;
+    mutex_unlock(&lcd_mutex);
+    return start * (1000000 / HZ) / 20;
+}
+
+/* Length of each half of the write strobe when the CPU drives the bus */
+void fiiox5_lcd_gpio_delay(unsigned int nops)
+{
+    gpio_bus_nops = MIN(nops, 1000u);
 }
 
 void lcd_update_rect(int x, int y, int width, int height)
@@ -1058,6 +1377,31 @@ void lcd_update_rect(int x, int y, int width, int height)
 
     ++lcd_perf_requests;
     fbaddr = FB_CURRENTVP_BUFFER->get_address_fn;
+
+    if (lcd_bus == LCD_BUS_SLCD)
+    {
+        /* Between bring-up steps: the first frame will show it. */
+        mutex_unlock(&lcd_mutex);
+        return;
+    }
+    if (lcd_bus == LCD_BUS_DMA)
+    {
+        if (lcd_dma_update_locked(x, y, width, height, fbaddr, false))
+        {
+            mutex_unlock(&lcd_mutex);
+            return;
+        }
+        /* Carry on below with the whole screen on the slow path. */
+        ++lcd_dma_failures;
+        lcd_dma_stop();
+        x = y = 0;
+        width = LCD_WIDTH;
+        height = LCD_HEIGHT;
+        first_tile_x = first_tile_y = 0;
+        last_tile_x = LCD_DAMAGE_COLS - 1;
+        last_tile_y = LCD_DAMAGE_ROWS - 1;
+    }
+
     memset(dirty, 0, sizeof(dirty));
 
     for (tile_y = first_tile_y; tile_y <= last_tile_y; ++tile_y)
@@ -1148,14 +1492,15 @@ void fiiox5_lcd_emergency_update(void)
     if (!lcd_ready)
         return;
 
-#ifdef FIIO_X5_LCD_HYBRID_PIO
-    lcd_fast_pio_ready = false;
-    lcd_debug_phase = 0xdeb6;
-#endif
     /* Recovery runs with IRQs disabled and deliberately bypasses lcd_mutex:
      * it must still paint a final screen if another thread wedged the
      * experimental fast path while owning the lock. */
     memset(lcd_shadow_valid, 0, sizeof(lcd_shadow_valid));
+    if (lcd_bus != LCD_BUS_GPIO)
+    {
+        (void)lcd_dma_wait();
+        lcd_dma_stop();
+    }
     gpio_bus_init();
     if (!panel_set_window(0, 0, LCD_WIDTH, LCD_HEIGHT))
         return;

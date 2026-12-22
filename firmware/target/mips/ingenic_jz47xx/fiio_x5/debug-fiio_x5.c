@@ -116,8 +116,12 @@ extern void fiiox5_charge_debug_state(int *state);
 extern void fiiox5_headphone_fingerprint(uint32_t *state);
 extern void fiiox5_headphone_active_fingerprint(uint32_t *state);
 extern void fiiox5_cpu_debug_state(uint32_t *state);
-extern void fiiox5_lcd_enable_fast_pio(void);
-extern void fiiox5_lcd_disable_fast_pio(void);
+extern bool fiiox5_lcd_dma_step(unsigned int step);
+extern bool fiiox5_lcd_dma_part(char part);
+extern unsigned int fiiox5_lcd_bench(void);
+extern void fiiox5_lcd_test_pattern(void);
+extern unsigned int fiiox5_lcd_convert_bench(void);
+extern void fiiox5_lcd_gpio_delay(unsigned int nops);
 extern struct frame_buffer_t lcd_framebuffer_default;
 
 #define X5_SINE_FREQUENCY_HZ  37
@@ -176,6 +180,25 @@ static uint32_t debug_le32(const unsigned char *data)
 static void debug_send(const char *text)
 {
     usb_serial_send((const unsigned char *)text, strlen(text));
+}
+
+/* Reset the player unless disarmed within 5 s. */
+static void debug_watchdog(bool arm)
+{
+    REG_WDT_WCER = 0;
+    REG_WDT_WCNT = 0;
+    if (!arm)
+    {
+        /* Clearing the enable bit alone does not seem to be enough. */
+        REG_WDT_WDR = 0xffff;
+        REG_TCU_TSSR = TSSR_WDT;
+        return;
+    }
+    REG_WDT_WCSR = WCSR_PRESCALE1024 | WCSR_CLKIN_EXT;
+    REG_WDT_WCNT = 0;
+    REG_WDT_WDR = JZ_EXTAL / 1024 * 5;
+    REG_TCU_TSCR = TSCR_WDT;
+    REG_WDT_WCER = WCER_TCEN;
 }
 
 static void debug_post_key(int button)
@@ -1230,15 +1253,64 @@ void fiiox5_debug_serial_receive(const unsigned char *data, int length)
         debug_send(reply);
     }
 #endif
-    else if (!strcmp(command, "fast-on"))
+    else if (!strncmp(command, "lcd-dma ", 8) &&
+             command[8] >= '0' && command[8] <= '3' && command[9] == '\0')
     {
-        fiiox5_lcd_enable_fast_pio();
-        debug_send("OK fast-on\r\n");
+        /* If the controller hangs the bus, the watchdog reboots the player. */
+        debug_watchdog(true);
+        bool ok = fiiox5_lcd_dma_step(command[8] - '0');
+        debug_watchdog(false);
+        snprintf(reply, sizeof(reply), "%s lcd-dma %c\r\n",
+                 ok ? "OK" : "ERR", command[8]);
+        debug_send(reply);
     }
-    else if (!strcmp(command, "fast-off"))
+    else if (!strncmp(command, "lcd-part ", 9) &&
+             command[9] != '\0' && command[10] == '\0')
     {
-        fiiox5_lcd_disable_fast_pio();
-        debug_send("OK fast-off\r\n");
+        debug_watchdog(true);
+        bool ok = fiiox5_lcd_dma_part(command[9]);
+        mdelay(20); /* let a bus hang show before the reply */
+        debug_watchdog(false);
+        snprintf(reply, sizeof(reply), "%s lcd-part %c\r\n",
+                 ok ? "OK" : "ERR", command[9]);
+        debug_send(reply);
+    }
+    else if (!strncmp(command, "lcd-peek ", 9))
+    {
+        /* Offset in the LCD block, or c + offset in the clock block */
+        bool cpm = command[9] == 'c';
+        unsigned int offset = strtoul(command + 9 + cpm, NULL, 16);
+        if ((offset & 3) || offset > (cpm ? 0x64 : 0x12c) ||
+            (!cpm && (REG_CPM_CLKGR0 & CLKGR0_LCD)))
+            debug_send("ERR lcd-peek\r\n");
+        else
+        {
+            snprintf(reply, sizeof(reply), "OK %s%03x=%08lx\r\n",
+                     cpm ? "c" : "", offset, (unsigned long)
+                     REG32((cpm ? CPM_BASE : LCD_BASE) + offset));
+            debug_send(reply);
+        }
+    }
+    else if (!strcmp(command, "lcd-test"))
+    {
+        fiiox5_lcd_test_pattern();
+        debug_send("OK lcd-test\r\n");
+    }
+    else if (!strcmp(command, "lcd-bench"))
+    {
+        debug_watchdog(true);
+        unsigned int frame = fiiox5_lcd_bench();
+        unsigned int convert = fiiox5_lcd_convert_bench();
+        debug_watchdog(false);
+        snprintf(reply, sizeof(reply), "OK frame_us=%u convert_us=%u\r\n",
+                 frame, convert);
+        debug_send(reply);
+    }
+    else if (!strncmp(command, "lcd-gpio ", 9) &&
+             command[9] >= '0' && command[9] <= '9')
+    {
+        fiiox5_lcd_gpio_delay(atoi(command + 9));
+        debug_send("OK lcd-gpio\r\n");
     }
     else if (!strcmp(command, "key-up"))
     {
@@ -1292,7 +1364,7 @@ void fiiox5_debug_serial_receive(const unsigned char *data, int length)
     }
     else if (!strcmp(command, "help"))
     {
-        debug_send("commands: ping lcd storage sector0 sdstate sdpower sdtrace sdprobe power hpfp hpfpa hpfps clock audio fast-on fast-off key-* fb-info fb <offset> fs-info fs-stat fs-mkdir fs-put fs-abort hwstub help\r\n");
+        debug_send("commands: ping lcd storage sector0 sdstate sdpower sdtrace sdprobe power hpfp hpfpa hpfps clock audio lcd-dma <0-3> lcd-part <a-k|=> lcd-peek <hex> lcd-test lcd-bench lcd-gpio <nops> key-* fb-info fb <offset> fs-info fs-stat fs-mkdir fs-put fs-abort hwstub help\r\n");
     }
     else
     {

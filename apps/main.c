@@ -741,10 +741,6 @@ static void init(void) INIT_ATTR;
 #ifdef FIIO_X5_LCD_LIVE_DIAGNOSTIC
 extern void fiiox5_lcd_diag_step(unsigned int step);
 #endif
-#if defined(FIIO_X5_LCD_HYBRID_PIO) && \
-    defined(FIIO_X5_LCD_FAST_PIO_AUTOSTART)
-extern void fiiox5_lcd_enable_fast_pio(void);
-#endif
 
 static void init(void)
 {
@@ -854,10 +850,6 @@ static void init(void)
 #ifdef FIIO_X5_USB_SERIAL_DIAGNOSTICS
     sleep(3 * HZ);
     logf("x5 serial diagnostics ready");
-#endif
-#if defined(FIIO_X5_LCD_HYBRID_PIO) && \
-    defined(FIIO_X5_LCD_FAST_PIO_AUTOSTART)
-    fiiox5_lcd_enable_fast_pio();
 #endif
 #ifdef FIIO_X5_LCD_LIVE_DIAGNOSTIC
     sleep(10 * HZ);
