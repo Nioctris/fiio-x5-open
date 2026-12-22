@@ -17262,3 +17262,54 @@
     fiiox5: "Hold Shortcuts for Rockbox"
   </voice>
 </phrase>
+<phrase>
+  id: LANG_FIIOX5_USB_CHARGING
+  desc: in the USB menu, FiiO X5
+  user: core
+  <source>
+    *: none
+    fiiox5: "Charge from USB"
+  </source>
+  <dest>
+    *: none
+    fiiox5: "Charge from USB"
+  </dest>
+  <voice>
+    *: none
+    fiiox5: "Charge from USB"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_FIIOX5_USB_CURRENT
+  desc: in the USB menu, FiiO X5
+  user: core
+  <source>
+    *: none
+    fiiox5: "Current from USB"
+  </source>
+  <dest>
+    *: none
+    fiiox5: "Current from USB"
+  </dest>
+  <voice>
+    *: none
+    fiiox5: "Current from USB"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_FIIOX5_NOT_DAC
+  desc: in the USB menu, FiiO X5
+  user: core
+  <source>
+    *: none
+    fiiox5: "Except in DAC mode"
+  </source>
+  <dest>
+    *: none
+    fiiox5: "Except in DAC mode"
+  </dest>
+  <voice>
+    *: none
+    fiiox5: "Except in DAC mode"
+  </voice>
+</phrase>

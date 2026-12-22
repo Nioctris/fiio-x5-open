@@ -17053,3 +17053,54 @@
     fiiox5: "Для Rockbox держите Shortcuts"
   </voice>
 </phrase>
+<phrase>
+  id: LANG_FIIOX5_USB_CHARGING
+  desc: in the USB menu, FiiO X5
+  user: core
+  <source>
+    *: none
+    fiiox5: "Charge from USB"
+  </source>
+  <dest>
+    *: none
+    fiiox5: "Зарядка от USB"
+  </dest>
+  <voice>
+    *: none
+    fiiox5: "Зарядка от USB"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_FIIOX5_USB_CURRENT
+  desc: in the USB menu, FiiO X5
+  user: core
+  <source>
+    *: none
+    fiiox5: "Current from USB"
+  </source>
+  <dest>
+    *: none
+    fiiox5: "Ток от USB"
+  </dest>
+  <voice>
+    *: none
+    fiiox5: "Ток от USB"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_FIIOX5_NOT_DAC
+  desc: in the USB menu, FiiO X5
+  user: core
+  <source>
+    *: none
+    fiiox5: "Except in DAC mode"
+  </source>
+  <dest>
+    *: none
+    fiiox5: "Не в режиме ЦАП"
+  </dest>
+  <voice>
+    *: none
+    fiiox5: "Не в режиме ЦАП"
+  </voice>
+</phrase>

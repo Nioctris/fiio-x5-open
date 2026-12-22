@@ -448,7 +448,18 @@ MAKE_MENU(sel_softlock, ID2P(LANG_SOFTLOCK_SELECTIVE),
 MENUITEM_SETTING(governor, &global_settings.governor, NULL);
 #endif
 
+#ifdef FIIO_X5
+MENUITEM_SETTING(fiiox5_usb_charging, &global_settings.fiiox5_usb_charging,
+                 NULL);
+MENUITEM_SETTING(fiiox5_usb_current, &global_settings.fiiox5_usb_current,
+                 NULL);
+#endif
+
 MAKE_MENU(usb_menu, ID2P(LANG_USB_MENU), 0, Icon_NOICON,
+#ifdef FIIO_X5
+            &fiiox5_usb_charging,
+            &fiiox5_usb_current,
+#endif
 #ifdef USB_ENABLE_HID
             &usb_hid,
             &usb_keypad_mode,
@@ -514,7 +525,7 @@ MAKE_MENU(system_menu, ID2P(LANG_SYSTEM),
 #if defined(USB_ENABLE_HID) || \
     defined(USB_ENABLE_AUDIO) || \
     (defined(USB_ENABLE_STORAGE) && defined(HAVE_MULTIDRIVE)) || \
-    defined(HAVE_USB_MODE)
+    defined(HAVE_USB_MODE) || defined(FIIO_X5)
             &usb_menu,
 #endif
 #if defined(DX50) || defined(DX90)

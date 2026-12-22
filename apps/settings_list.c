@@ -32,6 +32,9 @@
 #include "sound.h"
 #include "pcm_sink.h"
 #include "settings.h"
+#if defined(FIIO_X5) && !defined(SIMULATOR)
+#include "power-fiio_x5.h"
+#endif
 #include "rbpaths.h"
 #include "settings_list.h"
 #include "usb.h"
@@ -2090,6 +2093,20 @@ const struct settings_list settings[] = {
                      DEFAULT_BACKDROP, NULL, NULL),
 #endif
     TEXT_SETTING(0,kbd_file,"kbd","-",ROCKBOX_DIR "/",".kbd"),
+#ifdef FIIO_X5
+#ifdef SIMULATOR
+#define fiiox5_set_usb_charging NULL
+#define fiiox5_set_usb_current NULL
+#endif
+    CHOICE_SETTING(0, fiiox5_usb_charging, LANG_FIIOX5_USB_CHARGING, 0,
+                   "usb battery charging", "always,not dac,never",
+                   fiiox5_set_usb_charging, 3, ID2P(LANG_ALWAYS),
+                   ID2P(LANG_FIIOX5_NOT_DAC), ID2P(LANG_NEVER)),
+    CHOICE_SETTING(0, fiiox5_usb_current, LANG_FIIOX5_USB_CURRENT, 0,
+                   "usb input current", "auto,500,100",
+                   fiiox5_set_usb_current, 3, ID2P(LANG_AUTO),
+                   "500 mA", "100 mA"),
+#endif
 #ifdef HAVE_USB_CHARGING_ENABLE
     CHOICE_SETTING(0, usb_charging, LANG_USB_CHARGING, TARGET_USB_CHARGING_DEFAULT, "usb charging",
                    "off,on,force", NULL, 3, ID2P(LANG_SET_BOOL_NO),

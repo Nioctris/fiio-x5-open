@@ -24,6 +24,9 @@
 #include "mmu-mips.h"
 #include "panic.h"
 #include "system.h"
+#ifdef FIIO_X5
+#include "power-fiio_x5.h"
+#endif
 #include "kernel.h"
 #include "power.h"
 
@@ -746,6 +749,10 @@ void system_reboot(void)
     while (1)
         asm volatile("ssnop");
 #else
+#if defined(FIIO_X5) && !defined(BOOTLOADER)
+    disable_irq();
+    fiiox5_power_restore();
+#endif
     REG_WDT_WCSR = WCSR_PRESCALE4 | WCSR_CLKIN_EXT;
     REG_WDT_WCNT = 0;
     REG_WDT_WDR = JZ_EXTAL/1000; /* reset after 4ms */

@@ -7,13 +7,18 @@
 #include "i2c.h"
 #include "kernel.h"
 #include "power.h"
+#include "powermgmt.h"
 #include "system.h"
+#include "usb.h"
+#include "power-fiio_x5.h"
 #include <string.h>
 
 #define AXP192_ADDR                 0x34
 #define AXP192_REG_POWER_STATUS     0x00
 #define AXP192_REG_DCDC2_VOLTAGE    0x23
+#define AXP192_REG_VBUS_PATH        0x30
 #define AXP192_REG_SHUTDOWN         0x32
+#define AXP192_REG_CHARGE_CONTROL   0x33
 #define AXP192_REG_INTERNAL_TEMP    0x5e
 #define AXP192_REG_ADC_ENABLE2      0x83
 #define AXP192_REG_ADC_INPUT_RANGE  0x85
@@ -31,6 +36,16 @@
 #define FIIOX5_HP_ACTIVE_REGISTERS  4
 
 #define AXP192_SHUTDOWN_OUTPUTS_OFF 0x80
+
+/* VBUS path: bit 1 enables the current limit, bit 0 selects 100 mA. */
+#define AXP192_VBUS_LIMIT_MASK      0x03
+#define AXP192_VBUS_LIMIT_500MA     0x02
+#define AXP192_VBUS_LIMIT_100MA     0x03
+#define AXP192_CHARGE_ENABLE        0x80
+
+/* Below LOW the battery is charged whatever the settings say, until OK. */
+#define FIIOX5_CHARGE_LOW_MV        3500
+#define FIIOX5_CHARGE_OK_MV         3700
 
 #define AXP192_STATUS_AC_PRESENT    0x80
 #define AXP192_STATUS_VBUS_PRESENT  0x20
@@ -51,6 +66,14 @@ static struct mutex axp192_i2c_mutex;
 static bool axp192_i2c_mutex_ready;
 static volatile bool headphone_probe_active;
 static unsigned char headphone_probe_original[FIIOX5_HP_PROBE_REGISTERS];
+
+static volatile int charge_policy = FIIOX5_CHARGE_ALWAYS;
+static volatile int current_policy = FIIOX5_CURRENT_AUTO;
+/* What has to be put back before the stock firmware or X-Boot takes over */
+static volatile bool charge_disabled;
+static volatile bool limit_changed;
+static volatile unsigned char limit_original;
+static bool charge_low_battery;
 
 static int axp192_read_unlocked(unsigned char reg, unsigned char *buf,
                                 int count)
@@ -281,6 +304,134 @@ void power_init(void)
     headphone_probe_active = false;
 }
 
+void fiiox5_set_usb_charging(int policy)
+{
+    charge_policy = policy;
+}
+
+void fiiox5_set_usb_current(int policy)
+{
+    current_policy = policy;
+}
+
+/* Bring the two registers in line with the settings. Runs from the power
+ * thread, so it also follows USB mode changes and retries failed writes.
+ * With the default settings nothing is ever written. */
+static void charge_policy_step(void)
+{
+    unsigned char value, wanted, readback;
+    int policy = charge_policy;
+    int current = current_policy;
+    int voltage;
+    bool charge;
+
+    charge = policy == FIIOX5_CHARGE_ALWAYS ||
+             (policy == FIIOX5_CHARGE_NOT_DAC &&
+              usb_get_mode() != USB_MODE_DAC);
+
+    if (charge && current == FIIOX5_CURRENT_AUTO &&
+        !charge_disabled && !limit_changed)
+        return;
+
+    voltage = _battery_voltage();
+    if (voltage < FIIOX5_CHARGE_LOW_MV)
+        charge_low_battery = true;
+    else if (voltage > FIIOX5_CHARGE_OK_MV)
+        charge_low_battery = false;
+    if (charge_low_battery)
+    {
+        charge = true;
+        current = FIIOX5_CURRENT_AUTO;
+    }
+
+    mutex_lock(&axp192_i2c_mutex);
+
+    if ((!charge || charge_disabled) &&
+        axp192_read_unlocked(AXP192_REG_CHARGE_CONTROL, &value, 1) == 0)
+    {
+        wanted = charge ? value | AXP192_CHARGE_ENABLE
+                        : value & ~AXP192_CHARGE_ENABLE;
+        /* Flag first: a shutdown can interrupt us after the write. Also when
+         * the bit was already clear, left over from a forced power off. */
+        if (!charge)
+            charge_disabled = true;
+        if ((wanted == value ||
+             axp192_write_verify_unlocked(AXP192_REG_CHARGE_CONTROL, wanted,
+                                          &readback, 3) == 0) && charge)
+            charge_disabled = false;
+    }
+
+    if ((current != FIIOX5_CURRENT_AUTO || limit_changed) &&
+        axp192_read_unlocked(AXP192_REG_VBUS_PATH, &value, 1) == 0)
+    {
+        if (!limit_changed)
+            limit_original = value & AXP192_VBUS_LIMIT_MASK;
+
+        wanted = value & ~AXP192_VBUS_LIMIT_MASK;
+        if (current == FIIOX5_CURRENT_500MA)
+            wanted |= AXP192_VBUS_LIMIT_500MA;
+        else if (current == FIIOX5_CURRENT_100MA)
+            wanted |= AXP192_VBUS_LIMIT_100MA;
+        else
+            wanted |= limit_original;
+
+        if (wanted != value)
+            limit_changed = true;
+        if ((wanted == value ||
+             axp192_write_verify_unlocked(AXP192_REG_VBUS_PATH, wanted,
+                                          &readback, 3) == 0) &&
+            current == FIIOX5_CURRENT_AUTO)
+            limit_changed = false;
+    }
+
+    mutex_unlock(&axp192_i2c_mutex);
+}
+
+/* Undo the above on the way out, with interrupts disabled. The PMIC keeps its
+ * registers across a SoC reset. */
+void fiiox5_power_restore(void)
+{
+    unsigned char value;
+
+    for (int i = 0; i < 3 && charge_disabled; ++i)
+    {
+        if (i2c_polled_readreg(AXP192_ADDR, AXP192_REG_CHARGE_CONTROL,
+                               &value) == 0 &&
+            i2c_polled_writereg(AXP192_ADDR, AXP192_REG_CHARGE_CONTROL,
+                                value | AXP192_CHARGE_ENABLE) == 0)
+            charge_disabled = false;
+    }
+
+    for (int i = 0; i < 3 && limit_changed; ++i)
+    {
+        if (i2c_polled_readreg(AXP192_ADDR, AXP192_REG_VBUS_PATH,
+                               &value) == 0 &&
+            i2c_polled_writereg(AXP192_ADDR, AXP192_REG_VBUS_PATH,
+                                (value & ~AXP192_VBUS_LIMIT_MASK) |
+                                limit_original) == 0)
+            limit_changed = false;
+    }
+}
+
+/* Read-only, for the Dev "charge" command */
+void fiiox5_charge_debug_state(int *state)
+{
+    static const unsigned char registers[] = { 0x00, 0x01, 0x30, 0x33, 0x34 };
+
+    for (unsigned int i = 0; i < ARRAYLEN(registers); ++i)
+    {
+        unsigned char value = 0;
+
+        state[i] = axp192_read(registers[i], &value, 1) == 0 ? value : -1;
+    }
+    state[5] = charge_policy;
+    state[6] = current_policy;
+    state[7] = charge_disabled;
+    state[8] = limit_changed;
+    state[9] = charge_low_battery;
+    state[10] = _battery_voltage();
+}
+
 /* The AXP192 feeds the whole board, so switching the player off means asking it
  * to drop its outputs. The stock firmware ends its shutdown with the same
  * read-modify-write (FW2.7, 0x80031190).
@@ -292,6 +443,7 @@ void power_off(void)
     unsigned char value;
 
     disable_irq();
+    fiiox5_power_restore();
 
     for (int attempt = 0; attempt < 5; ++attempt)
     {
@@ -311,6 +463,8 @@ unsigned int power_input_status(void)
 {
     unsigned char status;
     unsigned int input = POWER_INPUT_NONE;
+
+    charge_policy_step();
 
     if (axp192_read(AXP192_REG_POWER_STATUS, &status, 1) < 0)
         return input;

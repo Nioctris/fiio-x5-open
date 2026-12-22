@@ -112,6 +112,7 @@ extern void fiiox5_audio_clock_state(unsigned int *state);
 extern void fiiox5_sd_debug_trace(uint32_t *state);
 extern void fiiox5_sd_bitbang_probe(uint32_t *state);
 extern void fiiox5_power_debug_state(uint32_t *state);
+extern void fiiox5_charge_debug_state(int *state);
 extern void fiiox5_headphone_fingerprint(uint32_t *state);
 extern void fiiox5_headphone_active_fingerprint(uint32_t *state);
 extern void fiiox5_cpu_debug_state(uint32_t *state);
@@ -1164,6 +1165,17 @@ void fiiox5_debug_serial_receive(const unsigned char *data, int length)
                                  (fingerprint[6] & 0x0f)),
                  (unsigned long)((fingerprint[7] << 4) |
                                  (fingerprint[8] & 0x0f)));
+        debug_send(reply);
+    }
+    else if (!strcmp(command, "charge"))
+    {
+        int c[11];
+        fiiox5_charge_debug_state(c);
+        snprintf(reply, sizeof(reply),
+                 "CHARGE r00=%02x r01=%02x r30=%02x r33=%02x r34=%02x "
+                 "policy=%d/%d off=%d limit=%d low=%d mv=%d\r\n",
+                 c[0], c[1], c[2], c[3], c[4], c[5], c[6], c[7], c[8],
+                 c[9], c[10]);
         debug_send(reply);
     }
     else if (!strcmp(command, "audioclk"))

@@ -918,6 +918,10 @@ struct user_settings
 #if !defined(SIMULATOR) && !defined(USB_NONE) && (defined(HAVE_USB_ADB) || defined(HAVE_USB_POWER))
     int usb_mode;
 #endif
+#ifdef FIIO_X5
+    int fiiox5_usb_charging; /* FIIOX5_CHARGE_* */
+    int fiiox5_usb_current;  /* FIIOX5_CURRENT_* */
+#endif
 #if defined(BUTTON_REC) || \
     (CONFIG_KEYPAD == GIGABEAT_PAD) || \
     (CONFIG_KEYPAD == IPOD_4G_PAD) || \

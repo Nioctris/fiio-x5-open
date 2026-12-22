@@ -34,6 +34,9 @@
 #include "crc32.h"
 #include "sound.h"
 #include "settings.h"
+#if defined(FIIO_X5) && !defined(SIMULATOR)
+#include "power-fiio_x5.h"
+#endif
 #include "debug.h"
 #include "usb.h"
 #include "backlight.h"
@@ -1114,6 +1117,11 @@ void settings_apply(bool read_disk)
 
 #ifdef HAVE_TOUCHPAD_DEADZONE
     touchpad_set_deadzone(global_settings.touchpad_deadzone);
+#endif
+
+#if defined(FIIO_X5) && !defined(SIMULATOR)
+    fiiox5_set_usb_charging(global_settings.fiiox5_usb_charging);
+    fiiox5_set_usb_current(global_settings.fiiox5_usb_current);
 #endif
 
 #ifdef HAVE_USB_CHARGING_ENABLE
