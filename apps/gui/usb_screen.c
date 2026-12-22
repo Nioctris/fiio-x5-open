@@ -40,6 +40,7 @@
 #include "skin_engine/skin_engine.h"
 #include "playlist.h"
 #include "misc.h"
+#include "powermgmt.h"
 #include "icons.h"
 
 #include "bitmaps/usblogo.h"
@@ -121,6 +122,10 @@ static bool handle_usb_events(struct viewport *title)
             usb_set_mode(USB_MODE_CHARGE);
             mode_changed = true;
         }
+        /* The host owns the cards here. Drop the request, or powermgmt cuts
+         * the power by force when its timeout runs out. */
+        if (button == SYS_POWEROFF || button == SYS_REBOOT)
+            cancel_shutdown();
 #endif
         if (button == SYS_CHARGER_DISCONNECTED)
             reset_runtime();

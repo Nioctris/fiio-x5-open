@@ -17211,3 +17211,54 @@
     *: "Finished"
   </voice>
 </phrase>
+<phrase>
+  id: LANG_FIIOX5_SHUTDOWN
+  desc: in the System menu, FiiO X5
+  user: core
+  <source>
+    *: none
+    fiiox5: "Shut Down"
+  </source>
+  <dest>
+    *: none
+    fiiox5: "Shut Down"
+  </dest>
+  <voice>
+    *: none
+    fiiox5: "Shut Down"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_FIIOX5_REBOOT
+  desc: in the System menu, FiiO X5; the player starts its original firmware
+  user: core
+  <source>
+    *: none
+    fiiox5: "Reboot to Stock Firmware"
+  </source>
+  <dest>
+    *: none
+    fiiox5: "Reboot to Stock Firmware"
+  </dest>
+  <voice>
+    *: none
+    fiiox5: "Reboot to Stock Firmware"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_FIIOX5_REBOOT_HINT
+  desc: second line of the reboot question, FiiO X5; Shortcuts is a button
+  user: core
+  <source>
+    *: none
+    fiiox5: "Hold Shortcuts for Rockbox"
+  </source>
+  <dest>
+    *: none
+    fiiox5: "Hold Shortcuts for Rockbox"
+  </dest>
+  <voice>
+    *: none
+    fiiox5: "Hold Shortcuts for Rockbox"
+  </voice>
+</phrase>

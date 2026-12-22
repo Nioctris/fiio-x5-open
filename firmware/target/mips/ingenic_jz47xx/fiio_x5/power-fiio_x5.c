@@ -13,6 +13,7 @@
 #define AXP192_ADDR                 0x34
 #define AXP192_REG_POWER_STATUS     0x00
 #define AXP192_REG_DCDC2_VOLTAGE    0x23
+#define AXP192_REG_SHUTDOWN         0x32
 #define AXP192_REG_INTERNAL_TEMP    0x5e
 #define AXP192_REG_ADC_ENABLE2      0x83
 #define AXP192_REG_ADC_INPUT_RANGE  0x85
@@ -28,6 +29,8 @@
 #define FIIOX5_HP_ACTIVE_SAMPLES    8
 #define FIIOX5_HP_PROBE_REGISTERS   5
 #define FIIOX5_HP_ACTIVE_REGISTERS  4
+
+#define AXP192_SHUTDOWN_OUTPUTS_OFF 0x80
 
 #define AXP192_STATUS_AC_PRESENT    0x80
 #define AXP192_STATUS_VBUS_PRESENT  0x20
@@ -276,6 +279,32 @@ void power_init(void)
     mutex_init(&axp192_i2c_mutex);
     axp192_i2c_mutex_ready = true;
     headphone_probe_active = false;
+}
+
+/* The AXP192 feeds the whole board, so switching the player off means asking it
+ * to drop its outputs. The stock firmware ends its shutdown with the same
+ * read-modify-write (FW2.7, 0x80031190).
+ *
+ * The button tick and a stuck main thread can both end up here, so neither the
+ * I2C mutex nor the I2C interrupt may be relied on. */
+void power_off(void)
+{
+    unsigned char value;
+
+    disable_irq();
+
+    for (int attempt = 0; attempt < 5; ++attempt)
+    {
+        if (i2c_polled_readreg(AXP192_ADDR, AXP192_REG_SHUTDOWN, &value) == 0)
+            i2c_polled_writereg(AXP192_ADDR, AXP192_REG_SHUTDOWN,
+                                value | AXP192_SHUTDOWN_OUTPUTS_OFF);
+        mdelay(200);
+    }
+
+    /* Still powered: the PMIC did not answer. The stock firmware can switch
+     * the player off, a halted CPU cannot. */
+    system_reboot();
+    while (1);
 }
 
 unsigned int power_input_status(void)

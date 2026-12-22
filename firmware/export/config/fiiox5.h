@@ -52,6 +52,10 @@
 #define CONFIG_CHARGING CHARGING_MONITOR
 #define HAVE_USB_POWER
 
+/* Hold Power to switch off; allowed on USB power too. */
+#define HAVE_SW_POWEROFF
+#define HAVE_POWEROFF_WHILE_CHARGING
+
 #define CFG_EXTAL 12000000
 
 #define CONFIG_STORAGE STORAGE_SD
@@ -106,7 +110,6 @@
 #define FIIO_X5_USB_HID_LINK
 #define FIIO_X5_USB_RECORDING
 #define FIIO_X5_FULL_FIRMWARE
-#define FIIO_X5_HOLD_DIAGNOSTIC_SCREEN
 #define FIIO_X5_HWSTUB_RECOVERY
 #if !defined(FIIO_X5_USB_DAC_PROFILE) && \
     !defined(FIIO_X5_USB_COMBO_PROFILE) && \

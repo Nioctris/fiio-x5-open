@@ -761,6 +761,14 @@ void system_exception_wait(void)
     /* USB boot can leave Power asserted when an early exception is shown. */
     while (1)
         asm volatile("ssnop");
+#elif defined(FIIO_X5)
+    /* Power is PB27, active low. The USB-boot chord can still hold it when an
+     * early exception is shown, so wait for a release before the press. */
+    while (!(REG_GPIO_PXPIN(1) & (1 << 27)))
+        asm volatile("ssnop");
+    mdelay(50);
+    while (REG_GPIO_PXPIN(1) & (1 << 27))
+        asm volatile("ssnop");
 #else
     /* check for power button without including any .h file */
     while(1)
@@ -772,6 +780,7 @@ void system_exception_wait(void)
 #endif
 }
 
+#ifndef FIIO_X5 /* switched off by its PMIC, see power-fiio_x5.c */
 void power_off(void)
 {
     REG_CPM_RSR = 0x0;
@@ -793,6 +802,7 @@ void power_off(void)
 
     while (1);
 }
+#endif /* !FIIO_X5 */
 
 void system_init(void)
 {

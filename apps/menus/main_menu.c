@@ -488,7 +488,36 @@ MENUITEM_FUNCTION(debug_menu_item, 0, ID2P(LANG_DEBUG),
 MENUITEM_FUNCTION(show_legal_item, 0, ID2P(LANG_LEGAL_NOTICES),
                   show_legal, NULL, Icon_NOICON);
 
+#ifdef FIIO_X5
+static int fiiox5_shutdown(void)
+{
+    sys_poweroff();
+    return 0;
+}
+
+/* A reset always goes through X-Boot, which starts the stock firmware, or
+ * factory.x5 from the card while Shortcuts is held. */
+static int fiiox5_reboot(void)
+{
+    static const char *lines[] = { ID2P(LANG_REBOOT_NOW),
+                                   ID2P(LANG_FIIOX5_REBOOT_HINT) };
+    static const struct text_message message = { lines, 2 };
+
+    if (gui_syncyesno_run(&message, NULL, NULL) == YESNO_YES)
+        sys_reboot();
+    return 0;
+}
+
+MENUITEM_FUNCTION(fiiox5_shutdown_item, 0, ID2P(LANG_FIIOX5_SHUTDOWN),
+                  fiiox5_shutdown, NULL, Icon_NOICON);
+MENUITEM_FUNCTION(fiiox5_reboot_item, 0, ID2P(LANG_FIIOX5_REBOOT),
+                  fiiox5_reboot, NULL, Icon_NOICON);
+#endif
+
 MAKE_MENU(info_menu, ID2P(LANG_SYSTEM), 0, Icon_System_menu,
+#ifdef FIIO_X5
+          &fiiox5_shutdown_item, &fiiox5_reboot_item,
+#endif
           &show_info_item, &show_credits_item,
           &show_runtime_item, &show_legal_item, &debug_menu_item);
 /*      INFO MENU                  */
