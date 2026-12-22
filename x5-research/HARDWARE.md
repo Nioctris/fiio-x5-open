@@ -365,8 +365,6 @@ Descriptors are eight words, read from uncached memory:
 | 4-6 | 0 | 0 | 0 |
 | 7, size | 0 | `0x00010001` | `0x01680190` |
 
-The next section is the original author's record and predates this work.
-
 ### Frame mark
 
 - The panel signals each scan with a rising edge on PB30, every 16.15 ms (62 Hz,
@@ -381,6 +379,8 @@ The next section is the original author's record and predates this work.
   measured; the estimate is 2.3 to 9.6 ms after line 0, line 160 is about 5.8 ms.
 - Channel 1 descriptors can be chained: with two that point to each other the
   controller takes the two frame buffers in turns.
+
+The next section is the original author's record and predates this work.
 
 ## Stock LCD memory layout
 
