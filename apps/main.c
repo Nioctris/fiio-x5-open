@@ -488,6 +488,10 @@ int main(void)
      * so codecs can always be installed through the monitor. */
     if (!dir_exists(ROCKBOX_DIR))
         global_settings.usb_mode = USB_MODE_DEBUG;
+    /* Files hands the cards to the computer. That is a choice for the moment,
+     * not a state to start the player in with a cable connected. */
+    else if (global_settings.usb_mode == USB_MODE_MASS_STORAGE)
+        global_settings.usb_mode = USB_MODE_CHARGE;
     usb_set_mode(global_settings.usb_mode);
     if (global_settings.usb_mode == USB_MODE_DAC)
         fiiox5_usb_dac_screen();
