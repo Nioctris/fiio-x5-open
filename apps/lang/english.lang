@@ -17330,3 +17330,20 @@
     fiiox5: "Pure DAC (No Sound Processing)"
   </voice>
 </phrase>
+<phrase>
+  id: LANG_LIST_SMOOTH_SCROLL
+  desc: in the list settings; lists glide instead of jumping by lines
+  user: core
+  <source>
+    *: none
+    fiiox5: "Smooth List Scrolling"
+  </source>
+  <dest>
+    *: none
+    fiiox5: "Smooth List Scrolling"
+  </dest>
+  <voice>
+    *: none
+    fiiox5: "Smooth List Scrolling"
+  </voice>
+</phrase>

@@ -9,6 +9,8 @@
 #define HAVE_QUICKSCREEN
 #define HAVE_TAGCACHE
 #define HAVE_VOLUME_IN_LIST
+/* Frames are fast enough to scroll lists smoothly */
+#define HAVE_LIST_ANIMATION
 #define HAVE_ALBUMART
 #define HAVE_BMP_SCALING
 #define HAVE_JPEG

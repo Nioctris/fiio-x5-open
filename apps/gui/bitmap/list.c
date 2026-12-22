@@ -448,6 +448,158 @@ void list_draw(struct screen *display, struct gui_synclist *list)
     display->set_viewport(last_vp);
 }
 
+#ifdef HAVE_LIST_ANIMATION
+/* Whether list_draw_animated() can stand in for list_draw() */
+bool list_can_animate(struct gui_synclist *list)
+{
+    return list->callback_draw_item == NULL && list->selected_size == 1 &&
+           (list->selection_color ||
+            list->cursor_style == SYNCLIST_CURSOR_COLOR ||
+            list->cursor_style == SYNCLIST_CURSOR_GRADIENT) &&
+           skinlist_get_line_count(SCREEN_MAIN, list) < 0;
+}
+
+/* Draw the rows that touch list_text, whose top is at pixel top of the list. */
+static void draw_animated_rows(struct screen *display,
+                               struct gui_synclist *list, int top, bool in_bar)
+{
+    extern char simplelist_buffer[SIMPLELIST_MAX_LINES * SIMPLELIST_MAX_LINELENGTH];
+    struct viewport *vp = *display->current_viewport;
+    struct line_desc linedes = LINE_DESC_DEFINIT;
+    const int line_height = list->line_height[SCREEN_MAIN];
+    const int icon_w = list_icon_width(SCREEN_MAIN);
+    const bool have_icons = list->callback_get_item_icon && list->show_icons;
+    const int first = MAX(top / line_height, 0);
+    const int base_indent =
+        list->scrollbar == (VP_IS_RTL(vp) ? SCROLLBAR_RIGHT : SCROLLBAR_LEFT) &&
+        list_get_nb_lines(list, SCREEN_MAIN) >= list->nb_items ?
+        SCROLLBAR_WIDTH : 0;
+
+    linedes.height = line_height;
+    if (!in_bar)
+        linedes.separator_height = abs(global_settings.list_separator_height);
+
+    struct list_putlineinfo_t info =
+    {
+        .x = 0, .vp = vp, .list = list, .icon_width = icon_w,
+        .have_icons = have_icons, .linedes = &linedes, .display = display
+    };
+
+    for (int i = first; i < list->nb_items &&
+                        i * line_height < top + vp->height; i++)
+    {
+        const unsigned char *s = list->callback_get_item_name(i, list->data,
+                                simplelist_buffer, sizeof(simplelist_buffer));
+        const unsigned char *name =
+            P2ID((unsigned char *)s) > VOICEONLY_DELIMITER ?
+            (const unsigned char *)"" : (const unsigned char *)P2STR(s);
+        int indent = 0, width, height;
+
+        while (*name == '\t')
+        {
+            indent += list->show_icons ? icon_w : display->getcharwidth();
+            name++;
+        }
+
+        linedes.style = STYLE_DEFAULT;
+        if (in_bar)
+        {
+            linedes.style = STYLE_NONE | STYLE_COLORED;
+            linedes.text_color = list->selection_color ?
+                list->selection_color->text_color :
+                (unsigned)global_settings.lst_color;
+        }
+        if (list->callback_get_item_color)
+        {
+            int c = list->callback_get_item_color(i, list->data);
+            if (c >= 0)
+            {
+                linedes.text_color = c;
+                linedes.style |= STYLE_COLORED;
+            }
+        }
+
+        display->getstringsize(name, &width, &height);
+        info.item_offset = gui_list_get_item_offset(list, width,
+                base_indent + (list->show_icons ? icon_w : 0), display, vp);
+        info.item_indent = indent + base_indent;
+        info.icon = list->callback_get_item_icon ?
+                    list->callback_get_item_icon(i, list->data) : Icon_NOICON;
+        info.y = i * line_height - top;
+        info.line = i;
+        info.dsp_text = name;
+        _default_listdraw_fn(&info);
+    }
+}
+
+/* Draw the list between two rows: view_y and bar_y are the pixel positions of
+ * the top of the screen and of the selection bar, counted from item 0. Call it
+ * after list_draw() has laid out the same list. */
+void list_draw_animated(struct gui_synclist *list, int view_y, int bar_y)
+{
+    struct screen *display = &screens[SCREEN_MAIN];
+    const int line_height = list->line_height[SCREEN_MAIN];
+    const int nb_lines = list_get_nb_lines(list, SCREEN_MAIN);
+    struct viewport rows = list_text[SCREEN_MAIN];
+    struct viewport *last_vp;
+
+    display->scroll_stop_viewport(&list_text[SCREEN_MAIN]);
+    rows.height = MIN(rows.height, nb_lines * line_height);
+    last_vp = display->set_viewport(&rows);
+    draw_animated_rows(display, list, view_y, false);
+
+    /* The bar is a window that shows the same rows in its own colours. */
+    int bar_top = bar_y - view_y;
+    int bar_height = line_height - abs(global_settings.list_separator_height);
+    int cut = MAX(-bar_top, 0);
+    struct viewport bar = rows;
+
+    bar.y += bar_top + cut;
+    bar.height = MIN(bar_height - cut, rows.height - bar_top - cut);
+    if (bar.height > 0)
+    {
+        unsigned start = global_settings.lss_color;
+        unsigned end = global_settings.lse_color;
+
+        if (list->selection_color)
+        {
+            start = list->selection_color->line_color;
+            end = list->selection_color->line_end_color;
+        }
+        else if (list->cursor_style == SYNCLIST_CURSOR_COLOR)
+            end = start;
+
+        display->set_viewport(&bar);
+        display->set_drawmode(DRMODE_FG);
+        display->gradient_fillrect_part(0, 0, bar.width, bar.height, start, end,
+                                        line_height, cut);
+        draw_animated_rows(display, list, view_y + bar_top + cut, true);
+        display->set_drawmode(DRMODE_SOLID);
+    }
+
+    if (list->scrollbar != SCROLLBAR_OFF && nb_lines < list->nb_items)
+    {
+        struct viewport vp = rows;
+
+        vp.width = SCROLLBAR_WIDTH;
+        vp.x = list->scrollbar == SCROLLBAR_RIGHT ? rows.x + rows.width :
+                                                   rows.x - SCROLLBAR_WIDTH;
+        display->set_viewport(&vp);
+        display->clear_viewport();
+        gui_scrollbar_draw(display, list->scrollbar == SCROLLBAR_LEFT ? 0 : 1,
+                           0, SCROLLBAR_WIDTH - 1, vp.height,
+                           list->nb_items * line_height, view_y,
+                           view_y + rows.height, VERTICAL);
+        rows.x = MIN(rows.x, vp.x);
+        rows.width += SCROLLBAR_WIDTH;
+    }
+
+    display->set_viewport(&rows);
+    display->update_viewport();
+    display->set_viewport(last_vp);
+}
+#endif /* HAVE_LIST_ANIMATION */
+
 #if defined(HAVE_TOUCHSCREEN)
 /* This needs to be fixed if we ever get more than 1 touchscreen on a target. */
 

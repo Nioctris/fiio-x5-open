@@ -334,6 +334,9 @@ MENUITEM_SETTING(disable_mainmenu_scrolling, &global_settings.disable_mainmenu_s
 MENUITEM_SETTING(screen_scroll_step, &global_settings.screen_scroll_step, NULL);
 MENUITEM_SETTING(scroll_paginated, &global_settings.scroll_paginated, NULL);
 MENUITEM_SETTING(list_wraparound, &global_settings.list_wraparound, NULL);
+#ifdef HAVE_LIST_ANIMATION
+MENUITEM_SETTING(list_smooth_scroll, &global_settings.list_smooth_scroll, NULL);
+#endif
 MENUITEM_SETTING(list_order, &global_settings.list_order, NULL);
 
 MAKE_MENU(scroll_settings_menu, ID2P(LANG_SCROLL_MENU), 0, Icon_NOICON,
@@ -348,6 +351,9 @@ MAKE_MENU(scroll_settings_menu, ID2P(LANG_SCROLL_MENU), 0, Icon_NOICON,
           &screen_scroll_step,
           &scroll_paginated,
           &list_wraparound,
+#ifdef HAVE_LIST_ANIMATION
+          &list_smooth_scroll,
+#endif
           &list_order,
 #ifndef HAVE_WHEEL_ACCELERATION
           &list_accel_start_delay, &list_accel_wait

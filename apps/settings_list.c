@@ -1446,6 +1446,10 @@ const struct settings_list settings[] = {
                 "screen scroll step", UNIT_PIXEL, 1, LCD_WIDTH, 1, NULL, NULL, NULL),
     OFFON_SETTING(0,scroll_paginated,LANG_SCROLL_PAGINATED,
                   false,"scroll paginated",NULL),
+#ifdef HAVE_LIST_ANIMATION
+    OFFON_SETTING(0, list_smooth_scroll, LANG_LIST_SMOOTH_SCROLL, true,
+                  "list smooth scrolling", NULL),
+#endif
     OFFON_SETTING(0,list_wraparound,LANG_LIST_WRAPAROUND,
                   true,"list wraparound",NULL),
     CHOICE_SETTING(0, list_order, LANG_LIST_ORDER,

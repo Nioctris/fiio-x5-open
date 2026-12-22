@@ -221,11 +221,97 @@ int gui_list_get_item_offset(struct gui_synclist * gui_list,
     return item_offset;
 }
 
+#ifdef HAVE_LIST_ANIMATION
+bool list_can_animate(struct gui_synclist *list);
+void list_draw_animated(struct gui_synclist *list, int view_y, int bar_y);
+
+/* The list on the move, if any. Positions are pixels from item 0, 24.8. */
+static struct
+{
+    struct gui_synclist *list;
+    int view, bar;
+    long tick;
+} list_anim;
+
+/* Cover a sixth of the way for each 10 ms, at least a quarter pixel. */
+static int list_anim_step(int from, int to, int ticks)
+{
+    while (ticks-- > 0 && from != to)
+    {
+        int step = (to - from) / 6;
+        if (abs(step) < 64)
+            step = to > from ? MIN(64, to - from) : MAX(-64, to - from);
+        from += step;
+    }
+    return from;
+}
+
+/* Move until the list has arrived or a button needs attention. */
+static void list_anim_run(struct gui_synclist *list)
+{
+    const int height = list->line_height[SCREEN_MAIN] << 8;
+    const int view = list->start_item[SCREEN_MAIN] * height;
+    const int bar = list->selected_item * height;
+
+    while (1)
+    {
+        long now = current_tick;
+        int ticks = MIN(MAX(now - list_anim.tick, 1), HZ/20);
+
+        list_anim.tick = now;
+        list_anim.view = list_anim_step(list_anim.view, view, ticks);
+        list_anim.bar = list_anim_step(list_anim.bar, bar, ticks);
+        if (abs(list_anim.view - view) < 256 && abs(list_anim.bar - bar) < 256)
+        {
+            gui_synclist_draw(list);
+            return;
+        }
+        list_draw_animated(list, list_anim.view >> 8, list_anim.bar >> 8);
+        if (button_queue_count() > 0)
+            return;
+        if (current_tick == now)
+            sleep(1);
+        else
+            yield();
+    }
+}
+
+/* Show a new selection, gliding there from the given old position. */
+static void list_draw_moved(struct gui_synclist *list, int start, int selected)
+{
+    const int height = list->line_height[SCREEN_MAIN] << 8;
+    const int limit = (list_get_nb_lines(list, SCREEN_MAIN) + 1) * height;
+
+    if (!global_settings.list_smooth_scroll || list_is_dirty(list) ||
+        !list_can_animate(list))
+    {
+        gui_synclist_draw(list);
+        return;
+    }
+    if (list_anim.list != list)
+    {
+        list_anim.list = list;
+        list_anim.view = start * height;
+        list_anim.bar = selected * height;
+        list_anim.tick = current_tick;
+    }
+    /* Wrapping around or falling far behind the wheel: do not fly there. */
+    if (abs(list->start_item[SCREEN_MAIN] * height - list_anim.view) > limit ||
+        abs(list->selected_item * height - list_anim.bar) > limit)
+        gui_synclist_draw(list);
+    else
+        list_anim_run(list);
+}
+#endif /* HAVE_LIST_ANIMATION */
+
 /*
  * Force a full screen update.
  */
 void gui_synclist_draw(struct gui_synclist *gui_list)
 {
+#ifdef HAVE_LIST_ANIMATION
+    list_anim.list = NULL;
+#endif
     if (list_is_dirty(gui_list))
     {
         list_init_viewports(gui_list);
@@ -283,6 +369,10 @@ static void gui_list_put_selection_on_screen(struct gui_synclist * gui_list,
     gui_list->y_pos = gui_list->start_item[SCREEN_MAIN] * gui_list->line_height[SCREEN_MAIN];
 #endif
 }
+
+#ifndef HAVE_LIST_ANIMATION
+#define list_draw_moved(list, start, selected) gui_synclist_draw(list)
+#endif
 
 static void edge_beep(struct gui_synclist * gui_list, bool wrap)
 {
@@ -607,6 +697,21 @@ bool gui_synclist_do_button(struct gui_synclist * lists, int *actionptr)
 {
     int action = *actionptr;
     static bool pgleft_allow_cancel = false;
+#ifdef HAVE_LIST_ANIMATION
+    const int old_start = lists->start_item[SCREEN_MAIN];
+    const int old_selected = lists->selected_item;
+
+    /* A button cut the movement short: finish it, or skip to its end. */
+    if (list_anim.list == lists)
+    {
+        if (action == ACTION_NONE || action == ACTION_UNKNOWN)
+            list_anim_run(lists);
+        else if (action != ACTION_STD_PREV && action != ACTION_STD_PREVREPEAT &&
+                 action != ACTION_STD_NEXT && action != ACTION_STD_NEXTREPEAT &&
+                 action != ACTION_LISTTREE_PGUP && action != ACTION_LISTTREE_PGDOWN)
+            gui_synclist_draw(lists);
+    }
+#endif
 
 #ifdef HAVE_WHEEL_ACCELERATION
     int next_item_modifier = button_apply_acceleration(get_action_data());
@@ -699,7 +804,7 @@ bool gui_synclist_do_button(struct gui_synclist * lists, int *actionptr)
 #ifndef HAVE_WHEEL_ACCELERATION
             if (button_queue_count() < FRAMEDROP_TRIGGER)
 #endif
-                gui_synclist_draw(lists);
+                list_draw_moved(lists, old_start, old_selected);
             yield();
             *actionptr = ACTION_STD_PREV;
             return true;
@@ -712,7 +817,7 @@ bool gui_synclist_do_button(struct gui_synclist * lists, int *actionptr)
 #ifndef HAVE_WHEEL_ACCELERATION
             if (button_queue_count() < FRAMEDROP_TRIGGER)
 #endif
-                gui_synclist_draw(lists);
+                list_draw_moved(lists, old_start, old_selected);
             yield();
             *actionptr = ACTION_STD_NEXT;
             return true;
@@ -762,7 +867,7 @@ bool gui_synclist_do_button(struct gui_synclist * lists, int *actionptr)
 #endif
                                           SCREEN_MAIN;
             gui_synclist_select_previous_page(lists, screen, false);
-            gui_synclist_draw(lists);
+            list_draw_moved(lists, old_start, old_selected);
             yield();
             *actionptr = ACTION_STD_NEXT;
         }
@@ -777,7 +882,7 @@ bool gui_synclist_do_button(struct gui_synclist * lists, int *actionptr)
 #endif
                                           SCREEN_MAIN;
             gui_synclist_select_next_page(lists, screen, false);
-            gui_synclist_draw(lists);
+            list_draw_moved(lists, old_start, old_selected);
             yield();
             *actionptr = ACTION_STD_PREV;
         }

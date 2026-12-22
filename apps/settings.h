@@ -595,6 +595,9 @@ struct user_settings
     bool browse_current; /* 1=goto current song,
                             0=goto previous location */
     bool scroll_paginated; /* 0=dont 1=do */
+#ifdef HAVE_LIST_ANIMATION
+    bool list_smooth_scroll; /* glide instead of jumping by lines */
+#endif
     bool list_wraparound;  /* wrap around to opposite end of list when scrolling */
     int  list_order;       /* order for numeric lists (ascending or descending) */
     int  scroll_speed;     /* long texts scrolling speed: 1-30 */
