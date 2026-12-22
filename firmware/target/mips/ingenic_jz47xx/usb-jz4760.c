@@ -47,7 +47,8 @@
 #define EP_NUMBER(ep)    (((int)(ep) - (int)&endpoints[0])/sizeof(struct usb_endpoint))
 #define EP_NUMBER2(ep)   (EP_NUMBER((ep))/2)
 #define TOTAL_EP()       (sizeof(endpoints)/sizeof(struct usb_endpoint))
-#define EP_IS_IN(ep)     (EP_NUMBER((ep))%2)
+/* endpoints[] holds the IN half of each pair first, see usb_drv_ep_init() */
+#define EP_IS_IN(ep)     (EP_NUMBER((ep))%2 == 0)
 
 #define TXCSR_WZC_BITS (USB_INCSR_SENTSTALL | USB_INCSR_UNDERRUN | USB_INCSR_FFNOTEMPT | USB_INCSR_INCOMPTX)
 #define RXCSR_WZC_BITS (USB_OUTCSR_SENTSTALL | USB_OUTCSR_OVERRUN | USB_OUTCSR_OUTPKTRDY)
