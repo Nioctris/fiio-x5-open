@@ -9,6 +9,9 @@
 #define HAVE_QUICKSCREEN
 #define HAVE_TAGCACHE
 #define HAVE_VOLUME_IN_LIST
+#define HAVE_ALBUMART
+#define HAVE_BMP_SCALING
+#define HAVE_JPEG
 
 #define LCD_WIDTH  400
 #define LCD_HEIGHT 360

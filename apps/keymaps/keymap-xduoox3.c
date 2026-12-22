@@ -225,6 +225,13 @@ static const struct button_mapping button_context_tree[] = {
     { ACTION_TREE_WPS,        BUTTON_POWER|BUTTON_REL,          BUTTON_POWER },
     { ACTION_TREE_STOP,       BUTTON_POWER|BUTTON_REPEAT,       BUTTON_POWER },
     { ACTION_TREE_HOTKEY,     BUTTON_HOME|BUTTON_REPEAT,        BUTTON_HOME},
+#if CONFIG_KEYPAD == FIIO_X5_PAD
+    /* X5: hold the upper-right Back key to return to Now Playing from lists
+     * and menus (short Back stays cancel/parent). action_code_worker() keeps
+     * the LAST exact match, so this must follow the tree hotkey entry on the
+     * same long press to take precedence over it. */
+    { ACTION_TREE_WPS,        BUTTON_BACK|BUTTON_REPEAT,        BUTTON_BACK },
+#endif
 
     LAST_ITEM_IN_LIST__NEXTLIST(CONTEXT_LIST)
 }; /* button_context_tree */
