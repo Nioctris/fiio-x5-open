@@ -16,7 +16,8 @@ Checked on one player with stock firmware 2.7:
   and 96 kHz are enabled too;
 - both card slots;
 - asynchronous USB DAC (UAC2, 16-bit, up to 96 kHz), no audio lost in
-  50 minutes with a Linux PC; also tested with an Android phone;
+  50 minutes with a Linux PC; also works with an Android phone and with
+  Windows 11, without installing a driver;
 - a DAC screen with level meters, a menu on a held center button and recording of
   the USB stream;
 - the display, a full frame in 14 ms;
