@@ -255,6 +255,14 @@ void pop_current_activity(void);
 void pop_current_activity_without_refresh(void);
 enum current_activity get_current_activity(void);
 
+#ifdef HAVE_LCD_TRANSITIONS
+#include "lcd-transition.h"
+/* lcd_transition_begin(), if the user wants that */
+void screen_transition(enum lcd_transition direction, bool sure);
+#else
+#define screen_transition(direction, sure) do { } while (0)
+#endif
+
 /* Format a sound value like: "-1.05 dB"    (negative values)
  *                            " 1.05 dB"    (positive values include leading space)
  */

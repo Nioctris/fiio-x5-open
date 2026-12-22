@@ -395,6 +395,9 @@ drivers/lcd-16bit.c
 #elif (LCD_DEPTH == 24) || (LCD_PIXELFORMAT == XRGB8888)
 drivers/lcd-24bit.c
 #endif /* LCD_DEPTH */
+#ifdef HAVE_LCD_TRANSITIONS
+drivers/lcd-transition.c
+#endif
 common/diacritic.c
 
 #ifdef HAVE_REMOTE_LCD

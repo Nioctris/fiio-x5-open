@@ -519,6 +519,9 @@ static void wps_lcd_activation_hook(unsigned short id, void *param)
 
 static void gwps_leave_wps(bool theme_enabled)
 {
+    /* Before the screen is cleared. Nothing happens if it has begun already. */
+    screen_transition(LCD_TRANSITION_BACK, false);
+
     FOR_NB_SCREENS(i)
     {
         struct gui_wps *gwps = skin_get_gwps(WPS, i);
@@ -821,6 +824,7 @@ long gui_wps_show(void)
 #endif /* def HAVE_HOTKEY */
             case ACTION_WPS_CONTEXT:
             {
+                screen_transition(LCD_TRANSITION_FORWARD, true);
                 gwps_leave_wps(true);
                 int retval = onplay(state->id3->path,
                        FILE_ATTR_AUDIO, CONTEXT_WPS, hotkey, ONPLAY_NO_CUSTOMACTION);
@@ -1031,6 +1035,7 @@ long gui_wps_show(void)
                 break;
 
             case ACTION_WPS_LIST_BOOKMARKS:
+                screen_transition(LCD_TRANSITION_FORWARD, true);
                 gwps_leave_wps(true);
                 if (bookmark_load_menu() == BOOKMARK_USB_CONNECTED)
                 {
@@ -1040,6 +1045,7 @@ long gui_wps_show(void)
                 break;
 
             case ACTION_WPS_CREATE_BOOKMARK:
+                screen_transition(LCD_TRANSITION_FORWARD, true);
                 gwps_leave_wps(true);
                 bookmark_create_menu();
                 restore = true;
@@ -1047,6 +1053,7 @@ long gui_wps_show(void)
 
             case ACTION_WPS_ID3SCREEN:
             {
+                screen_transition(LCD_TRANSITION_FORWARD, true);
                 gwps_leave_wps(true);
                 if (browse_id3(audio_current_track(),
                         playlist_get_display_index(),
@@ -1071,6 +1078,7 @@ long gui_wps_show(void)
                 break;
 #endif
             case ACTION_WPS_VIEW_PLAYLIST:
+                screen_transition(LCD_TRANSITION_FORWARD, true);
                 gwps_leave_wps(true);
                 return GO_TO_PLAYLIST_VIEWER;
                 break;

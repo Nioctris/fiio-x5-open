@@ -18,6 +18,7 @@
  *
  ****************************************************************************/
 
+#include "lcd-transition.h"
 #include "debug.h"
 #include "sim-ui-defines.h"
 #include "system.h"
@@ -132,6 +133,10 @@ void lcd_update(void)
 
 void lcd_update_rect(int x_start, int y_start, int width, int height)
 {
+#ifdef HAVE_LCD_TRANSITIONS
+    if (lcd_transition_holds_update())
+        return;
+#endif
 #ifdef HAVE_LCD_FLIP
     if (sim_lcd_flipped)
     {

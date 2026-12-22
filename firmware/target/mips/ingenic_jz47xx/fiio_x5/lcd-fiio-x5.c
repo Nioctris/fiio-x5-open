@@ -14,6 +14,7 @@
 #include "cpu.h"
 #include "kernel.h"
 #include "lcd.h"
+#include "lcd-transition.h"
 #include "system.h"
 #include <string.h>
 
@@ -1629,6 +1630,10 @@ void lcd_update_rect(int x, int y, int width, int height)
 
     if (FIIO_X5_LCD_BRINGUP_STAGE <= 2 || !lcd_ready)
         return;
+#ifdef HAVE_LCD_TRANSITIONS
+    if (lcd_transition_holds_update())
+        return;
+#endif
 
     if (x < 0)
     {

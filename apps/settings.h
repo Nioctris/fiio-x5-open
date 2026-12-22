@@ -595,6 +595,9 @@ struct user_settings
     bool browse_current; /* 1=goto current song,
                             0=goto previous location */
     bool scroll_paginated; /* 0=dont 1=do */
+#ifdef HAVE_LCD_TRANSITIONS
+    bool screen_transitions; /* slide from one screen to the next */
+#endif
 #ifdef HAVE_LIST_ANIMATION
     bool list_smooth_scroll; /* glide instead of jumping by lines */
 #endif

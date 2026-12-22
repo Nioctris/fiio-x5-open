@@ -4,6 +4,13 @@ Changes of this fork, newest first. The base is v142 of the original repository;
 its later versions v143-v145 are not included, except where noted. All versions
 run from RAM. "Tested" means tested on a player.
 
+## v142tr - not tested on a player yet
+
+- A new screen slides in from the right, and from the left on the way back:
+  menus, settings, folders, playback. Setting *Screen Transitions* in Display, on
+  by default. Pressing a button cuts it short. Plugins, the USB screens, the
+  quick screen and the pitch screen appear at once.
+
 ## v142te2 - 2026-12-22, tested
 
 - Lists and menus scroll smoothly, and the selection bar glides between lines.

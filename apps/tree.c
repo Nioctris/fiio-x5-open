@@ -89,6 +89,9 @@ static int lasttable, lastextra;
 #endif
 
 static bool reload_dir = false;
+#ifdef HAVE_LCD_TRANSITIONS
+static enum lcd_transition browse_way = LCD_TRANSITION_FORWARD;
+#endif
 
 static bool start_wps = false;
 static int curr_context = false;/* id3db or tree*/
@@ -422,6 +425,8 @@ static int update_dir(void)
             tc.currextra != lastextra ||
             reload_dir)
         {
+            if (!reload_dir && lasttable != -1)
+                screen_transition(browse_way, false);
             if (tagtree_load(&tc) < 0)
                 return -1;
 
@@ -437,6 +442,8 @@ static int update_dir(void)
         /* if the tc.currdir has been changed, reload it ...*/
         if (reload_dir || strncmp(tc.currdir, lastdir, sizeof(lastdir)))
         {
+            if (!reload_dir)
+                screen_transition(browse_way, false);
             if (ft_load(&tc, NULL) < 0)
                 return -1;
             strmemccpy(lastdir, tc.currdir, MAX_PATH);
@@ -788,6 +795,9 @@ static int dirbrowse(void)
         #endif
         switch ( button ) {
             case ACTION_STD_OK:
+#ifdef HAVE_LCD_TRANSITIONS
+                browse_way = LCD_TRANSITION_FORWARD;
+#endif
                 /* nothing to do if no files to display */
                 if ( numentries == 0 )
                     break;
@@ -826,6 +836,9 @@ static int dirbrowse(void)
                 break;
 
             case ACTION_STD_CANCEL:
+#ifdef HAVE_LCD_TRANSITIONS
+                browse_way = LCD_TRANSITION_BACK;
+#endif
                 exit_to_new_screen(0);
                 if (*tc.dirfilter > NUM_FILTER_MODES && tc.dirlevel < 1) {
                     exit_func = true;

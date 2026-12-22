@@ -17347,3 +17347,20 @@
     fiiox5: "Smooth List Scrolling"
   </voice>
 </phrase>
+<phrase>
+  id: LANG_SCREEN_TRANSITIONS
+  desc: in the display settings; a new screen slides in from the side
+  user: core
+  <source>
+    *: none
+    fiiox5: "Screen Transitions"
+  </source>
+  <dest>
+    *: none
+    fiiox5: "Screen Transitions"
+  </dest>
+  <voice>
+    *: none
+    fiiox5: "Screen Transitions"
+  </voice>
+</phrase>

@@ -1804,8 +1804,30 @@ static enum current_activity
         current_activity[MAX_ACTIVITY_DEPTH] = {ACTIVITY_UNKNOWN};
 static int current_activity_top = 0;
 
+#ifdef HAVE_LCD_TRANSITIONS
+void screen_transition(enum lcd_transition direction, bool sure)
+{
+    if (global_settings.screen_transitions)
+        lcd_transition_begin(direction, sure);
+}
+
+/* These draw in their own way, or lie on top of the last screen. */
+static bool activity_slides(enum current_activity screen)
+{
+    return screen != ACTIVITY_PLUGIN && screen != ACTIVITY_USBSCREEN &&
+           screen != ACTIVITY_RECORDING && screen != ACTIVITY_QUICKSCREEN &&
+           screen != ACTIVITY_PITCHSCREEN;
+}
+#endif
+
 static void push_current_activity_refresh(enum current_activity screen, bool refresh)
 {
+#ifdef HAVE_LCD_TRANSITIONS
+    if (activity_slides(screen))
+        screen_transition(LCD_TRANSITION_FORWARD, screen == ACTIVITY_WPS);
+    else
+        lcd_transition_end(false);
+#endif
     current_activity[current_activity_top++] = screen;
     FOR_NB_SCREENS(i)
     {
@@ -1819,6 +1841,11 @@ static void push_current_activity_refresh(enum current_activity screen, bool ref
 
 static void pop_current_activity_refresh(bool refresh)
 {
+#ifdef HAVE_LCD_TRANSITIONS
+    enum current_activity left = get_current_activity();
+    if (activity_slides(left))
+        screen_transition(LCD_TRANSITION_BACK, left == ACTIVITY_WPS);
+#endif
     current_activity_top--;
     FOR_NB_SCREENS(i)
     {

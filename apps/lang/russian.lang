@@ -17138,3 +17138,20 @@
     fiiox5: "Плавная прокрутка списков"
   </voice>
 </phrase>
+<phrase>
+  id: LANG_SCREEN_TRANSITIONS
+  desc: in the display settings; a new screen slides in from the side
+  user: core
+  <source>
+    *: none
+    fiiox5: "Screen Transitions"
+  </source>
+  <dest>
+    *: none
+    fiiox5: "Плавная смена экранов"
+  </dest>
+  <voice>
+    *: none
+    fiiox5: "Плавная смена экранов"
+  </voice>
+</phrase>

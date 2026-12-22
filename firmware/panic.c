@@ -23,6 +23,7 @@
 #include <stdarg.h>
 #include <string.h>
 #include "panic.h"
+#include "lcd-transition.h"
 #include "lcd.h"
 #include "font.h"
 #include "debug.h"
@@ -92,6 +93,7 @@ void panicf( const char *fmt, ...)
 #endif
 #endif /* SIMULATOR */
 
+    lcd_transition_drop();
     va_start( ap, fmt );
     vsnprintf( panic_buf, sizeof(panic_buf), fmt, ap );
     va_end( ap );

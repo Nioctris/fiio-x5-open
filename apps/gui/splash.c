@@ -18,6 +18,7 @@
  * KIND, either express or implied.
  *
  ****************************************************************************/
+#include "lcd-transition.h"
 #include "stdarg.h"
 #include "string.h"
 #include "rbunicode.h"
@@ -84,6 +85,9 @@ static bool splash_internal(struct screen * screen, const char *fmt, va_list ap,
                             struct viewport *vp, int addl_lines)
 {
     static const char matchstr[] = "\r\n\f\v\t\b";
+
+    /* It may be gone before anything waits for a button. */
+    lcd_transition_end(false);
     static int max_width[NB_SCREENS] = {0};
     static int max_height[NB_SCREENS] = {0};
 #ifndef BOOTLOADER

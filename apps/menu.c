@@ -408,6 +408,7 @@ int do_menu(const struct menu_item_ex *start_menu, int *start_selected,
     touchscreen_set_mode(global_settings.touch_mode);
 #endif
 
+    screen_transition(LCD_TRANSITION_FORWARD, false);
     title = init_title(menu, &icon, buf, sizeof buf);
     FOR_NB_SCREENS(i)
     {
@@ -625,6 +626,7 @@ int do_menu(const struct menu_item_ex *start_menu, int *start_selected,
 
             if (stack_top > 0)
             {
+                screen_transition(LCD_TRANSITION_BACK, false);
                 stack_top--;
                 menu = mstack[stack_top].menu;
                 int msel = mstack[stack_top].selected;
@@ -668,6 +670,7 @@ int do_menu(const struct menu_item_ex *start_menu, int *start_selected,
                 case MT_MENU:
                     if (stack_top < MAX_MENUS)
                     {
+                        screen_transition(LCD_TRANSITION_FORWARD, false);
                         mstack[stack_top].menu = menu;
                         mstack[stack_top].selected = selected;
                         stack_top++;
@@ -722,6 +725,7 @@ int do_menu(const struct menu_item_ex *start_menu, int *start_selected,
                     }
                     else if (stack_top < MAX_MENUS)
                     {
+                        screen_transition(LCD_TRANSITION_FORWARD, false);
                         mstack[stack_top].menu = menu;
                         mstack[stack_top].selected = selected;
                         stack_top++;
@@ -800,6 +804,8 @@ int do_menu(const struct menu_item_ex *start_menu, int *start_selected,
                             gui_synclist_get_sel_pos(&lists), menu);
     }
 
+    if (menu != &root_menu_ && (ret == GO_TO_PREVIOUS || ret == GO_TO_ROOT))
+        screen_transition(LCD_TRANSITION_BACK, false);
     FOR_NB_SCREENS(i)
     {
         sb_set_persistent_title(lists.title, lists.title_icon, i);

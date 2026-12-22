@@ -615,6 +615,10 @@ static int codepage_callback(int action,
 MENUITEM_SETTING(codepage_setting, &global_settings.default_codepage, codepage_callback);
 
 
+#ifdef HAVE_LCD_TRANSITIONS
+MENUITEM_SETTING(screen_transitions, &global_settings.screen_transitions, NULL);
+#endif
+
 MAKE_MENU(display_menu, ID2P(LANG_DISPLAY),
             NULL, Icon_Display_menu,
             &lcd_settings,
@@ -622,6 +626,9 @@ MAKE_MENU(display_menu, ID2P(LANG_DISPLAY),
             &lcd_remote_settings,
 #endif
             &scroll_settings_menu,
+#ifdef HAVE_LCD_TRANSITIONS
+            &screen_transitions,
+#endif
             &peak_meter_menu,
             &codepage_setting,
 #ifdef HAVE_TOUCHSCREEN

@@ -17,6 +17,7 @@
  * KIND, either express or implied.
  *
  ****************************************************************************/
+#include "lcd-transition.h"
 #include "config.h"
 #include "system.h"
 #include "kernel.h"
@@ -202,6 +203,8 @@ void button_clear_pressed(void)
 
 long button_get_w_tmo(int ticks)
 {
+    lcd_transition_idle();
+
     struct queue_event ev;
     button_queue_wait(&ev, ticks);
 

@@ -11,6 +11,8 @@
 #define HAVE_VOLUME_IN_LIST
 /* Frames are fast enough to scroll lists smoothly */
 #define HAVE_LIST_ANIMATION
+/* ... and to slide from one screen to the next */
+#define HAVE_LCD_TRANSITIONS
 #define HAVE_ALBUMART
 #define HAVE_BMP_SCALING
 #define HAVE_JPEG
