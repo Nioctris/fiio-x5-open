@@ -51,7 +51,8 @@ playlist_viewer.c
 plugin.c
 root_menu.c
 screens.c
-#ifdef FIIO_X5_USB_MODE_SELECTOR
+#if defined(FIIO_X5_USB_MODE_SELECTOR) || \
+    (defined(FIIO_X5) && defined(SIMULATOR))
 fiiox5_usb_ui.c
 #endif
 settings.c

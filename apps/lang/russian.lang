@@ -17172,3 +17172,343 @@
     fiiox5: "Скорость USB-ЦАП"
   </voice>
 </phrase>
+<phrase>
+  id: LANG_FIIOX5_DAC_PLAYING
+  desc: on the USB DAC screen
+  user: core
+  <source>
+    *: none
+    fiiox5: "Playing"
+  </source>
+  <dest>
+    *: none
+    fiiox5: "Звук идёт"
+  </dest>
+  <voice>
+    *: none
+    fiiox5: "Звук идёт"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_FIIOX5_DAC_SILENT
+  desc: on the USB DAC screen
+  user: core
+  <source>
+    *: none
+    fiiox5: "No sound"
+  </source>
+  <dest>
+    *: none
+    fiiox5: "Звука нет"
+  </dest>
+  <voice>
+    *: none
+    fiiox5: "Звука нет"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_FIIOX5_DAC_WAITING
+  desc: on the USB DAC screen
+  user: core
+  <source>
+    *: none
+    fiiox5: "Waiting for a host"
+  </source>
+  <dest>
+    *: none
+    fiiox5: "Жду подключения"
+  </dest>
+  <voice>
+    *: none
+    fiiox5: "Жду подключения"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_FIIOX5_DAC_NO_ANSWER
+  desc: on the USB DAC screen
+  user: core
+  <source>
+    *: none
+    fiiox5: "No answer from host"
+  </source>
+  <dest>
+    *: none
+    fiiox5: "Хост не отвечает"
+  </dest>
+  <voice>
+    *: none
+    fiiox5: "Хост не отвечает"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_FIIOX5_DAC_BUFFER
+  desc: on the USB DAC screen
+  user: core
+  <source>
+    *: none
+    fiiox5: "Buffer"
+  </source>
+  <dest>
+    *: none
+    fiiox5: "Буфер"
+  </dest>
+  <voice>
+    *: none
+    fiiox5: "Буфер"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_FIIOX5_DAC_SOUND
+  desc: on the USB DAC screen
+  user: core
+  <source>
+    *: none
+    fiiox5: "Sound"
+  </source>
+  <dest>
+    *: none
+    fiiox5: "Обработка"
+  </dest>
+  <voice>
+    *: none
+    fiiox5: "Обработка"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_FIIOX5_DAC_LOST
+  desc: on the USB DAC screen
+  user: core
+  <source>
+    *: none
+    fiiox5: "Lost"
+  </source>
+  <dest>
+    *: none
+    fiiox5: "Потери"
+  </dest>
+  <voice>
+    *: none
+    fiiox5: "Потери"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_FIIOX5_DAC_BREAKS
+  desc: on the USB DAC screen
+  user: core
+  <source>
+    *: none
+    fiiox5: "Breaks"
+  </source>
+  <dest>
+    *: none
+    fiiox5: "Перерывы"
+  </dest>
+  <voice>
+    *: none
+    fiiox5: "Перерывы"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_FIIOX5_DAC_REC_HINT
+  desc: on the USB DAC screen
+  user: core
+  <source>
+    *: none
+    fiiox5: "Hold Shortcuts to record"
+  </source>
+  <dest>
+    *: none
+    fiiox5: "Удерживай Shortcuts для записи"
+  </dest>
+  <voice>
+    *: none
+    fiiox5: "Удерживай Shortcuts для записи"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_FIIOX5_DAC_REC_ARMED
+  desc: on the USB DAC screen
+  user: core
+  <source>
+    *: none
+    fiiox5: "Recording starts with the sound"
+  </source>
+  <dest>
+    *: none
+    fiiox5: "Запись начнётся со звуком"
+  </dest>
+  <voice>
+    *: none
+    fiiox5: "Запись начнётся со звуком"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_FIIOX5_DAC_REC_BUSY
+  desc: on the USB DAC screen
+  user: core
+  <source>
+    *: none
+    fiiox5: "Please wait..."
+  </source>
+  <dest>
+    *: none
+    fiiox5: "Подожди..."
+  </dest>
+  <voice>
+    *: none
+    fiiox5: "Подожди..."
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_FIIOX5_DAC_REC_SAVED
+  desc: on the USB DAC screen
+  user: core
+  <source>
+    *: none
+    fiiox5: "Saved"
+  </source>
+  <dest>
+    *: none
+    fiiox5: "Сохранено"
+  </dest>
+  <voice>
+    *: none
+    fiiox5: "Сохранено"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_FIIOX5_DAC_REC_ERROR
+  desc: on the USB DAC screen
+  user: core
+  <source>
+    *: none
+    fiiox5: "Recording failed, error"
+  </source>
+  <dest>
+    *: none
+    fiiox5: "Запись не удалась, ошибка"
+  </dest>
+  <voice>
+    *: none
+    fiiox5: "Запись не удалась, ошибка"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_FIIOX5_DAC_REC
+  desc: on the USB DAC screen
+  user: core
+  <source>
+    *: none
+    fiiox5: "Recording"
+  </source>
+  <dest>
+    *: none
+    fiiox5: "Запись"
+  </dest>
+  <voice>
+    *: none
+    fiiox5: "Запись"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_FIIOX5_DAC_MENU
+  desc: on the USB DAC screen and in its menu
+  user: core
+  <source>
+    *: none
+    fiiox5: "USB DAC"
+  </source>
+  <dest>
+    *: none
+    fiiox5: "USB-ЦАП"
+  </dest>
+  <voice>
+    *: none
+    fiiox5: "USB-ЦАП"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_FIIOX5_DAC_MENU_HINT
+  desc: on the USB DAC screen and in its menu
+  user: core
+  <source>
+    *: none
+    fiiox5: "Hold the center button for the menu"
+  </source>
+  <dest>
+    *: none
+    fiiox5: "Удерживай центр для меню"
+  </dest>
+  <voice>
+    *: none
+    fiiox5: "Удерживай центр для меню"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_FIIOX5_DAC_REC_START
+  desc: on the USB DAC screen and in its menu
+  user: core
+  <source>
+    *: none
+    fiiox5: "Start Recording"
+  </source>
+  <dest>
+    *: none
+    fiiox5: "Начать запись"
+  </dest>
+  <voice>
+    *: none
+    fiiox5: "Начать запись"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_FIIOX5_DAC_REC_STOP
+  desc: on the USB DAC screen and in its menu
+  user: core
+  <source>
+    *: none
+    fiiox5: "Stop Recording"
+  </source>
+  <dest>
+    *: none
+    fiiox5: "Остановить запись"
+  </dest>
+  <voice>
+    *: none
+    fiiox5: "Остановить запись"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_FIIOX5_METER_SCALE
+  desc: level meters of the USB DAC screen
+  user: core
+  <source>
+    *: none
+    fiiox5: "Level Meter Scale"
+  </source>
+  <dest>
+    *: none
+    fiiox5: "Шкала индикаторов"
+  </dest>
+  <voice>
+    *: none
+    fiiox5: "Шкала индикаторов"
+  </voice>
+</phrase>
+<phrase>
+  id: LANG_FIIOX5_METER_FULL
+  desc: level meters of the USB DAC screen
+  user: core
+  <source>
+    *: none
+    fiiox5: "Full"
+  </source>
+  <dest>
+    *: none
+    fiiox5: "Полная"
+  </dest>
+  <voice>
+    *: none
+    fiiox5: "Полная"
+  </voice>
+</phrase>

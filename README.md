@@ -17,6 +17,8 @@ Checked on one player with stock firmware 2.7:
 - both card slots;
 - asynchronous USB DAC (UAC2, 16-bit, up to 96 kHz), no audio lost in
   50 minutes with a Linux PC; also tested with an Android phone;
+- a DAC screen with level meters, a menu on a held center button and recording of
+  the USB stream;
 - the display, a full frame in 14 ms;
 - USB modes Files, Charging, DAC and Dev;
 - power off (hold Power), reboot (hold Shortcuts and Power), and control of USB charging and input current.

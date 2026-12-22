@@ -191,6 +191,11 @@ static void usb_schedule_mode_change(void)
     if (usb_mode_reconnect_ready)
         queue_post(&usb_queue, USB_MODE_CHANGED, 0);
 }
+
+void usb_reconnect(void)
+{
+    usb_schedule_mode_change();
+}
 #endif
 #ifdef USB_ENABLE_HID
 static bool usb_hid = true;

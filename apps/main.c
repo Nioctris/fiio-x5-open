@@ -499,6 +499,11 @@ int main(void)
         splashf(HZ / 2, "USB MODE\n%s",
                 fiiox5_usb_mode_name(global_settings.usb_mode));
 #endif
+#if defined(FIIO_X5) && defined(SIMULATOR)
+    extern int fiiox5_usb_dac_screen(void);
+    if (getenv("X5_USB_DEMO") != NULL)
+        fiiox5_usb_dac_screen();
+#endif
     /* no calls INIT_ATTR functions after this point anymore!
      * see definition of INIT_ATTR in config.h */
     CHART(">root_menu");

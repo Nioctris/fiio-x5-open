@@ -4,6 +4,26 @@ Changes of this fork, newest first. The base is v142 of the original repository;
 its later versions v143-v145 are not included, except where noted. All versions
 run from RAM. "Tested" means tested on a player.
 
+## v142zoom - 2026-12-22, tested
+
+- New layout of the DAC screen, in the style of the X5 Dark theme and with its
+  fonts: the title no longer overlaps the meters and scrolls if it is long,
+  figures stand in two columns, and texts follow the chosen language. The LCD
+  update counter is gone.
+- The level meters move with every scan of the panel, up to 62 times a second
+  instead of 20. They have 50 segments of 1 dB with a colour gradient, and a mark
+  that holds the peak for 0.7 s. All that changes goes out in one update.
+- The meters zoom in on the music: when its level changes little, that part of
+  the scale (at least 12 dB) fills the whole width; with more than 32 dB between
+  quiet and loud all 50 dB are shown. The ends are labelled in dB and the colours
+  keep telling the real level. "Level Meter Scale" in the menu turns it off.
+- Holding the center button on that screen opens a menu with everything that
+  concerns the DAC: recording, sound settings, Pure DAC, USB speed, charging,
+  input current and USB mode. A new USB speed takes effect on leaving the menu:
+  the player reconnects by itself.
+- The simulator can show that screen with a pretended host: start it with
+  `X5_USB_DEMO=play`, or another scene from `apps/fiiox5_usb_sim.h`.
+
 ## v142brk - 2026-12-22, tested
 
 - The DAC screen counts pauses of the stream apart from lost audio: `LOST` is

@@ -57,7 +57,7 @@
 #include "plugin.h"
 #include "onplay.h"
 #include "misc.h"
-#ifdef FIIO_X5_USB_MODE_SELECTOR
+#ifdef FIIO_X5
 #include "fiiox5_usb_ui.h"
 #endif
 
@@ -455,6 +455,56 @@ MENUITEM_SETTING(fiiox5_usb_current, &global_settings.fiiox5_usb_current,
                  NULL);
 MENUITEM_SETTING(fiiox5_pure_dac, &global_settings.fiiox5_pure_dac, NULL);
 MENUITEM_SETTING(fiiox5_usb_speed, &global_settings.fiiox5_usb_speed, NULL);
+MENUITEM_SETTING(fiiox5_meter_scale, &global_settings.fiiox5_meter_scale,
+                 NULL);
+#endif
+
+#ifdef FIIO_X5
+/* Held center button on the USB DAC screen */
+static char *usb_record_name(int selected_item, void *data,
+                             char *buffer, size_t buffer_len)
+{
+    (void)selected_item; (void)data; (void)buffer; (void)buffer_len;
+    return fiiox5_usb_record_wanted() ? ID2P(LANG_FIIOX5_DAC_REC_STOP) :
+                                        ID2P(LANG_FIIOX5_DAC_REC_START);
+}
+MENUITEM_FUNCTION_DYNTEXT(fiiox5_usb_record, 0, fiiox5_usb_record_toggle,
+                          usb_record_name, NULL, NULL, NULL, Icon_Recording);
+
+#ifdef FIIO_X5_USB_MODE_SELECTOR
+/* Another mode ends the DAC screen, so close its menu too. */
+static int dac_change_usb_mode(void)
+{
+    do_setting_from_menu(&usb_mode, NULL);
+    fiiox5_usb_mode_callback(ACTION_EXIT_MENUITEM, &usb_mode, NULL);
+    if (usb_get_mode() == USB_MODE_DAC)
+        return 0;
+    splashf(HZ / 2, "USB MODE\n%s", fiiox5_usb_mode_name(usb_get_mode()));
+    return 1;
+}
+MENUITEM_FUNCTION(dac_usb_mode, MENU_FUNC_CHECK_RETVAL, ID2P(LANG_USB_MODE),
+                  dac_change_usb_mode, NULL, Icon_Menu_setting);
+#endif
+
+MAKE_MENU(fiiox5_dac_menu, ID2P(LANG_FIIOX5_DAC_MENU), NULL, Icon_Audio,
+            &fiiox5_usb_record,
+            &sound_settings,
+            &fiiox5_pure_dac,
+            &fiiox5_meter_scale,
+            &fiiox5_usb_speed,
+            &fiiox5_usb_charging,
+            &fiiox5_usb_current,
+#ifdef FIIO_X5_USB_MODE_SELECTOR
+            &dac_usb_mode,
+#endif
+         );
+
+int fiiox5_usb_dac_menu(void)
+{
+    int ret = do_menu(&fiiox5_dac_menu, NULL, NULL, false);
+    settings_save();
+    return ret;
+}
 #endif
 
 MAKE_MENU(usb_menu, ID2P(LANG_USB_MENU), 0, Icon_NOICON,

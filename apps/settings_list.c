@@ -2124,6 +2124,9 @@ const struct settings_list settings[] = {
                    "usb dac speed", "auto,high,full",
                    fiiox5_set_usb_speed, 3, ID2P(LANG_AUTO),
                    "480 Mbit/s", "12 Mbit/s"),
+    CHOICE_SETTING(0, fiiox5_meter_scale, LANG_FIIOX5_METER_SCALE, 0,
+                   "usb dac meter scale", "auto,full", NULL, 2,
+                   ID2P(LANG_AUTO), ID2P(LANG_FIIOX5_METER_FULL)),
 #endif
 #ifdef HAVE_USB_CHARGING_ENABLE
     CHOICE_SETTING(0, usb_charging, LANG_USB_CHARGING, TARGET_USB_CHARGING_DEFAULT, "usb charging",

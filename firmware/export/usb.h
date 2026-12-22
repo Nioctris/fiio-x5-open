@@ -238,6 +238,9 @@ void usb_charging_maxcurrent_change(int maxcurrent);
 int usb_charging_maxcurrent(void);
 #endif /* HAVE_USB_CHARGING_ENABLE */
 void usb_set_mode(int mode);
+#ifdef FIIO_X5_USB_MODE_SELECTOR
+void usb_reconnect(void); /* enumerate again in the same mode */
+#endif
 int usb_get_mode(void);
 #endif /* HAVE_USB_POWER */
 #ifdef HAVE_USBSTACK
