@@ -60,14 +60,16 @@ static inline void usb_audio_feedback_update(
                       (1 << USB_AUDIO_FEEDBACK_FILTER_SHIFT);
 }
 
-/* Samples per microframe in 16.16 at high speed, samples per frame in 10.14 at
- * full speed. */
+/* Samples per microframe at high speed, per frame at full speed. 16.16 in four
+ * bytes in both cases: USB 2.0 asks for 10.14 in three at full speed, but USB
+ * Audio 2.0 hosts expect this (USB Audio Player PRO drops three bytes, Windows
+ * is reported to need four) and Linux takes either. */
 static inline uint32_t usb_audio_feedback_value(
     const struct usb_audio_feedback_state *state, uint32_t frequency,
     bool high_speed)
 {
     uint32_t nominal = high_speed ? frequency * 8192u / 1000u :
-                                    frequency * 16384u / 1000u;
+                                    frequency * 8192u / 125u;
 
     if (!state->valid)
         return nominal;

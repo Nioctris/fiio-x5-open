@@ -928,6 +928,7 @@ struct user_settings
     int fiiox5_usb_charging; /* FIIOX5_CHARGE_* */
     int fiiox5_usb_current;  /* FIIOX5_CURRENT_* */
     bool fiiox5_pure_dac;    /* no DSP on the USB stream */
+    int fiiox5_usb_speed;    /* USB DAC, FIIOX5_USB_SPEED_* */
 #endif
 #if defined(BUTTON_REC) || \
     (CONFIG_KEYPAD == GIGABEAT_PAD) || \

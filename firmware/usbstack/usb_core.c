@@ -202,6 +202,7 @@ static int usb_no_host_callback(struct timeout *tmo)
 static struct usb_ctrlrequest handling_request;
 static struct usb_ctrlrequest pending_request;
 static volatile bool have_pending_request;
+static volatile bool request_aborted; /* while a driver was handling it */
 
 /* control endpoint typical state flow
  * READY -setup_received(IN, wLength==0)->
@@ -495,6 +496,7 @@ void usb_core_exit(void)
     }
     int oldlevel = disable_irq_save();
     have_pending_request = false;
+    request_aborted = false;
     bus_reset_pending = false;
     set_ep0_state(EP0_READY);
     restore_irq(oldlevel);
@@ -1222,6 +1224,7 @@ static void usb_core_control_request_handler(struct usb_ctrlrequest* req, uint8_
 static void do_bus_reset(void) {
     usb_address = 0;
     usb_state = DEFAULT;
+    request_aborted = false;
     bus_reset_pending = false;
     set_ep0_state(EP0_READY);
 }
@@ -1257,6 +1260,7 @@ static void signal_xfer_complete(int ep, struct usb_ctrlrequest* req, int status
 }
 
 static void process_setup_request(struct usb_ctrlrequest* req) {
+    request_aborted = false;
     set_ep0_state(req->bRequestType & USB_DIR_IN ? EP0_HANDLING_TX_CONTROL : EP0_HANDLING_RX_CONTROL);
 
     if(ep0_state == EP0_HANDLING_TX_CONTROL || req->wLength == 0) {
@@ -1267,6 +1271,7 @@ static void process_setup_request(struct usb_ctrlrequest* req) {
     /* start control out data phase without usb thread interaction */
     if(req->wLength > sizeof(usb_control_data)) {
         logf("usb_core: control write too large %u > %u", req->wLength, sizeof(usb_control_data));
+        set_ep0_state(EP0_READY);
         usb_drv_stall(EP_CONTROL, true, false);
         return;
     }
@@ -1402,10 +1407,32 @@ void usb_core_setup_received(struct usb_ctrlrequest* req) {
     process_setup_request(&handling_request);
 }
 
+/* The host ended a control transfer early. Called by the usb-drv, from interrupt
+ * context, before it reports the next request. */
+void usb_core_setup_aborted(void) {
+    have_pending_request = false;
+    if(bus_reset_pending) {
+        return;
+    }
+    if(ep0_state == EP0_HANDLING_TX_CONTROL || ep0_state == EP0_HANDLING_RX_CONTROL) {
+        /* a driver is working on it: drop its response */
+        request_aborted = true;
+    } else {
+        set_ep0_state(EP0_READY);
+    }
+}
+
 void usb_core_control_response(enum usb_control_response response, const void* data, size_t size) {
     logf("usb_core: response ack=%d size=%u ep0_state=%d tick=%lu", response, size, ep0_state, current_tick);
 
     if((ep0_state == EP0_HANDLING_TX_CONTROL || ep0_state == EP0_HANDLING_RX_CONTROL) && check_for_new_setup()) {
+        return;
+    }
+
+    if(request_aborted) {
+        /* the host has given up on this request, nobody waits for an answer */
+        request_aborted = false;
+        set_ep0_state(EP0_READY);
         return;
     }
 
@@ -1422,7 +1449,9 @@ void usb_core_control_response(enum usb_control_response response, const void* d
             set_ep0_state(EP0_EXPECT_TX_STATUS_COMP);
             usb_drv_recv_nonblocking(EP_CONTROL, NULL, 0);
         } else {
-            /* control-in data phase */
+            /* control-in data phase: never more than the host asked for, it
+             * would take that for an error */
+            size = MIN(size, handling_request.wLength);
             set_ep0_state(EP0_EXPECT_TX_DATA_STATUS_COMP);
             /* prepare for a status packet before sending data.
              * note that it is driver and host-dependent that which completion

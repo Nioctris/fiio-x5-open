@@ -272,9 +272,18 @@ The control bits for the PLL1 source, enable and lock are not included in
 
 > **In this fork** the DAC is an asynchronous UAC2 device, `0525:a4c0`. A
 > feedback endpoint reports the player's sample rate in 16.16 format per
-> microframe at high speed, or 10.14 per frame at full speed. The rate is
+> microframe at high speed, or per frame at full speed. The rate is
 > steered so that the audio buffer stays about half full (63 of 127). The
 > adaptive UAC1 profile below is the original author's earlier work.
+>
+> USB 2.0 asks for 10.14 in three bytes at full speed, but USB Audio Player PRO
+> on Android rejects that and takes 16.16 in four.
+>
+> With one phone (Poco F6, Android 16) the link fails at high speed: the speed is
+> negotiated, the bus is reset about every 0.2 s and no SETUP ever arrives. The
+> cause is not known; the PHY tuning register `USBPCR` is left as the boot chain
+> set it. In USB DAC mode the driver therefore reconnects with `HSENAB` cleared
+> after four such resets in a row.
 
 There are two distinct USB-audio identities in this investigation. The X5's
 stock firmware exposes its dedicated USB Audio 2.0 controller as `2972:0005`,

@@ -15,11 +15,11 @@ Checked on one player with stock firmware 2.7:
 - local playback with the stock clock settings, confirmed at 44.1 kHz; 48, 88.2
   and 96 kHz are enabled too;
 - both card slots;
-- asynchronous USB DAC (UAC2, 16-bit, up to 96 kHz), tested with Linux:
-  no audio lost in 50 minutes;
-- the display, a full frame in 25 ms;
+- asynchronous USB DAC (UAC2, 16-bit, up to 96 kHz), no audio lost in
+  50 minutes with a Linux PC; also tested with an Android phone;
+- the display, a full frame in 14 ms;
 - USB modes Files, Charging, DAC and Dev;
-- power off, reboot, and control of USB charging and input current.
+- power off (hold Power), reboot (hold Shortcuts and Power), and control of USB charging and input current.
 
 ## What does not work yet
 

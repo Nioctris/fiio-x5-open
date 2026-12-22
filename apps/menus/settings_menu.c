@@ -454,6 +454,7 @@ MENUITEM_SETTING(fiiox5_usb_charging, &global_settings.fiiox5_usb_charging,
 MENUITEM_SETTING(fiiox5_usb_current, &global_settings.fiiox5_usb_current,
                  NULL);
 MENUITEM_SETTING(fiiox5_pure_dac, &global_settings.fiiox5_pure_dac, NULL);
+MENUITEM_SETTING(fiiox5_usb_speed, &global_settings.fiiox5_usb_speed, NULL);
 #endif
 
 MAKE_MENU(usb_menu, ID2P(LANG_USB_MENU), 0, Icon_NOICON,
@@ -461,6 +462,7 @@ MAKE_MENU(usb_menu, ID2P(LANG_USB_MENU), 0, Icon_NOICON,
             &fiiox5_usb_charging,
             &fiiox5_usb_current,
             &fiiox5_pure_dac,
+            &fiiox5_usb_speed,
 #endif
 #ifdef USB_ENABLE_HID
             &usb_hid,

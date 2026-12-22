@@ -4,6 +4,54 @@ Changes of this fork, newest first. The base is v142 of the original repository;
 its later versions v143-v145 are not included, except where noted. All versions
 run from RAM. "Tested" means tested on a player.
 
+## v142auto - 2026-12-22, tested
+
+- The setting "usb dac full speed" became "usb dac speed": auto (default), high
+  or full. Auto starts at high speed; after four bus resets in a row without a
+  request from the host the player disconnects for 250 ms and comes back at
+  full speed. Entering USB DAC mode again offers high speed again.
+- A control transfer that the host ends early no longer blocks the control
+  endpoint. The core waited for a completion that never came and answered
+  nothing until the next bus reset. The same happened after a control write
+  that is too long.
+- Holding Power together with Shortcuts reboots instead of powering off. With
+  Shortcuts still held, the boot chain starts Rockbox again.
+- Tested on a player: the phone below is recognised without changing a setting,
+  and has sound; a PC still works; the reboot with both keys works. The recovery
+  after an aborted transfer was tested in an emulator only.
+- Known: when USB Audio Player PRO changes tracks, LOST grows by two. Probably
+  the stream pauses, and one pause counts as an empty buffer and as a gap.
+
+## v142usb3
+
+- Rate feedback at full speed is sent as 16.16 in four bytes, as at high speed,
+  instead of 10.14 in three. USB Audio Player PRO rejected every packet of the
+  old format. Tested with that player: nothing rejected, and the buffer settles
+  at 63 of 127 as intended, where it stood at 54 before.
+
+## v142usb2
+
+- Control requests never get more data than the host asked for. The HID report
+  descriptor was always sent whole, 68 bytes, which a host that asks for fewer
+  takes for an error. USB Audio Player PRO on Android asked for 16, and after
+  the 68 the player left its requests without an answer for 5 s each, so that it
+  hung. Tested with that phone: it plays and does not hang any more.
+
+## v142usb
+
+- A phone with Android 16 (Poco F6) does not recognise the DAC: it notices the
+  player, tries four times and gives up before it reads any descriptor. PCs with
+  Windows and Linux do recognise it. To find the cause:
+  - The Dev command `usb-log N` returns the USB events since USB DAC mode was
+    last entered. They are kept when the mode changes.
+  - Before audio starts, the DAC screen shows the speed and the number of resets
+    and requests.
+  - Setting *DAC at Full Speed* in the USB menu, off by default: 12 Mbit/s
+    instead of 480 in USB DAC mode.
+- Result with that phone: at high speed the player saw 20 resets and not one
+  request, although the speed was negotiated each time. At full speed the phone
+  recognised it at once and made it the audio output.
+
 ## v142hz
 
 - The LCD controller sends a frame in 14 ms instead of 25, with the clock of the

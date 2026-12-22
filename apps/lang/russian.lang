@@ -17155,3 +17155,20 @@
     fiiox5: "Плавная смена экранов"
   </voice>
 </phrase>
+<phrase>
+  id: LANG_FIIOX5_USB_SPEED
+  desc: bus speed of the USB DAC mode
+  user: core
+  <source>
+    *: none
+    fiiox5: "USB DAC Speed"
+  </source>
+  <dest>
+    *: none
+    fiiox5: "Скорость USB-ЦАП"
+  </dest>
+  <voice>
+    *: none
+    fiiox5: "Скорость USB-ЦАП"
+  </voice>
+</phrase>

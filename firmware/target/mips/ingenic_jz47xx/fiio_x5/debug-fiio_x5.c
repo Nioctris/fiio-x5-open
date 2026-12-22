@@ -93,6 +93,7 @@ void fiiox5_return_to_hwstub(void)
 #include "usbstack/usb_serial.h"
 #ifdef USB_ENABLE_AUDIO
 #include "usbstack/usb_audio.h"
+#include "usb-fiio_x5.h"
 #endif
 
 #define X5_DEBUG_COMMAND_SIZE 32
@@ -1336,6 +1337,22 @@ void fiiox5_debug_serial_receive(const unsigned char *data, int length)
         debug_watchdog(false);
         debug_send(ok ? "OK lcd-clock\r\n" : "ERR lcd-clock\r\n");
     }
+    else if (!strncmp(command, "usb-log ", 8))
+    {
+        unsigned int index = strtoul(command + 8, NULL, 10);
+        uint32_t e[FIIOX5_USB_LOG_WORDS] = { 0 };
+        unsigned int count = fiiox5_usb_log_get(index, e);
+
+        if (index >= count)
+            snprintf(reply, sizeof(reply), "OK end %u\r\n", count);
+        else
+            snprintf(reply, sizeof(reply),
+                     "OK %u/%u %lu %08lx %lx %lx %lx\r\n", index, count,
+                     (unsigned long)e[0], (unsigned long)e[1],
+                     (unsigned long)e[2], (unsigned long)e[3],
+                     (unsigned long)e[4]);
+        debug_send(reply);
+    }
     else if (!strcmp(command, "lcd-pace"))
     {
         uint32_t pace[6];
@@ -1421,7 +1438,7 @@ void fiiox5_debug_serial_receive(const unsigned char *data, int length)
     }
     else if (!strcmp(command, "help"))
     {
-        debug_send("commands: ping lcd storage sector0 sdstate sdpower sdtrace sdprobe power hpfp hpfpa hpfps clock audio lcd-dma <0-3> lcd-part <a-k|=> lcd-peek <hex> lcd-test lcd-sync [0|1] lcd-mark <line> [us] lcd-tear lcd-clock <hex> lcd-pace lcd-bench lcd-gpio <nops> key-* fb-info fb <offset> fs-info fs-stat fs-mkdir fs-put fs-abort hwstub help\r\n");
+        debug_send("commands: ping lcd storage sector0 sdstate sdpower sdtrace sdprobe power hpfp hpfpa hpfps clock audio lcd-dma <0-3> lcd-part <a-k|=> lcd-peek <hex> lcd-test lcd-sync [0|1] lcd-mark <line> [us] lcd-tear lcd-clock <hex> lcd-pace usb-log <n> lcd-bench lcd-gpio <nops> key-* fb-info fb <offset> fs-info fs-stat fs-mkdir fs-put fs-abort hwstub help\r\n");
     }
     else
     {

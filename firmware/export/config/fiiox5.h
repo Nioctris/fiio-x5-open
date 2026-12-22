@@ -116,6 +116,8 @@
 #define FIIO_X5_USB_AUDIO_LIVE_DIAGNOSTICS
 #define FIIO_X5_USB_HID_LINK
 #define FIIO_X5_USB_RECORDING
+/* Keep a log of how a host enumerates the DAC */
+#define FIIO_X5_USB_LOG
 #define FIIO_X5_FULL_FIRMWARE
 #define FIIO_X5_HWSTUB_RECOVERY
 #if !defined(FIIO_X5_USB_DAC_PROFILE) && \

@@ -23,6 +23,7 @@
 #include "pathfuncs.h"
 #include "settings.h"
 #include "timefuncs.h"
+#include "usb-fiio_x5.h"
 #include "usb.h"
 #include "usb_drv.h"
 #include "usbstack/usb_audio.h"
@@ -710,7 +711,8 @@ static void draw_health(const struct usb_audio_debug_snapshot *s)
  * different clocks, so the buffer slowly fills up or runs dry. */
 static void draw_recording_status(bool armed,
                                   const struct usb_recorder_snapshot *status,
-                                  uint32_t lost, uint32_t stream_seconds)
+                                  uint32_t lost, uint32_t stream_seconds,
+                                  uint32_t resets, uint32_t setups)
 {
     char line[56];
     uint32_t seconds = 0;
@@ -763,6 +765,16 @@ static void draw_recording_status(bool armed,
                      status->error);
             break;
         default:
+            if (stream_seconds == 0 && lost == 0)
+            {
+                /* Resets without requests: the host sees the player but
+                 * cannot talk to it. */
+                snprintf(line, sizeof(line), "USB %s   RESETS %lu   REQ %lu",
+                         resets == 0 ? "waiting" :
+                         usb_drv_port_speed() ? "high" : "full",
+                         (unsigned long)resets, (unsigned long)setups);
+                break;
+            }
             if (lost != 0)
                 colour = DASH_RED;
             snprintf(line, sizeof(line), "LOST %lu   in %lu:%02lu:%02lu",
@@ -804,6 +816,8 @@ int fiiox5_usb_dac_screen(void)
     uint32_t last_rec_dropped = UINT32_MAX;
     uint32_t last_lost = UINT32_MAX;
     uint32_t last_stream_second = UINT32_MAX;
+    uint32_t last_resets = UINT32_MAX;
+    uint32_t last_setups = UINT32_MAX;
     bool last_armed = false;
     bool armed = false;
     bool restart_after_rate_change = false;
@@ -993,12 +1007,19 @@ int fiiox5_usb_dac_screen(void)
         uint32_t lost = snapshot.frames_dropped + snapshot.underflow_events;
         uint32_t stream_second = snapshot.packets_received /
                                  (usb_drv_port_speed() ? 8000 : 1000);
+        uint32_t resets, setups;
+        fiiox5_usb_link_state(&resets, &setups);
         if (last_rec_state != recording.state || last_armed != armed ||
+            (stream_second == 0 &&
+             (last_resets != resets || last_setups != setups)) ||
             last_lost != lost || last_stream_second != stream_second ||
             last_rec_second != rec_second ||
             last_rec_dropped != recording.dropped_bytes)
         {
-            draw_recording_status(armed, &recording, lost, stream_second);
+            draw_recording_status(armed, &recording, lost, stream_second,
+                                  resets, setups);
+            last_resets = resets;
+            last_setups = setups;
             last_lost = lost;
             last_stream_second = stream_second;
             last_rec_state = recording.state;

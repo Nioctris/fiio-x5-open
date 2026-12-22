@@ -21,7 +21,9 @@
 
 #include "config.h"
 //#define LOGF_ENABLE
+#include <string.h>
 #include "logf.h"
+#include "kernel.h"
 #include "panic.h"
 #include "system.h"
 #include "usb_ch9.h"
@@ -29,6 +31,10 @@
 #include "usb_core.h"
 #include "cpu.h"
 #include "thread.h"
+#include "usb.h"
+#ifdef FIIO_X5_USB_LOG
+#include "usb-fiio_x5.h"
+#endif
 #ifdef FIIO_X5_PLL172_DIAGNOSTIC
 #include "pll172-diag-fiio-x5.h"
 #endif
@@ -302,6 +308,101 @@ static void x5_usb_trace(uint32_t event, uint32_t a, uint32_t b, uint32_t c)
         ((void (*)(void))0x82000000)();
     }
 #endif
+}
+#elif defined(FIIO_X5_USB_LOG)
+/* The first events after USB DAC mode was entered. It is kept when the mode
+ * changes, so that a host without a debug channel can be examined: read it with
+ * the Dev command usb-log. */
+#define X5_USB_LOG_TIMER 3 /* the one of udelay(): 16 bits, in us */
+static uint32_t x5_usb_log[FIIOX5_USB_LOG_EVENTS][FIIOX5_USB_LOG_WORDS];
+static volatile unsigned int x5_usb_log_count;
+static volatile bool x5_usb_log_on;
+static volatile uint32_t x5_usb_resets, x5_usb_setups;
+static int x5_usb_speed;
+static unsigned int x5_usb_quiet_resets; /* at high speed, since a request */
+static struct timeout x5_usb_fallback_timeout;
+
+/* A working host sends its first request after one or two resets. */
+#define X5_USB_QUIET_RESETS 4
+
+static void x5_usb_trace(uint32_t event, uint32_t a, uint32_t b, uint32_t c)
+{
+    if (!x5_usb_log_on)
+        return;
+    if ((event >> 28) == 6)
+    {
+        ++x5_usb_resets;
+        if (a & USB_POWER_HSMODE)
+            ++x5_usb_quiet_resets;
+    }
+    else if ((event >> 28) == 3)
+    {
+        ++x5_usb_setups;
+        x5_usb_quiet_resets = 0;
+    }
+
+    int flags = disable_irq_save();
+    unsigned int index = x5_usb_log_count;
+    if (index < FIIOX5_USB_LOG_EVENTS)
+    {
+        uint32_t *entry = x5_usb_log[index];
+
+        entry[0] = (current_tick << 16) |
+                   REG_TCU_TCNT(X5_USB_LOG_TIMER);
+        entry[1] = event;
+        entry[2] = a;
+        entry[3] = b;
+        entry[4] = c;
+        x5_usb_log_count = index + 1;
+    }
+    restore_irq(flags);
+}
+
+unsigned int fiiox5_usb_log_get(unsigned int index, uint32_t *entry)
+{
+    if (index < x5_usb_log_count)
+        memcpy(entry, x5_usb_log[index], sizeof(x5_usb_log[index]));
+    return x5_usb_log_count;
+}
+
+void fiiox5_usb_link_state(uint32_t *resets, uint32_t *setups)
+{
+    *resets = x5_usb_resets;
+    *setups = x5_usb_setups;
+}
+
+/* FIIOX5_USB_SPEED_*, for hosts and cables that fail at high speed. Applies
+ * when USB DAC mode is entered the next time; the other modes always offer high
+ * speed. */
+void fiiox5_set_usb_speed(int speed)
+{
+    x5_usb_speed = speed;
+}
+
+/* Runs in the tick interrupt: disconnect, then come back at full speed. */
+static int x5_usb_fallback(struct timeout *tmo)
+{
+    if (tmo->data == 0)
+    {
+        x5_usb_trace(0x70000000, REG_USB_POWER, x5_usb_resets, 0);
+        REG_USB_POWER &= ~(USB_POWER_SOFTCONN | USB_POWER_HSENAB);
+        tmo->data = 1;
+        return HZ/4; /* time for the host to notice */
+    }
+    REG_USB_POWER |= USB_POWER_SOFTCONN;
+    return 0;
+}
+
+/* The host resets the bus again and again but none of its requests arrives:
+ * the link does not work at high speed. */
+static void x5_usb_check_link(void)
+{
+    if (x5_usb_log_on && x5_usb_speed == FIIOX5_USB_SPEED_AUTO &&
+        x5_usb_quiet_resets >= X5_USB_QUIET_RESETS)
+    {
+        x5_usb_quiet_resets = 0;
+        timeout_register(&x5_usb_fallback_timeout, x5_usb_fallback, 1, 0);
+    }
 }
 #else
 #define x5_usb_trace(event, a, b, c) do { } while (0)
@@ -618,15 +719,12 @@ static void EP0_handler(void)
         ep0_hw_status = EP0_HW_STATUS_NONE;
         ep0_set_address_request = false;
         ep0_pending_address = -1;
-        if (ep_send->busy) {
-            if (!ep_send->wait)
-                usb_core_transfer_complete(EP_CONTROL, USB_DIR_IN, -1, 0);
+        if (ep_send->busy)
             ep_transfer_completed(ep_send);
-        }
-        if (ep_recv->busy) {
-            usb_core_transfer_complete(EP_CONTROL, USB_DIR_OUT, -1, 0);
+        if (ep_recv->busy)
             ep_transfer_completed(ep_recv);
-        }
+        /* Neither the data nor the status stage will complete any more. */
+        usb_core_setup_aborted();
     }
 
     /* Complete the old status before consuming a next SETUP that may have
@@ -693,7 +791,8 @@ static void EP0_handler(void)
         	ep0_data_supplied = true;
 	    }
             x5_usb_trace(0x30000000 | ep0_rx.request.bRequest,
-                         ep0_rx.request.bRequestType,
+                         ep0_rx.request.bRequestType |
+                             (REG_USB_POWER << 8) | (REG_USB_FADDR << 16),
                          ep0_rx.request.wValue | (ep0_rx.request.wIndex << 16),
                          ep0_rx.request.wLength);
             /* The core may synchronously arm an OUT data receive. Retire the
@@ -1293,6 +1392,9 @@ void OTG(void)
      * endpoint interrupt bits sampled in the same IRQ against stale state. */
     if (intrUSB & USB_INTR_RESET) {
         udc_reset();
+#ifdef FIIO_X5_USB_LOG
+        x5_usb_check_link();
+#endif
         return;
     }
 
@@ -1352,6 +1454,9 @@ void usb_drv_stall(int endpoint, bool stall, bool in)
                 command |= USB_CSR0_SVDOUTPKTRDY;
                 ep0_ack_pending = false;
             }
+            /* No data stage after this: the next packet is a SETUP. */
+            ep0_data_supplied = false;
+            ep0_data_requested = false;
             ep0_hw_status = EP0_HW_STATUS_NONE;
             ep0_csr_command(command);
         }
@@ -1488,10 +1593,30 @@ void usb_drv_init(void)
     /* Configure high-speed negotiation while disconnected. A later bus reset
      * preserves POWER; rewriting it from the reset ISR is too late for the
      * current negotiation and can clobber live status bits. */
+#ifdef FIIO_X5_USB_LOG
+    timeout_cancel(&x5_usb_fallback_timeout);
+#endif
     REG_USB_POWER &= ~USB_POWER_SOFTCONN;
     mdelay(20);
     REG_USB_POWER |= USB_POWER_HSENAB;
+#ifdef FIIO_X5_USB_LOG
+    bool dac = usb_get_mode() == USB_MODE_DAC;
+
+    if (dac && x5_usb_speed == FIIOX5_USB_SPEED_FULL)
+        REG_USB_POWER &= ~USB_POWER_HSENAB;
+    x5_usb_log_on = false;
+#endif
     udc_reset();
+#ifdef FIIO_X5_USB_LOG
+    if (dac)
+    {
+        x5_usb_log_count = 0;
+        x5_usb_resets = 0;
+        x5_usb_setups = 0;
+        x5_usb_quiet_resets = 0;
+        x5_usb_log_on = true;
+    }
+#endif
 #ifndef FIIO_X5_USB_MODE_SELECTOR
     REG_USB_POWER |= USB_POWER_SOFTCONN;
     mdelay(20);
@@ -1502,6 +1627,9 @@ void usb_drv_exit(void)
 {
     logf("%s()", __func__);
 
+#ifdef FIIO_X5_USB_LOG
+    timeout_cancel(&x5_usb_fallback_timeout);
+#endif
     REG_USB_FADDR = 0;
     REG_USB_INDEX = 0;
 

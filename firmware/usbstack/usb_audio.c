@@ -1229,7 +1229,7 @@ static void usb_audio_send_feedback(void)
     feedback_packet = usb_audio_feedback_value(&feedback_state,
         hw_freq_sampr[as_playback_freq_idx], high_speed);
     usb_drv_send_nonblocking(EP_ISO_FEEDBACK_IN, &feedback_packet,
-                             high_speed ? 4 : 3);
+                             sizeof(feedback_packet));
 }
 
 /* One group was queued. The level means nothing while prebuffering. */

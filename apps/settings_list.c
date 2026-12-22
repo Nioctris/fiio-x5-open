@@ -34,6 +34,7 @@
 #include "settings.h"
 #if defined(FIIO_X5) && !defined(SIMULATOR)
 #include "power-fiio_x5.h"
+#include "usb-fiio_x5.h"
 #include "usbstack/usb_audio.h"
 #endif
 #include "rbpaths.h"
@@ -2107,6 +2108,7 @@ const struct settings_list settings[] = {
 #define fiiox5_set_usb_charging NULL
 #define fiiox5_set_usb_current NULL
 #define usb_audio_set_pure NULL
+#define fiiox5_set_usb_speed NULL
 #endif
     CHOICE_SETTING(0, fiiox5_usb_charging, LANG_FIIOX5_USB_CHARGING, 0,
                    "usb battery charging", "always,not dac,never",
@@ -2118,6 +2120,10 @@ const struct settings_list settings[] = {
                    "500 mA", "100 mA"),
     OFFON_SETTING(0, fiiox5_pure_dac, LANG_FIIOX5_PURE_DAC, false,
                   "usb pure dac", usb_audio_set_pure),
+    CHOICE_SETTING(0, fiiox5_usb_speed, LANG_FIIOX5_USB_SPEED, 0,
+                   "usb dac speed", "auto,high,full",
+                   fiiox5_set_usb_speed, 3, ID2P(LANG_AUTO),
+                   "480 Mbit/s", "12 Mbit/s"),
 #endif
 #ifdef HAVE_USB_CHARGING_ENABLE
     CHOICE_SETTING(0, usb_charging, LANG_USB_CHARGING, TARGET_USB_CHARGING_DEFAULT, "usb charging",
